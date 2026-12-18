@@ -65,6 +65,18 @@ The main challenge is enemy planes, not static obstacles. You can fly past them 
 | Interceptor | Fast, weaves side to side, hard to hit | Canyon onward |
 | Bomber | Big and slow, drops bombs in your path; big bounty | Canyon onward |
 
+## Upgrades
+
+Coins buy permanent upgrades that stay forever, so every run moves you forward even when your rolls are bad. Each has levels with rising prices. Phase 1 starts with three:
+
+| Upgrade | Per level |
+|---|---|
+| Fuel efficiency | Fuel lasts 5% longer |
+| Coin bonus | 10% more coins per run |
+| Luck | 5% more luck on every roll |
+
+Coins also buy Lucky Rolls (one roll at 2× luck).
+
 ## Rules that keep it fair
 
 - The server makes every roll and owns all stats and coins. The client only asks and shows.
@@ -94,7 +106,7 @@ Each one has Claude's pick. Reply on the PR with your choice, or "ok" to accept 
 
 - **Q1 Slots:** are these five right (Engine, Wings, Fuel Tank, Hull, Weapon)? *Pick: yes.*
 - **Q2 Tiers:** six tiers with the names and odds above? *Pick: yes; add rarer tiers in phase 2.*
-- **Q3 Coins:** what do coins buy in phase 1? *Pick: permanent upgrades (fuel efficiency, coins per run, luck) plus Lucky Rolls (one roll at 2× luck).*
+- **Q3 Coins:** decided: coins buy permanent upgrades and Lucky Rolls (see Upgrades).
 - **Q4 Controls:** auto-forward with steering, or full free flight? *Pick: auto-forward.*
 - **Q5 Track:** everyone on one shared track at once, or a private track each? *Pick: shared.*
 - **Q6 Enemies:** are these four kinds a good start, and should anything besides enemies block the way (terrain, weather)? *Pick: these four, plus the biome terrain itself; no floating obstacles.*
