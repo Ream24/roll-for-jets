@@ -1,0 +1,201 @@
+--!strict
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Parts = require(Shared:WaitForChild("Config"):WaitForChild("Parts"))
+require(Shared:WaitForChild("Remotes"))
+local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
+local Profiles = require(script.Profiles)
+local Store = require(script.Store)
+
+export type Profile = Profiles.Profile
+type Session = {
+	token: string,
+	profile: Profile?,
+	inMemory: boolean,
+	closing: boolean,
+	saving: boolean,
+}
+
+local AUTOSAVE_SECONDS = 60
+local sessions: { [Player]: Session } = {}
+local stopping = false
+local changed = Instance.new("BindableEvent")
+local Data = { Changed = changed.Event }
+
+-- Outbound only. Roblox serializes the snapshot into a separate client table.
+local function publish(player: Player, profile: Profile)
+	local snapshot = Profiles.snapshot(profile)
+	updated:FireClient(player, snapshot)
+	changed:Fire(player, snapshot)
+end
+
+function Data.get(player: Player): Profile?
+	local session = sessions[player]
+	return if session and not session.closing then session.profile else nil
+end
+
+function Data.waitFor(player: Player): Profile
+	while not stopping and player.Parent == Players do
+		local session = sessions[player]
+		if session and session.closing then
+			break
+		end
+		local profile = Data.get(player)
+		if profile then
+			return profile
+		end
+		task.wait()
+	end
+	error("Player left or session ended before profile became available")
+end
+
+function Data.addPart(player: Player, partId: string)
+	local p = Data.get(player)
+	local part = type(partId) == "string" and Parts.ById[partId]
+	if p and part and part.Rollable then
+		local count = (p.Inventory[partId] or 0) + 1
+		if Profiles.count(count) then
+			p.Inventory[partId] = count
+			publish(player, p)
+		end
+	end
+end
+
+function Data.equip(player: Player, partId: string): boolean
+	local p = Data.get(player)
+	local part = type(partId) == "string" and Parts.ById[partId]
+	if not p or not part or (p.Inventory[partId] or 0) < 1 then
+		return false
+	end
+	if p.Equipped[part.SlotId] ~= partId then
+		p.Equipped[part.SlotId] = partId
+		publish(player, p)
+	end
+	return true
+end
+
+function Data.addCoins(player: Player, amount: number)
+	local p = Data.get(player)
+	if p and Profiles.count(amount) and amount > 0 and Profiles.count(p.Coins + amount) then
+		p.Coins += amount
+		publish(player, p)
+	end
+end
+
+function Data.spendCoins(player: Player, amount: number): boolean
+	local p = Data.get(player)
+	if not p or not Profiles.count(amount) or amount <= 0 or p.Coins < amount then
+		return false
+	end
+	p.Coins -= amount
+	publish(player, p)
+	return true
+end
+
+function Data.setBestDistance(player: Player, distance: number): boolean
+	local p = Data.get(player)
+	if not p or not Profiles.validNumber(distance) or distance <= p.BestDistance then
+		return false
+	end
+	p.BestDistance = distance
+	publish(player, p)
+	return true
+end
+
+function Data.incrementRolls(player: Player)
+	local p = Data.get(player)
+	if p and Profiles.count(p.Rolls + 1) then
+		p.Rolls += 1
+		publish(player, p)
+	end
+end
+
+-- One writer per session. A departure during a load or autosave queues a final
+-- snapshot here, so an older write can never race the release.
+local function save(player: Player, session: Session)
+	local profile = session.profile
+	if not profile or session.saving or sessions[player] ~= session then
+		return
+	end
+	session.saving = true
+	repeat
+		local final = session.closing
+		local failure = Store.save(player.UserId, session.token, profile, session.inMemory, final)
+		if failure then
+			warn("[Data] Save failed for", player.UserId, failure)
+		end
+		if final or failure == "lock lost" or failure == "invalid record" then
+			sessions[player] = nil
+			if not session.closing then
+				player:Kick("Your data session ended. Please rejoin.")
+			end
+			return
+		end
+	until not session.closing
+	session.saving = false
+end
+
+local function close(player: Player)
+	local session = sessions[player]
+	if session and not session.closing then
+		session.closing = true
+		save(player, session)
+	end
+end
+
+local function join(player: Player)
+	if stopping or sessions[player] or player.Parent ~= Players then
+		return
+	end
+	local session: Session = {
+		token = HttpService:GenerateGUID(false),
+		profile = nil,
+		inMemory = false,
+		saving = false,
+		closing = false,
+	}
+	sessions[player] = session
+	local profile, status = Store.load(player.UserId, session.token)
+	if not profile then
+		sessions[player] = nil
+		warn("[Data] Load failed for", player.UserId, status)
+		if not session.closing then
+			player:Kick("Could not safely load your progress. Please rejoin shortly.")
+		end
+		return
+	end
+	session.profile = profile
+	session.inMemory = status == "memory"
+	if session.closing or player.Parent ~= Players then
+		session.closing = true
+		save(player, session)
+		return
+	end
+	publish(player, profile)
+	while sessions[player] == session and not session.closing do
+		task.wait(AUTOSAVE_SECONDS)
+		if not session.closing then
+			save(player, session)
+		end
+	end
+end
+
+Players.PlayerAdded:Connect(join)
+Players.PlayerRemoving:Connect(close)
+for _, player in Players:GetPlayers() do
+	task.spawn(join, player)
+end
+
+game:BindToClose(function()
+	stopping = true
+	for player in sessions do
+		task.spawn(close, player)
+	end
+	while next(sessions) do
+		task.wait()
+	end
+end)
+
+return Data

@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local FOLDER_NAME = "Remotes"
-local NAMES = { "RequestRoll", "RollResult" }
+local NAMES = { "RequestRoll", "RollResult", "ProfileUpdated" }
 
 local folder: Folder
 if RunService:IsServer() then
