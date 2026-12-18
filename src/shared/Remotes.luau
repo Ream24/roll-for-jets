@@ -11,6 +11,7 @@ local NAMES = {
 	"RunEnded",
 	"AdminAction",
 	"AdminState",
+	"EnemyEvent",
 }
 
 table.insert(NAMES, "ProfileUpdated")
@@ -39,4 +40,5 @@ return {
 	RunEnded = get("RunEnded"), -- server -> client: { DistanceMeters, Coins, Reason, NewBest }
 	AdminAction = get("AdminAction"), -- client -> server: (flag name or "Refresh", value)
 	AdminState = get("AdminState"), -- server -> admin client: { [flag]: boolean }
+	EnemyEvent = get("EnemyEvent"), -- server -> client: enemy spawns, hits, kills, shots (task 14)
 }

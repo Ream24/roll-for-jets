@@ -5,6 +5,7 @@
 -- Flags:
 --   InfiniteFuel: fuel doesn't drain during runs. Such runs still pay coins but never set a
 --   best distance, so testing can't spoil the leaderboard.
+--   NoDamage: enemies, bullets and bombs don't hurt your plane (crashing into scenery still ends the run).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +16,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local Admin = {}
 
-local FLAGS = { InfiniteFuel = true } -- known flag names
+local FLAGS = { InfiniteFuel = true, NoDamage = true } -- known flag names
 local flags: { [Player]: { [string]: boolean } } = {}
 
 function Admin.isAdmin(player: Player): boolean
