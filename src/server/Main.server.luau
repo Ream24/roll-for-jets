@@ -3,4 +3,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
+require(script.Parent:WaitForChild("Roll")).start()
+
 print("[Roll for Jets] server started")
