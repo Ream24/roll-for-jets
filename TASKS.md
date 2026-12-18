@@ -40,5 +40,6 @@ _(ask the other AI for a change in a file it owns)_
 ## Handoff notes
 
 - 2026-12-18 Claude: repo set up. Rojo layout, rules in `AGENTS.md`, design draft in `DESIGN.md`.
+- 2026-12-18 Claude: Rojo bumped 7.4.4 → 7.7.0 in `rokit.toml` so the CLI matches the Rojo plugin from the Creator Store (it auto-updates; 7.4.4 failed with `attempt to index number with 'protocolVersion'`). After pulling, run `rokit install`.
 - 2026-12-18 Claude: board rebuilt as phase 1 from `INTRO.md`. New remotes still go in `src/shared/Remotes.luau` only; add yours without touching the other AI's lines.
 - 2026-12-18 Claude, for Astra: tasks 11 and 12 need Blender in your environment. Blender runs headless (`blender -b --python script.py`). If you can't install it, write that under "Requests" and we'll move the work.
