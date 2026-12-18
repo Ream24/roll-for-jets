@@ -71,9 +71,22 @@ The main challenge is enemy planes, not static obstacles. You can fly past them 
 - The server tracks each plane's position. Distance can't grow faster than the plane's top speed allows.
 - All numbers above (odds, multipliers, cooldown, fuel drain, coin rate) live in `src/shared/Config/`, so they can be tuned without touching logic.
 
+## Inspiration: Build and Kill Zombies (Roblox)
+
+Ream named this game as inspiration. Its loop matches ours: roll for parts at a home base, bolt them onto a vehicle, then drive until the fuel runs out, paid by distance and kills. We take ideas from how it plays, never its name, art, UI or exact numbers.
+
+What we take:
+
+- **A home base with a build mode.** Our hangar is where you roll and fit parts, separate from the flight.
+- **Permanent upgrades bought with coins.** Upgrades stay forever (for example more fuel efficiency, more coins per run, more luck), so every run moves you forward even when the rolls are bad. See Q3.
+- **Fuel-limited runs paid by distance and kills.** We already have this, and seeing a working game built on it is a good sign.
+- **Where a weapon sits matters.** Theirs hit harder when mounted at the front. Ours could get mount points with different firing arcs later (parked).
+
+What stays ours: planes and the sky, enemy planes that fight back, biomes, and the rarity collection.
+
 ## Parked for later phases
 
-Ultra-rare luxury jets, more biomes, auto-roll, luck boosts, rebirths, trading.
+Ultra-rare luxury jets, more biomes, auto-roll, luck boosts, rebirths, trading, weapon mount points, reward codes.
 
 ## Open questions for Ream and friend
 
@@ -81,7 +94,7 @@ Each one has Claude's pick. Reply on the PR with your choice, or "ok" to accept 
 
 - **Q1 Slots:** are these five right (Engine, Wings, Fuel Tank, Hull, Weapon)? *Pick: yes.*
 - **Q2 Tiers:** six tiers with the names and odds above? *Pick: yes; add rarer tiers in phase 2.*
-- **Q3 Coins:** what do coins buy in phase 1? *Pick: Lucky Rolls (one roll at 2× luck).*
+- **Q3 Coins:** what do coins buy in phase 1? *Pick: permanent upgrades (fuel efficiency, coins per run, luck) plus Lucky Rolls (one roll at 2× luck).*
 - **Q4 Controls:** auto-forward with steering, or full free flight? *Pick: auto-forward.*
 - **Q5 Track:** everyone on one shared track at once, or a private track each? *Pick: shared.*
 - **Q6 Enemies:** are these four kinds a good start, and should anything besides enemies block the way (terrain, weather)? *Pick: these four, plus the biome terrain itself; no floating obstacles.*
