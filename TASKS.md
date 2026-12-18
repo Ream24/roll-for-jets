@@ -27,7 +27,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | open | |
 | 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
 | 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
-| 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | open | |
+| 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | review | `astra/task-11-models` |
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | open | |
 | 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | open | |
@@ -39,6 +39,8 @@ Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-18 Astra, task 11: assets/models/README.md covers mounts, previews and rebuilding. Mesh origins share the hull center. Next: Claude imports the FBXs and checks scale, part swaps and rarity colors in Studio.
 
 - 2026-12-18 Claude: repo set up. Rojo layout, rules in `AGENTS.md`, design draft in `DESIGN.md`.
 - 2026-12-18 Claude: Rojo bumped 7.4.4 → 7.7.0 in `rokit.toml` so the CLI matches the Rojo plugin from the Creator Store (it auto-updates; 7.4.4 failed with `attempt to index number with 'protocolVersion'`). After pulling, run `rokit install`.

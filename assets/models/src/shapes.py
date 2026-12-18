@@ -1,0 +1,207 @@
+"""Solid, flat-shaded airframe primitives. All dimensions in hull space."""
+
+from math import cos, sin, tau
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+COLORS = {
+    "Paint": "248cd4",
+    "Glow": "51edff",
+    "Ice": "a2efff",
+    "Glass": "126589",
+    "Sky": "28afd1",
+    "Cloud": "f0f7ff",
+    "Pearl": "d0e3f2",
+    "Trim": "607997",
+    "Steel": "374459",
+    "Rubber": "1a2233",
+    "Intake": "0b1325",
+    "Cedar": "a85427",
+    "Honey": "ed9b42",
+    "Ash": "ffc570",
+    "Oak": "c57431",
+    "Walnut": "693522",
+    "Brass": "ffb42c",
+    "Ivory": "fff3cc",
+    "Cherry": "e03825",
+    "Coral": "ff6041",
+    "Plum": "402454",
+    "Violet": "844ed9",
+    "Lilac": "be85ff",
+    "Scarlet": "dc263f",
+    "Signal": "ff841e",
+    "Lemon": "ffdd52",
+    "Ember": "ff3735",
+    "Moss": "3c7169",
+    "Mint": "7cc1a4",
+    "Wine": "842642",
+    "Slate": "43506b",
+}
+
+
+def material(name):
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = bpy.data.materials.new(name)
+    rgb = tuple((v / 255) ** 2.2 for v in bytes.fromhex(COLORS[name])) + (1,)
+    mat.diffuse_color = rgb
+    mat.use_nodes = True
+    node = mat.node_tree.nodes.get("Principled BSDF")
+    node.inputs["Base Color"].default_value = rgb
+    node.inputs["Roughness"].default_value = 0.23 if name in ("Glass", "Sky") else 0.43
+    node.inputs["Metallic"].default_value = 0.4 if name in ("Trim", "Steel", "Brass") else 0.08
+    if name in ("Glow", "Ember", "Ice"):
+        node.inputs["Emission Color"].default_value = rgb
+        node.inputs["Emission Strength"].default_value = 1.6
+    return mat
+
+
+class Mesh:
+    """Accumulate closed shells in one mesh, preserving material indices."""
+
+    def __init__(self, primary=None):
+        self.verts, self.faces, self.indices = [], [], []
+        self.colors = [primary] if primary else []
+
+    def face(self, ids, color):
+        if color not in self.colors:
+            self.colors.append(color)
+        self.faces.append(tuple(ids))
+        self.indices.append(self.colors.index(color))
+
+    def loft(self, rings, color, caps=None):
+        n = len(rings[0])
+        base = len(self.verts)
+        for ring in rings:
+            assert len(ring) == n
+            self.verts.extend(ring)
+        paint = color if callable(color) else lambda i, j: color
+        self.face(reversed(range(base, base + n)), caps or paint(0, 0))
+        for i in range(len(rings) - 1):
+            for j in range(n):
+                a, b = base + j, base + (j + 1) % n
+                self.face((a, b, b + n, a + n), paint(i, j))
+            base += n
+        self.face(range(base, base + n), caps or paint(len(rings) - 2, 0))
+
+    def body(self, stations, color, x=0, n=12, caps=None):
+        angles = [tau * (i + 0.5) / n for i in range(n)]
+        self.loft(
+            [[(x + w * cos(a), y, z + h * sin(a)) for a in angles] for y, w, h, z in stations], color, caps
+        )
+
+    def drum(self, x, y, z, radius, length, color, n=12, rear=None):
+        self.body(
+            [(y - length / 2, radius, radius, z), (y + length / 2, rear or radius, rear or radius, z)],
+            color,
+            x,
+            n,
+        )
+
+    def rod(self, a, b, r, color, n=8):
+        d = (Vector(b) - Vector(a)).normalized()
+        u = d.orthogonal().normalized() * r
+        v = d.cross(u)
+        self.loft(
+            [[Vector(p) + cos(i * tau / n) * u + sin(i * tau / n) * v for i in range(n)] for p in (a, b)],
+            color,
+        )
+
+    def plate(self, xy, z, t, color):
+        self.loft([[(x, y, z + h) for x, y in xy] for h in (-t / 2, t / 2)], color)
+
+    def box(self, x, y, z, w, d, h, color):
+        self.plate(
+            [(x + i * w / 2, y + j * d / 2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], z, h, color
+        )
+
+    def fin(self, x, yz, t, color, lean=0):
+        self.loft([[(x + dx + lean * z, y, z) for y, z in yz] for dx in (-t / 2, t / 2)], color)
+
+    def foil(self, sign, stations, colors, edge=None):
+        rings = []
+        for x, front, back, z, h in stations:
+            d = back - front
+            rings.append(
+                [
+                    (sign * x, front + d * y, z + h * k)
+                    for y, k in [
+                        (0, -0.17),
+                        (0.045, -0.45),
+                        (0.7, -0.36),
+                        (1, -0.12),
+                        (1, 0.12),
+                        (0.75, 0.41),
+                        (0.17, 0.55),
+                        (0.035, 0.38),
+                        (0, 0.12),
+                    ]
+                ]
+            )
+        self.loft(rings, lambda i, j: edge if edge and j in (7, 8) else colors[i])
+
+    def finish(self, name):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(self.verts, [], self.faces)
+        for color in self.colors:
+            mesh.materials.append(material(color))
+        for poly, index in zip(mesh.polygons, self.indices):
+            poly.material_index = index
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        assert all(e.is_manifold for e in bm.edges), name
+        assert min(f.calc_area() for f in bm.faces) > 1e-8, name
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+        assert not mesh.validate(), name
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        return obj
+
+
+def canopy(m, y, z, w, length, h, enemy=False):
+    """Framed bubble with sky-facing facets, a windshield and a dorsal spine."""
+
+    def shell(scale, dz):
+        return [
+            (y + t * length, k * w * scale, r * h * scale, z + dz)
+            for t, k, r in [
+                (-0.55, 0.4, 0.18),
+                (-0.32, 0.93, 0.76),
+                (-0.08, 1, 1),
+                (0.24, 0.89, 0.92),
+                (0.5, 0.46, 0.32),
+            ]
+        ]
+
+    m.body(shell(1.09, -0.13), "Rubber", n=10)
+
+    def shade(i, j):
+        if j == 2:
+            return "Lemon" if enemy else "Ice"
+        if j in (1, 3):
+            return "Coral" if enemy else "Sky"
+        return "Wine" if enemy else "Glass"
+
+    m.body(shell(1, 0), shade, n=10)
+    for t, k, r in [(-0.32, 0.93, 0.76), (0.24, 0.89, 0.92)]:
+        m.body([(y + t * length + d, k * w * 1.04, r * h * 1.04, z) for d in (-0.052, 0.052)], "Steel", n=10)
+
+
+def flash(m, sign, x, y, z, size, color, sweep=0):
+    """Split-chevron squadron mark."""
+    for dy in (0, 0.4):
+        m.loft(
+            [
+                [
+                    (sign * (x + u * size), y + (v + dy + u * sweep) * size, z + dz - (v + dy) * 0.04)
+                    for u, v in [(-0.5, 0.23), (0, -0.28), (0.5, 0.23), (0.5, 0.47), (0, -0.01), (-0.5, 0.47)]
+                ]
+                for dz in (-0.11, 0.021)
+            ],
+            color,
+        )
