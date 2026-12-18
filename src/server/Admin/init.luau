@@ -35,6 +35,23 @@ local function sendState(player: Player)
 end
 
 function Admin.start()
+	-- Studio only: lets tests give and equip parts through the game's own Data module.
+	if game:GetService("RunService"):IsStudio() then
+		local hook = Instance.new("BindableEvent")
+		hook.Name = "DevGive"
+		hook.Event:Connect(function(player: Player, partIds: { string })
+			local dataModule = script.Parent:FindFirstChild("Data")
+			if not dataModule then
+				return
+			end
+			local Data = require(dataModule) :: any
+			for _, id in partIds do
+				Data.addPart(player, id)
+				Data.equip(player, id)
+			end
+		end)
+		hook.Parent = game:GetService("ServerStorage")
+	end
 	local function joined(player: Player)
 		if Admin.isAdmin(player) then
 			flags[player] = {}
