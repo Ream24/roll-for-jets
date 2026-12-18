@@ -17,23 +17,23 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 
 | # | Task | Owner | Files | Needs | Status | Branch |
 |---|---|---|---|---|---|---|
-| 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | review | `claude/task-1-design` |
-| 2 | Parts + rarity config, stat schema, wooden starter plane | Claude | `src/shared/Config/` | 1 | review | `claude/task-2-config` |
-| 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | review | `astra/task-3-data` |
-| 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | review | `claude/task-4-roll` |
-| 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | review | `claude/task-5-plane` |
-| 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | review | `claude/task-6-flight` |
-| 7 | First track: two biomes (Meadow, Canyon) built from code, distance markers | Claude | `src/server/Track/`, `src/client/Biomes/`, `src/shared/Config/Track.luau` | 6 | review | `claude/task-7-track` |
-| 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | review | `astra/task-8-roll-ui` |
+| 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | done | `claude/task-1-design` |
+| 2 | Parts + rarity config, stat schema, wooden starter plane | Claude | `src/shared/Config/` | 1 | done | `claude/task-2-config` |
+| 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | done | `astra/task-3-data` |
+| 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | done | `claude/task-4-roll` |
+| 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | done | `claude/task-5-plane` |
+| 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | done | `claude/task-6-flight` |
+| 7 | First track: two biomes (Meadow, Canyon) built from code, distance markers | Claude | `src/server/Track/`, `src/client/Biomes/`, `src/shared/Config/Track.luau` | 6 | done | `claude/task-7-track` |
+| 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | done | `astra/task-8-roll-ui` |
 | 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
 | 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
-| 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | review | `astra/task-11-models` |
-| 11b | Split FBXs by material and export the Roblox palette (#17) | Astra | `assets/models/` | 11 | review | `astra/task-11b-materials` |
+| 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | done | `astra/task-11-models` |
+| 11b | Split FBXs by material and export the Roblox palette (#17) | Astra | `assets/models/` | 11 | done | `astra/task-11b-materials` |
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | open | |
 | 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
-| 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | review | `claude/task-14-enemies` |
+| 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | done | `claude/task-14-enemies` |
 | 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | open | |
-| 16 | Admin panel: admin-only switches, starting with infinite fuel | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | review | `claude/admin-panel` |
+| 16 | Admin panel: infinite fuel, no damage, equip any part or whole plane, give all parts | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | done | `claude/admin-panel` |
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
@@ -42,6 +42,8 @@ Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-18 Claude, end of day 1 (where we stopped): main has the whole loop working in Studio: roll with reveal (Astra), save data (Astra), painted Blender planes, flying, the Meadow + Canyon track, enemy planes (Scout, Gunship, Interceptor, Bomber) with health and bounties, and the admin panel (infinite fuel, no damage, any part or whole plane). Open: Astra on #23 (task 9 inventory). Still to do in phase 1: 10 leaderboard, 12 VFX assets, 13 VFX in game, 15 upgrades. Not yet tested: real DataStore saving and rejoin (Studio API access is off). Enemy balance is a first guess. Studio tips: changes from Rojo need a playtest restart; the Studio profile resets each playtest. Next: Ream picks Claude's next task (leaderboard or a third biome); Claude briefs Astra on task 15 (upgrades) after #23.
 
 - 2026-12-18 Astra, task 11b: split each mesh name at the underscore and use the suffix in `assets/models/materials.json`. Next: Claude re-uploads the ten game FBXs and wires the palette into the plane builder.
 
