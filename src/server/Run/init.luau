@@ -1,0 +1,260 @@
+--!strict
+-- Runs (task 6): launching from the pad, fuel, server-checked distance, ending, and the payout.
+--
+-- A run: the player uses the "Fly" prompt on the launch pad. The server builds their plane
+-- (Plane.build), seats them in its PilotSeat, gives them physics ownership and lets the client fly
+-- it (src/client/Flight). The server keeps the numbers that matter: fuel left, and the furthest
+-- distance reached along the track (-Z), which may only grow as fast as the plane's speed allows.
+-- The run ends when the plane drops to the ground, the pilot leaves the seat, or the player leaves.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local Flight = require(Config:WaitForChild("Flight"))
+local Game = require(Config:WaitForChild("Game"))
+local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local Plane = require(script.Parent:WaitForChild("Plane"))
+
+type Active = {
+	player: Player,
+	model: Model,
+	seat: VehicleSeat,
+	speed: number,
+	fuelMax: number,
+	fuelLeft: number,
+	startZ: number,
+	progress: number, -- studs along the track, server-checked
+	elapsed: number,
+	ending: boolean,
+}
+
+local Run = {}
+local active: { [Player]: Active } = {}
+
+local function data(): any?
+	local m = script.Parent:FindFirstChild("Data")
+	if m then
+		return require(m) :: any
+	end
+	return nil
+end
+
+local function equippedFor(player: Player): { [string]: string }
+	local Data = data()
+	local profile = Data and Data.get(player)
+	return if profile then profile.Equipped else {}
+end
+
+local function addFlightRig(model: Model): VehicleSeat
+	local hull = model.PrimaryPart :: BasePart
+	local seat = Instance.new("VehicleSeat")
+	seat.Name = "PilotSeat"
+	seat.Size = Vector3.new(2, 0.4, 2)
+	seat.Transparency = 1
+	seat.CanCollide = false
+	seat.Massless = true
+	seat.MaxSpeed = 0
+	seat.Torque = 0
+	seat.HeadsUpDisplay = false
+	seat.CFrame = hull.CFrame * CFrame.new(0, 0.9, -0.4)
+	seat.Parent = model
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = hull
+	weld.Part1 = seat
+	weld.Parent = seat
+
+	-- The client drives these two (it owns the plane's physics).
+	local att = Instance.new("Attachment")
+	att.Name = "FlightAttachment"
+	att.Parent = hull
+	local velocity = Instance.new("LinearVelocity")
+	velocity.Name = "FlightVelocity"
+	velocity.Attachment0 = att
+	velocity.MaxForce = math.huge
+	velocity.VectorVelocity = Vector3.zero
+	velocity.Parent = hull
+	local align = Instance.new("AlignOrientation")
+	align.Name = "FlightAlign"
+	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	align.Attachment0 = att
+	align.MaxTorque = math.huge
+	align.Responsiveness = 25
+	align.CFrame = hull.CFrame
+	align.Parent = hull
+	return seat
+end
+
+local function finish(run: Active, reason: string)
+	if run.ending then
+		return
+	end
+	run.ending = true
+	active[run.player] = nil
+
+	local meters = math.floor(run.progress / Flight.StudsPerMeter)
+	local coins = math.floor(meters * Game.Economy.CoinsPerDistance)
+	local newBest = false
+	local Data = data()
+	if Data and run.player.Parent then
+		Data.addCoins(run.player, coins)
+		newBest = Data.setBestDistance(run.player, meters)
+	end
+	if run.player.Parent then
+		Remotes.RunEnded:FireClient(run.player, {
+			DistanceMeters = meters,
+			Coins = coins,
+			Reason = reason,
+			NewBest = newBest,
+		})
+	end
+
+	local character = run.player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+	run.model:Destroy()
+	if run.player.Parent then
+		run.player.ReplicationFocus = nil
+		task.delay(1.5, function()
+			if run.player.Parent and not active[run.player] then
+				run.player:LoadCharacter()
+			end
+		end)
+	end
+end
+
+function Run.launch(player: Player): boolean
+	if active[player] then
+		return false
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+
+	local equipped = equippedFor(player)
+	local stats = PlaneStats.compute(equipped)
+	local model = Plane.build(equipped)
+	model.Name = player.Name .. "_Plane"
+	local seat = addFlightRig(model)
+	local fuelMax = Flight.BaseFuelSeconds + stats.Fuel * Flight.FuelSecondsPerPoint
+	local speed = Flight.BaseSpeed + stats.Thrust * Flight.SpeedPerThrust
+	local turnRate = Flight.BaseTurnRate + stats.Handling * Flight.TurnRatePerHandling
+	model:SetAttribute("Speed", speed)
+	model:SetAttribute("TurnRate", turnRate)
+	model:SetAttribute("FuelMax", fuelMax)
+	model:SetAttribute("FuelLeft", fuelMax)
+	model:SetAttribute("DistanceMeters", 0)
+	model:SetAttribute("Pilot", player.UserId)
+	model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	model.Parent = workspace
+
+	seat:Sit(humanoid)
+	local hull = model.PrimaryPart :: BasePart
+	hull:SetNetworkOwner(player)
+	player.ReplicationFocus = hull
+
+	local run: Active = {
+		player = player,
+		model = model,
+		seat = seat,
+		speed = speed,
+		fuelMax = fuelMax,
+		fuelLeft = fuelMax,
+		startZ = hull.Position.Z,
+		progress = 0,
+		elapsed = 0,
+		ending = false,
+	}
+	active[player] = run
+
+	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+		if seat.Occupant ~= humanoid and not run.ending then
+			finish(run, "Bailed out")
+		end
+	end)
+	return true
+end
+
+local function step(dt: number)
+	for _, run in active do
+		if run.ending then
+			continue
+		end
+		local hull = run.model.PrimaryPart
+		if not hull or not run.model.Parent then
+			finish(run, "Plane lost")
+			continue
+		end
+		run.elapsed += dt
+		run.fuelLeft = math.max(0, run.fuelLeft - dt)
+
+		-- Distance may only grow as fast as the plane can fly (plus a little slack for lag).
+		local reached = run.startZ - hull.Position.Z
+		local allowed = run.progress + run.speed * dt * 1.25 + 2
+		if reached > run.progress then
+			run.progress = math.min(reached, allowed)
+		end
+		run.model:SetAttribute("FuelLeft", run.fuelLeft)
+		run.model:SetAttribute("DistanceMeters", math.floor(run.progress / Flight.StudsPerMeter))
+
+		if hull.Position.Y <= Flight.GroundY + 2 then
+			finish(run, if run.fuelLeft > 0 then "Crashed" else "Out of fuel")
+		elseif run.elapsed > Flight.MaxRunSeconds or hull.Position.Y < Flight.GroundY - 50 then
+			finish(run, "Out of fuel")
+		end
+	end
+end
+
+local function makePad()
+	local pad = workspace:FindFirstChild("LaunchPad") :: BasePart?
+	if not pad then
+		local p = Instance.new("Part")
+		p.Name = "LaunchPad"
+		p.Anchored = true
+		p.Size = Vector3.new(14, 1, 14)
+		p.Position = Flight.LaunchPadPosition
+		p.Color = Color3.fromRGB(232, 52, 28)
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = workspace
+		pad = p
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Fly"
+	prompt.ObjectText = "Launch pad"
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 14
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = pad
+	prompt.Triggered:Connect(function(player)
+		Run.launch(player)
+	end)
+end
+
+function Run.start()
+	makePad()
+	RunService.Heartbeat:Connect(step)
+	-- Studio only: lets tests launch a player without walking to the pad.
+	if RunService:IsStudio() then
+		local hook = Instance.new("BindableEvent")
+		hook.Name = "DevLaunch"
+		hook.Event:Connect(function(player: Player)
+			Run.launch(player)
+		end)
+		hook.Parent = game:GetService("ServerStorage")
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		local run = active[player]
+		if run then
+			finish(run, "Left the game")
+		end
+	end)
+end
+
+return Run
