@@ -1,8 +1,8 @@
 --!strict
 -- Plane builder (task 5): turns a player's equipped parts into a plane Model with combined stats.
 --
--- Each slot is Astra's Blender mesh for it (task 11): the wooden one, or the jet one tinted with the
--- part's rarity color. If the meshes fail to load, each slot falls back to simple blocks. Either way
+-- Each slot is built from Astra's Blender meshes (task 11): the wooden ones, or the jet ones with Paint
+-- and Glow in the part's rarity color. If the meshes fail to load, each slot falls back to simple blocks. Either way
 -- the layout is the same: a "Hull" PrimaryPart with an Attachment "Attach_<Slot>" per slot, and
 -- each slot's pieces in a child Model named after the slot, welded to the hull.
 --
@@ -16,6 +16,7 @@ local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Meshes = require(script:WaitForChild("Meshes"))
+local Materials = require(Config:WaitForChild("Materials"))
 
 local Plane = {}
 
@@ -104,26 +105,31 @@ local function weld(part: BasePart, to: BasePart)
 	w.Parent = part
 end
 
--- Mesh look: one color per slot for now (Roblox doesn't show the vertex colors painted in Blender):
--- wood for starter parts, the rarity color for rolled parts. Per-material paint comes with Astra's re-export.
-local function paintMesh(mesh: MeshPart, rarityId: string?)
+-- Mesh look per material (Config/Materials, from Astra's materials.json). In a rolled part, Paint
+-- takes the rarity color and Glow the rarity color in Neon; everything else keeps its own look.
+local function paintMesh(mesh: MeshPart, material: string, rarityId: string?)
 	mesh.CanCollide = false
 	mesh.CanQuery = false
 	mesh.CanTouch = false
 	mesh.Massless = true
 	mesh.Anchored = false
-	mesh.Material = Enum.Material.SmoothPlastic
-	mesh.Color = if rarityId then Rarities.ById[rarityId].Color else WOOD_COLOR
+	local look = Materials[material]
+	if look then
+		mesh.Color = look.Color
+		mesh.Material = look.Material
+		mesh.Transparency = look.Transparency
+	end
+	if rarityId and (material == "Paint" or material == "Glow") then
+		mesh.Color = Rarities.ById[rarityId].Color
+	end
 end
 
 -- Builds the plane from Astra's meshes. Returns nil if they aren't loaded yet.
 local function buildFromMeshes(equipped: { [string]: string }): Model?
-	local hullPart = PlaneStats.partIn(equipped, "Hull")
-	local hullMesh = Meshes.get(if hullPart.RarityId then "Jet" else "Wooden", "Hull")
-	if not hullMesh then
+	if not Meshes.isReady() then
 		return nil
 	end
-	hullMesh:Destroy()
+	local hullPart = PlaneStats.partIn(equipped, "Hull")
 
 	local model = Instance.new("Model")
 	model.Name = "Plane"
@@ -143,15 +149,17 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 		attach.CFrame = ATTACH[slot.Id] or CFrame.new()
 		attach.Parent = root
 
-		local mesh, offset = Meshes.get(if part.RarityId then "Jet" else "Wooden", slot.Id)
-		if mesh and offset then
+		local pieces = Meshes.get(if part.RarityId then "Jet" else "Wooden", slot.Id)
+		if pieces then
 			local holder = Instance.new("Model")
 			holder.Name = slot.Id
 			holder:SetAttribute("PartId", part.Id)
-			paintMesh(mesh, part.RarityId)
-			mesh.CFrame = root.CFrame * offset
-			mesh.Parent = holder
-			weld(mesh, root)
+			for _, piece in pieces do
+				paintMesh(piece.part, piece.material, part.RarityId)
+				piece.part.CFrame = root.CFrame * piece.offset
+				piece.part.Parent = holder
+				weld(piece.part, root)
+			end
 			holder.Parent = model
 		end
 	end
