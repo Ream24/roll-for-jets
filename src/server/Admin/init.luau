@@ -6,12 +6,18 @@
 --   InfiniteFuel: fuel doesn't drain during runs. Such runs still pay coins but never set a
 --   best distance, so testing can't spoil the leaderboard.
 --   NoDamage: enemies, bullets and bombs don't hurt your plane (crashing into scenery still ends the run).
+--
+-- Part actions (EquipPart, EquipSet, GiveAll): see PART_ACTIONS below.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Admins = require(Shared:WaitForChild("Config"):WaitForChild("Admins"))
+local Config = Shared:WaitForChild("Config")
+local Admins = require(Config:WaitForChild("Admins"))
+local Parts = require(Config:WaitForChild("Parts"))
+local Rarities = require(Config:WaitForChild("Rarities"))
+local Slots = require(Config:WaitForChild("Slots"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local Admin = {}
@@ -34,6 +40,55 @@ end
 local function sendState(player: Player)
 	Remotes.AdminState:FireClient(player, flags[player] or {})
 end
+
+-- Part actions: equip any part (owned or not), a whole plane of one tier, or get one of everything.
+-- Changes show on your next flight. Parts given here go into your saved inventory like rolled ones.
+local function data(): any?
+	local m = script.Parent:FindFirstChild("Data")
+	return if m then require(m) :: any else nil
+end
+
+local function equipPart(player: Player, partId: string)
+	local Data = data()
+	local part = Parts.ById[partId]
+	local profile = Data and Data.get(player)
+	if not Data or not part or not profile then
+		return
+	end
+	if part.Rollable and (profile.Inventory[partId] or 0) < 1 then
+		Data.addPart(player, partId)
+	end
+	Data.equip(player, partId)
+end
+
+local PART_ACTIONS: { [string]: (Player, string) -> () } = {
+	EquipPart = function(player, partId)
+		if Parts.ById[partId] then
+			equipPart(player, partId)
+		end
+	end,
+	-- "Wooden" or a rarity id: equips that tier in every slot.
+	EquipSet = function(player, tier)
+		if tier ~= "Wooden" and not Rarities.ById[tier] then
+			return
+		end
+		for _, slot in Slots.List do
+			equipPart(player, slot.Id .. "_" .. tier)
+		end
+	end,
+	GiveAll = function(player, _)
+		local Data = data()
+		local profile = Data and Data.get(player)
+		if not profile then
+			return
+		end
+		for _, part in Parts.List do
+			if part.Rollable and (profile.Inventory[part.Id] or 0) < 1 then
+				Data.addPart(player, part.Id)
+			end
+		end
+	end,
+}
 
 function Admin.start()
 	-- Studio only: lets tests give and equip parts through the game's own Data module.
@@ -73,6 +128,13 @@ function Admin.start()
 		end
 		if name == "Refresh" then
 			sendState(player)
+			return
+		end
+		local partAction = type(name) == "string" and PART_ACTIONS[name]
+		if partAction then
+			if type(value) == "string" then
+				partAction(player, value)
+			end
 			return
 		end
 		if type(name) ~= "string" or not FLAGS[name] or type(value) ~= "boolean" then
