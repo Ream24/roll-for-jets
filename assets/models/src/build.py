@@ -1,0 +1,131 @@
+"""Run blender -b --factory-startup --python-exit-code 1 -P assets/models/src/build.py
+Optional arguments after -- are model names. Run from a fresh background session only.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "src"))
+from players import MOUNTS, build
+from shapes import material
+
+NAMES = ["WoodenPlane", "JetPlane", *("Jet" + s for s in MOUNTS), "Scout", "Gunship", "Interceptor", "Bomber"]
+
+
+def assemble(name):
+    if name in NAMES[7:]:
+        from enemies import enemy
+
+        return [enemy(name)]
+    parts = list(MOUNTS) if name.endswith("Plane") else [name[3:]]
+    objects = [build(slot, name != "WoodenPlane") for slot in parts]
+    if "Hull" in parts:
+        for slot, pos in MOUNTS.items():
+            obj = bpy.data.objects.new("Attach_" + slot, None)
+            bpy.context.collection.objects.link(obj)
+            obj.parent = objects[0]
+            obj.location = pos
+            obj.empty_display_size = 0.25
+    return objects
+
+
+def light(pos, energy, size, tint, center, span):
+    bpy.ops.object.light_add(type="AREA", location=center + Vector(pos) * span)
+    obj = bpy.context.object
+    obj.rotation_euler = (center - obj.location).to_track_quat("-Z", "Y").to_euler()
+    obj.data.energy = energy * span**2
+    obj.data.color = tint
+    obj.data.shape = "DISK"
+    obj.data.size = size * span
+
+
+def preview(objects, name, below=False):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 10
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 3
+    scene.cycles.seed = 15
+    scene.render.resolution_x = 1120
+    scene.render.resolution_y = 840
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.exposure = -0.38
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes.get("Background").inputs[0].default_value = (0.53, 0.68, 0.94, 1)
+    vertices = [v.co for obj in objects for v in obj.data.vertices]
+    if below:
+        for obj in objects:
+            obj.rotation_euler.y = math.pi
+        vertices = [Vector((-v.x, v.y, -v.z)) for v in vertices]
+    direction = Vector((0.68, -1, 0.71))
+    if name in ("JetHull", "JetFuelTank", "JetWeapon", "JetEngine"):
+        direction = Vector((1, -0.82, 0.52))
+    rotation = direction.to_track_quat("Z", "Y")
+    view = [rotation.inverted() @ v for v in vertices]
+    bounds = [(min(p[i] for p in view), max(p[i] for p in view)) for i in range(3)]
+    center = rotation @ Vector([(lo + hi) / 2 for lo, hi in bounds])
+    span = max(bounds[0][1] - bounds[0][0], (bounds[1][1] - bounds[1][0]) * 4 / 3) * 1.17
+    bpy.ops.object.camera_add(location=center + direction.normalized() * span * 2)
+    cam = bpy.context.object
+    cam.rotation_euler = rotation.to_euler()
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = span
+    scene.camera = cam
+    bpy.ops.mesh.primitive_plane_add(
+        size=span * 10, location=(0, 0, min(v.z for v in vertices) - span * 0.039)
+    )
+    bpy.context.object.data.materials.append(material("Pearl"))
+    light((-0.4, -0.54, 0.87), 10, 0.62, (1, 0.86, 0.72), center, span)
+    light((0.63, -0.25, 0.54), 4, 0.72, (0.71, 0.86, 1), center, span)
+    light((0.12, 0.64, 0.65), 7, 0.43, (0.85, 0.94, 1), center, span)
+    scene.render.filepath = str(ROOT / "previews" / (name + ".png"))
+    bpy.ops.render.render(write_still=True)
+
+
+def generate(name):
+    assert name in NAMES
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if not bpy.context.scene.world:
+        bpy.context.scene.world = bpy.data.worlds.new("World")
+    objects = assemble(name)
+    sizes = {o.name: sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objects}
+    count = sum(sizes.values())
+    print("MODEL", name, count, sizes, flush=True)
+    assert count < 5000
+    for o in objects:
+        assert o.matrix_world.is_identity
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / (name + ".blend")), compress=True)
+    bpy.ops.export_scene.fbx(
+        filepath=str(ROOT / (name + ".fbx")),
+        object_types={"EMPTY", "MESH"},
+        axis_forward="-Y",
+        axis_up="Z",
+        use_triangles=True,
+        bake_anim=False,
+        add_leaf_bones=False,
+        mesh_smooth_type="FACE",
+    )
+    preview(objects, name)
+    if name == "Bomber":
+        bpy.ops.wm.open_mainfile(filepath=str(ROOT / "Bomber.blend"))
+        preview([bpy.data.objects["Bomber"]], "BomberBay", below=True)
+
+
+if __name__ == "__main__":
+    assert bpy.app.background, "Use a separate background Blender process."
+    (ROOT / "previews").mkdir(exist_ok=True)
+    for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else NAMES:
+        generate(name)
