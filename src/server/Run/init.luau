@@ -19,6 +19,7 @@ local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
+local Track = require(script.Parent:WaitForChild("Track"))
 
 type Active = {
 	player: Player,
@@ -33,6 +34,9 @@ type Active = {
 	ending: boolean,
 	assisted: boolean, -- an admin flag helped this run; it never sets a best distance
 }
+
+-- The plane's body for crash checks against the track's scenery (a little smaller than it looks).
+local CRASH_BOX = Vector3.new(6, 2.5, 9)
 
 local Run = {}
 local active: { [Player]: Active } = {}
@@ -204,16 +208,19 @@ local function step(dt: number)
 			run.fuelLeft = math.max(0, run.fuelLeft - dt)
 		end
 
-		-- Distance may only grow as fast as the plane can fly (plus a little slack for lag).
+		-- Distance can never pass what the plane could have flown since launch at top speed (10% and a
+		-- few studs of slack for lag), so teleporting forward gains nothing.
 		local reached = run.startZ - hull.Position.Z
-		local allowed = run.progress + run.speed * dt * 1.25 + 2
+		local allowed = run.speed * run.elapsed * 1.1 + 30
 		if reached > run.progress then
 			run.progress = math.min(reached, allowed)
 		end
 		run.model:SetAttribute("FuelLeft", run.fuelLeft)
 		run.model:SetAttribute("DistanceMeters", math.floor(run.progress / Flight.StudsPerMeter))
 
-		if hull.Position.Y <= Flight.GroundY + 2 then
+		if Track.hits(hull.CFrame, CRASH_BOX) then
+			finish(run, "Crashed")
+		elseif hull.Position.Y <= Flight.GroundY + 2 then
 			finish(run, if run.fuelLeft > 0 then "Crashed" else "Out of fuel")
 		elseif run.elapsed > Flight.MaxRunSeconds or hull.Position.Y < Flight.GroundY - 50 then
 			finish(run, "Out of fuel")

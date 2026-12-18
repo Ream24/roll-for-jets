@@ -39,7 +39,7 @@ Every PR description, issue comment and handoff note ends with one short line sa
 
 - `*.server.luau` = Script, `*.client.luau` = LocalScript, plain `*.luau` = ModuleScript.
 - 3D models and VFX assets are made in Blender and committed under `assets/` (`.blend` source plus the exported `.fbx`/`.png`). Claude imports them into Studio.
-- The track and biome maps are built in the Studio place (Claude, through Studio's MCP server), not in this repo.
+- The track is built by code at server start (`src/server/Track/`, numbers in `src/shared/Config/Track.luau`), so every copy of the place gets the same track. New biomes go there too.
 
 ## Code style
 
