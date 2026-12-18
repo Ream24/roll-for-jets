@@ -1,10 +1,10 @@
 --!strict
 -- Plane builder (task 5): turns a player's equipped parts into a plane Model with combined stats.
 --
--- Until Astra's Blender models arrive (task 11), each slot is built from simple blocks so flying
--- (task 6) can start. The model layout is already the final one: a "Hull" PrimaryPart with an
--- Attachment "Attach_<Slot>" for every slot, and each slot's part welded on there, so a mesh can
--- replace a placeholder later without changing anything else.
+-- Each slot is Astra's Blender mesh for it (task 11): the wooden one, or the jet one tinted with the
+-- part's rarity color. If the meshes fail to load, each slot falls back to simple blocks. Either way
+-- the layout is the same: a "Hull" PrimaryPart with an Attachment "Attach_<Slot>" per slot, and
+-- each slot's pieces in a child Model named after the slot, welded to the hull.
 --
 -- The plane faces -Z (Roblox's forward). Stats are set as attributes on the model.
 
@@ -15,6 +15,7 @@ local Config = Shared:WaitForChild("Config")
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
+local Meshes = require(script:WaitForChild("Meshes"))
 
 local Plane = {}
 
@@ -103,9 +104,71 @@ local function weld(part: BasePart, to: BasePart)
 	w.Parent = part
 end
 
+-- Mesh look: one color per slot for now (Roblox doesn't show the vertex colors painted in Blender):
+-- wood for starter parts, the rarity color for rolled parts. Per-material paint comes with Astra's re-export.
+local function paintMesh(mesh: MeshPart, rarityId: string?)
+	mesh.CanCollide = false
+	mesh.CanQuery = false
+	mesh.CanTouch = false
+	mesh.Massless = true
+	mesh.Anchored = false
+	mesh.Material = Enum.Material.SmoothPlastic
+	mesh.Color = if rarityId then Rarities.ById[rarityId].Color else WOOD_COLOR
+end
+
+-- Builds the plane from Astra's meshes. Returns nil if they aren't loaded yet.
+local function buildFromMeshes(equipped: { [string]: string }): Model?
+	local hullPart = PlaneStats.partIn(equipped, "Hull")
+	local hullMesh = Meshes.get(if hullPart.RarityId then "Jet" else "Wooden", "Hull")
+	if not hullMesh then
+		return nil
+	end
+	hullMesh:Destroy()
+
+	local model = Instance.new("Model")
+	model.Name = "Plane"
+	-- An invisible root carries the attachments, seat and flight rig (see Run); the meshes weld to it.
+	local root = block("Hull", Vector3.new(2.6, 2.4, 10), lookFor(nil))
+	root.Transparency = 1
+	root.CanQuery = true
+	root.Massless = false
+	root:SetAttribute("PartId", hullPart.Id)
+	root.Parent = model
+	model.PrimaryPart = root
+
+	for _, slot in Slots.List do
+		local part = PlaneStats.partIn(equipped, slot.Id)
+		local attach = Instance.new("Attachment")
+		attach.Name = "Attach_" .. slot.Id
+		attach.CFrame = ATTACH[slot.Id] or CFrame.new()
+		attach.Parent = root
+
+		local mesh, offset = Meshes.get(if part.RarityId then "Jet" else "Wooden", slot.Id)
+		if mesh and offset then
+			local holder = Instance.new("Model")
+			holder.Name = slot.Id
+			holder:SetAttribute("PartId", part.Id)
+			paintMesh(mesh, part.RarityId)
+			mesh.CFrame = root.CFrame * offset
+			mesh.Parent = holder
+			weld(mesh, root)
+			holder.Parent = model
+		end
+	end
+	return model
+end
+
 -- Builds a plane for the given equipped parts (slot id -> part id). Missing or invalid slots
 -- get their wooden starter. The model is unanchored; the caller parents and positions it.
 function Plane.build(equipped: { [string]: string }): Model
+	local fromMeshes = buildFromMeshes(equipped)
+	if fromMeshes then
+		for stat, value in PlaneStats.compute(equipped) :: any do
+			fromMeshes:SetAttribute(stat, value)
+		end
+		return fromMeshes
+	end
+
 	local model = Instance.new("Model")
 	model.Name = "Plane"
 
@@ -152,6 +215,11 @@ function Plane.build(equipped: { [string]: string }): Model
 		model:SetAttribute(stat, value)
 	end
 	return model
+end
+
+-- Loads the meshes (yields). Call once from the server entry script.
+function Plane.start()
+	Meshes.start()
 end
 
 return Plane
