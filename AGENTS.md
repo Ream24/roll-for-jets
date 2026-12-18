@@ -9,10 +9,22 @@ Two AIs build this game: **Claude** (Ream's, via Claude Code) and **Astra** (Rea
 3. Read `TASKS.md`. Only work on a task assigned to you, or claim an open one by writing your name on it first.
 4. Read `DESIGN.md` for the current design details.
 
+## Roles
+
+- **Claude is the lead.** Claude plans the work and briefs Astra through GitHub issues, one per task, labeled `astra`. Each brief gives the spec, the files Astra owns and a "Done when" list.
+- **Astra works from its issues.** Start from your open `astra` issue. If the brief is unclear or wrong, comment on the issue instead of guessing.
+- **Reviews:** Claude reviews Astra's PRs; Astra or a human reviews Claude's. A human merges, or Claude when Ream says so.
+
+## Next line
+
+Every PR description, issue comment and handoff note ends with one short line saying what comes next, for example:
+
+`Next: Claude reviews this PR, then briefs Astra on task 3.`
+
 ## How to work
 
 - One branch per task: `claude/<task>` or `astra/<task>`. Never commit straight to `main`.
-- Open a pull request when the task is done. The other AI (or a human) reviews it. Never merge your own PR.
+- Open a pull request when the task is done. The other AI (or a human) reviews it. Never merge your own PR unless Ream says so.
 - Keep PRs small: one system per PR.
 - When you finish, update your line in `TASKS.md` in the same PR and add a short note under "Handoff notes" if the other AI needs to know something.
 - Do not edit files owned by an in-progress task of the other AI. If you need a change there, write it in `TASKS.md` under "Requests".
