@@ -5,8 +5,9 @@ Two AIs build this game: **Claude** (Ream's, via Claude Code) and **Astra** (Rea
 ## Before you start
 
 1. `git pull` on `main`.
-2. Read `TASKS.md`. Only work on a task assigned to you, or claim an open one by writing your name on it first.
-3. Read `DESIGN.md` for what the game is.
+2. Read `INTRO.md`: the game's introduction from Ream. It wins over `DESIGN.md` where they disagree.
+3. Read `TASKS.md`. Only work on a task assigned to you, or claim an open one by writing your name on it first.
+4. Read `DESIGN.md` for the current design details.
 
 ## How to work
 
