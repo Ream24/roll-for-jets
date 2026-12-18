@@ -1,0 +1,168 @@
+--!strict
+-- The controls stay at native pixel sizes. Only the reveal scales down on small screens.
+local TweenService = game:GetService("TweenService")
+local View = {}
+
+local ink = Color3.fromHex("#09162B")
+local white = Color3.fromHex("#F5FAFF")
+local muted = Color3.fromHex("#B2C4DE")
+local cyan = Color3.fromHex("#46E1FA")
+local gold = Color3.fromHex("#FFD260")
+
+function View.frame(parent: Instance, name: string, size: UDim2, position: UDim2, color: Color3?): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.BorderSizePixel = 0
+	f.Size = size
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = position
+	f.BackgroundColor3 = color or white
+	f.BackgroundTransparency = if color then 0 else 1
+	f.Parent = parent
+	return f
+end
+
+function View.round(obj: GuiObject, radius: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = obj
+end
+
+function View.stroke(obj: GuiObject, color: Color3, thickness: number): UIStroke
+	local s = Instance.new("UIStroke")
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Thickness = thickness
+	s.Color = color
+	s.Parent = obj
+	return s
+end
+
+function View.label(parent: Instance, name: string, value: string, y: number, size: number, color: Color3): TextLabel
+	local t = Instance.new("TextLabel")
+	t.Name = name
+	t.BackgroundTransparency = 1
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Position = UDim2.new(0.5, 0, 0.5, y)
+	t.Size = UDim2.new(1, -12, 0, size + 8)
+	t.Font = Enum.Font.GothamBold
+	t.Text = value
+	t.TextColor3 = color
+	t.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = size
+	limit.Parent = t
+	t.Parent = parent
+	return t
+end
+
+local function control(parent: Frame, lucky: boolean, cost: number)
+	local b = Instance.new("TextButton")
+	b.Name = if lucky then "LuckyRoll" else "Roll"
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Text = ""
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = true
+	b.Parent = parent
+	View.round(b, 16)
+	View.stroke(b, ink, 4)
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(white, Color3.fromHex("#BFC8EA"))
+	gradient.Rotation = 90
+	gradient.Parent = b
+
+	local track = View.frame(b, "Track", UDim2.new(1, -30, 0, 4), UDim2.new(0.5, 0, 1, -9), ink)
+	track.BackgroundTransparency = 0.68
+	View.round(track, 2)
+	local fill = View.frame(track, "Cooldown", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0.5), white)
+	fill.AnchorPoint = Vector2.new(0, 0.5)
+	View.round(fill, 2)
+
+	local title = View.label(
+		b,
+		"Title",
+		if lucky then "Lucky Roll" else "ROLL",
+		if lucky then -12 else -4,
+		if lucky then 21 else 33,
+		ink
+	)
+	title.Font = Enum.Font.FredokaOne
+	if not lucky then
+		for _, side in { -1, 1 } do
+			for i = 0, 1 do
+				local stripe = View.frame(
+					b,
+					"Wing",
+					UDim2.fromOffset(5, 16 - i * 5),
+					UDim2.new(0.5, side * (49 + i * 9), 0.5, -4),
+					ink
+				)
+				stripe.Rotation = side * 24
+				stripe.BackgroundTransparency = 0.24
+				View.round(stripe, 2)
+			end
+		end
+	end
+	local price = View.label(b, "Cost", ("%d coins"):format(cost), 10, 15, ink)
+	price.Visible = lucky
+	local function refresh(available: boolean, ready: boolean)
+		local base = if lucky then gold else cyan
+		b.BackgroundColor3 = if available then base else Color3.fromHex("#465574")
+		title.TextColor3 = if available then ink else muted
+		price.TextColor3 = title.TextColor3
+		fill.BackgroundColor3 = if available then white else muted
+		b.Interactable = available and ready
+		b.Selectable = b.Interactable
+	end
+	local function cooldown(seconds: number)
+		fill.Size = UDim2.fromScale(0, 1)
+		TweenService:Create(fill, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 1) })
+			:Play()
+	end
+	return { button = b, refresh = refresh, cooldown = cooldown }
+end
+
+function View.create(parent: Instance, cost: number)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "RollUI"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 3
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	local dock = View.frame(gui, "Dock", UDim2.fromOffset(1, 1), UDim2.fromScale(0.5, 1), nil)
+	local roll = control(dock, false, cost)
+	local lucky = control(dock, true, cost)
+	local wallet = View.frame(dock, "Wallet", UDim2.fromOffset(124, 29), UDim2.fromOffset(0, -62), ink)
+	View.round(wallet, 14)
+	local coin = View.frame(wallet, "Coin", UDim2.fromOffset(16, 16), UDim2.new(0, 18, 0.5, 0), gold)
+	View.round(coin, 8)
+	View.stroke(coin, Color3.fromHex("#CF7D28"), 1.5)
+	local stamp =
+		View.frame(coin, "Stamp", UDim2.fromOffset(6, 6), UDim2.fromScale(0.5, 0.5), Color3.fromHex("#C57A14"))
+	stamp.Rotation = 45
+	local balance = View.label(wallet, "Balance", "— coins", 0, 15, gold)
+	balance.Size = UDim2.new(1, -38, 0, 22)
+	balance.Position = UDim2.new(0.5, 10, 0.5, 0)
+	local function layout()
+		local width = gui.AbsoluteSize.X
+		local compact = width < 960
+		local narrow = width < 510
+		local a = if compact then 140 else 194
+		local b = if compact then 122 else 152
+		local gap = 14
+		-- Lift above the movement controls when a portrait viewport leaves no center lane.
+		local lift = if narrow then 188 else 20
+		dock.Position = UDim2.new(0.5, 0, 1, -lift - 37)
+		local x = if compact then -(b + gap) / 2 else 0
+		roll.button.Size = UDim2.fromOffset(a, 74)
+		roll.button.Position = UDim2.fromOffset(x, 0)
+		lucky.button.Size = UDim2.fromOffset(b, 64)
+		lucky.button.Position = UDim2.fromOffset(x + (a + b) / 2 + gap, 0)
+		wallet.Position = UDim2.fromOffset(x, -60)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	gui.Parent = parent
+	layout()
+	return { gui = gui, roll = roll, lucky = lucky, balance = balance, dock = dock }
+end
+
+return View
