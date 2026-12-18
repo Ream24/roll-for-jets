@@ -18,6 +18,7 @@ local Game = require(Config:WaitForChild("Game"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
+local Admin = require(script.Parent:WaitForChild("Admin"))
 
 type Active = {
 	player: Player,
@@ -30,6 +31,7 @@ type Active = {
 	progress: number, -- studs along the track, server-checked
 	elapsed: number,
 	ending: boolean,
+	assisted: boolean, -- an admin flag helped this run; it never sets a best distance
 }
 
 local Run = {}
@@ -101,7 +103,9 @@ local function finish(run: Active, reason: string)
 	local Data = data()
 	if Data and run.player.Parent then
 		Data.addCoins(run.player, coins)
-		newBest = Data.setBestDistance(run.player, meters)
+		if not run.assisted then
+			newBest = Data.setBestDistance(run.player, meters)
+		end
 	end
 	if run.player.Parent then
 		Remotes.RunEnded:FireClient(run.player, {
@@ -171,6 +175,7 @@ function Run.launch(player: Player): boolean
 		progress = 0,
 		elapsed = 0,
 		ending = false,
+		assisted = false,
 	}
 	active[player] = run
 
@@ -193,7 +198,11 @@ local function step(dt: number)
 			continue
 		end
 		run.elapsed += dt
-		run.fuelLeft = math.max(0, run.fuelLeft - dt)
+		if Admin.flag(run.player, "InfiniteFuel") then
+			run.assisted = true
+		else
+			run.fuelLeft = math.max(0, run.fuelLeft - dt)
+		end
 
 		-- Distance may only grow as fast as the plane can fly (plus a little slack for lag).
 		local reached = run.startZ - hull.Position.Z
