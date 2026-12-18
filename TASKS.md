@@ -17,19 +17,20 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 
 | # | Task | Owner | Files | Needs | Status | Branch |
 |---|---|---|---|---|---|---|
-| 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | open | |
+| 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | review | `claude/task-1-design` |
 | 2 | Parts + rarity config, stat schema, wooden starter plane | Claude | `src/shared/Config/` | 1 | open | |
 | 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | open | |
 | 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | open | |
 | 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | open | |
 | 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | open | |
-| 7 | First track: two biomes and a few obstacles, built in Studio; obstacle interface for later | Claude | `src/server/Track/`, Studio place | 6 | open | |
+| 7 | First track: two biomes (Meadow, Canyon) built in Studio, distance markers | Claude | `src/server/Track/`, Studio place | 6 | open | |
 | 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | open | |
 | 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
 | 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
-| 11 | Blender models: wooden plane + first parts for each slot | Astra | `assets/models/` | 1 | open | |
+| 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | open | |
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | open | |
 | 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
+| 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | open | |
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
