@@ -2,6 +2,7 @@
 Optional arguments after -- are model names. Run from a fresh background session only.
 """
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "src"))
 from players import MOUNTS, build
-from shapes import material
+from shapes import COLORS, material
 
 NAMES = ["WoodenPlane", "JetPlane", *("Jet" + s for s in MOUNTS), "Scout", "Gunship", "Interceptor", "Bomber"]
 
@@ -92,7 +93,53 @@ def preview(objects, name, below=False):
     bpy.ops.render.render(write_still=True)
 
 
-def generate(name):
+def write_palette():
+    looks = {}
+    for name, hex_color in COLORS.items():
+        kind = "SmoothPlastic"
+        if name in {"Cedar", "Honey", "Oak", "Ash", "Walnut"}:
+            kind = "Wood"
+        elif name in {"Brass", "Steel", "Trim"}:
+            kind = "Metal"
+        elif name in {"Glow", "Ember", "Ice"}:
+            kind = "Neon"
+        elif name in {"Glass", "Sky"}:
+            kind = "Glass"
+        look = {"color": list(bytes.fromhex(hex_color)), "material": kind}
+        if kind == "Glass":
+            look["transparency"] = 0.3
+        looks[name] = look
+    (ROOT / "materials.json").write_text(json.dumps(looks, indent=2) + "\n", encoding="utf-8")
+
+
+def split_materials(obj):
+    """Keep local coordinates and winding. Only duplicate vertices along material seams."""
+    assert obj.matrix_world.is_identity
+    mesh = obj.data
+    for index, mat in enumerate(mesh.materials):
+        faces = [p.vertices[:] for p in mesh.polygons if p.material_index == index]
+        if not faces:
+            continue
+        ids = sorted({i for face in faces for i in face})
+        remap = {old: new for new, old in enumerate(ids)}
+        name = f"{obj.name}_{mat.name}"
+        part = bpy.data.meshes.new(name)
+        part.from_pydata([mesh.vertices[i].co for i in ids], [], [[remap[i] for i in f] for f in faces])
+        part.materials.append(mat)
+        part.update()
+        bpy.context.collection.objects.link(bpy.data.objects.new(name, part))
+    # Keep the existing attachment hierarchy without exporting a second copy of the hull.
+    if obj.children:
+        anchor = bpy.data.objects.new(obj.name + "Anchor", None)
+        bpy.context.collection.objects.link(anchor)
+        for child in list(obj.children):
+            child.parent = anchor
+        obj.name = "Source"
+        anchor.name = mesh.name
+    bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def generate(name, fbx_only=False):
     assert name in NAMES
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if not bpy.context.scene.world:
@@ -107,7 +154,10 @@ def generate(name):
         o.select_set(True)
     bpy.context.view_layer.objects.active = objects[0]
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / (name + ".blend")), compress=True)
+    if not fbx_only:
+        bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / (name + ".blend")), compress=True)
+    for obj in objects:
+        split_materials(obj)
     bpy.ops.export_scene.fbx(
         filepath=str(ROOT / (name + ".fbx")),
         object_types={"EMPTY", "MESH"},
@@ -118,7 +168,10 @@ def generate(name):
         add_leaf_bones=False,
         mesh_smooth_type="FACE",
     )
-    preview(objects, name)
+    if fbx_only:
+        return
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT / (name + ".blend")))
+    preview([obj for obj in bpy.context.scene.objects if obj.type == "MESH"], name)
     if name == "Bomber":
         bpy.ops.wm.open_mainfile(filepath=str(ROOT / "Bomber.blend"))
         preview([bpy.data.objects["Bomber"]], "BomberBay", below=True)
@@ -127,5 +180,7 @@ def generate(name):
 if __name__ == "__main__":
     assert bpy.app.background, "Use a separate background Blender process."
     (ROOT / "previews").mkdir(exist_ok=True)
-    for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else NAMES:
-        generate(name)
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    write_palette()
+    for name in [arg for arg in args if arg != "--fbx-only"] or NAMES:
+        generate(name, fbx_only="--fbx-only" in args)

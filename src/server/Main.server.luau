@@ -8,6 +8,7 @@ require(script.Parent:WaitForChild("Roll")).start()
 task.spawn(function()
 	require(script.Parent:WaitForChild("Plane")).start()
 end)
+require(script.Parent:WaitForChild("Track")).start()
 require(script.Parent:WaitForChild("Run")).start()
 
 print("[Roll for Jets] server started")
