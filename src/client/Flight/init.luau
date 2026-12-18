@@ -123,7 +123,10 @@ local function fly(seat: VehicleSeat)
 		velocity.VectorVelocity = look.LookVector * speed
 
 		if distLabel and fuelFill and note then
-			distLabel.Text = tostring(model:GetAttribute("DistanceMeters") or 0) .. " m"
+			-- Shown from this client's own position (the server's number lags a little); the server
+			-- still decides the distance that pays out.
+			local meters = (Flight.LaunchPosition.Z - hull.Position.Z) / Flight.StudsPerMeter
+			distLabel.Text = tostring(math.max(0, math.floor(meters))) .. " m"
 			fuelFill.Size = UDim2.fromScale(math.clamp(fuelLeft / fuelMax, 0, 1), 1)
 			if fuelLeft <= 0 then
 				note.Text = "Out of fuel: gliding"
