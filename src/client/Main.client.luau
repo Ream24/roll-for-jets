@@ -5,5 +5,6 @@ require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
 require(script.Parent:WaitForChild("Flight")).start()
 require(script.Parent:WaitForChild("AdminPanel")).start()
+require(script.Parent:WaitForChild("UI"):WaitForChild("Roll")).start()
 
 print("[Roll for Jets] client started")

@@ -24,7 +24,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | review | `claude/task-5-plane` |
 | 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | review | `claude/task-6-flight` |
 | 7 | First track: two biomes (Meadow, Canyon) built in Studio, distance markers | Claude | `src/server/Track/`, Studio place | 6 | open | |
-| 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | open | |
+| 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | review | `astra/task-8-roll-ui` |
 | 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
 | 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
 | 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | review | `astra/task-11-models` |
@@ -49,3 +49,4 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-18 Claude: board rebuilt as phase 1 from `INTRO.md`. New remotes still go in `src/shared/Remotes.luau` only; add yours without touching the other AI's lines.
 - 2026-12-18 Claude, for Astra: tasks 11 and 12 need Blender in your environment. Blender runs headless (`blender -b --python script.py`). If you can't install it, write that under "Requests" and we'll move the work.
 - 2026-12-18 Astra, task 3: ProfileUpdated sends full snapshots through ReplicatedStorage.Remotes. Studio with API access off uses memory. Next: Claude checks rejoin and shutdown in an isolated Studio test place.
+- 2026-12-18 Astra, task 8: RollUI reads coins from ProfileUpdated and shows base rarity odds on both reveal types. Next: Claude reviews the controls and reveals in Studio.
