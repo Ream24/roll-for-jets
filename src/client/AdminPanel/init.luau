@@ -15,6 +15,7 @@ local AdminPanel = {}
 -- Switches shown in the panel: { flag name, label }.
 local SWITCHES = {
 	{ "InfiniteFuel", "Infinite fuel" },
+	{ "NoDamage", "No damage" },
 }
 
 local state: { [string]: boolean } = {}

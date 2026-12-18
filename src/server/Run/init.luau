@@ -20,6 +20,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
 local Track = require(script.Parent:WaitForChild("Track"))
+local Enemies = require(script.Parent:WaitForChild("Enemies"))
 
 type Active = {
 	player: Player,
@@ -33,6 +34,12 @@ type Active = {
 	elapsed: number,
 	ending: boolean,
 	assisted: boolean, -- an admin flag helped this run; it never sets a best distance
+	health: number,
+	healthMax: number,
+	firepower: number,
+	enemies: Enemies.Handle,
+	bounty: number,
+	kills: number,
 }
 
 -- The plane's body for crash checks against the track's scenery (a little smaller than it looks).
@@ -102,7 +109,8 @@ local function finish(run: Active, reason: string)
 	active[run.player] = nil
 
 	local meters = math.floor(run.progress / Flight.StudsPerMeter)
-	local coins = math.floor(meters * Game.Economy.CoinsPerDistance)
+	run.enemies:stop()
+	local coins = math.floor(meters * Game.Economy.CoinsPerDistance) + run.bounty
 	local newBest = false
 	local Data = data()
 	if Data and run.player.Parent then
@@ -117,6 +125,8 @@ local function finish(run: Active, reason: string)
 			Coins = coins,
 			Reason = reason,
 			NewBest = newBest,
+			Kills = run.kills,
+			Bounty = run.bounty,
 		})
 	end
 
@@ -159,6 +169,9 @@ function Run.launch(player: Player): boolean
 	model:SetAttribute("FuelMax", fuelMax)
 	model:SetAttribute("FuelLeft", fuelMax)
 	model:SetAttribute("DistanceMeters", 0)
+	model:SetAttribute("HealthMax", stats.Health)
+	model:SetAttribute("Health", stats.Health)
+	model:SetAttribute("Kills", 0)
 	model:SetAttribute("Pilot", player.UserId)
 	model:PivotTo(CFrame.new(Flight.LaunchPosition))
 	model.Parent = workspace
@@ -180,6 +193,12 @@ function Run.launch(player: Player): boolean
 		elapsed = 0,
 		ending = false,
 		assisted = false,
+		health = stats.Health,
+		healthMax = stats.Health,
+		firepower = stats.Firepower,
+		enemies = Enemies.begin(player),
+		bounty = 0,
+		kills = 0,
 	}
 	active[player] = run
 
@@ -218,7 +237,25 @@ local function step(dt: number)
 		run.model:SetAttribute("FuelLeft", run.fuelLeft)
 		run.model:SetAttribute("DistanceMeters", math.floor(run.progress / Flight.StudsPerMeter))
 
-		if Track.hits(hull.CFrame, CRASH_BOX) then
+		-- Enemies: your weapon fires, they move and shoot; damage and bounty come back.
+		local meters = run.progress / Flight.StudsPerMeter
+		local velocity = hull.CFrame.LookVector * run.speed
+		local damage, bounty, kills = run.enemies:step(hull.CFrame, velocity, meters, run.firepower)
+		if Admin.flag(run.player, "NoDamage") then
+			run.assisted = true
+		elseif damage > 0 then
+			run.health = math.max(0, run.health - damage)
+			run.model:SetAttribute("Health", run.health)
+		end
+		if kills > 0 then
+			run.bounty += bounty
+			run.kills += kills
+			run.model:SetAttribute("Kills", run.kills)
+		end
+
+		if run.health <= 0 then
+			finish(run, "Shot down")
+		elseif Track.hits(hull.CFrame, CRASH_BOX) then
 			finish(run, "Crashed")
 		elseif hull.Position.Y <= Flight.GroundY + 2 then
 			finish(run, if run.fuelLeft > 0 then "Crashed" else "Out of fuel")

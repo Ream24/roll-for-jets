@@ -8,6 +8,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Flight = require(Shared:WaitForChild("Config"):WaitForChild("Flight"))
@@ -21,6 +22,8 @@ local hud: ScreenGui? = nil
 local distLabel: TextLabel? = nil
 local fuelFill: Frame? = nil
 local note: TextLabel? = nil
+local healthFill: Frame? = nil
+local flash: Frame? = nil
 
 local function makeHud()
 	local gui = Instance.new("ScreenGui")
@@ -63,7 +66,7 @@ local function makeHud()
 	local n = Instance.new("TextLabel")
 	n.Name = "Note"
 	n.AnchorPoint = Vector2.new(0.5, 0)
-	n.Position = UDim2.new(0.5, 0, 0, 128)
+	n.Position = UDim2.new(0.5, 0, 0, 146)
 	n.Size = UDim2.fromOffset(420, 30)
 	n.BackgroundTransparency = 1
 	n.Font = Enum.Font.GothamBold
@@ -74,6 +77,23 @@ local function makeHud()
 	n.Parent = gui
 
 	gui.Parent = player:WaitForChild("PlayerGui")
+	-- Health bar under the fuel bar, and a red edge flash when the plane takes damage.
+	local hbar = bar:Clone()
+	hbar.Name = "HealthBar"
+	hbar.Position = UDim2.new(0.5, 0, 0, 126)
+	hbar.Parent = gui
+	local hfill = hbar:FindFirstChild("Fill") :: Frame
+	hfill.BackgroundColor3 = Color3.fromRGB(80, 220, 110)
+	local f = Instance.new("Frame")
+	f.Name = "DamageFlash"
+	f.Size = UDim2.fromScale(1, 1)
+	f.BackgroundColor3 = Color3.fromRGB(255, 30, 30)
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ZIndex = 0
+	f.Parent = gui
+	healthFill, flash = hfill, f
+
 	hud, distLabel, fuelFill, note = gui, dist, fill, n
 end
 
@@ -87,6 +107,7 @@ local function fly(seat: VehicleSeat)
 	local maxPitch = math.rad(Flight.MaxPitchDegrees)
 	local maxYaw = math.rad(Flight.MaxYawDegrees)
 	local yaw, pitch, roll = 0, 0, 0
+	local lastHealth = (model:GetAttribute("Health") :: number?) or 0
 
 	if hud and note then
 		hud.Enabled = true
@@ -128,6 +149,16 @@ local function fly(seat: VehicleSeat)
 			local meters = (Flight.LaunchPosition.Z - hull.Position.Z) / Flight.StudsPerMeter
 			distLabel.Text = tostring(math.max(0, math.floor(meters))) .. " m"
 			fuelFill.Size = UDim2.fromScale(math.clamp(fuelLeft / fuelMax, 0, 1), 1)
+			local health = (model:GetAttribute("Health") :: number?) or 0
+			local healthMax = (model:GetAttribute("HealthMax") :: number?) or 1
+			if healthFill then
+				healthFill.Size = UDim2.fromScale(math.clamp(health / healthMax, 0, 1), 1)
+			end
+			if health < lastHealth and flash then
+				flash.BackgroundTransparency = 0.6
+				TweenService:Create(flash, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+			end
+			lastHealth = health
 			if fuelLeft <= 0 then
 				note.Text = "Out of fuel: gliding"
 			end
@@ -157,9 +188,10 @@ function FlightController.start()
 		end
 		hud.Enabled = true
 		distLabel.Text = tostring(summary.DistanceMeters) .. " m"
-		note.Text = ("%s · +%d coins%s"):format(
+		note.Text = ("%s · +%d coins%s%s"):format(
 			tostring(summary.Reason),
 			summary.Coins or 0,
+			if (summary.Kills or 0) > 0 then (" · %d shot down"):format(summary.Kills) else "",
 			if summary.NewBest then " · new best!" else ""
 		)
 		task.delay(4, function()
