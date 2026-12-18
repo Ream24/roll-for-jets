@@ -5,7 +5,7 @@ Two AIs build this game: **Claude** (Ream's, via Claude Code) and **Astra** (Rea
 ## Before you start
 
 1. `git pull` on `main`.
-2. Read `INTRO.md`: the game's introduction from Ream. It wins over `DESIGN.md` where they disagree.
+2. Read `INTRO.md`: Ream's introduction to the game. It is the starting point, not the full plan.
 3. Read `TASKS.md`. Only work on a task assigned to you, or claim an open one by writing your name on it first.
 4. Read `DESIGN.md` for the current design details.
 
@@ -26,7 +26,8 @@ Two AIs build this game: **Claude** (Ream's, via Claude Code) and **Astra** (Rea
 | `src/shared/` | ReplicatedStorage.Shared | Config tables (jet list, rarities), shared modules |
 
 - `*.server.luau` = Script, `*.client.luau` = LocalScript, plain `*.luau` = ModuleScript.
-- Maps and models are built in Studio with Team Create, not in this repo.
+- 3D models and VFX assets are made in Blender and committed under `assets/` (`.blend` source plus the exported `.fbx`/`.png`). Claude imports them into Studio.
+- The track and biome maps are built in the Studio place (Claude, through Studio's MCP server), not in this repo.
 
 ## Code style
 

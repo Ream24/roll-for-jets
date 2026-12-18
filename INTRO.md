@@ -1,8 +1,8 @@
 # Roll for Jets: introduction
 
-This is the game's first introduction, written by Ream on 2026-12-18. Every chat starts here, Claude's and Astra's. It is quoted word for word; spelling is left as written. Where `DESIGN.md` disagrees with it, this file wins until the two are reconciled.
+This is the game's first introduction, written by Ream on 2026-12-18. Every chat starts here, Claude's and Astra's. It is quoted word for word; spelling is left as written.
 
-It describes the base of the game only. Nothing here is built yet.
+It is the starting point, not the whole plan. The game will grow past it as Ream and friend playtest and add ideas, so don't design every system around these lines alone.
 
 > we want a rng game, where you roll fighter jet parts on diferent raritys.
 > you start with a wooden plane where you roll for weapons and better parts.
