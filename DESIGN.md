@@ -1,35 +1,73 @@
-# Roll for Jets: design (DRAFT, needs Ream and friend to confirm)
+# Roll for Jets: design, phase 1
 
-Everything below is a starting guess from the name. Change it freely.
-
-> **Outdated in places:** `INTRO.md` now holds Ream's introduction to the game (roll jet *parts*, start with a wooden plane, fly a long biome track past obstacles for distance and leaderboard rank). This draft gets rewritten in task 1.
+Phase 1 is the first playable slice. It is small on purpose: `INTRO.md` is the starting point, and phase 2 gets planned after Ream and friend playtest this. Items marked **(Q)** are open questions at the bottom; the text uses Claude's recommended answer until they're decided.
 
 ## Core loop
 
-1. Player presses **Roll**.
-2. The server picks a jet by rarity odds.
-3. The player gets the jet in their inventory and can fly it.
-4. Better jets earn more coins or unlock new areas, so players keep rolling.
+1. **Roll** for a random jet part. Rolls are free, with a short cooldown (1.5 s).
+2. **Equip** parts on your plane. You start with the wooden plane: one wooden part in every slot.
+3. **Launch** and fly the track until your fuel runs out or your hull breaks.
+4. Your **distance** is the furthest point you reached. It earns coins and sets your leaderboard rank.
+5. Better parts → longer flights → more coins and a higher rank → roll again.
 
-## Systems
+## Plane: slots and stats
 
-- **Rolling:** weighted random pick, done on the server. Luck boosts later.
-- **Jets:** a config list with name, rarity, model name, speed.
-- **Inventory + saving:** DataStore, saves rolled jets and coins.
-- **Flying:** spawn the chosen jet and let the player fly it.
-- **UI:** Roll button, roll animation, inventory screen.
+Every part fits one slot and raises that slot's stat. The plane's stats are the sum of its equipped parts. **(Q1)**
 
-## Rarities (placeholder odds)
+| Slot | Stat | What it does in a run |
+|---|---|---|
+| Engine | Thrust | Top speed and acceleration |
+| Wings | Handling | How fast you can turn to dodge |
+| Fuel Tank | Fuel | How long you can fly: the main distance stat |
+| Hull | Armor | How many obstacle hits you survive |
+| Weapon | Firepower | Destroys breakable obstacles in front of you |
 
-| Rarity | Chance |
-|---|---|
-| Common | 1 in 2 |
-| Uncommon | 1 in 5 |
-| Rare | 1 in 20 |
-| Epic | 1 in 100 |
-| Legendary | 1 in 1,000 |
+The wooden starter parts can't be rolled or lost.
 
-## Open questions
+## Rarities
 
-- Single-player rolling only, or trading and dogfights too?
-- What do coins buy?
+Odds are shown as "1 in N". The roll checks the rarest tier first, and luck multiplies every chance except Common. Each tier multiplies a part's base stat. **(Q2)**
+
+| Tier | Chance | Stat × |
+|---|---|---|
+| Common | rest (about 1 in 2) | 1.0 |
+| Uncommon | 1 in 4 | 1.3 |
+| Rare | 1 in 12 | 1.7 |
+| Epic | 1 in 60 | 2.3 |
+| Legendary | 1 in 400 | 3.2 |
+| Mythic | 1 in 3,000 | 4.5 |
+
+The tier list is built so new, rarer tiers can be added later without changing the code.
+
+**Content for phase 1:** one part per slot per tier, so 30 parts. Each slot shares one model, and the tiers differ by material, color and VFX aura. Unique models per part come later.
+
+## A run
+
+- The plane flies forward on its own. The player steers up, down, left and right, which works on mobile too. **(Q4)**
+- Fuel drains every second. At zero fuel the plane glides down and the run ends where it lands.
+- Hitting an obstacle costs 1 armor. At zero armor you crash and the run ends.
+- **Track (phase 1):** one long track through two biomes, Meadow then Canyon, with distance markers. All players in a server fly the same track at the same time, and planes pass through each other. **(Q5)**
+- **Obstacles:** solid rocks and pillars (dodge them), breakable crates and walls (shoot or dodge), and fuel rings (fly through for a little fuel).
+- **Coins:** distance ÷ 10, paid when the run ends. **(Q3)**
+
+## Rules that keep it fair
+
+- The server makes every roll and owns all stats and coins. The client only asks and shows.
+- The server tracks each plane's position. Distance can't grow faster than the plane's top speed allows.
+- All numbers above (odds, multipliers, cooldown, fuel drain, coin rate) live in `src/shared/Config/`, so they can be tuned without touching logic.
+
+## Parked for later phases
+
+Ultra-rare luxury jets, more biomes, auto-roll, luck boosts, rebirths, trading.
+
+## Open questions for Ream and friend
+
+Each one has Claude's pick. Reply on the PR with your choice, or "ok" to accept all.
+
+- **Q1 Slots:** are these five right (Engine, Wings, Fuel Tank, Hull, Weapon)? *Pick: yes.*
+- **Q2 Tiers:** six tiers with the names and odds above? *Pick: yes; add rarer tiers in phase 2.*
+- **Q3 Coins:** what do coins buy in phase 1? *Pick: Lucky Rolls (one roll at 2× luck).*
+- **Q4 Controls:** auto-forward with steering, or full free flight? *Pick: auto-forward.*
+- **Q5 Track:** everyone on one shared track at once, or a private track each? *Pick: shared.*
+
+Next: Ream and friend answer Q1–Q5, then Claude starts task 2 (config) and briefs Astra on tasks 3, 11 and 12.
