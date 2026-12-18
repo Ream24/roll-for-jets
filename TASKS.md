@@ -20,7 +20,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | review | `claude/task-1-design` |
 | 2 | Parts + rarity config, stat schema, wooden starter plane | Claude | `src/shared/Config/` | 1 | review | `claude/task-2-config` |
 | 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | open | |
-| 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | open | |
+| 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | review | `claude/task-4-roll` |
 | 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | open | |
 | 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | open | |
 | 7 | First track: two biomes (Meadow, Canyon) built in Studio, distance markers | Claude | `src/server/Track/`, Studio place | 6 | open | |

@@ -7,6 +7,7 @@ return {
 		CooldownSeconds = 1.5,
 		LuckyRollCost = 25, -- coins
 		LuckyRollLuck = 2, -- multiplies every chance except Common
+		AutoEquipBetter = true, -- fit a rolled part if it is rarer than the one in its slot
 	},
 	Economy = {
 		StartingCoins = 0,
