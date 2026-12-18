@@ -32,6 +32,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | open | |
 | 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | open | |
+| 16 | Admin panel: admin-only switches, starting with infinite fuel | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | review | `claude/admin-panel` |
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 

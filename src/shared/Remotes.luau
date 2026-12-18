@@ -9,6 +9,8 @@ local NAMES = {
 	"RequestRoll",
 	"RollResult",
 	"RunEnded",
+	"AdminAction",
+	"AdminState",
 }
 
 local folder: Folder
@@ -33,4 +35,6 @@ return {
 	RequestRoll = get("RequestRoll"),
 	RollResult = get("RollResult"),
 	RunEnded = get("RunEnded"), -- server -> client: { DistanceMeters, Coins, Reason, NewBest }
+	AdminAction = get("AdminAction"), -- client -> server: (flag name or "Refresh", value)
+	AdminState = get("AdminState"), -- server -> admin client: { [flag]: boolean }
 }
