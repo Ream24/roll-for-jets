@@ -1,10 +1,15 @@
 --!strict
 -- The one place remotes are created. Server creates them; clients wait for them.
+-- One name per line, so two people adding remotes don't edit the same line.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local FOLDER_NAME = "Remotes"
-local NAMES = { "RequestRoll", "RollResult" }
+local NAMES = {
+	"RequestRoll",
+	"RollResult",
+	"RunEnded",
+}
 
 local folder: Folder
 if RunService:IsServer() then
@@ -27,4 +32,5 @@ end
 return {
 	RequestRoll = get("RequestRoll"),
 	RollResult = get("RollResult"),
+	RunEnded = get("RunEnded"), -- server -> client: { DistanceMeters, Coins, Reason, NewBest }
 }
