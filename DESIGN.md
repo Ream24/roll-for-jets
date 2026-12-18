@@ -19,8 +19,8 @@ Every part fits one slot and raises that slot's stat. The plane's stats are the 
 | Engine | Thrust | Top speed and acceleration |
 | Wings | Handling | How fast you can turn to dodge |
 | Fuel Tank | Fuel | How long you can fly: the main distance stat |
-| Hull | Armor | How many obstacle hits you survive |
-| Weapon | Firepower | Destroys breakable obstacles in front of you |
+| Hull | Health | How much damage you can take |
+| Weapon | Firepower | Damage per shot against enemy planes |
 
 The wooden starter parts can't be rolled or lost.
 
@@ -43,12 +43,27 @@ The tier list is built so new, rarer tiers can be added later without changing t
 
 ## A run
 
-- The plane flies forward on its own. The player steers up, down, left and right, which works on mobile too. **(Q4)**
+- It's real 3D flight in the open sky, not a side-scroller or a flappy-style tap game. The plane flies forward on its own and the player steers up, down, left and right, which works on mobile too. **(Q4)**
 - Fuel drains every second. At zero fuel the plane glides down and the run ends where it lands.
-- Hitting an obstacle costs 1 armor. At zero armor you crash and the run ends.
-- **Track (phase 1):** one long track through two biomes, Meadow then Canyon, with distance markers. All players in a server fly the same track at the same time, and planes pass through each other. **(Q5)**
-- **Obstacles:** solid rocks and pillars (dodge them), breakable crates and walls (shoot or dodge), and fuel rings (fly through for a little fuel).
-- **Coins:** distance ÷ 10, paid when the run ends. **(Q3)**
+- Taking damage lowers your health. At zero health you're shot down and the run ends.
+- **Track (phase 1):** one long route through two biomes, Meadow then Canyon, with distance markers. All players in a server fly it at the same time and pass through each other. **(Q5)**
+- **Coins:** distance ÷ 10, plus a bounty for every enemy you shoot down. **(Q3)**
+
+## Enemy planes
+
+The main challenge is enemy planes, not static obstacles. You can fly past them or shoot them down. Ream and friend are still deciding the details, so this part is a first draft. **(Q6)**
+
+- **They get stronger the farther you fly:** enemy health, damage and numbers scale with distance. A better plane gets you deeper, where the harder enemies wait.
+- **Each player's enemies are their own.** They spawn for your run and only fight you, so players don't steal each other's kills.
+- **Your weapon fires forward on its own.** You aim by steering.
+- **Kinds for phase 1** (more come later):
+
+| Kind | How it fights | Where |
+|---|---|---|
+| Scout | Light and quick, flies straight at you; dies in a few hits | Meadow onward |
+| Gunship | Slower, fires bursts at you; tougher | Meadow onward |
+| Interceptor | Fast, weaves side to side, hard to hit | Canyon onward |
+| Bomber | Big and slow, drops bombs in your path; big bounty | Canyon onward |
 
 ## Rules that keep it fair
 
@@ -69,5 +84,6 @@ Each one has Claude's pick. Reply on the PR with your choice, or "ok" to accept 
 - **Q3 Coins:** what do coins buy in phase 1? *Pick: Lucky Rolls (one roll at 2× luck).*
 - **Q4 Controls:** auto-forward with steering, or full free flight? *Pick: auto-forward.*
 - **Q5 Track:** everyone on one shared track at once, or a private track each? *Pick: shared.*
+- **Q6 Enemies:** are these four kinds a good start, and should anything besides enemies block the way (terrain, weather)? *Pick: these four, plus the biome terrain itself; no floating obstacles.*
 
-Next: Ream and friend answer Q1–Q5, then Claude starts task 2 (config) and briefs Astra on tasks 3, 11 and 12.
+Next: Ream and friend answer Q1–Q6. Claude has started task 2 (config) and briefs Astra on tasks 3 and 11.
