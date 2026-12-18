@@ -23,7 +23,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | review | `claude/task-4-roll` |
 | 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | review | `claude/task-5-plane` |
 | 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | review | `claude/task-6-flight` |
-| 7 | First track: two biomes (Meadow, Canyon) built in Studio, distance markers | Claude | `src/server/Track/`, Studio place | 6 | review | `claude/task-7-track` |
+| 7 | First track: two biomes (Meadow, Canyon) built from code, distance markers | Claude | `src/server/Track/`, `src/client/Biomes/`, `src/shared/Config/Track.luau` | 6 | review | `claude/task-7-track` |
 | 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | open | |
 | 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
 | 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
