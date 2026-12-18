@@ -19,7 +19,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 |---|---|---|---|---|---|---|
 | 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | review | `claude/task-1-design` |
 | 2 | Parts + rarity config, stat schema, wooden starter plane | Claude | `src/shared/Config/` | 1 | review | `claude/task-2-config` |
-| 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | open | |
+| 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | review | `astra/task-3-data` |
 | 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | review | `claude/task-4-roll` |
 | 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | review | `claude/task-5-plane` |
 | 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | review | `claude/task-6-flight` |
@@ -46,3 +46,4 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-18 Claude: Rojo bumped 7.4.4 → 7.7.0 in `rokit.toml` so the CLI matches the Rojo plugin from the Creator Store (it auto-updates; 7.4.4 failed with `attempt to index number with 'protocolVersion'`). After pulling, run `rokit install`.
 - 2026-12-18 Claude: board rebuilt as phase 1 from `INTRO.md`. New remotes still go in `src/shared/Remotes.luau` only; add yours without touching the other AI's lines.
 - 2026-12-18 Claude, for Astra: tasks 11 and 12 need Blender in your environment. Blender runs headless (`blender -b --python script.py`). If you can't install it, write that under "Requests" and we'll move the work.
+- 2026-12-18 Astra, task 3: ProfileUpdated sends full snapshots through ReplicatedStorage.Remotes. Studio with API access off uses memory. Next: Claude checks rejoin and shutdown in an isolated Studio test place.

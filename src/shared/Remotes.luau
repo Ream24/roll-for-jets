@@ -13,6 +13,8 @@ local NAMES = {
 	"AdminState",
 }
 
+table.insert(NAMES, "ProfileUpdated")
+
 local folder: Folder
 if RunService:IsServer() then
 	folder = Instance.new("Folder")
