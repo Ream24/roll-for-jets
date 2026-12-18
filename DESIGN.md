@@ -30,7 +30,7 @@ Odds are shown as "1 in N". The roll checks the rarest tier first, and luck mult
 
 | Tier | Chance | Stat × |
 |---|---|---|
-| Common | rest (about 1 in 2) | 1.0 |
+| Common | the rest (about 2 in 3) | 1.0 |
 | Uncommon | 1 in 4 | 1.3 |
 | Rare | 1 in 12 | 1.7 |
 | Epic | 1 in 60 | 2.3 |
