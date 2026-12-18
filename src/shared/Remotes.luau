@@ -4,7 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local FOLDER_NAME = "Remotes"
-local NAMES = { "RequestRoll", "RollResult", "ProfileUpdated" }
+local NAMES = { "RequestRoll", "RollResult" }
+
+table.insert(NAMES, "ProfileUpdated")
 
 local folder: Folder
 if RunService:IsServer() then

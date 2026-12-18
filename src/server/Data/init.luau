@@ -104,6 +104,15 @@ function Data.setBestDistance(player: Player, distance: number): boolean
 	return true
 end
 
+-- The server shop selects the upgrade and level after checking its config and cost.
+function Data.setUpgradeLevel(player: Player, upgradeId: string, level: number)
+	local p = Data.get(player)
+	if p and Profiles.validUpgrade(upgradeId, level) and p.Upgrades[upgradeId] ~= level then
+		p.Upgrades[upgradeId] = level
+		publish(player, p)
+	end
+end
+
 function Data.incrementRolls(player: Player)
 	local p = Data.get(player)
 	if p and Profiles.count(p.Rolls + 1) then
