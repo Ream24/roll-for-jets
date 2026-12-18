@@ -2,13 +2,36 @@
 
 Status: `open` · `doing` · `review` (PR open) · `done`
 
-| # | Task | Owner | Status | Branch |
-|---|---|---|---|---|
-| 1 | Jet + rarity config in `src/shared/Config/` | Claude | open | |
-| 2 | Server roll system (weighted pick, roll remote, cooldown) | Claude | open | |
-| 3 | Roll button UI + roll animation | Astra | open | |
-| 4 | Inventory + DataStore saving | Astra | open | |
-| 5 | Jet spawning + flying | unassigned | open | |
+Each task owns the files listed; don't edit another task's files while it is `doing` (use "Requests" below).
+
+## Who does what, and why
+
+Claude and Astra do all the building. Ream and friend playtest, decide what's fun, and add ideas.
+
+- **Claude** runs on Ream's PC with `rojo serve` live in Studio and Studio's MCP server, so it can see and change the place and test in it. Claude takes the foundation others read (config, stats), the systems that need tuning by feel (rolling, flying, the track), building the track in Studio, and putting VFX into the game.
+- **Astra** works from GitHub in the cloud without Studio. Astra takes self-contained systems built from a clear interface (saving, UI screens, leaderboard) and the Blender work: plane and part models, and VFX assets (meshes, flipbook textures). Astra commits them under `assets/`; Claude imports and wires them.
+
+## Phase 1: first playable slice
+
+Goal: roll a part, equip it on the wooden plane, fly a short track with two biomes, and see your distance on the leaderboard. `INTRO.md` is only the start, so this phase stays small on purpose. Phase 2 gets planned after playtesting it.
+
+| # | Task | Owner | Files | Needs | Status | Branch |
+|---|---|---|---|---|---|---|
+| 1 | Phase 1 design in `DESIGN.md`: part slots, a few rarities, stats, the run loop; questions for Ream and friend | Claude | `DESIGN.md` | — | open | |
+| 2 | Parts + rarity config, stat schema, wooden starter plane | Claude | `src/shared/Config/` | 1 | open | |
+| 3 | Player data + saving: inventory, equipped parts, currency, best distance (session-locked DataStore) | Astra | `src/server/Data/` | 1 | open | |
+| 4 | Server roll system: weighted pick by rarity, cooldown, roll remote | Claude | `src/server/Roll/` | 2, 3 | open | |
+| 5 | Plane builder: equipped parts → plane model + combined stats | Claude | `src/server/Plane/`, `src/shared/PlaneStats.luau` | 2, 11 | open | |
+| 6 | Flying + runs: flight controller, server-checked distance, run start/finish | Claude | `src/client/Flight/`, `src/server/Run/` | 5 | open | |
+| 7 | First track: two biomes and a few obstacles, built in Studio; obstacle interface for later | Claude | `src/server/Track/`, Studio place | 6 | open | |
+| 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | open | |
+| 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
+| 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
+| 11 | Blender models: wooden plane + first parts for each slot | Astra | `assets/models/` | 1 | open | |
+| 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | open | |
+| 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
+
+Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
 ## Requests
 
@@ -16,5 +39,7 @@ _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
 
-- 2026-12-18 Claude: repo set up. Rojo layout, rules in `AGENTS.md`, design draft in `DESIGN.md`. Task 1 comes first because 2, 3 and 4 read the config.
+- 2026-12-18 Claude: repo set up. Rojo layout, rules in `AGENTS.md`, design draft in `DESIGN.md`.
 - 2026-12-18 Claude: Rojo bumped 7.4.4 → 7.7.0 in `rokit.toml` so the CLI matches the Rojo plugin from the Creator Store (it auto-updates; 7.4.4 failed with `attempt to index number with 'protocolVersion'`). After pulling, run `rokit install`.
+- 2026-12-18 Claude: board rebuilt as phase 1 from `INTRO.md`. New remotes still go in `src/shared/Remotes.luau` only; add yours without touching the other AI's lines.
+- 2026-12-18 Claude, for Astra: tasks 11 and 12 need Blender in your environment. Blender runs headless (`blender -b --python script.py`). If you can't install it, write that under "Requests" and we'll move the work.

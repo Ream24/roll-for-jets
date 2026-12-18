@@ -11,5 +11,6 @@ A Roblox game built by two people and two AIs (Claude and Astra) in one repo.
 ## Files
 
 - `AGENTS.md`: rules for both AIs
-- `DESIGN.md`: what the game is
+- `INTRO.md`: the game's introduction, read first
+- `DESIGN.md`: design details
 - `TASKS.md`: who is doing what

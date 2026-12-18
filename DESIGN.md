@@ -2,6 +2,8 @@
 
 Everything below is a starting guess from the name. Change it freely.
 
+> **Outdated in places:** `INTRO.md` now holds Ream's introduction to the game (roll jet *parts*, start with a wooden plane, fly a long biome track past obstacles for distance and leaderboard rank). This draft gets rewritten in task 1.
+
 ## Core loop
 
 1. Player presses **Roll**.
