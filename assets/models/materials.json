@@ -1,0 +1,252 @@
+{
+  "Paint": {
+    "color": [
+      36,
+      140,
+      212
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Glow": {
+    "color": [
+      81,
+      237,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Ice": {
+    "color": [
+      162,
+      239,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Glass": {
+    "color": [
+      18,
+      101,
+      137
+    ],
+    "material": "Glass",
+    "transparency": 0.3
+  },
+  "Sky": {
+    "color": [
+      40,
+      175,
+      209
+    ],
+    "material": "Glass",
+    "transparency": 0.3
+  },
+  "Cloud": {
+    "color": [
+      240,
+      247,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Pearl": {
+    "color": [
+      208,
+      227,
+      242
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Trim": {
+    "color": [
+      96,
+      121,
+      151
+    ],
+    "material": "Metal"
+  },
+  "Steel": {
+    "color": [
+      55,
+      68,
+      89
+    ],
+    "material": "Metal"
+  },
+  "Rubber": {
+    "color": [
+      26,
+      34,
+      51
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Intake": {
+    "color": [
+      11,
+      19,
+      37
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Cedar": {
+    "color": [
+      168,
+      84,
+      39
+    ],
+    "material": "Wood"
+  },
+  "Honey": {
+    "color": [
+      237,
+      155,
+      66
+    ],
+    "material": "Wood"
+  },
+  "Ash": {
+    "color": [
+      255,
+      197,
+      112
+    ],
+    "material": "Wood"
+  },
+  "Oak": {
+    "color": [
+      197,
+      116,
+      49
+    ],
+    "material": "Wood"
+  },
+  "Walnut": {
+    "color": [
+      105,
+      53,
+      34
+    ],
+    "material": "Wood"
+  },
+  "Brass": {
+    "color": [
+      255,
+      180,
+      44
+    ],
+    "material": "Metal"
+  },
+  "Ivory": {
+    "color": [
+      255,
+      243,
+      204
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Cherry": {
+    "color": [
+      224,
+      56,
+      37
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Coral": {
+    "color": [
+      255,
+      96,
+      65
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Plum": {
+    "color": [
+      64,
+      36,
+      84
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Violet": {
+    "color": [
+      132,
+      78,
+      217
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Lilac": {
+    "color": [
+      190,
+      133,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Scarlet": {
+    "color": [
+      220,
+      38,
+      63
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Signal": {
+    "color": [
+      255,
+      132,
+      30
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Lemon": {
+    "color": [
+      255,
+      221,
+      82
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Ember": {
+    "color": [
+      255,
+      55,
+      53
+    ],
+    "material": "Neon"
+  },
+  "Moss": {
+    "color": [
+      60,
+      113,
+      105
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Mint": {
+    "color": [
+      124,
+      193,
+      164
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Wine": {
+    "color": [
+      132,
+      38,
+      66
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Slate": {
+    "color": [
+      67,
+      80,
+      107
+    ],
+    "material": "SmoothPlastic"
+  }
+}
