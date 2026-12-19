@@ -19,3 +19,11 @@ blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P ass
 ```
 
 The checker's moving count includes pieces with position, orientation or scale tracks. Pure color animation does not move a part. The triangle total counts each exported triangle once. Keep the legacy aircraft verifier for the original five slots. The new checker extends its BVH pair test to the accessory on all 169 pairings.
+
+## Wing wraps • task 45
+
+Run `aura.py` with the generator options above, then `review.py -- Aura` with the preview options. Comparisons read the original chase GIFs at commit ec93159 via Git. [Review all tiers](review/Aura).
+
+[The manifest](../auras.json) binds each tier's 3D kit to the best equipped part. Read its tracks in order. Ten light sections chase from left wingtip to tail to right wingtip. Six rock tracks form a traveling wave hinged on the upper cable. The core pulses inside a fading colored Glass sheath. Interpolate fade values cyclically, with speed in cycles per second. Every ornament roots in the conductor or the aircraft. Infinite crosses over the cockpit and below the keel, with two colors wound around its main lobes.
+
+Keep the six landmarks visible in Blender for edits. The tip locations follow the matching tier. On a mixed plane the root pinches and keel bridge keep the kit attached even when wings are shorter. The checker verifies actual wing and body triangle contacts separately for every donor. Its clearance boxes include the entire sweep of each rock hinge.
