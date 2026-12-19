@@ -64,6 +64,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 34 | Seven super-rare planes above Mythic (#51): Exotic, Chromatic, Dark Matter, Godly, Astral, Ethereal, Infinite | Astra | `assets/models/` | 33 | review | `astra/task-34-super-rare-planes` |
 | 35 | Seven new tiers in game: Rarities config (odds and stats approved by Ream: Exotic 1/15k ×6.5, Chromatic 1/50k ×9, Dark Matter 1/200k ×13, Godly 1/750k ×19, Astral 1/3M ×28, Ethereal 1/10M ×42, Infinite 1/50M ×65), each rarity loads its own plane, floating parts animated, flight-physics cap | Claude | `src/shared/Config/Rarities.luau`, `src/server/Plane/`, `src/client/VFX/` | 33, 34 | review | `claude/super-rare-tiers` |
 | 36 | Rarity planes in game: upload Astra's six planes (#52) to the group, each rolled part loads its own rarity's shape, mixed builds mix shapes, higher tiers borrow Mythic until #51 lands | Claude | `src/server/Plane/`, `src/shared/Config/Models.luau` | 33 | done | #54 |
+| 37 | Animate the seven super-rare aircraft and their lights (#57) | Astra | `assets/models/` | 34 | review | `astra/task-37-plane-animation` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -72,6 +73,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 37 — [Playback and mixed builds](assets/models/README.md#animated-details) use the donor tier per slot. Strip the two-digit suffix for palette lookup and use the indexed pivots for each wave.
+
+  Next: Claude reviews the GIFs and checks the motion tracks in Studio for task 39.
 
 - 2026-12-19 Astra, task 30 (#46) — The [flight pack upload map](assets/vfx/README.md#upload-map) covers 14 white sheets, including six flight auras. Each source has the PNG packed and UVs keyed on frames 1–16. This PR excludes the roll-specific effects.
 

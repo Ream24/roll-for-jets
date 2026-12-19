@@ -30,7 +30,9 @@ def loop(m, path, width, key, steps=36, sides=6):
             a = base + i * sides
             b = base + ((i + 1) % steps) * sides
             k = (j + 1) % sides
-            m.face((a + j, b + j, b + k, a + k), key)
+            m.face(
+                (a + j, b + j, b + k, a + k), f"LoopInfinite{i // 3 + 1:02}" if key == "FloatLight" else key
+            )
 
 
 def orb(m, x, y, z, r, color, n=8):
@@ -208,20 +210,20 @@ def engine(m, k):
             m,
             lambda a: (
                 (1.56 + 0.21 * cos(3 * a)) * cos(a),
-                -7.98 + 0.16 * sin(3 * a),
+                -8.88 + 0.16 * sin(3 * a),
                 (1.56 + 0.21 * cos(3 * a)) * sin(a),
             ),
             0.093,
             "FloatJade",
         )
     if k == 1:
-        loop(m, lambda a: (1.85 * cos(a), -8.36 + 0.36 * sin(a), 1.85 * sin(a)), 0.14, "FloatChrome", 8, 5)
+        loop(m, lambda a: (1.85 * cos(a), -8.93 + 0.36 * sin(a), 1.85 * sin(a)), 0.14, "FloatChrome", 8, 5)
     if k == 3:
-        loop(m, lambda a: (1.89 * cos(a), -8.27, 1.89 * sin(a)), 0.146, "FloatGold", 44)
+        loop(m, lambda a: (1.89 * cos(a), -8.94, 1.89 * sin(a)), 0.146, "FloatGold", 44)
     if k == 4:
         loop(
             m,
-            lambda a: (2.28 * cos(a), -8.52 + 1.02 * sin(a), 1.81 * sin(a) + 0.72 * cos(a)),
+            lambda a: (2.28 * cos(a), -9.18 + 0.45 * sin(a), 1.81 * sin(a) + 0.72 * cos(a)),
             0.092,
             "FloatOrbit",
             48,
@@ -249,7 +251,7 @@ def engine(m, k):
     for j in range([6, 7, 5, 10, 8, 9, 8][k]):
         a = tau * j / [6, 7, 5, 10, 8, 9, 8][k]
         r = [1.59, 1.35, 1.8, 1.38, 1.19, 1.48, 1.76][k]
-        y = [-7.62, -7.82, -8.25, -7.68, -7.93, -8.79, -9.41][k] + (j % 2) * 0.49
+        y = [-7.62, -7.82, -6.63, -7.68, -7.93, -8.79, -9.41][k] + (j % 2) * 0.49
         p = (cos(a), -5.31, sin(a))
         q = (r * cos(a + 0.19), y, r * sin(a + 0.19))
         c = SPECTRUM[j] if k == 1 else (skin if j % 2 else edge)
@@ -265,6 +267,16 @@ def blade(m, s, plan, skin, edge="Glow", lit=True):
     if lit:
         for a, b in itertools.pairwise(ridge):
             strip(m, s, a, b, 0.065, edge)
+
+
+def chain(m, s, a, b, key, n, r=0.105):
+    a, b = Vector(a), Vector(b)
+    for i in range(n):
+        strip(m, s, a.lerp(b, i / n), a.lerp(b, (i + 1) / n), r, f"{key}{i + 1:02}")
+
+
+def side(s):
+    return "Left" if s < 0 else "Right"
 
 
 def exotic(m, s):
@@ -285,20 +297,16 @@ def exotic(m, s):
         "Fuchsia",
     )
     for j in range(4):
-        x = 6.9 - 1.42 * j
-        blade(
-            m,
-            s,
-            [
-                (x - 0.53, -0.42, 1.62, -0.13, 0.53),
-                (x + 0.88, 0.37, 2.81, 0.32, 0.49),
-                (x + 1.79, 2.41, 4.13 + 0.59 * j, 0.59, 0.33),
-                (x + 1.86, 5.64 + 0.65 * j, 5.83 + 0.65 * j, 1.29 + 0.17 * j, 0.12),
-            ],
-            "Moss" if j % 2 else "Plum",
-        )
-        orb(m, s * x, -0.39, 0.38 - j * 0.09, 0.33 - j * 0.04, "Fuchsia")
-        shard(m, s, (x, -0.4, 0.28 - j * 0.09), (x + 0.4, 1.87, 0.93), 0.27, "Paint")
+        x = 3.82 + 1.47 * j
+        a = (x, -0.21, 0.94 + 0.15 * j)
+        b = (x + 1.52, 7.77 - 0.78 * j, 2.38 + 0.08 * j)
+        shard(m, s, a, b, 0.85, f"Spine{side(s)}{j + 1:02}")
+        tip = Vector(a).lerp(Vector(b), 0.85)
+        shard(m, s, tip, (b[0] + 0.12, b[1] + 0.62, b[2] + 0.23), 0.24, f"Thorn{side(s)}{j + 1:02}")
+    strip(m, s, (1.98, -1.62, 0.21), (3.84, -1.62, 0.31), 0.109, "Glow")
+    chain(m, s, (3.84, -1.62, 0.31), (8.64, 0.52, 0.79), "FinJade" + side(s), 7)
+    for j in range(3):
+        orb(m, s * (4.22 + j * 1.52), -0.46 + 0.22 * j, 0.32 + 0.14 * j, 0.21, "Fuchsia", 6)
 
 
 def chromatic(m, s):
@@ -321,19 +329,19 @@ def chromatic(m, s):
         "Chrome",
     )
     for j, c in enumerate(SPECTRUM):
-        x = 1.69 + j * 1.41
+        x = 2.98 + j * 1.26
         y = -3.49 + x * 0.492
-        z = -0.08 + j * 0.058 + max(0, j - 4) * 0.105
-        blade(
-            m,
-            s,
-            [(x, y - 0.38, y + 0.73, z, 0.26), (x + 1.46, y + 0.33, y + 1.45, z + 0.086, 0.22)],
-            c,
-            c,
-            False,
-        )
-        shard(m, s, (x, y + 0.79, z), (x + 2.55, 4.63 + 0.29 * j, z + 0.66), 0.51, "Chrome")
-        strip(m, s, (x, y + 0.79, z + 0.05), (x + 2.55, 4.63 + 0.29 * j, z + 0.66), 0.114, c)
+        z = 0.28 + j * 0.083
+        chain(m, s, (x, y - 0.23, z), (x + 1.94, 4.24 + 0.32 * j, z + 1.01), "Band" + c, 4, 0.162)
+        if j % 2 == 1:
+            shard(
+                m,
+                s,
+                (x - 0.43, y + 0.81, z + 1.59),
+                (x + 2.64, 6.03 + 0.21 * j, z + 2.81),
+                0.56,
+                f"Vane{side(s)}{j // 2 + 1:02}",
+            )
     shard(m, s, (0.6, -2.72, -0.16), (6.37, -4.78, 0.67), 0.65, "Chrome")
 
 
@@ -363,7 +371,15 @@ def dark_matter(m, s):
             (x + 1.31, 7.36 - 0.89 * j, z + 1.35),
         ]
         for a, b in itertools.pairwise(crack):
-            strip(m, s, a, b, 0.099, "Glow")
+            strip(m, s, a, b, 0.121, f"Rift{side(s)}{j + 1:02}")
+        shard(
+            m,
+            s,
+            (4.34 + j * 1.47, -1.65 - j * 0.47, 1.24 + 0.23 * j),
+            (5.76 + j * 1.91, -8.44 + j * 0.42, 2.26 + 0.4 * j),
+            0.65,
+            f"Claw{side(s)}{j + 1:02}",
+        )
     blade(
         m,
         s,
@@ -387,25 +403,17 @@ def godly(m, s):
         "Gold",
     )
     for j in range(9):
-        x = 9.35 - j * 1.02
-        y = -1.87 + j * 0.41
-        z = 0.53 - 0.084 * j
-        tip = 14.09 - 0.68 * j - 0.087 * j * j
-        back = -1.86 + 1.89 * j - 0.073 * j * j
-        blade(
-            m,
-            s,
-            [
-                (x - 0.63, y - 0.41, y + 0.79, z, 0.48),
-                (x + 1, y + 0.04, y + 2.06, z + 0.29, 0.57),
-                (tip - 0.78, back - 0.08, back + 1.25, z + 0.91 + j * 0.13, 0.32),
-                (tip, back + 1.06, back + 1.17, z + 1.66 + j * 0.11, 0.1),
-            ],
-            "Cloud" if j % 3 != 1 else "Ivory",
-            "Gold",
-            False,
-        )
-        shard(m, s, (x, y + 0.52, z + 0.1), (tip, back + 1.13, z + 1.65 + j * 0.11), 0.19, "Glow")
+        x = 4.18 + 0.86 * j
+        y = 2.8 - 0.5 * j
+        z = 1.48 + 0.083 * j
+        tip = 4.62 + 1.98 * j - 0.091 * j * j
+        back = 9.16 - 0.76 * j - 0.06 * j * j
+        shard(m, s, (x, y, z), (tip, back, 3.54 - 0.09 * j), 0.83, f"Feather{side(s)}{j + 1:02}")
+    chain(m, s, (3.71, -2.16, 0.11), (7.88, -1.98, 0.65), "Edge" + side(s), 5, 0.136)
+    for j in range(5):
+        a = Vector((7.88, -1.98, 0.65))
+        b = Vector((11.61, -2.97, 0.94))
+        strip(m, s, a.lerp(b, j / 5), a.lerp(b, (j + 1) / 5), 0.136, f"Edge{side(s)}{j + 6:02}")
     for j in range(3):
         shard(
             m,
@@ -453,17 +461,17 @@ def astral(m, s):
         (6.45, 2.13, 0.43),
     ]
     for i, (a, b) in enumerate(itertools.pairwise(stars)):
-        strip(m, s, a, b, 0.068, "Glow")
+        strip(m, s, a, b, 0.113, f"Trace{side(s)}{i + 1:02}")
         x, y, z = a
-        orb(m, x * s, y, z, 0.24 if i % 2 else 0.16, "Ice", 5)
-        if i % 2:
-            for q in SIDES:
-                shard(m, s, a, (x + 0.1, y + q * 0.93, z + 0.05), 0.13, "Ice")
-    for j in range(19):
-        x = 2.1 + (j * 4.12) % 9.5
+        tag = f"Star{side(s)}{i + 1:02}"
+        orb(m, x * s, y, z, 0.27 if i % 2 else 0.21, tag, 5)
+        for q in SIDES:
+            shard(m, s, a, (x + 0.1, y + q * 0.76, z + 0.05), 0.13, tag)
+    for j in range(6):
+        x = 3.1 + (j * 4.12) % 8.5
         y = -0.84 + (j * 1.42) % 4.53
-        z = 0.19 + 0.042 * (x - 3) + max(0, x - 9) * 0.053
-        m.rod((s * x, y, z - 0.43), (s * x, y, z), 0.052 + 0.017 * (j % 3), "Ice", 5)
+        z = 0.34 + 0.042 * (x - 3) + max(0, x - 9) * 0.053
+        m.rod((s * x, y, z - 0.43), (s * x, y, z), 0.107, f"Star{side(s)}{j + 7:02}", 5)
 
 
 def ethereal(m, s):
@@ -478,24 +486,24 @@ def ethereal(m, s):
         ],
         "Crystal",
     )
-    for j in range(9):
-        a = (8.34 - 0.93 * j, -1.36 + 0.32 * j, 0.13 - 0.05 * j)
-        b = (15.25 - 0.15 * j * j, -3.47 + 1.64 * j, 1.32 + 0.25 * j)
-        shard(m, s, a, b, 1.19, "Crystal")
-        strip(m, s, a, b, 0.12, "Glow")
-        shard(m, s, a, (b[0] - 0.51, b[1] - 0.11, b[2] + 0.83), 0.39, "Paint" if j % 3 == 0 else "Crystal")
+    for j, c in enumerate("ABCDE"):
+        a = (9.44 - j * 1.38, -1.36 + 0.56 * j, 1.71)
+        b = (14.96 - 0.55 * j * j, -3.47 + 3.06 * j, 3.16 + 0.31 * j)
+        shard(m, s, a, b, 0.85, "Spire" + side(s) + c)
+        chain(m, s, Vector(a).lerp(Vector(b), 0.08), Vector(a).lerp(Vector(b), 0.829), "Beam" + c, 5, 0.093)
+        shard(m, s, (a[0], a[1], a[2] - 1.43), (b[0] - 0.58, b[1] - 0.37, b[2] - 1.41), 0.44, "Paint")
     for j in range(3):
-        x = 13.92 - 0.89 * j
+        x = 14.75 - 0.42 * j
         sidebody(
             m,
             s,
             [
-                (-4.83 + 1.24 * j, x, 1.5 - 0.3 * j, 0.14, 0.21),
-                (-2.39 + j, x + 0.95, 2.11, 0.21, 0.23),
-                (0.88 + j, x + 0.77, 2.47, 0.14, 0.15),
-                (4.94 + j, x + 0.13, 3.39, 0.039, 0.037),
+                (-4.83 + 1.24 * j, x, 2.05, 0.14, 0.21),
+                (-2.39 + j, x + 0.95, 1.97, 0.21, 0.23),
+                (0.88 + j, x + 0.77, 1.8, 0.14, 0.15),
+                (4.94 + j, x + 0.13, 1.79, 0.039, 0.037),
             ],
-            ["Glow", "Ice", "Cloud"],
+            [f"Wisp{side(s)}{j + 1:02}"] * 3,
             6,
         )
 
@@ -518,7 +526,7 @@ def infinite(m, s):
         a = (x, -0.34, 0.07)
         b = (5.23 + 3.46 * j, -7.73 + 0.97 * j, 0.82 + 0.41 * j)
         shard(m, s, a, b, 1.33, "Cloud" if j % 2 else "Void")
-        strip(m, s, a, b, 0.141, "Glow")
+        chain(m, s, (x, -0.34, 0.66), (b[0], b[1], b[2] + 0.14), "Seam" + "ABCD"[j], 3, 0.189)
         shard(m, s, (x + 0.52, -0.92, 0.17), (b[0] + 0.39, b[1] + 1, b[2] + 0.18), 0.45, "Void")
         blade(
             m,
@@ -544,7 +552,7 @@ def wings(m, k):
             lambda a: (12.34 * sin(a), 1.84 + 4.2 * sin(2 * a), 3.12 + 1.1 * cos(a) ** 2 + 0.52 * cos(a)),
             0.247,
             "FloatLight",
-            72,
+            96,
             5,
         )
 
@@ -651,3 +659,52 @@ def sculpt(m, slot, tier):
     {"Hull": hull, "Engine": engine, "Wings": wings, "FuelTank": tank, "Weapon": weapon}[slot](
         m, list(SUPER).index(tier)
     )
+    k = list(SUPER).index(tier)
+    if slot == "Hull":
+        for s in SIDES:
+            if k == 0:
+                chain(m, s, (1.59, -3.04, 0.89), (1.72, 0.05, 0.97), "Vein" + side(s), 7, 0.124)
+            if k == 2:
+                for j in range(5):
+                    a = (1.61 + j * 0.044, -2.74 + j * 0.51, 0.88)
+                    b = (1.98 + j * 0.044, -2.47 + j * 0.51, 0.71)
+                    strip(m, s, a, b, 0.101, f"Crack{side(s)}{j + 1:02}")
+        if k == 1:
+            for j, c in enumerate("ABC"):
+                x = 1.83 + j * 0.47
+                shard(m, 1, (x, -0.21, 2.77), (x + 0.47, 0.52, 3.98), 0.34, "Prism" + c)
+        if k == 3:
+            m.drum(0, 6.68, 2.31, 0.86, 0.29, "Sun", 16)
+    if slot == "Engine":
+        if k == 2:
+            loop(m, lambda a: (1.16 * cos(a), -7.26 + 0.26 * sin(a), 1.16 * sin(a)), 0.067, "FloatDisk", 32)
+        if k == 3:
+            for i in range(6):
+                a = tau * i / 6
+                shard(
+                    m,
+                    1,
+                    (1.42 * cos(a), -8.38, 1.42 * sin(a)),
+                    (2.42 * cos(a), -8.76, 2.42 * sin(a)),
+                    0.14,
+                    f"Ray{i + 1:02}",
+                )
+        if k == 4:
+            orb(m, 2.28, -9.18, 0.72, 0.258, "Moon", 8)
+        if k == 5:
+            loop(
+                m,
+                lambda a: (2.39 * cos(a), -9.17 - 0.33 * cos(3 * a), 2.39 * sin(a)),
+                0.086,
+                "FloatFrost",
+                36,
+            )
+        if k == 6:
+            loop(
+                m, lambda a: (1.16 * cos(a), -9.39 + 0.31 * cos(5 * a), 1.16 * sin(a)), 0.098, "FloatDawn", 40
+            )
+    # Reserve independent draws for the spectral chases.
+    if k == 1:
+        for i, index in enumerate(m.indices):
+            if m.colors[index] in SPECTRUM:
+                m.indices[i] = m.colors.index("Paint")
