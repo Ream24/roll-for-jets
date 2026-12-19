@@ -80,6 +80,7 @@ Enemies.Kinds = {
 Enemies.Spawns = {
 	Meadow = { Scout = 70, Gunship = 30 },
 	Canyon = { Scout = 30, Gunship = 25, Interceptor = 30, Bomber = 15 },
+	Glacier = { Scout = 15, Gunship = 25, Interceptor = 35, Bomber = 25 },
 } :: { [string]: { [string]: number } }
 
 -- Spawning: how far ahead, and how often (seconds between spawns shrinks with distance).
