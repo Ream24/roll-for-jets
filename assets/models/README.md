@@ -1,5 +1,9 @@
 # Modular aircraft
 
+[![All 13 aircraft at one scale](previews/Fleet.png)](previews/Fleet.png)
+
+## Common to Mythic
+
 ![Common to Mythic at one scale](previews/Lineup.png)
 
 Use each `Plane_<Rarity>.fbx` with the matching editable `.blend`. All five parts share the [mounts and import settings](#swapping-parts) below. Each part fits within 1.5 times the corresponding reference jet part on each axis. The tint in each preview is illustrative.
@@ -13,7 +17,45 @@ Use each `Plane_<Rarity>.fbx` with the matching editable `.blend`. All five part
 | [Legendary](previews/Plane_Legendary.png) | Armoured strike jet with four fans and rail pods | 1020 | 1164 | 732 | 236 | 336 | 3488 |
 | [Mythic](previews/Plane_Mythic.png) | Split blades, forked inlet and a high racing spoiler | 964 | 276 | 688 | 96 | 384 | 2408 |
 
-### Mixed builds
+## Exotic to Infinite
+
+Use `Plane_DarkMatter` for Dark Matter. The seven aircraft use the same mounts with a 2× limit per reference slot axis, 2,500 triangles per part and 7,000 per complete matching set.
+
+| Preview | Design | Hull | Engine | Wings | FuelTank | Weapon | Total triangles |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Exotic](previews/Plane_Exotic.png) | Curved fins with a fan of spines | 1352 | 896 | 2264 | 416 | 624 | 5552 |
+| [Chromatic](previews/Plane_Chromatic.png) | Mirror vanes and seven spectral strips | 864 | 536 | 1516 | 416 | 608 | 3940 |
+| [DarkMatter](previews/Plane_DarkMatter.png) | Forward claws and a suspended violet core | 856 | 490 | 1504 | 356 | 660 | 3866 |
+| [Godly](previews/Plane_Godly.png) | Gold leading edges and nine feathers per wing | 924 | 1356 | 2196 | 480 | 624 | 5580 |
+| [Astral](previews/Plane_Astral.png) | Constellation panels and a tilted orbital ring | 1216 | 1364 | 2316 | 484 | 824 | 6204 |
+| [Ethereal](previews/Plane_Ethereal.png) | Translucent crystal spires and wingtip wisps | 1052 | 756 | 1792 | 564 | 440 | 4604 |
+| [Infinite](previews/Plane_Infinite.png) | Black and white crown with a raised figure eight | 988 | 1208 | 2364 | 456 | 832 | 5848 |
+
+New keys in [materials.json](materials.json) use these Roblox materials.
+
+- Metal — `Chrome`, `FloatChrome`, `Gold`
+- SmoothPlastic — `Void`, `StarPanel`
+- Glass — `Crystal` with 0.52 transparency
+- Neon — `Fuchsia`, `FloatJade`, `FloatCore`, `FloatGold`, `FloatOrbit`, `FloatPrism`, `FloatEclipse`, `FloatLight`
+
+On Chromatic, cycle the existing `Scarlet`, `Signal`, `Lemon`, `Mint`, `Sky`, `Violet` and new `Fuchsia` bands in order. Keep the mirror facets metallic. Apply this only to Chromatic parts.
+
+### Animated details
+
+Keep each `_Float` mesh independent of the fixed slot weld. The exported origins remain at the hull. Transform around these hull-local centers after import. Start with small motions and check clearance at the extremes in Studio.
+
+| Tier | FBX mesh | Roblox pivot (X, Y, Z) | Suggested motion |
+| --- | --- | --- | --- |
+| Exotic | `Engine_FloatJade` | 0, 0, −7.98 | Slowly roll the three lobes around local Z |
+| Chromatic | `Engine_FloatChrome` | 0, 0, −8.36 | Rock the tilted octagon about Z to catch highlights |
+| Dark Matter | `Engine_FloatCore` | 0, 0, −7.21 | Spin the faceted core about Y and bob it gently |
+| Godly | `Engine_FloatGold` | 0, 0, −8.27 | Let the halo breathe slightly along Z |
+| Astral | `Engine_FloatOrbit` | 0, 0, −8.52 | Precess the tilted ring slowly around Z |
+| Ethereal | `Engine_FloatPrism` | 0, 0, −9.17 | Turn the scalloped crystal ring around Z |
+| Infinite | `Engine_FloatEclipse` | 0, 0, −9.16 | Spin the four waves around Z |
+| Infinite | `Wings_FloatLight` | 0, 3.12, 1.84 | Lift and settle the entire infinity loop along Y |
+
+## Mixed builds
 
 Each preview combines five different aircraft. B and C use a fixed sample seed. B shows the underside.
 
@@ -22,6 +64,8 @@ Each preview combines five different aircraft. B and C use a fixed sample seed. 
 | [A](previews/MixedA.png) | Common | Rare | Mythic | Epic | Legendary |
 | [B](previews/MixedB.png) | Epic | Rare | Legendary | Mythic | Common |
 | [C](previews/MixedC.png) | Mythic | Epic | Rare | Common | Uncommon |
+| [D](previews/CrossA.png) | Common | Dark Matter | Infinite | Ethereal | Godly |
+| [E, underside](previews/CrossB.png) | Infinite | Common | Exotic | Astral | Chromatic |
 
 ## Phase 1 aircraft
 
@@ -66,7 +110,7 @@ blender -b --factory-startup --python-exit-code 1 -P assets/models/src/gallery.p
 blender -b --factory-startup --python-exit-code 1 -P assets/models/src/verify.py
 ```
 
-Edit `src/rarity.py` for the six new designs. Run `gallery.py` for the lineup and mixed previews. The verifier checks size against the corresponding jet slot and tests mesh intersections between each new part and every hull. Check visible clearance separately in Studio.
+Edit `src/rarity.py` for Common to Mythic and `src/celestial.py` for Exotic to Infinite. Run `gallery.py` for the lineups and mixed previews. Append `-- --fleet-only` for just the full lineup and mixes D and E. Each floating detail must be a single connected shell and clear fixed surfaces at rest across mixed sets. The verifier checks size against the corresponding jet slot and tests mesh intersections between each new part and every hull. Check visible clearance separately in Studio.
 
 Edit `src/players.py` for the starter and jet parts, `src/enemies.py` for enemies and `src/shapes.py` for shared geometry and colors. Rebuild both the standalone part and the assembled plane after changing a jet part.
 

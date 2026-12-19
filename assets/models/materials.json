@@ -248,5 +248,118 @@
       107
     ],
     "material": "SmoothPlastic"
+  },
+  "Chrome": {
+    "color": [
+      203,
+      221,
+      245
+    ],
+    "material": "Metal"
+  },
+  "Void": {
+    "color": [
+      12,
+      8,
+      23
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Crystal": {
+    "color": [
+      142,
+      233,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "Gold": {
+    "color": [
+      246,
+      172,
+      33
+    ],
+    "material": "Metal"
+  },
+  "StarPanel": {
+    "color": [
+      17,
+      32,
+      92
+    ],
+    "material": "SmoothPlastic"
+  },
+  "Fuchsia": {
+    "color": [
+      247,
+      31,
+      152
+    ],
+    "material": "Neon"
+  },
+  "FloatJade": {
+    "color": [
+      72,
+      255,
+      198
+    ],
+    "material": "Neon"
+  },
+  "FloatChrome": {
+    "color": [
+      193,
+      231,
+      255
+    ],
+    "material": "Metal"
+  },
+  "FloatCore": {
+    "color": [
+      206,
+      71,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FloatGold": {
+    "color": [
+      255,
+      224,
+      108
+    ],
+    "material": "Neon"
+  },
+  "FloatOrbit": {
+    "color": [
+      136,
+      186,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FloatPrism": {
+    "color": [
+      210,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FloatLight": {
+    "color": [
+      255,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FloatEclipse": {
+    "color": [
+      248,
+      255,
+      255
+    ],
+    "material": "Neon"
   }
 }

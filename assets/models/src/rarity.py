@@ -15,6 +15,21 @@ TIERS = {
     "Mythic": "ff3d8b",
 }
 BASE = list(TIERS)
+SUPER = {
+    "Exotic": "00ebba",
+    "Chromatic": "ff4eaa",
+    "DarkMatter": "a02fff",
+    "Godly": "ffd249",
+    "Astral": "5898ff",
+    "Ethereal": "8effff",
+    "Infinite": "fafcff",
+}
+TIERS.update(SUPER)
+
+
+def limits(name):
+    """Triangle caps per part and per plane, then the per-axis reference multiplier."""
+    return (2500, 7000, 2) if name.removeprefix("Plane_") in SUPER else (1500, 4000, 1.5)
 
 
 def tint(obj, hex_color, unique=False):
@@ -498,8 +513,13 @@ def weapon(m, k):
 
 def build_slot(slot, tier):
     m = Mesh("Paint")
-    k = BASE.index(tier)
-    {"Hull": hull, "Engine": engine, "Wings": wings, "FuelTank": tank, "Weapon": weapon}[slot](m, k)
+    if tier in SUPER:
+        from celestial import sculpt
+
+        sculpt(m, slot, tier)
+    else:
+        k = BASE.index(tier)
+        {"Hull": hull, "Engine": engine, "Wings": wings, "FuelTank": tank, "Weapon": weapon}[slot](m, k)
     obj = m.finish(slot)
     tint(obj, TIERS[tier])
     return obj
