@@ -97,15 +97,22 @@ local function buildAirfield(parent: Instance)
 		}, m)
 		local pad = part({
 			Name = "Number",
-			Size = Vector3.new(22, 0.1, 22),
+			Size = Vector3.new(12, 0.1, 12),
 			-- Turned to read the right way up from the hangar row (Ream: they faced the wrong way).
-			CFrame = CFrame.new(c.X, 0.36, taxiZ - 18) * CFrame.Angles(0, -math.pi / 2, 0),
+			CFrame = CFrame.new(c.X, 0.36, taxiZ - 16) * CFrame.Angles(0, -math.pi / 2, 0),
 			Transparency = 1,
 			CanQuery = false,
 			CanCollide = false,
 		}, m)
-		-- 4 px per stud: TextScaled stops at 100 px, so this makes the digit about 20 studs tall.
-		Building.text(pad, Enum.NormalId.Top, tostring(i), C.Line, 4)
+		-- 8 px per stud: TextScaled stops at 100 px, so the digit is about 10 studs tall. Painted
+		-- look, like a runway marking (Ream: less goofy): a plain bold font, no outline.
+		local digit = Building.text(pad, Enum.NormalId.Top, tostring(i), C.Line, 8)
+		digit.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
+		digit.TextTransparency = 0.1
+		local outline = digit:FindFirstChildOfClass("UIStroke")
+		if outline then
+			outline:Destroy()
+		end
 	end
 	-- Speed rails in front of the hangars, one each way (config SpeedRails). A rail is an anchored
 	-- conveyor: its AssemblyLinearVelocity carries anyone standing on it. Low-key on purpose (Ream):

@@ -53,7 +53,7 @@ Hangars.SpeedRails = {
 	Speed = 70, -- studs per second
 	Width = 5,
 	Gap = 1.5,
-	FromDoor = 12,
+	FromDoor = 34.25, -- puts the two rails either side of the yellow taxiway line (40 studs out)
 	ChevronEvery = 20,
 	Colors = { Color3.fromRGB(70, 225, 250), Color3.fromRGB(255, 170, 40) }, -- toward +X, toward -X
 }
