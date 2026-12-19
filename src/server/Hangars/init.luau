@@ -158,6 +158,19 @@ end
 -- Roll-up doors: opening rolls each panel up into a thin drum under the lintel.
 local function setDoors(slot: Slot, open: boolean)
 	local rolled = 1.6
+	-- Astra's shutter: one panel rolls up toward its top edge, the same way the stand-ins do.
+	local panel = slot.built.DoorPanel
+	if panel then
+		local full = H.DoorHeight
+		local height = if open then rolled else full
+		local top = panel:GetAttribute("Top") :: number? or (panel.Position.Y + panel.Size.Y / 2)
+		panel:SetAttribute("Top", top)
+		local goal = {
+			Size = Vector3.new(panel.Size.X, height, panel.Size.Z),
+			CFrame = CFrame.new(panel.Position.X, top - height / 2, panel.Position.Z),
+		}
+		TweenService:Create(panel, TweenInfo.new(H.DoorOpenSeconds, Enum.EasingStyle.Sine), goal):Play()
+	end
 	for _, door in slot.built.Doors do
 		local full = H.DoorHeight
 		local height = if open then rolled else full
