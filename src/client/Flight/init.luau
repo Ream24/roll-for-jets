@@ -24,12 +24,67 @@ local fuelFill: Frame? = nil
 local note: TextLabel? = nil
 local healthFill: Frame? = nil
 local flash: Frame? = nil
+local fuelValue: TextLabel? = nil
+local healthValue: TextLabel? = nil
+-- Bumped by every flight, so the results screen's delayed hide can't close a newer flight's HUD.
+local flightId = 0
+
+local FUEL_COLOR = Color3.fromRGB(255, 176, 0)
+local FUEL_LOW_COLOR = Color3.fromRGB(255, 90, 40)
+local HEALTH_COLOR = Color3.fromRGB(80, 220, 110)
+local HEALTH_LOW_COLOR = Color3.fromRGB(235, 60, 60)
+local LOW = 0.25 -- below this share a bar turns its warning color
+
+local function makeBar(gui: ScreenGui, name: string, label: string, y: number, color: Color3): (Frame, TextLabel)
+	-- A labelled bar: name on the left, value on the right, fill shrinks from the right.
+	local bar = Instance.new("Frame")
+	bar.Name = name
+	bar.AnchorPoint = Vector2.new(0.5, 0)
+	bar.Position = UDim2.new(0.5, 0, 0, y)
+	bar.Size = UDim2.fromOffset(300, 22)
+	bar.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	bar.BackgroundTransparency = 0.35
+	bar.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = bar
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.new(0, 0, 0)
+	stroke.Transparency = 0.5
+	stroke.Thickness = 1.5
+	stroke.Parent = bar
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = color
+	fill.BorderSizePixel = 0
+	fill.Parent = bar
+	corner:Clone().Parent = fill
+	local function text(n: string, align: Enum.TextXAlignment): TextLabel
+		local t = Instance.new("TextLabel")
+		t.Name = n
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.fromOffset(8, 0)
+		t.Size = UDim2.new(1, -16, 1, 0)
+		t.Font = Enum.Font.GothamBold
+		t.TextSize = 14
+		t.TextColor3 = Color3.new(1, 1, 1)
+		t.TextStrokeTransparency = 0.3
+		t.TextXAlignment = align
+		t.ZIndex = 2
+		t.Parent = bar
+		return t
+	end
+	text("Label", Enum.TextXAlignment.Left).Text = label
+	return fill, text("Value", Enum.TextXAlignment.Right)
+end
 
 local function makeHud()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FlightHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 5
 	gui.Enabled = false
 
 	local dist = Instance.new("TextLabel")
@@ -45,28 +100,13 @@ local function makeHud()
 	dist.Text = "0 m"
 	dist.Parent = gui
 
-	local bar = Instance.new("Frame")
-	bar.Name = "FuelBar"
-	bar.AnchorPoint = Vector2.new(0.5, 0)
-	bar.Position = UDim2.new(0.5, 0, 0, 108)
-	bar.Size = UDim2.fromOffset(240, 14)
-	bar.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-	bar.BackgroundTransparency = 0.4
-	bar.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 7)
-	corner.Parent = bar
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = Color3.fromRGB(255, 176, 0)
-	fill.Parent = bar
-	corner:Clone().Parent = fill
+	local fFill, fValue = makeBar(gui, "FuelBar", "FUEL", 108, FUEL_COLOR)
+	local hFill, hValue = makeBar(gui, "HealthBar", "HEALTH", 136, HEALTH_COLOR)
 
 	local n = Instance.new("TextLabel")
 	n.Name = "Note"
 	n.AnchorPoint = Vector2.new(0.5, 0)
-	n.Position = UDim2.new(0.5, 0, 0, 146)
+	n.Position = UDim2.new(0.5, 0, 0, 166)
 	n.Size = UDim2.fromOffset(420, 30)
 	n.BackgroundTransparency = 1
 	n.Font = Enum.Font.GothamBold
@@ -76,14 +116,7 @@ local function makeHud()
 	n.Text = ""
 	n.Parent = gui
 
-	gui.Parent = player:WaitForChild("PlayerGui")
-	-- Health bar under the fuel bar, and a red edge flash when the plane takes damage.
-	local hbar = bar:Clone()
-	hbar.Name = "HealthBar"
-	hbar.Position = UDim2.new(0.5, 0, 0, 126)
-	hbar.Parent = gui
-	local hfill = hbar:FindFirstChild("Fill") :: Frame
-	hfill.BackgroundColor3 = Color3.fromRGB(80, 220, 110)
+	-- A red edge flash when the plane takes damage.
 	local f = Instance.new("Frame")
 	f.Name = "DamageFlash"
 	f.Size = UDim2.fromScale(1, 1)
@@ -92,9 +125,10 @@ local function makeHud()
 	f.BorderSizePixel = 0
 	f.ZIndex = 0
 	f.Parent = gui
-	healthFill, flash = hfill, f
 
-	hud, distLabel, fuelFill, note = gui, dist, fill, n
+	gui.Parent = player:WaitForChild("PlayerGui")
+	hud, distLabel, note, flash = gui, dist, n, f
+	fuelFill, fuelValue, healthFill, healthValue = fFill, fValue, hFill, hValue
 end
 
 local function fly(seat: VehicleSeat)
@@ -108,6 +142,7 @@ local function fly(seat: VehicleSeat)
 	local maxYaw = math.rad(Flight.MaxYawDegrees)
 	local yaw, pitch, roll = 0, 0, 0
 	local lastHealth = (model:GetAttribute("Health") :: number?) or 0
+	flightId += 1
 
 	if hud and note then
 		hud.Enabled = true
@@ -148,11 +183,21 @@ local function fly(seat: VehicleSeat)
 			-- still decides the distance that pays out.
 			local meters = (Flight.LaunchPosition.Z - hull.Position.Z) / Flight.StudsPerMeter
 			distLabel.Text = tostring(math.max(0, math.floor(meters))) .. " m"
-			fuelFill.Size = UDim2.fromScale(math.clamp(fuelLeft / fuelMax, 0, 1), 1)
+			local fuelShare = math.clamp(fuelLeft / fuelMax, 0, 1)
+			fuelFill.Size = UDim2.fromScale(fuelShare, 1)
+			fuelFill.BackgroundColor3 = if fuelShare < LOW then FUEL_LOW_COLOR else FUEL_COLOR
+			if fuelValue then
+				fuelValue.Text = ("%.1f s"):format(math.max(0, fuelLeft))
+			end
 			local health = (model:GetAttribute("Health") :: number?) or 0
 			local healthMax = (model:GetAttribute("HealthMax") :: number?) or 1
+			local healthShare = math.clamp(health / healthMax, 0, 1)
 			if healthFill then
-				healthFill.Size = UDim2.fromScale(math.clamp(health / healthMax, 0, 1), 1)
+				healthFill.Size = UDim2.fromScale(healthShare, 1)
+				healthFill.BackgroundColor3 = if healthShare < LOW then HEALTH_LOW_COLOR else HEALTH_COLOR
+			end
+			if healthValue then
+				healthValue.Text = ("%d / %d"):format(math.ceil(math.max(0, health)), math.ceil(healthMax))
 			end
 			if health < lastHealth and flash then
 				flash.BackgroundTransparency = 0.6
@@ -186,6 +231,7 @@ function FlightController.start()
 		if not (hud and distLabel and note) then
 			return
 		end
+		local shownFor = flightId
 		hud.Enabled = true
 		distLabel.Text = tostring(summary.DistanceMeters) .. " m"
 		note.Text = ("%s · +%d coins%s%s"):format(
@@ -195,7 +241,7 @@ function FlightController.start()
 			if summary.NewBest then " · new best!" else ""
 		)
 		task.delay(4, function()
-			if hud then
+			if hud and flightId == shownFor then -- a new flight keeps its HUD
 				hud.Enabled = false
 			end
 		end)
