@@ -48,7 +48,7 @@ local function effectPart(size: Vector3, color: Color3, shape: Enum.PartType?): 
 end
 
 local function explode(at: Vector3, size: number, sheet: string?)
-	VFX.burst(sheet or "Explosion", at, size / 16)
+	VFX.burst(sheet or "Explosion", at, size / VFX.size(sheet or "Explosion"))
 	-- A quick bright flash under the sprite, so the blast also lights up at a distance.
 	local ball = effectPart(Vector3.one * 2, Color3.fromRGB(255, 200, 120), Enum.PartType.Ball)
 	ball.Position = at

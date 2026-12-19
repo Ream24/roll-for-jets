@@ -17,7 +17,7 @@ local Slots = require(Config:WaitForChild("Slots"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Meshes = require(script:WaitForChild("Meshes"))
 local Materials = require(Config:WaitForChild("Materials"))
-local Vfx = require(Config:WaitForChild("Vfx"))
+local PlaneMotion = require(Shared:WaitForChild("PlaneMotion"))
 local CollectionService = game:GetService("CollectionService")
 
 local Plane = {}
@@ -107,31 +107,36 @@ local function weld(part: BasePart, to: BasePart)
 	w.Parent = part
 end
 
--- Joins a mesh piece to the root. Floating pieces (Config/Vfx.Floats) get a Weld whose C0 the
--- clients animate; Chromatic paint is tagged for the rainbow cycle. Everything else is welded rigid.
+-- Joins a mesh piece to the root. Pieces Astra animates (Shared/PlaneMotion, animations.json) are
+-- tagged "AnimPiece" with their tier and name; the moving ones get a Weld whose C0 each client
+-- drives. Chromatic paint without its own color track is tagged for the rainbow cycle.
 local function attachPiece(
 	mesh: MeshPart,
 	root: BasePart,
 	offset: CFrame,
-	slotId: string,
-	material: string,
-	rarityId: string?
+	key: string,
+	rarityId: string?,
+	entries: { PlaneMotion.Entry }?
 )
-	local rarity = rarityId and Rarities.ById[rarityId]
-	if rarity and (rarity :: any).Rainbow and (material == "Paint" or material == "Glow") then
-		CollectionService:AddTag(mesh, "RainbowPiece")
-	end
-	local key = slotId .. "_" .. material
-	if Vfx.Floats[key] then
-		local w = Instance.new("Weld")
-		w.Name = "FloatWeld"
-		w.Part0 = root
-		w.Part1 = mesh
-		w.C0 = offset
-		w.Parent = mesh
-		mesh:SetAttribute("Float", key)
-		CollectionService:AddTag(mesh, "FloatPiece")
-		return
+	mesh:SetAttribute("AnimKey", key)
+	if rarityId and entries then
+		mesh:SetAttribute("AnimTier", rarityId)
+		CollectionService:AddTag(mesh, "AnimPiece")
+		if PlaneMotion.moves(entries) then
+			local w = Instance.new("Weld")
+			w.Name = "AnimWeld"
+			w.Part0 = root
+			w.Part1 = mesh
+			w.C0 = offset
+			w.Parent = mesh
+			return
+		end
+	else
+		local material = string.match(key, "^[^_]+_(.+)$") or ""
+		local rarity = rarityId and Rarities.ById[rarityId]
+		if rarity and (rarity :: any).Rainbow and (material == "Paint" or material == "Glow") then
+			CollectionService:AddTag(mesh, "RainbowPiece")
+		end
 	end
 	weld(mesh, root)
 end
@@ -186,11 +191,17 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 			local holder = Instance.new("Model")
 			holder.Name = slot.Id
 			holder:SetAttribute("PartId", part.Id)
+			local names: { [string]: boolean } = {}
+			for _, piece in pieces do
+				names[slot.Id .. "_" .. piece.material] = true
+			end
+			local motion = if part.RarityId then PlaneMotion.bind(part.RarityId, names) else {}
 			for _, piece in pieces do
 				paintMesh(piece.part, piece.material, part.RarityId)
 				piece.part.CFrame = root.CFrame * piece.offset
 				piece.part.Parent = holder
-				attachPiece(piece.part, root, piece.offset, slot.Id, piece.material, part.RarityId)
+				local key = slot.Id .. "_" .. piece.material
+				attachPiece(piece.part, root, piece.offset, key, part.RarityId, motion[key])
 			end
 			holder.Parent = model
 		end
