@@ -28,6 +28,18 @@ type Slot = {
 
 local slots: { Slot } = {}
 local byPlayer: { [Player]: Slot } = {}
+local fitTimes: { [Player]: { number } } = {} -- RequestFit rate limit
+local drawn: { [Player]: string } = {} -- the Equipped last drawn on the stand, to skip identical rebuilds
+local FITS_PER_SECOND = 6
+
+local function equippedKey(equipped: { [string]: string }): string
+	local keys = {}
+	for slotId, partId in equipped do
+		table.insert(keys, slotId .. "=" .. partId)
+	end
+	table.sort(keys)
+	return table.concat(keys, ";")
+end
 
 local function data(): any?
 	local m = script.Parent:FindFirstChild("Data")
@@ -226,14 +238,21 @@ local function assign(player: Player)
 			setDoors(slot, true)
 			player:SetAttribute("Hangar", slot.index)
 			local Data = data()
-			local profile = Data and Data.waitFor(player)
+			-- waitFor errors if the player leaves before their data loads; that is fine here.
+			local ok, profile = pcall(function()
+				return Data and Data.waitFor(player)
+			end)
+			profile = if ok then profile else nil
 			if profile and byPlayer[player] == slot then
+				drawn[player] = equippedKey(profile.Equipped)
 				slot.refreshBay(profile.Equipped)
 			end
 			return
 		end
 	end
-	warn(("[Hangars] no free hangar for %s"):format(player.Name))
+	-- More players than hangars: they get the old dock (Roll buttons, Inventory) instead.
+	player:SetAttribute("Hangar", 0)
+	warn(("[Hangars] no free hangar for %s; using the dock instead"):format(player.Name))
 end
 
 local function release(player: Player)
@@ -313,6 +332,16 @@ function Hangars.start()
 
 	-- Fitting parts at the build bay
 	Remotes.RequestFit.OnServerEvent:Connect(function(player: Player, slotId: unknown, partId: unknown)
+		local now = os.clock()
+		local recent = fitTimes[player] or {}
+		if #recent >= FITS_PER_SECOND and now - recent[1] < 1 then
+			return
+		end
+		table.insert(recent, now)
+		if #recent > FITS_PER_SECOND then
+			table.remove(recent, 1)
+		end
+		fitTimes[player] = recent
 		local slot = byPlayer[player]
 		local Data = data()
 		if not slot or not Data or type(slotId) ~= "string" or type(partId) ~= "string" then
@@ -344,7 +373,12 @@ function Hangars.start()
 		Data.Changed:Connect(function(player: Player, snapshot: any)
 			local slot = byPlayer[player]
 			if slot then
-				slot.refreshBay(snapshot.Equipped)
+				-- A roll publishes several times; only redraw when the fitted parts changed.
+				local key = equippedKey(snapshot.Equipped)
+				if drawn[player] ~= key then
+					drawn[player] = key
+					slot.refreshBay(snapshot.Equipped)
+				end
 			end
 		end)
 	end
@@ -368,7 +402,11 @@ function Hangars.start()
 	for _, p in Players:GetPlayers() do
 		joined(p)
 	end
-	Players.PlayerRemoving:Connect(release)
+	Players.PlayerRemoving:Connect(function(player)
+		fitTimes[player] = nil
+		drawn[player] = nil
+		release(player)
+	end)
 end
 
 return Hangars
