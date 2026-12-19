@@ -14,6 +14,7 @@ MODELS = VFX.parent / "models"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(MODELS / "src"))
 from shapes import base_key
+from rarity import TIERS as TIERS
 
 
 def read(path):
