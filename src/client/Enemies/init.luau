@@ -2,7 +2,7 @@
 -- Enemy planes (task 14), client side: draws this player's enemies, their bullets and bombs, your
 -- own tracers, hit flashes and explosions. Nothing here decides anything: the server sends what
 -- happens (EnemyEvent) and positions come from the shared path math (src/shared/EnemyPath).
--- Explosions and tracers are simple placeholders until the VFX pass (task 13).
+-- Explosions, hit sparks, muzzle flashes and bounty coins are Astra's flipbooks (VFX.burst, task 32).
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -15,6 +15,7 @@ local Config = Shared:WaitForChild("Config")
 local EnemiesConfig = require(Config:WaitForChild("Enemies"))
 local EnemyPath = require(Shared:WaitForChild("EnemyPath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local VFX = require(script.Parent:WaitForChild("VFX"))
 
 local player = Players.LocalPlayer
 
@@ -46,18 +47,19 @@ local function effectPart(size: Vector3, color: Color3, shape: Enum.PartType?): 
 	return p
 end
 
-local function explode(at: Vector3, size: number)
-	local ball = effectPart(Vector3.one * 2, Color3.fromRGB(255, 150, 40), Enum.PartType.Ball)
+local function explode(at: Vector3, size: number, sheet: string?)
+	VFX.burst(sheet or "Explosion", at, size / 16)
+	-- A quick bright flash under the sprite, so the blast also lights up at a distance.
+	local ball = effectPart(Vector3.one * 2, Color3.fromRGB(255, 200, 120), Enum.PartType.Ball)
 	ball.Position = at
-	TweenService:Create(ball, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.one * size,
+	TweenService:Create(ball, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.one * size * 0.5,
 		Transparency = 1,
-		Color = Color3.fromRGB(255, 60, 20),
 	}):Play()
-	Debris:AddItem(ball, 0.5)
+	Debris:AddItem(ball, 0.25)
 end
 
-local function remove(id: number, boom: boolean)
+local function remove(id: number, boom: boolean, coins: boolean?)
 	local e = enemies[id]
 	if not e then
 		return
@@ -65,7 +67,11 @@ local function remove(id: number, boom: boolean)
 	enemies[id] = nil
 	if boom then
 		local kind = EnemiesConfig.Kinds[e.spawn.Kind]
-		explode(e.model:GetPivot().Position, (if kind then kind.Radius else 8) * 3)
+		local at = e.model:GetPivot().Position
+		explode(at, (if kind then kind.Radius else 8) * 3)
+		if coins then
+			task.delay(0.15, VFX.burst, "CoinBurst", at)
+		end
 	end
 	e.model:Destroy()
 end
@@ -113,6 +119,7 @@ local function onHit(id: number)
 		return
 	end
 	e.highlight.FillTransparency = 0.2
+	VFX.burst("HitSpark", e.model:GetPivot().Position)
 	task.delay(0.08, function()
 		e.highlight.FillTransparency = 1
 	end)
@@ -138,6 +145,7 @@ local function tracers(t: number)
 	end
 	nextTracer = t + 1 / EnemiesConfig.FireRate
 	local start = hull.CFrame * CFrame.new(0, -0.6, -5)
+	VFX.burst("MuzzleFlash", start.Position)
 	local bolt = effectPart(Vector3.new(0.35, 0.35, 6), Color3.fromRGB(255, 230, 90))
 	bolt.CFrame = start
 	local travel = EnemiesConfig.FireRange
@@ -161,7 +169,9 @@ function ClientEnemies.start()
 			onSpawn(msg.Spawn)
 		elseif kind == "Hit" then
 			onHit(msg.Id)
-		elseif kind == "Kill" or kind == "Ram" then
+		elseif kind == "Kill" then
+			remove(msg.Id, true, true)
+		elseif kind == "Ram" then
 			remove(msg.Id, true)
 		elseif kind == "Gone" then
 			remove(msg.Id, false)
@@ -187,7 +197,7 @@ function ClientEnemies.start()
 				else EnemyPath.bomb(s.from, s.vec, s.t0, t)
 			if age > EnemiesConfig.ShotLifetime or p.Y < 0.5 then
 				if s.kind == "Bomb" then
-					explode(Vector3.new(p.X, 1, p.Z), 18)
+					explode(Vector3.new(p.X, 1, p.Z), 22, "BombBlast")
 				end
 				s.part:Destroy()
 				table.remove(shots, i)
