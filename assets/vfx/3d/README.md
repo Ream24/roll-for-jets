@@ -30,7 +30,7 @@ Keep the six landmarks visible in Blender for edits. The tip locations follow th
 
 ## Engine, paired Boost and trail playback • task 46
 
-Use [flames.json](../flames.json) with [these FBXs](flames). Use the same Blender commands with `flame.py` and `review.py -- Flame`. [The 14 clips](review/Flame) show 450 studs/s, two ignition cycles per clip and a separate Wooden puff. The old panel comes from the pack 3 review at f81a92f.
+Use [flames.json](../flames.json) with [these FBXs](../flames). Use the same Blender commands with `flame.py` and `review.py -- Flame`. [The 14 clips](review/Flame) show 450 studs/s, two ignition cycles per clip and a separate Wooden puff. The old panel comes from the pack 3 review at f81a92f.
 
 * Read the engine donor's tracks, then translate by the equipped hull's Ref_EngineNozzle minus that of the donor. The engine part itself is mounted at the front. Stretch about the rear exit along +Z and scale the indicated axes by 1 plus the flicker amplitudes times bounded noise.
 * Keep the underwing Boost donor independent. The numbered 02 core and sheath carry all its axial-only outlets in one mesh each. All exits share a Z plane. Use nozzle 01 as pivot for these two and nozzle N−1 for each separately spinning tongue NN. Keep burn hidden until boost begins. On the rising edge spawn ignite once at each exit. Subtract the first donor nozzle position from the two 80 meshes before instancing them, then scale about that root.

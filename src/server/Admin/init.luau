@@ -148,6 +148,16 @@ function Admin.start()
 			end
 		end)
 		hook.Parent = game:GetService("ServerStorage")
+		-- Studio only: set a player's lifetime roll count, to test the special rolls (Gold every 35).
+		local setRolls = Instance.new("BindableEvent")
+		setRolls.Name = "DevSetRolls"
+		setRolls.Event:Connect(function(player: Player, count: number)
+			local dataModule = script.Parent:FindFirstChild("Data")
+			if dataModule then
+				(require(dataModule) :: any).setRolls(player, count)
+			end
+		end)
+		setRolls.Parent = game:GetService("ServerStorage")
 	end
 	local function joined(player: Player)
 		if Admin.isAdmin(player) then

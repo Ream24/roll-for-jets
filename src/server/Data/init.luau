@@ -27,6 +27,8 @@ local Data = { Changed = changed.Event }
 -- Outbound only. Roblox serializes the snapshot into a separate client table.
 local function publish(player: Player, profile: Profile)
 	local snapshot = Profiles.snapshot(profile)
+	-- The lifetime roll count, for the special-roll counter over the lever (client Hangar/RollShow).
+	player:SetAttribute("Rolls", profile.Rolls)
 	updated:FireClient(player, snapshot)
 	changed:Fire(player, snapshot)
 end
@@ -130,6 +132,15 @@ function Data.incrementRolls(player: Player)
 	local p = Data.get(player)
 	if p and Profiles.count(p.Rolls + 1) then
 		p.Rolls += 1
+		publish(player, p)
+	end
+end
+
+-- Studio tests only (Admin's DevSetRolls hook): set the lifetime roll count.
+function Data.setRolls(player: Player, count: number)
+	local p = Data.get(player)
+	if p and Profiles.count(count) then
+		p.Rolls = count
 		publish(player, p)
 	end
 end

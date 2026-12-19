@@ -5,9 +5,13 @@
 return {
 	Roll = {
 		CooldownSeconds = 1.5,
-		LuckyRollCost = 25, -- coins
-		LuckyRollLuck = 2, -- multiplies every chance except Common
 		AutoEquipBetter = true, -- fit a rolled part if it is rarer than the one in its slot
+		-- Special rolls (task 42): every Nth roll of a player's lifetime count is special. When two
+		-- line up on the same roll, the one with the larger Every wins. Add a row for a new kind; the
+		-- client reads Name and Color for the pad and the lever counter.
+		Special = {
+			{ Id = "Gold", Name = "GOLD ROLL", Every = 35, Luck = 5, Color = Color3.fromHex("#FFC83D") },
+		},
 	},
 	Economy = {
 		StartingCoins = 0,

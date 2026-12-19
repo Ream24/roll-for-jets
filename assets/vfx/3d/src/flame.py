@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from forge import ROOT, VFX, MODELS, Kit, TIERS, bpy, landmarks, reference, plane, read, save, tau, sin, cos
+from forge import VFX, MODELS, Kit, TIERS, bpy, landmarks, reference, plane, read, save, tau, sin, cos
 from fx_palette import ACCENTS
 
 
@@ -220,7 +220,7 @@ def build(t, i, boosts):
         )
         result.update(nozzles=boosts[t]["nozzles"], ignite=shot, burn=dict(enabled=False, tracks=burn))
     result["trail"] = segment(m, t if i >= 0 else "Common", i, p)
-    m.export(ROOT / "flames" / ("Flame_" + t))
+    m.export(VFX / "flames" / ("Flame_" + t))
     return result
 
 

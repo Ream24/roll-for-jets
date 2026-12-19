@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from forge import Kit, ROOT, VFX, TIERS, landmarks, reference, plane, save, vec, np, tau, sin, cos
+from forge import Kit, VFX, TIERS, landmarks, reference, plane, save, vec, np, tau, sin, cos
 from build import write_palette
 from fx_palette import ACCENTS
 
@@ -261,7 +261,7 @@ def build(t, i):
             m.track(
                 "pulse", key, colors=[[int(v * 0.62) for v in color], color], speed=3.15, phase=j * 0.56
             )
-    m.export(ROOT / "auras" / ("Aura_" + t))
+    m.export(VFX / "auras" / ("Aura_" + t))
     return {"tracks": m.tracks}
 
 
