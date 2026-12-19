@@ -85,6 +85,69 @@ function Roll.start()
 		reveal = Reveal.play(ui.gui, ui.dock, part.Id, result.Equipped, result.Lucky)
 	end)
 
+	-- Someone landed Mythic or better: a banner at the top and a line in chat. (Your own roll's
+	-- cinematic already said it, so yours only goes to chat.)
+	local Rarities = require(Config:WaitForChild("Rarities"))
+	local Slots = require(Config:WaitForChild("Slots"))
+	Remotes.RollShout.OnClientEvent:Connect(function(msg: any)
+		local part = type(msg) == "table" and Parts.ById[msg.PartId]
+		local tier = part and part.RarityId and Rarities.ById[part.RarityId]
+		if not part or not tier or type(msg.Name) ~= "string" then
+			return
+		end
+		local text = ("%s rolled %s %s %s!"):format(
+			msg.Name,
+			if string.find("AEIOU", string.sub(tier.Name, 1, 1), 1, true) then "an" else "a",
+			string.upper(tier.Name),
+			part.Name
+		)
+		local channels = game:GetService("TextChatService"):FindFirstChild("TextChannels")
+		local general = channels and channels:FindFirstChild("RBXGeneral")
+		if general and general:IsA("TextChannel") then
+			local hex = tier.Color:ToHex()
+			pcall(function()
+				general:DisplaySystemMessage(('<font color="#%s">%s</font>'):format(hex, text))
+			end)
+		end
+		if msg.UserId == player.UserId then
+			return
+		end
+		local banner = Instance.new("TextLabel")
+		banner.Name = "RollShout"
+		banner.AnchorPoint = Vector2.new(0.5, 0)
+		banner.Position = UDim2.new(0.5, 0, 0, -60)
+		banner.Size = UDim2.new(0.6, 0, 0, 46)
+		banner.BackgroundColor3 = Color3.fromHex("#09162B")
+		banner.BackgroundTransparency = 0.1
+		banner.Font = Enum.Font.FredokaOne
+		banner.TextScaled = true
+		banner.TextColor3 = tier.Color:Lerp(Color3.new(1, 1, 1), 0.3)
+		banner.Text = text .. "  (" .. Slots.ById[part.SlotId].Name .. ")"
+		banner.ZIndex = 30
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 14)
+		corner.Parent = banner
+		local stroke = Instance.new("UIStroke")
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Color = tier.Color
+		stroke.Thickness = 3
+		stroke.Parent = banner
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 6)
+		pad.PaddingBottom = UDim.new(0, 6)
+		pad.Parent = banner
+		banner.Parent = ui.gui
+		local TweenService = game:GetService("TweenService")
+		TweenService:Create(banner, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 0, 70) })
+			:Play()
+		task.delay(5, function()
+			local out = TweenService:Create(banner, TweenInfo.new(0.3), { Position = UDim2.new(0.5, 0, 0, -60) })
+			out:Play()
+			out.Completed:Wait()
+			banner:Destroy()
+		end)
+	end)
+
 	local function watch(character: Model)
 		local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 		if character ~= player.Character then

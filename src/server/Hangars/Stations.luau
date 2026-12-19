@@ -14,6 +14,7 @@ local Build = require(Config:WaitForChild("Build"))
 local Game = require(Config:WaitForChild("Game"))
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
+local RollShow = require(Config:WaitForChild("RollShow"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Art = require(Config:WaitForChild("HangarArt"))
 local Kits = require(script.Parent:WaitForChild("Kits"))
@@ -308,8 +309,12 @@ local function rollStation(ctx: Context, parent: Instance)
 	local arm, pp = lever(ctx, center + H.Stations.RollLever, false, holder)
 	local luckyArm, luckyPp = lever(ctx, center + H.Stations.LuckyLever, true, holder)
 
+	local idle = Color3.fromRGB(81, 237, 255)
 	local showing: Model? = nil
-	local function show(result: { [string]: any })
+	-- The rolled part waits under the pad until the roller's show lands (RollShow.landSeconds), then
+	-- every client raises it (client Hangar/RollShow, tag "Levitate"). The ring changes colour then
+	-- too, so nothing on the pad spoils the reveal.
+	local function show(player: Player, result: { [string]: any })
 		local Plane = server("Plane")
 		local model = Plane and Plane.partModel(result.PartId)
 		if not model then
@@ -322,20 +327,27 @@ local function rollStation(ctx: Context, parent: Instance)
 		local fit = 7 / math.max(size.X, size.Y, size.Z, 0.1) -- about 7 studs across
 		model:ScaleTo(model:GetScale() * fit)
 		local base = padAt + Vector3.new(0, H.RollPad.FloatHeight, 0)
-		model:PivotTo(CFrame.new(base))
+		local land = if result.RarityId then RollShow.landSeconds(result.RarityId) else 0
+		model:PivotTo(CFrame.new(base - Vector3.new(0, 40, 0))) -- hidden until it lands
 		model:SetAttribute("BaseCFrame", CFrame.new(base))
 		model:SetAttribute("RarityId", result.RarityId)
+		model:SetAttribute("Roller", player.UserId)
+		model:SetAttribute("ShownAt", workspace:GetServerTimeNow())
+		model:SetAttribute("RevealAt", workspace:GetServerTimeNow() + land)
 		CollectionService:AddTag(model, "Levitate")
 		model.Parent = holder
 		showing = model
 		local color = if result.RarityId then Rarities.ById[result.RarityId].Color else Color3.fromRGB(200, 150, 90)
-		ring.Color, glow.Color, beam.Color = color, color, color
-		task.delay(H.RollPad.ShowSeconds, function()
+		task.delay(land, function()
+			if showing == model then
+				ring.Color, glow.Color, beam.Color = color, color, color
+			end
+		end)
+		task.delay(land + RollShow.cinematicSeconds(result.RarityId or "Common") + H.RollPad.ShowSeconds, function()
 			if showing == model then
 				model:Destroy()
 				showing = nil
-				ring.Color, glow.Color, beam.Color =
-					Color3.fromRGB(81, 237, 255), Color3.fromRGB(81, 237, 255), Color3.fromRGB(81, 237, 255)
+				ring.Color, glow.Color, beam.Color = idle, idle, idle
 			end
 		end)
 	end
@@ -348,7 +360,7 @@ local function rollStation(ctx: Context, parent: Instance)
 		local result = Roll and Roll.request(player, lucky)
 		if result then
 			pull(which)
-			show(result)
+			show(player, result)
 		end
 	end
 	pp.Triggered:Connect(function(player)

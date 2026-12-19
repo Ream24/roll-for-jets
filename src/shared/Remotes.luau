@@ -19,6 +19,7 @@ local NAMES = {
 table.insert(NAMES, "ProfileUpdated")
 table.insert(NAMES, "RequestFit")
 table.insert(NAMES, "HangarEvent")
+table.insert(NAMES, "RollShout")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -49,4 +50,5 @@ return {
 	EnemyEvent = get("EnemyEvent"), -- server -> client: enemy spawns, hits, kills, shots (task 14)
 	RequestFit = get("RequestFit"), -- client -> server: (slot id, owned part id or "" to empty it) at your build bay
 	HangarEvent = get("HangarEvent"), -- server -> client: { Type = "Rolled" | "Notice", ... } from your hangar
+	RollShout = get("RollShout"), -- server -> all clients: { UserId, Name, PartId } when someone lands Mythic or up
 }

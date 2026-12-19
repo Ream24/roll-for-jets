@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
@@ -13,6 +14,7 @@ local Game = require(Config:WaitForChild("Game"))
 local HangarsConfig = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Parts = require(Config:WaitForChild("Parts"))
+local RollShow = require(Config:WaitForChild("RollShow"))
 local Picker = require(script:WaitForChild("Picker"))
 
 local Roll = {}
@@ -60,6 +62,12 @@ function Roll.request(player: Player, lucky: boolean): { [string]: any }?
 	lastRoll[player] = now
 
 	local part = Picker.pickPart(luck, rng)
+	-- Studio only: a tester can force the next rolls' rarity (player attribute DevForceRarity) to
+	-- check the roll show for each tier.
+	local forced = RunService:IsStudio() and player:GetAttribute("DevForceRarity")
+	if type(forced) == "string" and Rarities.ById[forced] then
+		part = Parts.BySlotAndRarity[part.SlotId][forced] or part
+	end
 	Data.addPart(player, part.Id)
 	Data.incrementRolls(player)
 
@@ -78,6 +86,14 @@ function Roll.request(player: Player, lucky: boolean): { [string]: any }?
 		Equipped = equipped,
 	}
 	Remotes.RollResult:FireClient(player, result)
+	-- Mythic and up: tell the whole server once the roller's own show has landed, so the shout
+	-- never spoils the reveal for them.
+	if part.RarityId and RollShow.is(part.RarityId, RollShow.ShoutFrom) then
+		local delay = RollShow.landSeconds(part.RarityId) + RollShow.cinematicSeconds(part.RarityId) * 0.5
+		task.delay(delay, function()
+			Remotes.RollShout:FireAllClients({ UserId = player.UserId, Name = player.DisplayName, PartId = part.Id })
+		end)
+	end
 	return result
 end
 
