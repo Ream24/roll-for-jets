@@ -76,7 +76,7 @@ function RollShow.hasPad(): boolean
 	return padTop() ~= nil
 end
 
--- Lever pull: sparks off the knob (gold coins on a special roll) and a small camera dip.
+-- Lever pull: sparks off the knob (bigger on a special roll) and a small camera dip. No coins (Ream).
 function RollShow.pull(kind: string?)
 	local s = station()
 	local lever = s and s:FindFirstChild("RollLever")
@@ -84,7 +84,7 @@ function RollShow.pull(kind: string?)
 	local special = kind ~= nil and kind ~= "Normal"
 	if knob then
 		task.delay(Show.Lever.Seconds * 0.45, function()
-			VFX.burst(if special then "CoinBurst" else "HitSpark", knob.Position, if special then 0.8 else 1.6)
+			VFX.burst("HitSpark", knob.Position, if special then 2.4 else 1.6)
 		end)
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -137,7 +137,7 @@ function RollShow.land(rarityId: string)
 	landedAt = workspace:GetServerTimeNow()
 	local at = padTop()
 	if at then
-		VFX.burst("CoinBurst", at + Vector3.new(0, 2, 0), 1.5)
+		VFX.burst("HitSpark", at + Vector3.new(0, 2, 0), 2.5)
 		if Show.is(rarityId, Show.FlashFrom) then
 			VFX.burst("Explosion", at + Vector3.new(0, H.RollPad.FloatHeight, 0), 0.6)
 		end

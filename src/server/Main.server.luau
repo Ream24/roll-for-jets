@@ -3,6 +3,17 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
+-- Shift lock on for everyone (Ream): the player's own toggle in the Roblox menu, on PC.
+local Players = game:GetService("Players")
+game:GetService("StarterPlayer").EnableMouseLockOption = true
+local function shiftLock(player: Player)
+	player.DevEnableMouseLock = true
+end
+Players.PlayerAdded:Connect(shiftLock)
+for _, p in Players:GetPlayers() do
+	shiftLock(p)
+end
+
 require(script.Parent:WaitForChild("Admin")).start()
 require(script.Parent:WaitForChild("Roll")).start()
 require(script.Parent:WaitForChild("Inventory")).start()

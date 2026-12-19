@@ -109,6 +109,54 @@ local function control(parent: Frame)
 	return { button = b, refresh = refresh, cooldown = cooldown }
 end
 
+-- The Play button (bottom middle, Ream): launches your run. It takes the dock's middle slot, where
+-- the Roll button sits for players without a hangar.
+local green = Color3.fromHex("#5BE37A")
+local function playControl(parent: Frame)
+	local b = Instance.new("TextButton")
+	b.Name = "Play"
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Text = ""
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = true
+	b.BackgroundColor3 = green
+	b.Parent = parent
+	View.round(b, 16)
+	View.stroke(b, ink, 4)
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(white, Color3.fromHex("#BFEAC8"))
+	gradient.Rotation = 90
+	gradient.Parent = b
+	local title = View.label(b, "Title", "PLAY", 0, 36, ink)
+	title.Font = Enum.Font.FredokaOne
+	return b
+end
+
+-- AUTO: the hangar lever rolls by itself while it's on (server Hangars/Stations).
+local function autoControl(parent: Frame)
+	local b = Instance.new("TextButton")
+	b.Name = "AutoRoll"
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Text = ""
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = true
+	b.Parent = parent
+	View.round(b, 14)
+	local stroke = View.stroke(b, cyan, 2)
+	local title = View.label(b, "Title", "", -8, 20, white)
+	title.Font = Enum.Font.FredokaOne
+	local sub = View.label(b, "State", "", 13, 14, muted)
+	local function set(on: boolean)
+		b.BackgroundColor3 = if on then gold else ink
+		stroke.Color = if on then white else cyan
+		title.Text = "AUTO ROLL"
+		title.TextColor3 = if on then ink else white
+		sub.Text = if on then "ON" else "OFF"
+		sub.TextColor3 = if on then ink else muted
+	end
+	set(false)
+	return { button = b, set = set }
+end
 function View.create(parent: Instance)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "RollUI"
@@ -118,6 +166,8 @@ function View.create(parent: Instance)
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	local dock = View.frame(gui, "Dock", UDim2.fromOffset(1, 1), UDim2.fromScale(0.5, 1), nil)
 	local roll = control(dock)
+	local play = playControl(dock)
+	local auto = autoControl(dock)
 	local wallet = View.frame(dock, "Wallet", UDim2.fromOffset(124, 29), UDim2.fromOffset(0, -62), ink)
 	View.round(wallet, 14)
 	local coin = View.frame(wallet, "Coin", UDim2.fromOffset(16, 16), UDim2.new(0, 18, 0.5, 0), gold)
@@ -139,12 +189,18 @@ function View.create(parent: Instance)
 		dock.Position = UDim2.new(0.5, 0, 1, -lift - 37)
 		roll.button.Size = UDim2.fromOffset(a, 74)
 		roll.button.Position = UDim2.fromOffset(0, 0)
+		play.Size = UDim2.fromOffset(a, 74)
+		-- Play sits in the middle; when the Roll button shows (no hangar) Play moves right of it.
+		play.Position = UDim2.fromOffset(if roll.button.Visible then a + 14 else 0, 0)
+		auto.button.Size = if compact then UDim2.fromOffset(122, 44) else UDim2.fromOffset(136, 64)
+		auto.button.Position = if compact then UDim2.fromOffset(-77, -60) else UDim2.fromOffset(180, 0)
 		wallet.Position = UDim2.fromOffset(0, -60)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	gui.Parent = parent
 	layout()
-	return { gui = gui, roll = roll, balance = balance, dock = dock }
+	roll.button:GetPropertyChangedSignal("Visible"):Connect(layout)
+	return { gui = gui, roll = roll, play = play, auto = auto, balance = balance, dock = dock }
 end
 
 return View

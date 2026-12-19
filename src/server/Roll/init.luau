@@ -112,6 +112,12 @@ function Roll.start()
 		Roll.request(player)
 	end)
 
+	-- The AUTO button: the hangar's lever then rolls by itself (server Hangars/Stations).
+	Remotes.SetAutoRoll.OnServerEvent:Connect(function(player: Player, on: unknown)
+		if type(on) == "boolean" then
+			player:SetAttribute("AutoRoll", on)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastRoll[player] = nil
 	end)

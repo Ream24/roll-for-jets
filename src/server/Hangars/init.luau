@@ -97,13 +97,57 @@ local function buildAirfield(parent: Instance)
 		}, m)
 		local pad = part({
 			Name = "Number",
-			Size = Vector3.new(16, 0.1, 10),
-			Position = Vector3.new(c.X, 0.36, taxiZ - 14),
+			Size = Vector3.new(22, 0.1, 22),
+			-- Turned to read the right way up from the hangar row (Ream: they faced the wrong way).
+			CFrame = CFrame.new(c.X, 0.36, taxiZ - 18) * CFrame.Angles(0, -math.pi / 2, 0),
 			Transparency = 1,
 			CanQuery = false,
 			CanCollide = false,
 		}, m)
-		Building.text(pad, Enum.NormalId.Top, tostring(i), C.Line, 20)
+		-- 4 px per stud: TextScaled stops at 100 px, so this makes the digit about 20 studs tall.
+		Building.text(pad, Enum.NormalId.Top, tostring(i), C.Line, 4)
+	end
+	-- Speed rails in front of the hangars, one each way (config SpeedRails). A rail is an anchored
+	-- conveyor: its AssemblyLinearVelocity carries anyone standing on it.
+	local R = H.SpeedRails
+	local railLength = width - 60
+	for lane, dir in { 1, -1 } do
+		local z = front - R.FromDoor - R.Width / 2 - (lane - 1) * (R.Width + R.Gap)
+		local color = R.Colors[lane]
+		local rail = part({
+			Name = "SpeedRail",
+			Size = Vector3.new(railLength, 0.5, R.Width),
+			Position = Vector3.new(0, 0.1, z),
+			Color = Color3.fromRGB(28, 32, 44),
+			Material = Enum.Material.DiamondPlate,
+		}, m)
+		rail.AssemblyLinearVelocity = Vector3.new(dir * R.Speed, 0, 0)
+		for _, side in { -1, 1 } do
+			part({
+				Name = "RailEdge",
+				Size = Vector3.new(railLength, 0.12, 0.5),
+				Position = Vector3.new(0, 0.41, z + side * (R.Width / 2 - 0.25)),
+				Color = color,
+				Material = Enum.Material.Neon,
+				CanCollide = false,
+				CanQuery = false,
+			}, m)
+		end
+		-- Chevrons pointing the way the rail runs.
+		for x = -railLength / 2 + R.ChevronEvery, railLength / 2 - R.ChevronEvery, R.ChevronEvery do
+			for _, arm in { -1, 1 } do
+				part({
+					Name = "Chevron",
+					Size = Vector3.new(0.6, 0.1, R.Width * 0.45),
+					CFrame = CFrame.new(x, 0.4, z + arm * R.Width * 0.18)
+						* CFrame.Angles(0, dir * arm * math.rad(35), 0),
+					Color = color,
+					Material = Enum.Material.Neon,
+					CanCollide = false,
+					CanQuery = false,
+				}, m)
+			end
+		end
 	end
 	-- Runway from the apron to the launch point
 	local runwayLen = taxiZ + 120
@@ -318,31 +362,6 @@ function Hangars.start()
 				return slot.owner
 			end,
 		})
-		-- Fly: a prompt in the doorway launches your run
-		local door = part({
-			Name = "LaunchSpot",
-			Size = Vector3.new(10, 0.2, 6),
-			Position = center + Vector3.new(0, 0.5, -H.Depth / 2 + 6),
-			Transparency = 1,
-			CanCollide = false,
-			CanQuery = false,
-		}, built.Model)
-		local pp = Instance.new("ProximityPrompt")
-		pp.ActionText = "Fly"
-		pp.ObjectText = "Take off"
-		pp.MaxActivationDistance = 14
-		pp.RequiresLineOfSight = false
-		pp:SetAttribute("Station", "Fly")
-		pp.Parent = door
-		pp.Triggered:Connect(function(player)
-			if slot.owner ~= player then
-				return
-			end
-			local runModule = script.Parent:FindFirstChild("Run")
-			if runModule then
-				(require(runModule) :: any).launch(player)
-			end
-		end)
 		table.insert(slots, slot)
 	end
 	root.Parent = workspace
