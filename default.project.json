@@ -4,7 +4,16 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "Shared": {
-        "$path": "src/shared"
+        "$path": "src/shared",
+        "Art": {
+          "$className": "Folder",
+          "Animations": {
+            "$path": "assets/models/animations.json"
+          },
+          "Materials": {
+            "$path": "assets/models/materials.json"
+          }
+        }
       }
     },
     "ServerScriptService": {

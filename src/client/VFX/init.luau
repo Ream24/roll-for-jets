@@ -18,6 +18,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Vfx = require(Config:WaitForChild("Vfx"))
+local PlaneMotion = require(Shared:WaitForChild("PlaneMotion"))
 local Flipbook = require(script:WaitForChild("Flipbook"))
 
 local VFX = {}
@@ -276,27 +277,103 @@ local function doorSteam()
 		hook(h)
 	end
 end
--- Floating pieces on super-rare planes (Config/Vfx.Floats) and Chromatic's rainbow paint, both
--- tagged by the server's plane builder. Runs on every client; costs no network.
+-- Astra's plane animations (task 37): every piece the server tagged "AnimPiece" moves, scales
+-- and lights up as assets/models/animations.json says (Shared/PlaneMotion, a port of her Blender
+-- evaluator). Pieces are bound per slot holder, so a chain only counts its own slot's pieces.
+-- Runs on every client: no network. Far planes are skipped; Reduced Motion keeps colors only.
+-- Also Chromatic's rainbow paint on pieces without their own color track.
+local ANIM_RANGE = 400 -- studs from the camera
+
+type Bound = { mesh: MeshPart, weld: Weld?, rest: CFrame, size: Vector3, entries: { PlaneMotion.Entry } }
+
 local function animatePieces()
 	local CollectionService = game:GetService("CollectionService")
-	local base: { [Weld]: CFrame } = setmetatable({} :: any, { __mode = "k" })
+	local bound: { [MeshPart]: Bound } = {}
+
+	-- Bind every tagged piece in one slot model at once (chains need all their siblings). Pieces
+	-- replicate a few at a time, so each new arrival schedules a rebind of its slot shortly after;
+	-- a piece keeps the rest pose it had when first seen.
+	local pending: { [Instance]: boolean } = {}
+	local watched: { [Instance]: boolean } = {}
+
+	local function bindSlot(slotModel: Instance)
+		pending[slotModel] = nil
+		if slotModel.Parent == nil then
+			return
+		end
+		local names: { [string]: boolean } = {}
+		local tier: string? = nil
+		for _, d in slotModel:GetChildren() do
+			local key = d:GetAttribute("AnimKey")
+			if typeof(key) == "string" then
+				names[key] = true
+			end
+			tier = tier or d:GetAttribute("AnimTier") :: string?
+		end
+		if not tier then
+			return
+		end
+		local motion = PlaneMotion.bind(tier, names)
+		for _, d in slotModel:GetChildren() do
+			local entries = d:IsA("MeshPart") and motion[d:GetAttribute("AnimKey") :: string]
+			if entries then
+				local mesh = d :: MeshPart
+				local old = bound[mesh]
+				local w = mesh:FindFirstChild("AnimWeld") :: Weld?
+				bound[mesh] = {
+					mesh = mesh,
+					weld = w,
+					rest = if old then old.rest elseif w then w.C0 else CFrame.identity,
+					size = if old then old.size else mesh.Size,
+					entries = entries,
+				}
+			end
+		end
+		if not watched[slotModel] then
+			watched[slotModel] = true
+			slotModel.AncestryChanged:Connect(function(_, parent)
+				if parent == nil then
+					watched[slotModel] = nil
+					for _, d in slotModel:GetChildren() do
+						bound[d :: any] = nil
+					end
+				end
+			end)
+		end
+	end
+
+	local function onTagged(mesh: Instance)
+		local slotModel = mesh.Parent
+		if slotModel and not pending[slotModel] then
+			pending[slotModel] = true
+			task.delay(0.25, bindSlot, slotModel)
+		end
+	end
+	CollectionService:GetInstanceAddedSignal("AnimPiece"):Connect(onTagged)
+	for _, mesh in CollectionService:GetTagged("AnimPiece") do
+		onTagged(mesh)
+	end
+
 	RunService.RenderStepped:Connect(function()
 		local t = os.clock()
-		if not GuiService.ReducedMotionEnabled then
-			for _, mesh in CollectionService:GetTagged("FloatPiece") do
-				local spec = Vfx.Floats[mesh:GetAttribute("Float") :: string]
-				local w = mesh:FindFirstChild("FloatWeld") :: Weld?
-				if spec and w then
-					local rest = base[w]
-					if not rest then
-						rest = w.C0
-						base[w] = rest
+		local still = GuiService.ReducedMotionEnabled
+		local camera = workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else Vector3.zero
+		for mesh, b in bound do
+			if mesh.Parent == nil then
+				bound[mesh] = nil
+			elseif (mesh.Position - eye).Magnitude < ANIM_RANGE then
+				local pose = PlaneMotion.evaluate(b.entries, t)
+				if pose.color then
+					mesh.Color = pose.color
+				end
+				if not still then
+					if b.weld then
+						b.weld.C0 = pose.cframe * b.rest
 					end
-					local angle = (spec.Spin or 0) * t + (spec.Rock or 0) * math.sin((spec.RockSpeed or 1) * t)
-					local turn = if spec.Axis then CFrame.fromAxisAngle(spec.Axis, angle) else CFrame.identity
-					local bob = if spec.Bob then spec.Bob * math.sin((spec.BobSpeed or 1) * t) else Vector3.zero
-					w.C0 = CFrame.new(spec.Pivot + bob) * turn * CFrame.new(-spec.Pivot) * (rest :: CFrame)
+					if pose.scale ~= 1 then
+						mesh.Size = b.size * pose.scale
+					end
 				end
 			end
 		end

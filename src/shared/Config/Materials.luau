@@ -1,55 +1,32 @@
 --!strict
--- Surface looks for Astra's per-material meshes, copied from assets/models/materials.json.
--- Each MeshPart is named <Slot or Enemy>_<Material>; its suffix picks the look here.
+-- Surface looks for Astra's per-material meshes, read straight from assets/models/materials.json
+-- (Rojo maps it to ReplicatedStorage.Shared.Art.Materials), so the file stays the one source.
+-- Each MeshPart is named <Slot or Enemy>_<Material>; its suffix picks the look here. Numbered
+-- pieces (LoopInfinite07) use their own key if the JSON has one, else the key without the digits.
 -- In rolled parts, Paint and Glow take the rarity color instead (see src/server/Plane).
--- Regenerate after materials.json changes (the jq one-liner is in the task 11b PR).
 
 export type Look = { Color: Color3, Material: Enum.Material, Transparency: number }
 
-return {
-	Paint = { Color = Color3.fromRGB(36, 140, 212), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Glow = { Color = Color3.fromRGB(81, 237, 255), Material = Enum.Material.Neon, Transparency = 0 },
-	Ice = { Color = Color3.fromRGB(162, 239, 255), Material = Enum.Material.Neon, Transparency = 0 },
-	Glass = { Color = Color3.fromRGB(18, 101, 137), Material = Enum.Material.Glass, Transparency = 0.3 },
-	Sky = { Color = Color3.fromRGB(40, 175, 209), Material = Enum.Material.Glass, Transparency = 0.3 },
-	Cloud = { Color = Color3.fromRGB(240, 247, 255), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Pearl = { Color = Color3.fromRGB(208, 227, 242), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Trim = { Color = Color3.fromRGB(96, 121, 151), Material = Enum.Material.Metal, Transparency = 0 },
-	Steel = { Color = Color3.fromRGB(55, 68, 89), Material = Enum.Material.Metal, Transparency = 0 },
-	Rubber = { Color = Color3.fromRGB(26, 34, 51), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Intake = { Color = Color3.fromRGB(11, 19, 37), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Cedar = { Color = Color3.fromRGB(168, 84, 39), Material = Enum.Material.Wood, Transparency = 0 },
-	Honey = { Color = Color3.fromRGB(237, 155, 66), Material = Enum.Material.Wood, Transparency = 0 },
-	Ash = { Color = Color3.fromRGB(255, 197, 112), Material = Enum.Material.Wood, Transparency = 0 },
-	Oak = { Color = Color3.fromRGB(197, 116, 49), Material = Enum.Material.Wood, Transparency = 0 },
-	Walnut = { Color = Color3.fromRGB(105, 53, 34), Material = Enum.Material.Wood, Transparency = 0 },
-	Brass = { Color = Color3.fromRGB(255, 180, 44), Material = Enum.Material.Metal, Transparency = 0 },
-	Ivory = { Color = Color3.fromRGB(255, 243, 204), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Cherry = { Color = Color3.fromRGB(224, 56, 37), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Coral = { Color = Color3.fromRGB(255, 96, 65), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Plum = { Color = Color3.fromRGB(64, 36, 84), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Violet = { Color = Color3.fromRGB(132, 78, 217), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Lilac = { Color = Color3.fromRGB(190, 133, 255), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Scarlet = { Color = Color3.fromRGB(220, 38, 63), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Signal = { Color = Color3.fromRGB(255, 132, 30), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Lemon = { Color = Color3.fromRGB(255, 221, 82), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Ember = { Color = Color3.fromRGB(255, 55, 53), Material = Enum.Material.Neon, Transparency = 0 },
-	Moss = { Color = Color3.fromRGB(60, 113, 105), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Mint = { Color = Color3.fromRGB(124, 193, 164), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Wine = { Color = Color3.fromRGB(132, 38, 66), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Slate = { Color = Color3.fromRGB(67, 80, 107), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Chrome = { Color = Color3.fromRGB(203, 221, 245), Material = Enum.Material.Metal, Transparency = 0 },
-	Void = { Color = Color3.fromRGB(12, 8, 23), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Crystal = { Color = Color3.fromRGB(142, 233, 255), Material = Enum.Material.Glass, Transparency = 0.52 },
-	Gold = { Color = Color3.fromRGB(246, 172, 33), Material = Enum.Material.Metal, Transparency = 0 },
-	StarPanel = { Color = Color3.fromRGB(17, 32, 92), Material = Enum.Material.SmoothPlastic, Transparency = 0 },
-	Fuchsia = { Color = Color3.fromRGB(247, 31, 152), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatJade = { Color = Color3.fromRGB(72, 255, 198), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatChrome = { Color = Color3.fromRGB(193, 231, 255), Material = Enum.Material.Metal, Transparency = 0 },
-	FloatCore = { Color = Color3.fromRGB(206, 71, 255), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatGold = { Color = Color3.fromRGB(255, 224, 108), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatOrbit = { Color = Color3.fromRGB(136, 186, 255), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatPrism = { Color = Color3.fromRGB(210, 255, 255), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatLight = { Color = Color3.fromRGB(255, 255, 255), Material = Enum.Material.Neon, Transparency = 0 },
-	FloatEclipse = { Color = Color3.fromRGB(248, 255, 255), Material = Enum.Material.Neon, Transparency = 0 },
-} :: { [string]: Look }
+local Art = script.Parent.Parent:WaitForChild("Art")
+local raw = require(Art:WaitForChild("Materials")) :: any
+
+local looks: { [string]: Look } = {}
+for key, entry in raw do
+	local c = entry.color
+	looks[key] = {
+		Color = Color3.fromRGB(c[1], c[2], c[3]),
+		Material = (Enum.Material :: any)[entry.material] or Enum.Material.SmoothPlastic,
+		Transparency = entry.transparency or 0,
+	}
+end
+
+-- The look for a mesh suffix, or nil if the palette has no entry for it.
+local function lookFor(material: string): Look?
+	return rawget(looks, material) or rawget(looks, (string.gsub(material, "%d%d$", "")))
+end
+
+return setmetatable(looks, {
+	__index = function(_, key: string)
+		return lookFor(key)
+	end,
+}) :: { [string]: Look }

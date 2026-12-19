@@ -73,37 +73,6 @@ return {
 		AuraGlow = 0.25, -- LightEmission, as for the trail
 	},
 
-	-- Floating pieces on the super-rare planes (task 35, Astra's handoff in #55). Keyed by mesh name
-	-- (<Slot>_<Material>). Each turns around Pivot (hull-local studs) about Axis: Spin radians per
-	-- second, plus a Rock of that many radians swinging at RockSpeed, plus a Bob offset at BobSpeed.
-	-- Animated on each client, so it costs no network; skipped with Reduced Motion.
-	Floats = {
-		Engine_FloatJade = { Pivot = Vector3.new(0, 0, -7.98), Axis = Vector3.zAxis, Spin = 0.7 },
-		Engine_FloatChrome = { Pivot = Vector3.new(0, 0, -8.36), Axis = Vector3.zAxis, Rock = 0.45, RockSpeed = 1.6 },
-		Engine_FloatCore = {
-			Pivot = Vector3.new(0, 0, -7.21),
-			Axis = Vector3.yAxis,
-			Spin = 1.6,
-			Bob = Vector3.new(0, 0.25, 0),
-			BobSpeed = 2.2,
-		},
-		Engine_FloatGold = { Pivot = Vector3.new(0, 0, -8.27), Bob = Vector3.new(0, 0, 0.22), BobSpeed = 1.5 },
-		Engine_FloatOrbit = { Pivot = Vector3.new(0, 0, -8.52), Axis = Vector3.zAxis, Spin = 0.45 },
-		Engine_FloatPrism = { Pivot = Vector3.new(0, 0, -9.17), Axis = Vector3.zAxis, Spin = 0.9 },
-		Engine_FloatEclipse = { Pivot = Vector3.new(0, 0, -9.16), Axis = Vector3.zAxis, Spin = 2.2 },
-		Wings_FloatLight = { Pivot = Vector3.new(0, 3.12, 1.84), Bob = Vector3.new(0, 0.4, 0), BobSpeed = 1.1 },
-	} :: {
-		[string]: {
-			Pivot: Vector3,
-			Axis: Vector3?,
-			Spin: number?,
-			Rock: number?,
-			RockSpeed: number?,
-			Bob: Vector3?,
-			BobSpeed: number?,
-		},
-	},
-
 	-- Chromatic parts: Paint and Glow cycle through the rainbow.
 	Rainbow = { CyclesPerSecond = 0.15, Saturation = 0.6, Value = 1 },
 }
