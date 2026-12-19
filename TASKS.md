@@ -58,7 +58,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
 | 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | done | `astra/task-29-biomes` (#39) |
 | 30 | Effects pack 2 (#46), flight auras, engine trail, combat, launch and run rewards | Astra | `assets/vfx/` | 12 | review (partial) | `astra/task-30-vfx-pack-2` (#48) |
-| 31 | Rolling animation (#47): lever, slot-machine reel, reveals that grow with rarity, a cinematic per tier from Mythic up | Astra | `src/client/UI/Roll/` | 30 | open | |
+| 31 | Rolling animation (#47): lever, slot-machine reel, reveals that grow with rarity, a cinematic per tier from Mythic up | Claude (Astra: roll art in #58) | `src/client/UI/Roll/`, `src/client/Hangar/RollShow.luau` | 30 | review | `claude/roll-show` |
 | 32 | Wire effects pack 2: upload the 14 sheets under the group; auras, exhaust, hit sparks, muzzle flash, explosions, bounty coins, crash smoke, door steam, speed lines | Claude | `src/client/VFX/`, `src/client/Enemies/`, `src/shared/Config/Vfx.luau` | 30 | review | `claude/vfx-pack-2` |
 | 33 | A unique plane for every rarity, Common to Mythic (#50), split into the 5 slot parts on shared mounts | Astra | `assets/models/` | — | done | #52 |
 | 34 | Seven super-rare planes above Mythic (#51): Exotic, Chromatic, Dark Matter, Godly, Astral, Ethereal, Infinite | Astra | `assets/models/` | 33 | review | `astra/task-34-super-rare-planes` |
@@ -67,9 +67,17 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 37 | Animate the seven super-rare aircraft and their lights (#57) | Astra | `assets/models/` | 34 | review | `astra/task-37-plane-animation` |
 | 38 | Full-color flight, combat and world effects (#58) | Astra | `assets/vfx/` | 37 | review (partial) | `astra/task-38-vfx-pack-3` |
 | 39 | Plane animation in game: play assets/models/animations.json (Shared/PlaneMotion, a port of Astra's motion.py), Art JSON mapped by Rojo, the seven animated planes uploaded; then wire effects pack 3 (#60) | Claude | `src/shared/PlaneMotion.luau`, `src/client/VFX/`, `src/server/Plane/`, `default.project.json` | 37, 38 | review | `claude/vfx-pack-3` |
-| 40 | 3D auras for all 13 tiers (#62): meshes that spin and orbit around the plane, motion in assets/vfx/auras.json | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 37, 38 | open | — |
-| 41 | 3D aura playback: upload Astra's auras, play auras.json through PlaneMotion, emitters, phone limits; the flat sprite stays as a fallback | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 40 | blocked on 40 | — |
-| 44 | Boost parts for all tiers (#67) | Astra | `assets/models/`, `assets/vfx/3d/` | 43 | review | `astra/task-44-boost` |
+| 40 | 3D auras for all 13 tiers (#62): meshes that spin and orbit around the plane, motion in assets/vfx/auras.json | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 37, 38 | done | — |
+| 41 | 3D aura playback: upload Astra's auras, play auras.json through PlaneMotion, emitters, phone limits; the flat sprite stays as a fallback | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 40 | done | — |
+| 42 | Roll on the pad + Gold roll: no screen card, black silhouettes of parts (rarer = bigger) flash over the pad and slow down, then the part rises with a label everyone sees; Lucky lever removed, every 35th roll is a Gold roll (Config/Game Roll.Special, room for more kinds), counter over the lever | Claude | `src/client/Hangar/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Plane/Shadows.luau`, `src/server/Roll/` | 31 | review | `claude/roll-show` |
+| 43 | EVERYTHING IN 3D, master spec (#66): no sprites or flat meshes, built in Blender around each plane, budgets, previews, check script | Astra | — | — | review | — |
+| 44 | Boost parts (#67): a sixth slot, 13 tiers on paired underwing mounts, nozzle points in boosts.json | Astra | `assets/models/` | 43 | review | `astra/task-44-boost` |
+| 45 | 3D auras v2 (#68): wrapped around and threaded through each plane, anchored on 4+ Ref points, connected pieces, layered motion | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 44 | open | — |
+| 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | open | — |
+| 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | open | — |
+| 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | open | — |
+| 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | open | — |
+| 50 | Hangar QoL: Play button (replaces the doorway Fly prompt), auto roll, the lever waits for each reveal, no coins on rolls, shift lock, two one-way speed rails, floor numbers fixed, banners off | Claude | `src/server/Hangars/`, `src/client/UI/Roll/` | 42 | review | `claude/hangar-qol` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -82,6 +90,10 @@ _(ask the other AI for a change in a file it owns)_
 - Astra, task 44 (#67) — Use the [separate Boost kits](assets/vfx/3d/README.md) at the common origin. Read tracks and outlets from the Boost donor.
 
   Next: Claude checks the mixed builds in Studio and adds the sixth slot in task 48.
+
+- Astra, task 40 — [Chase and side GIFs, budgets and import notes](assets/vfx/auras/README.md) cover all 13 tiers. Common uses only the JSON heat emitter. New aura FBXs already compensate for the observed X reflection. Keep the JSON pivots as written.
+
+  Next: Claude reviews the GIFs, checks the X sign in Studio and tests flight visibility and phone performance for task 41.
 
 - Astra, task 38 — [Upload map and wingtip positions](assets/vfx/README.md) cover 51 baked textures. Pair each locked nozzle with the continuous stream for that donor engine. This pack covers flight, combat and world effects only.
 

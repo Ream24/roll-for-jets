@@ -1,7 +1,7 @@
 --!strict
 -- Runs (task 6): launching from the pad, fuel, server-checked distance, ending, and the payout.
 --
--- A run: the player uses the "Fly" prompt on the launch pad. The server builds their plane
+-- A run: the player presses Play (or the "Fly" prompt on the launch pad). The server builds their plane
 -- (Plane.build), seats them in its PilotSeat, gives them physics ownership and lets the client fly
 -- it (src/client/Flight). The server keeps the numbers that matter: fuel left, and the furthest
 -- distance reached along the track (-Z), which may only grow as fast as the plane's speed allows.
@@ -109,6 +109,7 @@ local function finish(run: Active, reason: string)
 	end
 	run.ending = true
 	active[run.player] = nil
+	run.player:SetAttribute("Flying", false)
 
 	local meters = math.floor(run.progress / Flight.StudsPerMeter)
 	run.enemies:stop()
@@ -228,6 +229,7 @@ function Run.launch(player: Player): boolean
 		kills = 0,
 	}
 	active[player] = run
+	player:SetAttribute("Flying", true) -- hides the Play button and pauses auto roll (Hangars)
 
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		if seat.Occupant ~= humanoid and not run.ending then
@@ -320,6 +322,10 @@ end
 function Run.start()
 	makePad()
 	RunService.Heartbeat:Connect(step)
+	-- The Play button (bottom middle of the screen) launches your run from anywhere.
+	Remotes.RequestPlay.OnServerEvent:Connect(function(player: Player)
+		Run.launch(player)
+	end)
 	-- Studio only: lets tests launch a player without walking to the pad.
 	if RunService:IsStudio() then
 		local hook = Instance.new("BindableEvent")

@@ -867,5 +867,247 @@
       255
     ],
     "material": "Neon"
+  },
+  "LeafEdge": {
+    "color": [
+      51,
+      255,
+      116
+    ],
+    "material": "Neon"
+  },
+  "LeafCore": {
+    "color": [
+      9,
+      119,
+      56
+    ],
+    "material": "Glass",
+    "transparency": 0.34
+  },
+  "ArcBlue": {
+    "color": [
+      55,
+      173,
+      255
+    ],
+    "material": "Neon"
+  },
+  "StormViolet": {
+    "color": [
+      180,
+      49,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Cinder": {
+    "color": [
+      255,
+      67,
+      6
+    ],
+    "material": "Neon"
+  },
+  "FlareAmber": {
+    "color": [
+      255,
+      172,
+      4
+    ],
+    "material": "Neon"
+  },
+  "SolarWhite": {
+    "color": [
+      255,
+      247,
+      176
+    ],
+    "material": "Neon"
+  },
+  "BladeRose": {
+    "color": [
+      255,
+      8,
+      121
+    ],
+    "material": "Neon"
+  },
+  "BladeBlush": {
+    "color": [
+      255,
+      139,
+      199
+    ],
+    "material": "Neon"
+  },
+  "BladeRuby": {
+    "color": [
+      235,
+      7,
+      68
+    ],
+    "material": "Neon"
+  },
+  "Petal": {
+    "color": [
+      0,
+      250,
+      188
+    ],
+    "material": "Neon"
+  },
+  "Briar": {
+    "color": [
+      13,
+      182,
+      119
+    ],
+    "material": "Neon"
+  },
+  "Bud": {
+    "color": [
+      255,
+      18,
+      126
+    ],
+    "material": "Neon"
+  },
+  "Facet": {
+    "color": [
+      255,
+      194,
+      51
+    ],
+    "material": "Neon"
+  },
+  "PrismFlash": {
+    "color": [
+      255,
+      250,
+      234
+    ],
+    "material": "Neon"
+  },
+  "Singularity": {
+    "color": [
+      8,
+      3,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "EventRim": {
+    "color": [
+      135,
+      16,
+      255
+    ],
+    "material": "Neon"
+  },
+  "VoidFlame": {
+    "color": [
+      237,
+      57,
+      255
+    ],
+    "material": "Neon"
+  },
+  "VoidShard": {
+    "color": [
+      85,
+      0,
+      201
+    ],
+    "material": "Neon"
+  },
+  "Corona": {
+    "color": [
+      255,
+      188,
+      20
+    ],
+    "material": "Neon"
+  },
+  "DawnSun": {
+    "color": [
+      255,
+      236,
+      132
+    ],
+    "material": "Neon"
+  },
+  "OrbitBlue": {
+    "color": [
+      36,
+      141,
+      255
+    ],
+    "material": "Neon"
+  },
+  "OrbitPink": {
+    "color": [
+      255,
+      55,
+      177
+    ],
+    "material": "Neon"
+  },
+  "OrbitIris": {
+    "color": [
+      129,
+      82,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Nova": {
+    "color": [
+      255,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Wraith": {
+    "color": [
+      32,
+      246,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Vapor": {
+    "color": [
+      127,
+      229,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.55
+  },
+  "Infinity": {
+    "color": [
+      244,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "NightEdge": {
+    "color": [
+      8,
+      8,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "PolarFlash": {
+    "color": [
+      201,
+      250,
+      255
+    ],
+    "material": "Neon"
   }
 }

@@ -1,15 +1,13 @@
 --!strict
 -- Hangar, client side (phase 2, tasks 19-21):
---   * rolled parts float and turn over your roll pad (models tagged "Levitate")
+--   * rolled parts rise out of your roll pad and turn over it (Hangar/RollShow, tag "Levitate")
 --   * only your own hangar's prompts show
 --   * the fit picker at the build bay: your parts for one slot, or empty it
 --   * short notices from the server ("Fit a Hull before you fly")
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
@@ -18,6 +16,7 @@ local Parts = require(Config:WaitForChild("Parts")) :: any
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local RollShow = require(script:WaitForChild("RollShow"))
 
 local player = Players.LocalPlayer
 local Hangar = {}
@@ -327,19 +326,8 @@ function Hangar.start()
 		end
 	end)
 
-	-- Floating parts over the roll pad
-	local start = os.clock()
-	RunService.RenderStepped:Connect(function()
-		local t = os.clock() - start
-		for _, model in CollectionService:GetTagged("Levitate") do
-			if model:IsA("Model") and model:IsDescendantOf(workspace) then
-				local base = model:GetAttribute("BaseCFrame")
-				if typeof(base) == "CFrame" then
-					model:PivotTo(base * CFrame.new(0, math.sin(t * 2) * 0.6, 0) * CFrame.Angles(0, t * 1.2, 0))
-				end
-			end
-		end
-	end)
+	-- Rolled parts rising out of the roll pads (task 31)
+	RollShow.start()
 end
 
 return Hangar
