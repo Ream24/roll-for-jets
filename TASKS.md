@@ -70,6 +70,13 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 40 | 3D auras for all 13 tiers (#62): meshes that spin and orbit around the plane, motion in assets/vfx/auras.json | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 37, 38 | open | — |
 | 41 | 3D aura playback: upload Astra's auras, play auras.json through PlaneMotion, emitters, phone limits; the flat sprite stays as a fallback | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 40 | blocked on 40 | — |
 | 42 | Roll on the pad + Gold roll: no screen card, black silhouettes of parts (rarer = bigger) flash over the pad and slow down, then the part rises with a label everyone sees; Lucky lever removed, every 35th roll is a Gold roll (Config/Game Roll.Special, room for more kinds), counter over the lever | Claude | `src/client/Hangar/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Plane/Shadows.luau`, `src/server/Roll/` | 31 | review | `claude/roll-show` |
+| 43 | EVERYTHING IN 3D, master spec (#66): no sprites or flat meshes, built in Blender around each plane, budgets, previews, check script | Astra | — | — | open | — |
+| 44 | Boost parts (#67): a sixth slot, 13 tiers on a shared Attach_Boost mount, nozzle points in boosts.json | Astra | `assets/models/` | 43 | open | — |
+| 45 | 3D auras v2 (#68): wrapped around and threaded through each plane, anchored on 4+ Ref points, connected pieces, layered motion | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 44 | open | — |
+| 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | open | — |
+| 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | open | — |
+| 48 | Boost slot in the game: Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | open | — |
+| 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | open | — |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
