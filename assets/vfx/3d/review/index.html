@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll for Jets • Flight review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e18;color:#f2f6ff;font:15px "Segoe UI",sans-serif}main{max-width:1800px;margin:auto;padding:2.5vw}header,nav,footer,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid #293852;padding-bottom:18px;justify-content:space-between}
+.brand{font-size:14px;letter-spacing:2px;font-weight:800}b,.note{color:#74e0ff}h1{font-size:clamp(23px,3vw,40px);margin:0;letter-spacing:-.03em}
+nav{margin:18px 0 24px;gap:6px}button,select{font:inherit;color:#c5d5ea;background:#101c30;border:1px solid #293752;border-radius:6px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#68d7f0}button[aria-pressed=true]{color:#091725;background:#75e0fa;border-color:#75e0fa;font-weight:600}a{color:#99dfff}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid orange}#viewport{position:relative;overflow:hidden;aspect-ratio:1920/688;background:#0d1626;border-radius:9px;margin:17px auto}video{display:block;width:100%;height:auto;transform-origin:top left;cursor:pointer}
+#viewport.focused{aspect-ratio:480/344;max-height:62vh;width:min(100%,86.5vh)}.row{justify-content:space-between}#scrub{flex:1;min-width:100px;accent-color:#74e0ff}#readout{min-width:85px;font:14px monospace}footer{margin-top:22px;border-top:1px solid #283449;padding-top:16px;justify-content:space-between;color:#aabed8;font-size:14px}small{color:#9eafc9;font-size:14px}#items{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}#items button{font-size:14px;padding:6px 11px}#num{font-family:monospace}strong{font-variant-numeric:tabular-nums} @media(max-width:750px){button,select{padding:7px;font-size:13px}main{padding:14px}.row{gap:7px}small{font-size:12px}}
+</style>
+<main>
+<header><div class="brand"><b>◢◢</b> &nbsp; ROLL FOR JETS &nbsp; / &nbsp; 3D REVIEW</div><small>Blender exports &nbsp; · &nbsp; 24 fps &nbsp; · &nbsp; <b id="num"></b></small></header>
+<nav id="tabs" aria-label="Effect set"></nav>
+<div class="row"><h1 id="subject"></h1><label>View &nbsp;<select id="angle" aria-label="Camera"><option>All eight panels</option><option>Chase</option><option>360° orbit</option><option>Side</option><option>Detail / underside</option><option>Glacier</option><option>Canyon</option><option>Before</option><option>After</option></select></label></div>
+<div id="viewport"><video id="film" playsinline muted loop preload="metadata"></video></div>
+<div class="row"><button id="toggle">Play</button><button id="prev" title="Previous frame">−1f</button><button id="next" title="Next frame">+1f</button><input id="scrub" aria-label="Frame" type="range" min="0" max="143" value="0"><output id="readout">001 / 144</output><select id="rate" aria-label="Speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option></select><a id="raw">Open MP4 ↗</a></div>
+<div id="items" aria-label="Clips"></div>
+<footer><span id="note"></span><span>Space plays or pauses &nbsp; · &nbsp; ← → step one frame</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), v=$('film'), tiers=["Common","Uncommon","Rare","Epic","Legendary","Mythic","Exotic","Chromatic","DarkMatter","Godly","Astral","Ethereal","Infinite"];
+const sets=[
+ ['Boost','Boost',[...tiers,'Common-with-Infinite','Infinite-with-Common','Godly-with-Rare'],'One pair per aircraft. Mixed clips list the hull first and the Boost second.'],
+ ['Auras','Aura',tiers,'The underside view follows the lower return paths. Before shows the archived #62 chase.'],
+ ['Exhaust','Flame',['Wooden',...tiers],'450 studs/s. Boost ignites twice. Wooden has a starter puff only.'],
+ ['Weapons','Effects',tiers.map(t=>'Weapon_'+t),'Muzzle flash and wingtip volumes on the corresponding donor.'],
+ ['Combat & world','Effects',["HitSpark","Explosion","BombBlast","CrashSmoke","CoinBurst","DoorSteam","SpeedStreaks","LeverSparks","GoldLeverSparks","PadCharge","RollBeam"],'New effects without earlier footage use an unlit comparison.'],
+ ['Roll pad','Effects',tiers.map(t=>'Roll_'+t),'The part rises at landing. Mythic through Infinite add a three-second cinematic.']
+];
+let group=0,clip=0,token=0;
+function list(parent,names,current,fn){
+ const root=$(parent);root.replaceChildren();
+ names.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',String(i===current));b.onclick=()=>fn(i);root.appendChild(b)})
+}
+function title(s){return s.replace(/^(Weapon|Roll)_/,'').replace(/-with-/,' + ').replace(/([a-z])([A-Z])/g,'$1 $2')}
+function load(g,i){
+ const n=++token,[name,dir,files,info]=sets[g],base=dir+'/'+files[i],play=!v.paused,pos=v.currentTime||0;
+ group=g;clip=i;
+ $('num').textContent=String(sets.slice(0,g).reduce((a,s)=>a+s[2].length,0)+i+1).padStart(2,'0')+' / 80';
+ $('subject').textContent=title(files[i])+'  ·  '+name;
+ $('note').textContent=info;
+ list('tabs',sets.map(s=>s[0]),g,j=>{const tier=files[clip].split('_').pop();load(j,Math.max(0,sets[j][2].findIndex(x=>x.split('_').pop()===tier)))});
+ list('items',files.map(title),i,j=>load(group,j));
+ v.pause();v.poster=base+'.jpg';v.src=base+'.mp4';$('raw').href=v.src;
+ v.onloadedmetadata=()=>{if(token!==n)return;v.playbackRate=Number($('rate').value);if(pos>.01)v.currentTime=pos;if(play)v.play()};
+}
+function seek(f){v.pause();v.currentTime=Math.max(0,Math.min(143,f))/24+.0001}
+function step(n){seek(Math.floor(v.currentTime*24)+n)}
+function toggle(){if(v.paused)v.play();else v.pause()}
+v.onclick=$('toggle').onclick=toggle;
+$('scrub').oninput=e=>seek(Number(e.target.value));
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('angle').onchange=()=>{
+ const i=$('angle').selectedIndex-1;
+ $('viewport').classList.toggle('focused',i>=0);
+ v.style.width=i<0?'100%':'400%';
+ v.style.transform=i<0?'none':'translate('+(-25*(i%4))+'%,'+(-50*Math.floor(i/4))+'%)';
+};
+$('rate').onchange=()=>v.playbackRate=Number($('rate').value);
+v.onpause=()=>{$('toggle').textContent='Play'};v.onplay=()=>{$('toggle').textContent='Pause'};
+v.onerror=()=>{$('note').textContent='Keep this page alongside its four video folders.'};
+function tick(){const f=Math.min(143,Math.floor(v.currentTime*24));$('scrub').value=f;$('readout').textContent=String(f+1).padStart(3,'0')+' / 144';requestAnimationFrame(tick)}
+document.onkeydown=e=>{if(['BUTTON','INPUT','SELECT','A'].includes(e.target.tagName))return;
+ if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space')toggle();else step(e.code==='ArrowRight'?1:-1)}};
+load(0,0);tick();
+</script></html>

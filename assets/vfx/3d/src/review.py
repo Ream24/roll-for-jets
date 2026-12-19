@@ -232,11 +232,27 @@ def movie(path, labels, generate, frames=FRAMES):
         ffmpeg_log_level="error",
     )
     writer.send(None)
+    poster = frames // 4
+    if path.stem.startswith("Weapon_"):
+        poster = 2
+    if path.stem.startswith("Roll_") and path.stem[5:] in list(TIERS)[:5]:
+        poster = 11
+    poster = {
+        "Explosion": 8,
+        "BombBlast": 12,
+        "HitSpark": 4,
+        "CoinBurst": 13,
+        "LeverSparks": 7,
+        "GoldLeverSparks": 8,
+        "RollBeam": 14,
+        "PadCharge": 13,
+        "Roll_Infinite": 54,
+    }.get(path.stem, poster)
     for i in range(frames):
         panels = generate(i / FPS)
         for j, im in enumerate(panels):
             title.paste(im, (j % 4 * W, j // 4 * (H + 32) + 32))
-        if i == frames // 4:
+        if i == poster:
             title.save(str(path.with_suffix(".jpg")), quality=93)
         writer.send(title.tobytes())
     writer.close()
@@ -495,6 +511,10 @@ def flame(t):
 
 
 def main(args):
+    if args[0] == "Effects":
+        from shots import render
+
+        render(args[1:])
     if args[0] == "Flame":
         for t in args[1:] or ["Wooden", *TIERS]:
             flame(t)

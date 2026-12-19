@@ -1,0 +1,548 @@
+{
+  "Common": {
+    "Ref_Muzzle": [
+      -1.49,
+      -0.76,
+      -5.2415
+    ],
+    "Ref_MuzzleLeft": [
+      -1.49,
+      -0.76,
+      -5.2415
+    ],
+    "Ref_MuzzleRight": [
+      1.49,
+      -0.76,
+      -5.2415
+    ],
+    "Ref_WingtipLeft": [
+      -7.02,
+      -0.143,
+      -1.16395
+    ],
+    "Ref_WingtipRight": [
+      7.02,
+      -0.143,
+      -1.16395
+    ],
+    "Ref_EngineNozzle": [
+      -0.0,
+      0.2,
+      4.585
+    ],
+    "Ref_Nose": [
+      -0.0,
+      0.0,
+      -6.79
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.09,
+      0.0
+    ]
+  },
+  "Uncommon": {
+    "Ref_Muzzle": [
+      -1.51,
+      -0.76,
+      -5.2415
+    ],
+    "Ref_MuzzleLeft": [
+      -1.51,
+      -0.76,
+      -5.2415
+    ],
+    "Ref_MuzzleRight": [
+      1.51,
+      -0.76,
+      -5.2415
+    ],
+    "Ref_WingtipLeft": [
+      -7.9682,
+      1.27,
+      3.4
+    ],
+    "Ref_WingtipRight": [
+      7.9682,
+      1.27,
+      3.4
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.265
+    ],
+    "Ref_Nose": [
+      0.0,
+      0.0,
+      -6.71
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.01194,
+      -0.0
+    ]
+  },
+  "Rare": {
+    "Ref_Muzzle": [
+      -1.72,
+      -0.76,
+      -6.14
+    ],
+    "Ref_MuzzleLeft": [
+      -1.72,
+      -0.76,
+      -6.14
+    ],
+    "Ref_MuzzleRight": [
+      1.72,
+      -0.76,
+      -6.14
+    ],
+    "Ref_WingtipLeft": [
+      -8.64,
+      -0.144,
+      3.361
+    ],
+    "Ref_WingtipRight": [
+      8.64,
+      -0.144,
+      3.361
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.915
+    ],
+    "Ref_Nose": [
+      -0.0,
+      0.0,
+      -8.58
+    ],
+    "Ref_FuelTank": [
+      -0.0,
+      -2.16,
+      0.0
+    ]
+  },
+  "Epic": {
+    "Ref_Muzzle": [
+      -1.86,
+      -0.76,
+      -5.62
+    ],
+    "Ref_MuzzleLeft": [
+      -1.86,
+      -0.76,
+      -5.62
+    ],
+    "Ref_MuzzleRight": [
+      1.86,
+      -0.76,
+      -5.62
+    ],
+    "Ref_WingtipLeft": [
+      -9.2406,
+      1.41,
+      -1.48
+    ],
+    "Ref_WingtipRight": [
+      9.2406,
+      1.41,
+      -1.48
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.405
+    ],
+    "Ref_Nose": [
+      0.16556,
+      0.0,
+      -6.7395
+    ],
+    "Ref_FuelTank": [
+      -0.2613,
+      -1.92879,
+      0.0
+    ]
+  },
+  "Legendary": {
+    "Ref_Muzzle": [
+      -2.14,
+      -0.76,
+      -6.51
+    ],
+    "Ref_MuzzleLeft": [
+      -2.14,
+      -0.76,
+      -6.51
+    ],
+    "Ref_MuzzleRight": [
+      2.14,
+      -0.76,
+      -6.51
+    ],
+    "Ref_WingtipLeft": [
+      -9.75801,
+      0.16106,
+      2.58694
+    ],
+    "Ref_WingtipRight": [
+      9.75607,
+      0.18955,
+      2.59226
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.305
+    ],
+    "Ref_Nose": [
+      0.28982,
+      0.16733,
+      -6.82
+    ],
+    "Ref_FuelTank": [
+      -0.32947,
+      -1.98599,
+      -0.0
+    ]
+  },
+  "Mythic": {
+    "Ref_Muzzle": [
+      -2.02,
+      -0.76,
+      -6.93
+    ],
+    "Ref_MuzzleLeft": [
+      -2.02,
+      -0.76,
+      -6.93
+    ],
+    "Ref_MuzzleRight": [
+      2.02,
+      -0.76,
+      -6.93
+    ],
+    "Ref_WingtipLeft": [
+      -11.2066,
+      1.76,
+      6.17
+    ],
+    "Ref_WingtipRight": [
+      11.2066,
+      1.76,
+      6.17
+    ],
+    "Ref_EngineNozzle": [
+      -0.0,
+      0.2,
+      6.535
+    ],
+    "Ref_Nose": [
+      0.0,
+      0.0,
+      -7.72
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.14,
+      0.0
+    ]
+  },
+  "Exotic": {
+    "Ref_Muzzle": [
+      -1.93,
+      -0.78,
+      -6.64
+    ],
+    "Ref_MuzzleLeft": [
+      -1.93,
+      -0.78,
+      -6.64
+    ],
+    "Ref_MuzzleRight": [
+      1.93,
+      -0.78,
+      -6.64
+    ],
+    "Ref_WingtipLeft": [
+      -11.55843,
+      1.7599,
+      4.3835
+    ],
+    "Ref_WingtipRight": [
+      11.56284,
+      1.77448,
+      4.3763
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      6.5
+    ],
+    "Ref_Nose": [
+      1.25812,
+      -0.03762,
+      -8.89241
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.3741,
+      0.0
+    ]
+  },
+  "Chromatic": {
+    "Ref_Muzzle": [
+      -2.09,
+      -0.78,
+      -7.21
+    ],
+    "Ref_MuzzleLeft": [
+      -2.09,
+      -0.78,
+      -7.21
+    ],
+    "Ref_MuzzleRight": [
+      2.09,
+      -0.78,
+      -7.21
+    ],
+    "Ref_WingtipLeft": [
+      -12.61479,
+      1.70667,
+      6.12179
+    ],
+    "Ref_WingtipRight": [
+      12.62964,
+      1.76161,
+      6.10383
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      6.1
+    ],
+    "Ref_Nose": [
+      0.0,
+      0.0,
+      -8.09
+    ],
+    "Ref_FuelTank": [
+      -0.0,
+      -2.34215,
+      -0.0
+    ]
+  },
+  "DarkMatter": {
+    "Ref_Muzzle": [
+      -2.38,
+      -0.78,
+      -7.54
+    ],
+    "Ref_MuzzleLeft": [
+      -2.38,
+      -0.78,
+      -7.54
+    ],
+    "Ref_MuzzleRight": [
+      2.38,
+      -0.78,
+      -7.54
+    ],
+    "Ref_WingtipLeft": [
+      -13.41112,
+      3.86,
+      -6.74905
+    ],
+    "Ref_WingtipRight": [
+      13.41112,
+      3.86,
+      -6.74906
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      5.73
+    ],
+    "Ref_Nose": [
+      -0.0,
+      0.0,
+      -8.02438
+    ],
+    "Ref_FuelTank": [
+      -0.10297,
+      -2.35888,
+      0.0
+    ]
+  },
+  "Godly": {
+    "Ref_Muzzle": [
+      -2.24,
+      -0.78,
+      -7.36
+    ],
+    "Ref_MuzzleLeft": [
+      -2.24,
+      -0.78,
+      -7.36
+    ],
+    "Ref_MuzzleRight": [
+      2.24,
+      -0.78,
+      -7.36
+    ],
+    "Ref_WingtipLeft": [
+      -14.63843,
+      2.82,
+      -0.77977
+    ],
+    "Ref_WingtipRight": [
+      14.63843,
+      2.82,
+      -0.77977
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      6.87
+    ],
+    "Ref_Nose": [
+      1.4011,
+      0.0,
+      -8.42973
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.4,
+      0.0
+    ]
+  },
+  "Astral": {
+    "Ref_Muzzle": [
+      -2.33,
+      -0.78,
+      -7.94
+    ],
+    "Ref_MuzzleLeft": [
+      -2.33,
+      -0.78,
+      -7.94
+    ],
+    "Ref_MuzzleRight": [
+      2.33,
+      -0.78,
+      -7.94
+    ],
+    "Ref_WingtipLeft": [
+      -14.82802,
+      1.10314,
+      2.39261
+    ],
+    "Ref_WingtipRight": [
+      14.82374,
+      1.06551,
+      2.40601
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      7.17
+    ],
+    "Ref_Nose": [
+      -0.88831,
+      -1.27294,
+      -9.5892
+    ],
+    "Ref_FuelTank": [
+      -0.0,
+      -2.4,
+      -0.0
+    ]
+  },
+  "Ethereal": {
+    "Ref_Muzzle": [
+      -2.64,
+      -0.78,
+      -8.07
+    ],
+    "Ref_MuzzleLeft": [
+      -2.64,
+      -0.78,
+      -8.07
+    ],
+    "Ref_MuzzleRight": [
+      2.64,
+      -0.78,
+      -8.07
+    ],
+    "Ref_WingtipLeft": [
+      -15.88187,
+      1.855,
+      -2.39
+    ],
+    "Ref_WingtipRight": [
+      15.88187,
+      1.855,
+      -2.39
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      7.78
+    ],
+    "Ref_Nose": [
+      -1.2421,
+      -0.69356,
+      -8.7983
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.4,
+      0.0
+    ]
+  },
+  "Infinite": {
+    "Ref_Muzzle": [
+      -2.57,
+      -0.78,
+      -8.48
+    ],
+    "Ref_MuzzleLeft": [
+      -2.57,
+      -0.78,
+      -8.48
+    ],
+    "Ref_MuzzleRight": [
+      2.57,
+      -0.78,
+      -8.48
+    ],
+    "Ref_WingtipLeft": [
+      -16.00428,
+      2.23,
+      -3.81008
+    ],
+    "Ref_WingtipRight": [
+      16.00428,
+      2.23,
+      -3.81009
+    ],
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      8.35
+    ],
+    "Ref_Nose": [
+      0.0,
+      -0.0,
+      -9.78
+    ],
+    "Ref_FuelTank": [
+      0.0,
+      -2.34215,
+      -0.0
+    ]
+  }
+}
