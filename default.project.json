@@ -12,6 +12,9 @@
           },
           "Materials": {
             "$path": "assets/models/materials.json"
+          },
+          "Vfx": {
+            "$path": "assets/vfx/vfx.json"
           }
         }
       }

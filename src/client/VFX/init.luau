@@ -1,9 +1,11 @@
 --!strict
--- Effects in game (tasks 13 and 32), from Astra's flipbook sheets (tasks 12 and 30, ids in Config/Vfx).
+-- Effects in game (tasks 13, 32 and 39), from Astra's effects pack 3 (task 38, Config/Vfx reads her
+-- manifest assets/vfx/vfx.json). Colours are baked into the textures, so nothing here tints them.
 -- - Roll reveal: UI/Roll/Reveal calls VFX.reveal when the result lands. The rarity's aura loops
 --   behind the card; Rare and up also get the burst.
--- - Flight: every plane gets an exhaust at its tail, tinted by its engine's rarity, and planes with a
---   Rare or better part glow with that rarity's aura. Speed lines fade in on your screen as you go fast.
+-- - Flight: every plane gets its best part's aura, a flame locked to its engine's outlet and a
+--   continuous exhaust ribbon behind it (both by the engine's tier), and from Rare wings up a ribbon
+--   off each wingtip. Speed lines fade in on your screen as you go fast.
 -- - Bursts: one-shot effects in the world (VFX.burst): hits, muzzle flashes, explosions, bounty coins,
 --   crash smoke and steam when hangar doors open. Client only: each client draws what it sees.
 local Debris = game:GetService("Debris")
@@ -23,24 +25,24 @@ local Flipbook = require(script:WaitForChild("Flipbook"))
 
 local VFX = {}
 
+local WHITE = Color3.new(1, 1, 1)
+
 local function tierOf(partId: any): any?
 	local part = if type(partId) == "string" then Parts.ById[partId] else nil
 	return if part and part.RarityId then Rarities.ById[part.RarityId] else nil
 end
 
--- A tier's aura sheet. Tiers without their own sheet yet (above Mythic) borrow the rarest one there is.
 local function auraSheet(tier: any): string
-	local own = "Aura" .. tier.Id
-	if Vfx.Sheets[own] then
-		return own
+	return Vfx.ByTier.aura and Vfx.ByTier.aura[tier.Id] or "AuraCommon"
+end
+
+-- A manifest curve ({ {time, value}, ... }) as a NumberSequence, values times `scale`.
+local function curve(points: { { number } }, scale: number): NumberSequence
+	local keys = {}
+	for _, p in points do
+		table.insert(keys, NumberSequenceKeypoint.new(p[1], p[2] * scale))
 	end
-	local best, bestOrder = "AuraCommon", -1
-	for _, r in Rarities.List do
-		if Vfx.Sheets["Aura" .. r.Id] and r.Order > bestOrder then
-			best, bestOrder = "Aura" .. r.Id, r.Order
-		end
-	end
-	return best
+	return NumberSequence.new(keys)
 end
 
 -- Called once the reveal's result card has landed. The card is centered in its parent.
@@ -53,93 +55,257 @@ function VFX.reveal(card: Frame, rarityId: string)
 	local still = GuiService.ReducedMotionEnabled
 	local width = card.AbsoluteSize.X
 	local behind = card.ZIndex - 1
-	Flipbook.label(stage, auraSheet(tier), tier.Color, width * Vfx.Reveal.AuraScale, behind, still)
+	Flipbook.label(stage, auraSheet(tier), WHITE, width * Vfx.Reveal.AuraScale, behind, still)
 	if tier.Order >= Vfx.Reveal.BurstMinRarity then
 		Flipbook.label(stage, "RollBurst", tier.Color, width * Vfx.Reveal.BurstScale, behind, still)
 	end
 end
 
-local function emitter(parent: Attachment, sheetId: string, color: Color3): ParticleEmitter
+-- A flipbook particle emitter set up from the manifest entry.
+local function emitter(parent: Attachment, sheetId: string): ParticleEmitter
 	local sheet = Vfx.Sheets[sheetId]
 	local e = Instance.new("ParticleEmitter")
 	e.Name = sheetId
 	e.Texture = sheet.Image
-	e.Color = ColorSequence.new(color)
+	e.Color = ColorSequence.new(WHITE)
 	e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
-	e.FlipbookMode = Enum.ParticleFlipbookMode.Loop
+	e.FlipbookMode = if sheet.Loop then Enum.ParticleFlipbookMode.Loop else Enum.ParticleFlipbookMode.OneShot
 	e.FlipbookFramerate = NumberRange.new(sheet.Fps)
 	e.Orientation = Enum.ParticleOrientation.FacingCamera
-	e.LightEmission = 1
+	e.Size = curve(sheet.SizeOverLife, sheet.Studs)
+	e.Speed = NumberRange.new(sheet.Speed)
+	e.SpreadAngle = Vector2.new(sheet.Spread[1], sheet.Spread[2])
+	e.RotSpeed = NumberRange.new(sheet.Rotation)
+	e.LightEmission = sheet.Glow
 	e.LightInfluence = 0
 	e.Parent = parent
 	return e
 end
 
-local function decorate(model: Model)
+-- A continuous ribbon (a Trail) between two attachments `width` apart, centered on `at`.
+local function ribbon(parent: BasePart, at: Vector3, sheetId: string): Trail
+	local sheet = Vfx.Sheets[sheetId]
+	local half = Vector3.new(0, sheet.Studs / 2, 0)
+	local a0 = Instance.new("Attachment")
+	a0.Name = sheetId .. "Top"
+	a0.Position = at + half
+	a0.Parent = parent
+	local a1 = Instance.new("Attachment")
+	a1.Name = sheetId .. "Bottom"
+	a1.Position = at - half
+	a1.Parent = parent
+	local t = Instance.new("Trail")
+	t.Name = sheetId
+	t.Attachment0 = a0
+	t.Attachment1 = a1
+	t.Texture = sheet.Image
+	t.TextureMode = Enum.TextureMode.Wrap
+	t.TextureLength = sheet.TextureLength or 14
+	t.FaceCamera = true
+	t.Color = ColorSequence.new(WHITE)
+	t.LightEmission = sheet.Glow
+	t.LightInfluence = 0
+	t.WidthScale = curve(sheet.SizeOverLife, 1)
+	t.Transparency = curve(sheet.Transparency or { { 0, 0 }, { 1, 1 } }, 1)
+	t.MaxLength = sheet.Length or 52
+	t.MinLength = 0.1
+	t.Lifetime = 0.25
+	t.Parent = parent
+	return t
+end
+
+-- Ribbons on flying planes: their lifetime follows the plane's speed so they keep their length, and
+-- a teleport (the launch) clears them instead of drawing a streak across the map.
+type Ribbons = { hull: BasePart, trails: { Trail }, last: Vector3 }
+local flying: { Ribbons } = {}
+
+local function updateRibbons()
+	for i = #flying, 1, -1 do
+		local r = flying[i]
+		if not r.hull.Parent then
+			table.remove(flying, i)
+			continue
+		end
+		local pos = r.hull.Position
+		local jumped = (pos - r.last).Magnitude > 80
+		r.last = pos
+		local speed = math.max(r.hull.AssemblyLinearVelocity.Magnitude, Vfx.Flight.RibbonMinSpeed)
+		for _, t in r.trails do
+			if jumped then
+				t:Clear()
+			end
+			t.Lifetime = (t.MaxLength > 0 and t.MaxLength or 52) / speed
+		end
+	end
+end
+
+-- The rear outlet in the hull's space: the back of the hull meshes' box, on its middle line. (Engine
+-- meshes sit near the nose, so the exhaust comes out of the hull's tail; assets/vfx/README.md.)
+local function outlet(hull: BasePart, body: Instance?): Vector3?
+	if not body then
+		return nil
+	end
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, p in body:GetDescendants() do
+		if p:IsA("BasePart") then
+			local cf = hull.CFrame:ToObjectSpace(p.CFrame)
+			local s = p.Size / 2
+			for _, c in { Vector3.new(1, 1, 1), Vector3.new(1, 1, -1), Vector3.new(1, -1, 1), Vector3.new(1, -1, -1) } do
+				for _, sign in { 1, -1 } do
+					local corner = cf:PointToWorldSpace(s * c * sign)
+					lo, hi = lo:Min(corner), hi:Max(corner)
+				end
+			end
+		end
+	end
+	if lo.X == math.huge then
+		return nil
+	end
+	return Vector3.new((lo.X + hi.X) / 2, (lo.Y + hi.Y) / 2, hi.Z)
+end
+
+-- Waits until the plane's pieces stop arriving (with streaming they come in a few at a time).
+local function settled(model: Model): boolean
 	local deadline = os.clock() + 10
 	while not model.PrimaryPart and model.Parent and os.clock() < deadline do
-		task.wait(0.1) -- with streaming, the hull may arrive after the model
+		task.wait(0.1)
 	end
-	local hull = model.PrimaryPart
-	if not hull or not model.Parent then
+	local count, still = -1, 0
+	while model.Parent and os.clock() < deadline and still < 3 do
+		local n = #model:GetDescendants()
+		still = if n == count then still + 1 else 0
+		count = n
+		task.wait(0.1)
+	end
+	return model.PrimaryPart ~= nil and model.Parent ~= nil
+end
+
+local function decorate(model: Model)
+	if not settled(model) then
 		return
 	end
+	local hull = model.PrimaryPart :: BasePart
 	local settings = Vfx.Flight
+	local byTier = Vfx.ByTier
 
-	-- Each slot's part id is an attribute somewhere in the model (see Plane.build).
-	local engine, best = nil, nil
+	-- Each slot holder carries its part id (see Plane.build).
+	local engineTier, wingsTier, best = nil, nil, nil
+	local hullHolder, wingsHolder = nil, nil
 	for _, item in model:GetDescendants() do
 		local partId = item:GetAttribute("PartId")
 		local part = if type(partId) == "string" then Parts.ById[partId] else nil
 		if part then
 			local tier = tierOf(partId)
 			if part.SlotId == "Engine" then
-				engine = tier
+				engineTier = tier
+			elseif part.SlotId == "Hull" and item:IsA("Model") then
+				hullHolder = item
+			elseif part.SlotId == "Wings" then
+				wingsTier, wingsHolder = tier, item
 			end
 			if tier and (best == nil or tier.Order > best.Order) then
 				best = tier
 			end
 		end
 	end
+	local trails: { Trail } = {}
 
-	-- The plane faces -Z, so its tail is the back of the bounding box in the hull's space.
+	-- Aura: the best part's tier, around the middle of the plane, locked to it.
 	local box, size = model:GetBoundingBox()
 	local center = hull.CFrame:PointToObjectSpace(box.Position)
-	local tail = Instance.new("Attachment")
-	tail.Name = "VfxTail"
-	tail.Position = Vector3.new(0, 0, center.Z + size.Z / 2)
-	tail.Parent = hull
-	local exhaust = emitter(tail, "EngineTrail", if engine then engine.Color else settings.TrailColorWooden)
-	exhaust.Rate = settings.TrailRate
-	exhaust.Lifetime = NumberRange.new(settings.TrailLifetime)
-	exhaust.Speed = NumberRange.new(4)
-	exhaust.EmissionDirection = Enum.NormalId.Back
-	exhaust.Size = NumberSequence.new(settings.TrailSize, settings.TrailSize / 3)
-	exhaust.Transparency = NumberSequence.new(0.25, 1)
-	exhaust.LightEmission = settings.TrailGlow
-	exhaust.FlipbookStartRandom = true
-
-	if best and best.Order >= settings.AuraMinRarity then
+	if best then
 		local middle = Instance.new("Attachment")
 		middle.Name = "VfxAura"
 		middle.Position = center
 		middle.Parent = hull
-		local aura = emitter(middle, auraSheet(best), best.Color)
-		aura.Rate = 2.5
-		aura.Lifetime = NumberRange.new(1.2)
-		aura.Speed = NumberRange.new(0)
+		local sheetId = auraSheet(best)
+		local sheet = Vfx.Sheets[sheetId]
+		local aura = emitter(middle, sheetId)
 		aura.LockedToPart = true
-		aura.ZOffset = -2
-		aura.Size = NumberSequence.new(settings.AuraSize)
+		aura.Lifetime = NumberRange.new(settings.AuraLifetime)
+		aura.Rate = (sheet.MaxLive or 2) / settings.AuraLifetime
+		-- Flat around the plane, as in Astra's top-down previews: a sprite facing straight up.
+		aura.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+		aura.EmissionDirection = Enum.NormalId.Top
+		aura.Speed = NumberRange.new(0.01)
+
+		aura.FlipbookStartRandom = true
 		aura.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.3, settings.AuraTransparency),
+			NumberSequenceKeypoint.new(0.25, settings.AuraTransparency),
+			NumberSequenceKeypoint.new(0.75, settings.AuraTransparency),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		aura.Rotation = NumberRange.new(0, 360)
-		aura.FlipbookStartRandom = true
-		aura.LightEmission = settings.AuraGlow
 	end
+
+	-- Exhaust: a flame locked to the outlet, and a ribbon streaming from it. A plane with no engine
+	-- hull mesh (the wooden starter) uses the back of its box.
+	local tierId = if engineTier then engineTier.Id else "Wooden"
+	local flameId = byTier.nozzle and byTier.nozzle[tierId] or "EngineTrail"
+	local streamId = byTier.engineRibbon and byTier.engineRibbon[tierId] or "StreamProp"
+	local out = outlet(hull, hullHolder) or Vector3.new(0, center.Y, center.Z + size.Z / 2)
+	local flameSheet = Vfx.Sheets[flameId]
+	local tail = Instance.new("Attachment")
+	tail.Name = "VfxNozzle"
+	-- The flame's root is the left edge of its sprite: put the sprite's middle half a flame aft.
+	tail.Position = out + Vector3.new(0, 0, flameSheet.Studs / 2)
+	tail.Parent = hull
+	local flame = emitter(tail, flameId)
+	flame.LockedToPart = true
+	flame.Orientation = Enum.ParticleOrientation.VelocityParallel
+	flame.EmissionDirection = Enum.NormalId.Back
+	flame.Speed = NumberRange.new(0.01)
+	flame.Rotation = NumberRange.new(0) -- with VelocityParallel the sprite already lies along the plane
+	flame.RotSpeed = NumberRange.new(0)
+	flame.Lifetime = NumberRange.new(settings.FlameLifetime)
+	flame.Rate = 2 * (flameSheet.MaxLive or 1) / settings.FlameLifetime
+	flame.FlipbookStartRandom = true
+	flame.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, 0),
+		NumberSequenceKeypoint.new(0.85, 0),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	table.insert(trails, ribbon(hull, out, streamId))
+
+	-- Wingtips: Rare wings and up. On wings that move, the ribbon rides the moving piece: the one of
+	-- the anchor's Right/Left pair nearest the tip (in game the import mirrors X, so the names swap
+	-- sides; picking by distance works either way).
+	local tip = wingsTier and Vfx.WingTips[wingsTier.Id]
+	local tipId = wingsTier and byTier.wingRibbon and byTier.wingRibbon[wingsTier.Id]
+	if tip and tipId and wingsTier.Order >= settings.WingRibbonMinRarity then
+		local anchors: { [string]: boolean } = {}
+		if tip.Anchor then
+			anchors[tip.Anchor] = true
+			anchors[(string.gsub(tip.Anchor, "Right", "Left"))] = true
+		end
+		for _, side in { 1, -1 } do
+			local at = tip.Tip * Vector3.new(side, 1, 1)
+			local parent: BasePart, here = hull, at
+			local nearest = math.huge
+			if wingsHolder then
+				for _, mesh in wingsHolder:GetChildren() do
+					local weld = mesh:FindFirstChild("AnimWeld")
+					local key = mesh:GetAttribute("AnimKey")
+					if
+						mesh:IsA("BasePart")
+						and type(key) == "string"
+						and anchors[key]
+						and weld
+						and weld:IsA("Weld")
+					then
+						local d = (weld.C0.Position - at).Magnitude
+						if d < nearest then
+							nearest, parent, here = d, mesh, weld.C0:PointToObjectSpace(at)
+						end
+					end
+				end
+			end
+			table.insert(trails, ribbon(parent, here, tipId))
+		end
+	end
+
+	table.insert(flying, { hull = hull, trails = trails, last = hull.Position })
 end
 
 ---------------------------------------------------------------------------------------------
@@ -164,8 +330,15 @@ local function holder(): Part
 	return p
 end
 
--- Plays a burst from Config/Vfx.Bursts at `at`. `scale` multiplies its size, `color` overrides it.
-function VFX.burst(name: string, at: Vector3, scale: number?, color: Color3?)
+-- A burst's size in studs before any scale (for callers that want a given size).
+function VFX.size(name: string): number
+	local spec = Vfx.Bursts[name]
+	local sheet = spec and Vfx.Sheets[spec.Sheet or name]
+	return if sheet then sheet.Studs * (spec.Scale or 1) else 1
+end
+
+-- Plays a burst from Config/Vfx.Bursts at `at`. `scale` multiplies its size.
+function VFX.burst(name: string, at: Vector3, scale: number?)
 	local spec = Vfx.Bursts[name]
 	local sheetId = spec and (spec.Sheet or name)
 	local sheet = sheetId and Vfx.Sheets[sheetId]
@@ -176,15 +349,13 @@ function VFX.burst(name: string, at: Vector3, scale: number?, color: Color3?)
 	local a = Instance.new("Attachment")
 	a.WorldPosition = at
 	a.Parent = holder()
-	local e = emitter(a, sheetId :: string, color or spec.Color)
+	local e = emitter(a, sheetId :: string)
 	e.Enabled = false
 	e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	e.FlipbookStartRandom = false
 	e.Lifetime = NumberRange.new(lifetime)
-	e.Speed = NumberRange.new(0)
 	e.Rotation = NumberRange.new(0, 360)
-	e.Size = NumberSequence.new(spec.Size * (scale or 1))
-	e.LightEmission = spec.Glow
+	e.Size = curve(sheet.SizeOverLife, sheet.Studs * (spec.Scale or 1) * (scale or 1))
 	e:Emit(1)
 	Debris:AddItem(a, lifetime + 0.2)
 end
@@ -203,7 +374,7 @@ local function speedLines()
 	local label = Instance.new("ImageLabel")
 	label.BackgroundTransparency = 1
 	label.Image = sheet.Image
-	label.ImageColor3 = cfg.Color
+	label.ImageColor3 = WHITE
 	label.ImageRectSize = Vector2.new(frame, frame)
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.Position = UDim2.fromScale(0.5, 0.5)
@@ -396,6 +567,7 @@ end
 
 function VFX.start()
 	workspace.ChildAdded:Connect(watch)
+	RunService.Heartbeat:Connect(updateRibbons)
 	task.spawn(speedLines)
 	trackPlane()
 	task.spawn(doorSteam)

@@ -66,7 +66,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 36 | Rarity planes in game: upload Astra's six planes (#52) to the group, each rolled part loads its own rarity's shape, mixed builds mix shapes, higher tiers borrow Mythic until #51 lands | Claude | `src/server/Plane/`, `src/shared/Config/Models.luau` | 33 | done | #54 |
 | 37 | Animate the seven super-rare aircraft and their lights (#57) | Astra | `assets/models/` | 34 | review | `astra/task-37-plane-animation` |
 | 38 | Full-color flight, combat and world effects (#58) | Astra | `assets/vfx/` | 37 | review (partial) | `astra/task-38-vfx-pack-3` |
-| 39 | Plane animation in game: play assets/models/animations.json (Shared/PlaneMotion, a port of Astra's motion.py), Art JSON mapped by Rojo, the seven animated planes uploaded; then wire effects pack 3 (#60) | Claude | `src/shared/PlaneMotion.luau`, `src/client/VFX/`, `src/server/Plane/`, `default.project.json` | 37, 38 | doing | `claude/plane-motion` |
+| 39 | Plane animation in game: play assets/models/animations.json (Shared/PlaneMotion, a port of Astra's motion.py), Art JSON mapped by Rojo, the seven animated planes uploaded; then wire effects pack 3 (#60) | Claude | `src/shared/PlaneMotion.luau`, `src/client/VFX/`, `src/server/Plane/`, `default.project.json` | 37, 38 | review | `claude/vfx-pack-3` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
