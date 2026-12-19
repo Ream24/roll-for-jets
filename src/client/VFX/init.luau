@@ -276,6 +276,41 @@ local function doorSteam()
 		hook(h)
 	end
 end
+-- Floating pieces on super-rare planes (Config/Vfx.Floats) and Chromatic's rainbow paint, both
+-- tagged by the server's plane builder. Runs on every client; costs no network.
+local function animatePieces()
+	local CollectionService = game:GetService("CollectionService")
+	local base: { [Weld]: CFrame } = setmetatable({} :: any, { __mode = "k" })
+	RunService.RenderStepped:Connect(function()
+		local t = os.clock()
+		if not GuiService.ReducedMotionEnabled then
+			for _, mesh in CollectionService:GetTagged("FloatPiece") do
+				local spec = Vfx.Floats[mesh:GetAttribute("Float") :: string]
+				local w = mesh:FindFirstChild("FloatWeld") :: Weld?
+				if spec and w then
+					local rest = base[w]
+					if not rest then
+						rest = w.C0
+						base[w] = rest
+					end
+					local angle = (spec.Spin or 0) * t + (spec.Rock or 0) * math.sin((spec.RockSpeed or 1) * t)
+					local turn = if spec.Axis then CFrame.fromAxisAngle(spec.Axis, angle) else CFrame.identity
+					local bob = if spec.Bob then spec.Bob * math.sin((spec.BobSpeed or 1) * t) else Vector3.zero
+					w.C0 = CFrame.new(spec.Pivot + bob) * turn * CFrame.new(-spec.Pivot) * (rest :: CFrame)
+				end
+			end
+		end
+		local hue = (t * Vfx.Rainbow.CyclesPerSecond) % 1
+		for _, mesh in CollectionService:GetTagged("RainbowPiece") do
+			if mesh:IsA("BasePart") then
+				-- Spread the hue along the plane so the colors flow from nose to tail.
+				local offset = (mesh.Position.X + mesh.Position.Z) * 0.01
+				mesh.Color = Color3.fromHSV((hue + offset) % 1, Vfx.Rainbow.Saturation, Vfx.Rainbow.Value)
+			end
+		end
+	end)
+end
+
 local function watch(child: Instance)
 	if child:IsA("Model") and child:GetAttribute("Pilot") ~= nil then
 		task.spawn(decorate, child)
@@ -287,6 +322,7 @@ function VFX.start()
 	task.spawn(speedLines)
 	trackPlane()
 	task.spawn(doorSteam)
+	animatePieces()
 	for _, child in workspace:GetChildren() do
 		watch(child)
 	end

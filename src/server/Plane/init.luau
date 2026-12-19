@@ -17,6 +17,8 @@ local Slots = require(Config:WaitForChild("Slots"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Meshes = require(script:WaitForChild("Meshes"))
 local Materials = require(Config:WaitForChild("Materials"))
+local Vfx = require(Config:WaitForChild("Vfx"))
+local CollectionService = game:GetService("CollectionService")
 
 local Plane = {}
 
@@ -105,6 +107,35 @@ local function weld(part: BasePart, to: BasePart)
 	w.Parent = part
 end
 
+-- Joins a mesh piece to the root. Floating pieces (Config/Vfx.Floats) get a Weld whose C0 the
+-- clients animate; Chromatic paint is tagged for the rainbow cycle. Everything else is welded rigid.
+local function attachPiece(
+	mesh: MeshPart,
+	root: BasePart,
+	offset: CFrame,
+	slotId: string,
+	material: string,
+	rarityId: string?
+)
+	local rarity = rarityId and Rarities.ById[rarityId]
+	if rarity and (rarity :: any).Rainbow and (material == "Paint" or material == "Glow") then
+		CollectionService:AddTag(mesh, "RainbowPiece")
+	end
+	local key = slotId .. "_" .. material
+	if Vfx.Floats[key] then
+		local w = Instance.new("Weld")
+		w.Name = "FloatWeld"
+		w.Part0 = root
+		w.Part1 = mesh
+		w.C0 = offset
+		w.Parent = mesh
+		mesh:SetAttribute("Float", key)
+		CollectionService:AddTag(mesh, "FloatPiece")
+		return
+	end
+	weld(mesh, root)
+end
+
 -- Mesh look per material (Config/Materials, from Astra's materials.json). In a rolled part, Paint
 -- takes the rarity color and Glow the rarity color in Neon; everything else keeps its own look.
 local function paintMesh(mesh: MeshPart, material: string, rarityId: string?)
@@ -159,7 +190,7 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 				paintMesh(piece.part, piece.material, part.RarityId)
 				piece.part.CFrame = root.CFrame * piece.offset
 				piece.part.Parent = holder
-				weld(piece.part, root)
+				attachPiece(piece.part, root, piece.offset, slot.Id, piece.material, part.RarityId)
 			end
 			holder.Parent = model
 		end
