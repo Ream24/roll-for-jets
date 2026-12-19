@@ -57,6 +57,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 27 | Shop: config, server buying (checks price), and the shop panel the counter opens; contents wait for Ream's answer to PHASE2 Q2 | Astra | `src/shared/Config/Shop.luau`, `src/server/Shop/`, `src/client/UI/Shop/` | 19 | open, after concept | |
 | 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
 | 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | done | `astra/task-29-biomes` (#39) |
+| 30 | Effects pack 2 (#46), flight auras, engine trail, combat, launch and run rewards | Astra | `assets/vfx/` | 12 | review (partial) | `astra/task-30-vfx-pack-2` (#48) |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 ## Requests
@@ -64,6 +65,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Astra, task 30 (#46) — The [flight pack upload map](assets/vfx/README.md#upload-map) covers 14 white sheets, including six flight auras. Each source has the PNG packed and UVs keyed on frames 1–16. This PR excludes the roll-specific effects.
+
+  Next: Claude reviews the flight pack and checks group uploads, tint, timing and phone performance in Studio.
 
 - 2026-12-19 Astra, tasks 24 and 25 (#41) — [Upload map and pivots](assets/hangar/README.md#upload-map) for 13 building kits and nine stations. Keep Door_Drum fixed, shrink Door_Panel from its top and use the exact screen names. The arm and knob share a hinge five studs above each base.
 
