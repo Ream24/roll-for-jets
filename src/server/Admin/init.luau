@@ -25,16 +25,52 @@ local Admin = {}
 local FLAGS = { InfiniteFuel = true, NoDamage = true } -- known flag names
 local flags: { [Player]: { [string]: boolean } } = {}
 
-function Admin.isAdmin(player: Player): boolean
-	-- Only people who can edit the place can playtest it in Studio, so every Studio player is
-	-- an admin there. The live game uses the owner and the list in Config/Admins.
-	if game:GetService("RunService"):IsStudio() then
-		return true
-	end
+-- The owner and the people in Config/Admins: named admins, who wear the hammer tag.
+function Admin.isNamed(player: Player): boolean
 	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
 		return true
 	end
 	return table.find(Admins.UserIds, player.UserId) ~= nil
+end
+
+function Admin.isAdmin(player: Player): boolean
+	-- Only people who can edit the place can playtest it in Studio, so every Studio player is
+	-- an admin there. The live game uses the named admins only.
+	if game:GetService("RunService"):IsStudio() then
+		return true
+	end
+	return Admin.isNamed(player)
+end
+
+-- A hammer tag over a named admin's head, seen by everyone.
+local function tag(character: Model)
+	local head = character:WaitForChild("Head", 10)
+	if not head or not head:IsA("BasePart") then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "AdminTag"
+	gui.Size = UDim2.fromOffset(110, 30)
+	gui.StudsOffset = Vector3.new(0, 3.2, 0)
+	gui.AlwaysOnTop = false
+	gui.MaxDistance = 120
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Color3.fromRGB(14, 22, 44)
+	label.BackgroundTransparency = 0.15
+	label.Text = Admins.TagText
+	label.TextColor3 = Admins.TagColor
+	label.TextScaled = true
+	label.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.4, 0)
+	corner.Parent = label
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0.12, 0)
+	pad.PaddingBottom = UDim.new(0.12, 0)
+	pad.Parent = label
+	label.Parent = gui
+	gui.Parent = head
 end
 
 function Admin.flag(player: Player, name: string): boolean
@@ -117,6 +153,12 @@ function Admin.start()
 		if Admin.isAdmin(player) then
 			flags[player] = {}
 			sendState(player)
+		end
+		if Admin.isNamed(player) then
+			player.CharacterAdded:Connect(tag)
+			if player.Character then
+				task.spawn(tag, player.Character)
+			end
 		end
 	end
 	Players.PlayerAdded:Connect(joined)
