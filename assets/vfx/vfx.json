@@ -1,0 +1,2119 @@
+{
+  "AuraCommon": {
+    "file": "flipbooks/AuraCommon.png",
+    "kind": "aura",
+    "purpose": "Common flight aura",
+    "tiers": [
+      "Common"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 8,
+    "loop": true,
+    "color": "baked",
+    "size": 20,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.03,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraUncommon": {
+    "file": "flipbooks/AuraUncommon.png",
+    "kind": "aura",
+    "purpose": "Uncommon flight aura",
+    "tiers": [
+      "Uncommon"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 10,
+    "loop": true,
+    "color": "baked",
+    "size": 21,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraRare": {
+    "file": "flipbooks/AuraRare.png",
+    "kind": "aura",
+    "purpose": "Rare flight aura",
+    "tiers": [
+      "Rare"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 14,
+    "loop": true,
+    "color": "baked",
+    "size": 23,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraEpic": {
+    "file": "flipbooks/AuraEpic.png",
+    "kind": "aura",
+    "purpose": "Epic flight aura",
+    "tiers": [
+      "Epic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 18,
+    "loop": true,
+    "color": "baked",
+    "size": 24,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 16,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraLegendary": {
+    "file": "flipbooks/AuraLegendary.png",
+    "kind": "aura",
+    "purpose": "Legendary flight aura",
+    "tiers": [
+      "Legendary"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 18,
+    "loop": true,
+    "color": "baked",
+    "size": 26,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 22,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraMythic": {
+    "file": "flipbooks/AuraMythic.png",
+    "kind": "aura",
+    "purpose": "Mythic flight aura",
+    "tiers": [
+      "Mythic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 20,
+    "loop": true,
+    "color": "baked",
+    "size": 29,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": -30,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraExotic": {
+    "file": "flipbooks/AuraExotic.png",
+    "kind": "aura",
+    "purpose": "Exotic flight aura",
+    "tiers": [
+      "Exotic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 16,
+    "loop": true,
+    "color": "baked",
+    "size": 32,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 10,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraChromatic": {
+    "file": "flipbooks/AuraChromatic.png",
+    "kind": "aura",
+    "purpose": "Chromatic flight aura",
+    "tiers": [
+      "Chromatic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 20,
+    "loop": true,
+    "color": "baked",
+    "size": 33,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 25,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraDarkMatter": {
+    "file": "flipbooks/AuraDarkMatter.png",
+    "kind": "aura",
+    "purpose": "DarkMatter flight aura",
+    "tiers": [
+      "DarkMatter"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 20,
+    "loop": true,
+    "color": "baked",
+    "size": 35,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": -20,
+    "LightEmission": 0.03,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraGodly": {
+    "file": "flipbooks/AuraGodly.png",
+    "kind": "aura",
+    "purpose": "Godly flight aura",
+    "tiers": [
+      "Godly"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 16,
+    "loop": true,
+    "color": "baked",
+    "size": 37,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 9,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraAstral": {
+    "file": "flipbooks/AuraAstral.png",
+    "kind": "aura",
+    "purpose": "Astral flight aura",
+    "tiers": [
+      "Astral"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 16,
+    "loop": true,
+    "color": "baked",
+    "size": 39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 17,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraEthereal": {
+    "file": "flipbooks/AuraEthereal.png",
+    "kind": "aura",
+    "purpose": "Ethereal flight aura",
+    "tiers": [
+      "Ethereal"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 18,
+    "loop": true,
+    "color": "baked",
+    "size": 41,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 12,
+    "LightEmission": 0.13,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "AuraInfinite": {
+    "file": "flipbooks/AuraInfinite.png",
+    "kind": "aura",
+    "purpose": "Infinite flight aura",
+    "tiers": [
+      "Infinite"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 20,
+    "loop": true,
+    "color": "baked",
+    "size": 43,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.03,
+    "emitters": 1,
+    "maxLive": 2,
+    "lockedToPart": true
+  },
+  "EngineTrail": {
+    "file": "flipbooks/EngineTrail.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Wooden",
+      "Common"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 3,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamProp": {
+    "file": "trails/StreamProp.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Wooden",
+      "Common"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 1.38,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleJet": {
+    "file": "flipbooks/NozzleJet.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Uncommon",
+      "Rare"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 5,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamJet": {
+    "file": "trails/StreamJet.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Uncommon",
+      "Rare"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 1.38,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleBurner": {
+    "file": "flipbooks/NozzleBurner.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Epic",
+      "Legendary",
+      "Mythic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamBurner": {
+    "file": "trails/StreamBurner.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Epic",
+      "Legendary",
+      "Mythic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleExotic": {
+    "file": "flipbooks/NozzleExotic.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Exotic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamExotic": {
+    "file": "trails/StreamExotic.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Exotic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleChromatic": {
+    "file": "flipbooks/NozzleChromatic.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Chromatic"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamChromatic": {
+    "file": "trails/StreamChromatic.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Chromatic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleDarkMatter": {
+    "file": "flipbooks/NozzleDarkMatter.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "DarkMatter"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamDarkMatter": {
+    "file": "trails/StreamDarkMatter.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "DarkMatter"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleGodly": {
+    "file": "flipbooks/NozzleGodly.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Godly"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamGodly": {
+    "file": "trails/StreamGodly.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Godly"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleAstral": {
+    "file": "flipbooks/NozzleAstral.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Astral"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamAstral": {
+    "file": "trails/StreamAstral.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Astral"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleEthereal": {
+    "file": "flipbooks/NozzleEthereal.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Ethereal"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamEthereal": {
+    "file": "trails/StreamEthereal.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Ethereal"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "NozzleInfinite": {
+    "file": "flipbooks/NozzleInfinite.png",
+    "kind": "nozzle",
+    "purpose": "Engine-locked nozzle flame, root at left",
+    "tiers": [
+      "Infinite"
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 32,
+    "loop": true,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12,
+    "lockedToPart": true,
+    "maxLive": 1
+  },
+  "StreamInfinite": {
+    "file": "trails/StreamInfinite.png",
+    "kind": "engineRibbon",
+    "purpose": "Continuous exhaust behind nozzle",
+    "tiers": [
+      "Infinite"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 2.2,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 52,
+    "textureLength": 14,
+    "scrollSpeed": 28,
+    "transparency": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.55,
+        0.18
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipRare": {
+    "file": "trails/TipRare.png",
+    "kind": "wingRibbon",
+    "purpose": "Rare wingtip pair",
+    "tiers": [
+      "Rare"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipEpic": {
+    "file": "trails/TipEpic.png",
+    "kind": "wingRibbon",
+    "purpose": "Epic wingtip pair",
+    "tiers": [
+      "Epic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipLegendary": {
+    "file": "trails/TipLegendary.png",
+    "kind": "wingRibbon",
+    "purpose": "Legendary wingtip pair",
+    "tiers": [
+      "Legendary"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipMythic": {
+    "file": "trails/TipMythic.png",
+    "kind": "wingRibbon",
+    "purpose": "Mythic wingtip pair",
+    "tiers": [
+      "Mythic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipExotic": {
+    "file": "trails/TipExotic.png",
+    "kind": "wingRibbon",
+    "purpose": "Exotic wingtip pair",
+    "tiers": [
+      "Exotic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipChromatic": {
+    "file": "trails/TipChromatic.png",
+    "kind": "wingRibbon",
+    "purpose": "Chromatic wingtip pair",
+    "tiers": [
+      "Chromatic"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipDarkMatter": {
+    "file": "trails/TipDarkMatter.png",
+    "kind": "wingRibbon",
+    "purpose": "DarkMatter wingtip pair",
+    "tiers": [
+      "DarkMatter"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipGodly": {
+    "file": "trails/TipGodly.png",
+    "kind": "wingRibbon",
+    "purpose": "Godly wingtip pair",
+    "tiers": [
+      "Godly"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipAstral": {
+    "file": "trails/TipAstral.png",
+    "kind": "wingRibbon",
+    "purpose": "Astral wingtip pair",
+    "tiers": [
+      "Astral"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipEthereal": {
+    "file": "trails/TipEthereal.png",
+    "kind": "wingRibbon",
+    "purpose": "Ethereal wingtip pair",
+    "tiers": [
+      "Ethereal"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "TipInfinite": {
+    "file": "trails/TipInfinite.png",
+    "kind": "wingRibbon",
+    "purpose": "Infinite wingtip pair",
+    "tiers": [
+      "Infinite"
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "fps": 0,
+    "loop": true,
+    "color": "baked",
+    "size": 0.39,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08,
+    "length": 32,
+    "textureLength": 10,
+    "scrollSpeed": 20,
+    "transparency": [
+      [
+        0,
+        0.09
+      ],
+      [
+        0.6,
+        0.38
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "HitSpark": {
+    "file": "flipbooks/HitSpark.png",
+    "kind": "world",
+    "purpose": "Bullet impact",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 80,
+    "loop": false,
+    "color": "baked",
+    "size": 3,
+    "sizeOverLife": [
+      [
+        0,
+        0.78
+      ],
+      [
+        0.22,
+        1
+      ],
+      [
+        1,
+        1.22
+      ]
+    ],
+    "speed": 14,
+    "spread": [
+      24,
+      24
+    ],
+    "rotation": 80,
+    "LightEmission": 0.23
+  },
+  "MuzzleFlash": {
+    "file": "flipbooks/MuzzleFlash.png",
+    "kind": "world",
+    "purpose": "Attached muzzle glint",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 160,
+    "loop": false,
+    "color": "baked",
+    "size": 2.5,
+    "sizeOverLife": [
+      [
+        0,
+        0.78
+      ],
+      [
+        0.22,
+        1
+      ],
+      [
+        1,
+        1.22
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.26
+  },
+  "Explosion": {
+    "file": "flipbooks/Explosion.png",
+    "kind": "world",
+    "purpose": "Destroyed aircraft and debris",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 16,
+    "loop": false,
+    "color": "baked",
+    "size": 14,
+    "sizeOverLife": [
+      [
+        0,
+        0.78
+      ],
+      [
+        0.22,
+        1
+      ],
+      [
+        1,
+        1.22
+      ]
+    ],
+    "speed": 4,
+    "spread": [
+      50,
+      50
+    ],
+    "rotation": 26,
+    "LightEmission": 0.17
+  },
+  "CrashSmoke": {
+    "file": "flipbooks/CrashSmoke.png",
+    "kind": "world",
+    "purpose": "Rising crash plume",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 10.667,
+    "loop": false,
+    "color": "baked",
+    "size": 11,
+    "sizeOverLife": [
+      [
+        0,
+        0.78
+      ],
+      [
+        0.22,
+        1
+      ],
+      [
+        1,
+        1.22
+      ]
+    ],
+    "speed": 7,
+    "spread": [
+      18,
+      18
+    ],
+    "rotation": 14,
+    "LightEmission": 0.01
+  },
+  "CoinBurst": {
+    "file": "flipbooks/CoinBurst.png",
+    "kind": "world",
+    "purpose": "Flight reward coins",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 20,
+    "loop": false,
+    "color": "baked",
+    "size": 8,
+    "sizeOverLife": [
+      [
+        0,
+        0.78
+      ],
+      [
+        0.22,
+        1
+      ],
+      [
+        1,
+        1.22
+      ]
+    ],
+    "speed": 2,
+    "spread": [
+      27,
+      27
+    ],
+    "rotation": 0,
+    "LightEmission": 0.12
+  },
+  "DoorSteam": {
+    "file": "flipbooks/DoorSteam.png",
+    "kind": "world",
+    "purpose": "Door launch vents",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 20,
+    "loop": false,
+    "color": "baked",
+    "size": 9,
+    "sizeOverLife": [
+      [
+        0,
+        0.78
+      ],
+      [
+        0.22,
+        1
+      ],
+      [
+        1,
+        1.22
+      ]
+    ],
+    "speed": 5,
+    "spread": [
+      21,
+      21
+    ],
+    "rotation": 8,
+    "LightEmission": 0.04
+  },
+  "SpeedLines": {
+    "file": "flipbooks/SpeedLines.png",
+    "kind": "world",
+    "purpose": "Screen-space speed overlay",
+    "tiers": [],
+    "grid": [
+      4,
+      4
+    ],
+    "fps": 24,
+    "loop": true,
+    "color": "baked",
+    "size": 1,
+    "sizeOverLife": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "speed": 0,
+    "spread": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "LightEmission": 0.08
+  }
+}
