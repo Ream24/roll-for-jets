@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "src"))
 from players import MOUNTS, build
 from rarity import SUPER, TIERS, build_slot, limits
-from shapes import COLORS, METAL, NEON, material
+from shapes import AURA_GLASS, COLORS, METAL, NEON, material
 
 ENEMIES = ["Scout", "Gunship", "Interceptor", "Bomber"]
 FLEET = ["Plane_" + tier for tier in TIERS]
@@ -104,7 +104,9 @@ def write_palette():
     looks = {}
     for name, hex_color in COLORS.items():
         kind = "SmoothPlastic"
-        if name in {"Cedar", "Honey", "Oak", "Ash", "Walnut"}:
+        if name in AURA_GLASS:
+            kind = "Glass"
+        elif name in {"Cedar", "Honey", "Oak", "Ash", "Walnut"}:
             kind = "Wood"
         elif name in METAL:
             kind = "Metal"
@@ -114,9 +116,11 @@ def write_palette():
             kind = "Glass"
         look = {"color": list(bytes.fromhex(hex_color)), "material": kind}
         if kind == "Glass":
-            look["transparency"] = 0.52 if name == "Crystal" or name.startswith(("Spire", "Veil")) else 0.3
-        if name.startswith("Veil"):
-            look["transparency"] = 0.62
+            look["transparency"] = AURA_GLASS.get(
+                name, 0.52 if name == "Crystal" or name.startswith("Spire") else 0.3
+            )
+            if name.startswith("Veil"):
+                look["transparency"] = 0.62
         looks[name] = look
     (ROOT / "materials.json").write_text(json.dumps(looks, indent=2) + "\n", encoding="utf-8")
 

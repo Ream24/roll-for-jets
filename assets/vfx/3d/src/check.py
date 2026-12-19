@@ -226,7 +226,7 @@ def check_auras(planes, totals):
     }
     for t, meta in kits.items():
         refs = landmarks_cache[t]
-        data = asset(ROOT / "auras" / ("Aura_" + t), refs)
+        data = asset(VFX / "auras" / ("Aura_" + t), refs)
         tracks = bind(t, data, meta["tracks"])
         assert data.keys() == tracks.keys()
         model = tree(data)

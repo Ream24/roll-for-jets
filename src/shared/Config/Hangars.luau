@@ -37,14 +37,29 @@ Hangars.Stations = {
 	BuildBay = Vector3.new(0, 0, 14),
 	RollPad = Vector3.new(-25, 0, -26),
 	RollLever = Vector3.new(-37, 0, -35),
-	LuckyLever = Vector3.new(-37, 0, -17),
+	-- Free spot for a future station (the Lucky lever stood here until the Gold roll replaced it).
+	Spare = Vector3.new(-37, 0, -17),
 	Shop = Vector3.new(31, 0, -32),
 	Upgrades = Vector3.new(33, 0, -10),
 	Leaderboard = Vector3.new(36, 0, 34), -- on the right wall, facing the middle
 }
 
--- Rolling moved into the hangars: false hides the old Roll and Lucky Roll buttons in the dock.
+-- Rolling moved into the hangars: false hides the old Roll button in the dock.
 Hangars.DockRollButtons = false
+
+-- Two speed rails along the front of the hangar row, one each way (Ream, task 50). Stand on one
+-- and it carries you to the other hangars. FromDoor: studs from the doors to the first rail.
+Hangars.SpeedRails = {
+	Speed = 70, -- studs per second
+	Width = 5,
+	Gap = 1.5,
+	FromDoor = 34.25, -- puts the two rails either side of the yellow taxiway line (40 studs out)
+	ChevronEvery = 20,
+	Colors = { Color3.fromRGB(70, 225, 250), Color3.fromRGB(255, 170, 40) }, -- toward +X, toward -X
+}
+
+-- The rarity banners inside the hangars (Ream: remove the flags). true brings them back.
+Hangars.Banners = false
 
 -- The roll pad: the rolled part floats over it, turning, with its rarity's color.
 Hangars.RollPad = {

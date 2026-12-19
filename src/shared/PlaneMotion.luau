@@ -10,6 +10,12 @@
 
 local Art = script.Parent:WaitForChild("Art")
 local Tracks = require(Art:WaitForChild("Animations")) :: any
+-- The 3D flight auras (task 40, assets/vfx/auras.json): the same track format, one list per tier.
+local AuraArt = require(Art:WaitForChild("Auras")) :: any
+local AuraTracks: { [string]: any } = {}
+for tierId, kit in AuraArt do
+	AuraTracks[tierId] = kit.tracks
+end
 
 export type Entry = { track: any, index: number, count: number } -- index is zero-based
 export type Pose = { cframe: CFrame, scale: number, color: Color3? }
@@ -29,9 +35,10 @@ end
 
 -- The tracks for each mesh name in one slot of a tier's plane. names: every mesh name present.
 -- Returns name -> entries, in file order. Tiers without animations return an empty table.
-function PlaneMotion.bind(tierId: string, names: { [string]: boolean }): { [string]: { Entry } }
+-- set "Aura" reads the 3D aura tracks instead of the plane tracks.
+function PlaneMotion.bind(tierId: string, names: { [string]: boolean }, set: string?): { [string]: { Entry } }
 	local out: { [string]: { Entry } } = {}
-	local tracks = Tracks[tierId]
+	local tracks = if set == "Aura" then AuraTracks[tierId] else Tracks[tierId]
 	if not tracks then
 		return out
 	end

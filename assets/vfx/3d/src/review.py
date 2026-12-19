@@ -305,7 +305,7 @@ def aura(t):
         for f in ImageSequence.Iterator(Image.open(io.BytesIO(raw)))
     ]
     body, _, span = aircraft(t, None)
-    data = imported(ROOT / "auras" / ("Aura_" + t))
+    data = imported(VFX / "auras" / ("Aura_" + t))
     tracks = bind(t, data, read(VFX / "auras.json")[t]["tracks"])
     aura = compile_parts(data, t, tracks)
     pts = np.concatenate([p for p, f in data.values()])
