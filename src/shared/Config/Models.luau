@@ -37,6 +37,24 @@ return {
 		Infinite = 91084917924773,
 	},
 
+	-- 3D flight auras (task 40, #62): one kit per tier, all meshes on the hull origin, rescaled to studs
+	-- and uploaded to the group. Motion and particles: assets/vfx/auras.json. Common has no meshes,
+	-- only particles, so it has no kit.
+	Auras = {
+		Uncommon = 106944118498955,
+		Rare = 94611599836768,
+		Epic = 91476519436179,
+		Legendary = 139451216545450,
+		Mythic = 115938140981360,
+		Exotic = 76299011388416,
+		Chromatic = 78642192627472,
+		DarkMatter = 97453625789873,
+		Godly = 125212029196105,
+		Astral = 75984099268818,
+		Ethereal = 116938125250251,
+		Infinite = 120423697693422,
+	},
+
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.
 	Enemies = {
 		Scout = 107836054563570,

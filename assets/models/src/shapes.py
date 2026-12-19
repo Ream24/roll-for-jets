@@ -143,6 +143,45 @@ for key in DETAILS:
         NEON.add(key)
 
 
+# Task 40 shares this palette with aircraft. Keep the two dark silhouettes
+# opaque against Glacier snow. Vapor and the leaf cores use translucent glass.
+AURA_COLORS = {
+    "LeafEdge": "33ff74",
+    "LeafCore": "097738",
+    "ArcBlue": "37adff",
+    "StormViolet": "b431ff",
+    "Cinder": "ff4306",
+    "FlareAmber": "ffac04",
+    "SolarWhite": "fff7b0",
+    "BladeRose": "ff0879",
+    "BladeBlush": "ff8bc7",
+    "BladeRuby": "eb0744",
+    "Petal": "00fabc",
+    "Briar": "0db677",
+    "Bud": "ff127e",
+    "Facet": "ffc233",
+    "PrismFlash": "fffaea",
+    "Singularity": "080315",
+    "EventRim": "8710ff",
+    "VoidFlame": "ed39ff",
+    "VoidShard": "5500c9",
+    "Corona": "ffbc14",
+    "DawnSun": "ffec84",
+    "OrbitBlue": "248dff",
+    "OrbitPink": "ff37b1",
+    "OrbitIris": "8152ff",
+    "Nova": "fffaff",
+    "Wraith": "20f6ff",
+    "Vapor": "7fe5ff",
+    "Infinity": "f4ffff",
+    "NightEdge": "080826",
+    "PolarFlash": "c9faff",
+}
+AURA_GLASS = {"Vapor": 0.55, "LeafCore": 0.34}
+COLORS.update(AURA_COLORS)
+NEON.update(AURA_COLORS.keys() - AURA_GLASS.keys() - {"NightEdge", "Singularity"})
+
+
 def base_key(name):
     return name.rstrip("0123456789")
 
@@ -165,6 +204,8 @@ def material(name):
     if key == "Crystal" or key.startswith("Spire"):
         node.inputs["Alpha"].default_value = 0.48
         node.inputs["Roughness"].default_value = 0.14
+    if key in AURA_GLASS:
+        node.inputs["Alpha"].default_value = 1 - AURA_GLASS[key]
     if key in NEON:
         node.inputs["Emission Color"].default_value = rgb
         node.inputs["Emission Strength"].default_value = 1.6

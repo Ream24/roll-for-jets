@@ -301,6 +301,7 @@ end
 function Plane.start()
 	Meshes.start()
 	task.spawn(require(script:WaitForChild("Shadows")).start, Plane)
+	task.spawn(require(script:WaitForChild("Auras")).start)
 end
 
 return Plane
