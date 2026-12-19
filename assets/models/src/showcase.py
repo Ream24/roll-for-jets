@@ -129,5 +129,5 @@ def render(tier):
 
 if __name__ == "__main__":
     assert bpy.app.background
-    for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [*TRACKS, *MIXES]:
+    for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [*(t for t in TRACKS if t != "Mythic"), *MIXES]:
         render(name)

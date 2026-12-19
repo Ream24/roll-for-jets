@@ -1,0 +1,294 @@
+"""FBX review turntables. Run in Blender with moderngl, Pillow and imageio-ffmpeg."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from forge import ROOT, MODELS, TIERS, np, plane, imported, read, base_key, tau, sin, cos
+from motion import TRACKS, evaluate, bind, Vector
+import moderngl as gl
+from PIL import Image, ImageDraw, ImageFont
+from imageio_ffmpeg import write_frames
+
+W, H = 480, 312
+FPS = 24
+FRAMES = 144
+PAL = read(MODELS / "materials.json")
+ctx = gl.create_standalone_context()
+target = ctx.simple_framebuffer((W * 2, H * 2), components=3)
+texture = ctx.texture((W * 2, H * 2), 3)
+copy = ctx.framebuffer([texture])
+screen = ctx.simple_framebuffer((W, H), components=3)
+shader = ctx.program(
+    vertex_shader="""#version 330
+in vec3 point;in vec3 rgb;in vec2 properties;
+uniform vec3 camera, rightDir, upDir, forward;uniform float zoom;
+out vec3 world,paint;out vec2 look;
+void main(){
+ world=point;paint=rgb;look=properties;
+ vec3 d=point-camera;
+ float depth=dot(d,forward);
+ gl_Position=vec4(zoom*dot(d,rightDir),zoom*1.53846*dot(d,upDir),depth*.999-0.18,depth);
+}""",
+    fragment_shader="""#version 330
+in vec3 world,paint;in vec2 look;out vec4 frag;uniform vec3 camera;
+void main(){
+ vec3 N=normalize(cross(dFdx(world),dFdy(world)));
+ vec3 V=normalize(camera-world);
+ vec3 L=normalize(vec3(-.43,1.,.51));
+ float r=pow(1.-clamp(dot(N,V),0.,1.),3.);
+ float h=pow(max(0.,dot(N,normalize(L+V))),22.);
+ vec3 lit=paint*(.48+.55*max(dot(N,L),0.)+.19*N.y)+vec3(.11,.2,.3)*r+.36*h;
+ if(look.y>0.)lit=paint*(1.04+.12*max(dot(N,L),0.))+.025+vec3(.15)*r;
+ if(look.x<1.)lit+=r*.23;
+ frag=vec4(lit,look.x);
+}""",
+)
+quad = """#version 330
+out vec2 uv;
+void main(){uv=vec2(gl_VertexID==1?2:0,gl_VertexID==2?2:0);gl_Position=vec4(uv*2.-1.,0.,1.);}"""
+sky = ctx.program(
+    vertex_shader=quad,
+    fragment_shader="""#version 330
+in vec2 uv;out vec4 frag;uniform int biome;uniform float distanceZ;
+float noise(vec2 q){return fract(sin(dot(mod(q,256.),vec2(23.41,61.73)))*1582.);}
+void main(){
+ vec2 d=uv-.5;
+ vec3 color=mix(vec3(.026,.045,.097),vec3(.14,.226,.32),uv.y*.6+.34-length(d)*.42);
+ if(biome>0){
+  vec2 ground=vec2(d.x*83.,-d.y*100.)/(1.-d.y*1.26);
+  ground.y+=distanceZ;
+  vec2 q=ground/vec2(7.,10.);
+  float a=noise(floor(q))*.52+step(fract(q.x),fract(q.y))*.13;
+  float bank=smoothstep(14.,38.,abs(ground.x)+5.*sin(ground.y*.13));
+  vec3 snow=mix(vec3(.83,.91,.98),vec3(.29,.54,.79),bank);
+  vec3 sand=mix(vec3(.96,.73,.47),vec3(.69,.31,.16),bank);
+  color=(biome==1?snow:sand)*(0.94-(.16+bank*.35)*a);
+  if(abs(ground.x)<11.)color*=.93;
+  if(abs(abs(ground.x)-10.9)<.19 && mod(ground.y,7.)<4.)color=vec3(1.);
+ }
+ frag=vec4(color,1.);
+}""",
+)
+post = ctx.program(
+    vertex_shader=quad,
+    fragment_shader="""#version 330
+in vec2 uv;out vec4 frag;uniform sampler2D frame;
+void main(){
+ vec3 col=texture(frame,uv).rgb;
+ vec3 glow=vec3(0.);
+ for(int x=-3;x<=3;x++)for(int y=-3;y<=3;y++){
+ vec2 a=vec2(x,y);
+ vec3 q=texture(frame,uv+a*vec2(.0031,.00477)).rgb;
+ float k=max(q.r,max(q.g,q.b));
+ glow+=q*max(k-.79,0.)*exp(-dot(a,a)*.21);
+ }
+ frag=vec4(col+glow*.063,1.);
+}""",
+)
+skyvao = ctx.vertex_array(sky, [])
+postvao = ctx.vertex_array(post, [])
+buf = ctx.buffer(reserve=16000000, dynamic=True)
+vao = ctx.vertex_array(shader, [(buf, "3f 3f 2f", "point", "rgb", "properties")])
+
+
+def unit(p):
+    return p / np.linalg.norm(p)
+
+
+def view(batches, a, e, width, aim=(0, 0, 0), distance=43, biome=0, travel=0):
+    back = np.array([sin(a) * cos(e), sin(e), cos(a) * cos(e)])
+    right = unit(np.cross([0, 1, 0], back))
+    up = np.cross(back, right)
+    eye = np.array(aim) + distance * back
+    shader["camera"].value = tuple(eye)
+    shader["forward"].value = tuple(-back)
+    shader["rightDir"].value = tuple(right)
+    shader["upDir"].value = tuple(up)
+    shader["zoom"].value = 2 * distance / width
+    target.use()
+    target.clear()
+    ctx.enable_only(0)
+    sky["biome"].value = biome
+    sky["distanceZ"].value = travel
+    skyvao.render(vertices=3)
+    ctx.enable_only(gl.DEPTH_TEST | gl.BLEND | gl.CULL_FACE)
+    ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
+    for layer in (0, 1):
+        for batch in batches:
+            first, count = batch[layer]
+            if count:
+                vao.render(vertices=count, first=first)
+    ctx.enable_only(0)
+    ctx.copy_framebuffer(copy, target)
+    screen.use()
+    texture.use()
+    postvao.render(vertices=3)
+    return Image.frombytes("RGB", (W, H), screen.read(alignment=1)).transpose(
+        Image.Transpose.FLIP_TOP_BOTTOM
+    )
+
+
+def material(name, t):
+    key = base_key(name.split("_", 1)[1])
+    spec = PAL[key]
+    color = list(bytes.fromhex(TIERS[t])) if key in ["Paint", "Glow"] and t in TIERS else spec["color"]
+    return color, 1 - spec.get("transparency", 0), int(spec["material"] == "Neon")
+
+
+def mesh(p, f, col, alpha, neon):
+    out = np.empty((len(p), 8), dtype="f4")
+    out[:, :3] = p
+    out[:, 3:6] = np.array(col) / 255
+    out[:, 6:] = alpha, neon
+    return out[np.asarray(f).reshape(-1)]
+
+
+def compile_parts(data, t, tracks, legacy=False):
+    result = []
+    for name, (p, f) in data.items():
+        center = (p.max(0) + p.min(0)) / 2
+        result.append((name, p, f, material(name, t), tracks.get(name, []), center, legacy))
+    return result
+
+
+def frame(parts, time):
+    out = []
+    for name, p, f, (color, alpha, lit), tracks, center, legacy in parts:
+        if tracks:
+            sign = -1 if legacy else 1
+            origin = Vector([sign * center[0], center[2], center[1]])
+            m, c = evaluate(tracks, time, origin)
+            if c is not None:
+                color = c
+            if not m.is_identity:
+                m = np.asarray(m)
+                idx = [0, 2, 1]
+                s = np.array([sign, 1, 1])
+                p = (p * s) @ m[:3, :3][idx][:, idx].T * s + m[idx, 3] * s
+        out.append(mesh(p, f, color, alpha, lit))
+    return out
+
+
+def upload(*sets):
+    start = 0
+    result = []
+    for pieces in sets:
+        b = []
+        for translucent in (False, True):
+            arrays = [arr for arr in pieces if (arr[0, 6] < 0.999) == translucent]
+            n = sum(map(len, arrays))
+            if n:
+                buf.write(np.concatenate(arrays).tobytes(), offset=start * 32)
+            b.append((start, n))
+            start += n
+        result.append(b)
+    return result
+
+
+def aircraft(t, donor):
+    body = imported(plane(t))
+    kit = imported(MODELS / ("Boost_" + donor)) if donor else {}
+
+    def bindings(tier):
+        if tier not in TRACKS:
+            return {}
+        names = body.keys() if tier == t else imported(plane(tier)).keys()
+        return bind(tier, names | kit.keys() if tier == donor else names)
+
+    return (
+        compile_parts(body, t, bindings(t), True),
+        compile_parts(kit, donor, bindings(donor)),
+        max(np.ptp(p[:, 0]) for p, f in body.values()),
+    )
+
+
+def movie(path, labels, generate, frames=FRAMES):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    title = Image.new("RGB", (4 * W, 2 * (H + 32)), (9, 16, 30))
+    draw = ImageDraw.Draw(title)
+    font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 16)
+    for i, label in enumerate(labels):
+        x = i % 4 * W
+        y = i // 4 * (H + 32)
+        draw.text((x + 14, y + 5), f"{i + 1:02}", font=font, fill="#60deff")
+        draw.text((x + 48, y + 5), label, font=font, fill="#e1ecff")
+    writer = write_frames(
+        str(path),
+        title.size,
+        fps=FPS,
+        codec="libx264",
+        output_params=["-crf", "17", "-preset", "veryfast", "-movflags", "+faststart"],
+        macro_block_size=1,
+        ffmpeg_log_level="error",
+    )
+    writer.send(None)
+    for i in range(frames):
+        panels = generate(i / FPS)
+        for j, im in enumerate(panels):
+            title.paste(im, (j % 4 * W, j // 4 * (H + 32) + 32))
+        if i == frames // 4:
+            title.save(str(path.with_suffix(".jpg")), quality=93)
+        writer.send(title.tobytes())
+    writer.close()
+    print("DONE", path.name, flush=True)
+
+
+def boost(t, donor):
+    body, kit, span = aircraft(t, donor)
+    name = t if t == donor else t + "-with-" + donor
+
+    def show(time):
+        b, k = upload(frame(body, time), frame(kit, time))
+        full = [b, k]
+        a = tau * time / 6
+        close = (0, -1.62, 6.65)
+        dist = 35 / cos(tau / 12)
+
+        def chase(biome=0):
+            return view(
+                full, 0, tau / 12, max(span * 1.22, 19), distance=dist, biome=biome, travel=-time * 34
+            )
+
+        def detail(parts):
+            return view(parts, 0.49, -0.28, 7.1, close, 10)
+
+        return [
+            chase(),
+            view(full, a, 0.27, max(span * 1.27, 24)),
+            view(full, tau / 4, 0.04, 23),
+            view(full, 0.91 * sin(a), -0.21, 6, close, 10),
+            chase(1),
+            chase(2),
+            detail([b]),
+            detail(full),
+        ]
+
+    movie(
+        ROOT / "review" / "Boost" / (name + ".mp4"),
+        [
+            t + "   /   CHASE",
+            "ORBIT   /   360°",
+            "PROFILE",
+            donor.upper() + "   /   THRUSTER",
+            "GLACIER",
+            "CANYON",
+            "BEFORE   /   FIVE SLOTS",
+            "AFTER   /   BOOST",
+        ],
+        show,
+    )
+
+
+def main(args):
+    if args[0] == "Boost":
+        for t in args[1:] or TIERS:
+            boost(t, t)
+        if len(args) == 1:
+            for t, d in [("Common", "Infinite"), ("Infinite", "Common"), ("Godly", "Rare")]:
+                boost(t, d)
+
+
+if __name__ == "__main__":
+    main(sys.argv[sys.argv.index("--") + 1 :])

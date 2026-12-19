@@ -1,0 +1,353 @@
+{
+  "Common": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.51
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Uncommon": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Rare": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Epic": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Legendary": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Mythic": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Exotic": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Chromatic": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "DarkMatter": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Godly": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Astral": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          0,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Ethereal": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          0.69,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "Infinite": {
+    "mount": [
+      0,
+      -0.38,
+      4.05
+    ],
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -0.83,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          0.83,
+          -1.98,
+          7.63
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

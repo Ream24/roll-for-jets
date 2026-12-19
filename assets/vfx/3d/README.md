@@ -1,0 +1,21 @@
+# Volumetric flight assets
+
+## Boost • task 44
+
+Import the 13 separate [Boost files](../../models/) as a sixth slot. Keep mesh names and split by material. Studio's centimeter import takes scale 0.01 once. The conversion from Roblox studs to Blender is (−x, z, y), including every pivot and locator. The plane in each source is an unselectable modeling guide. Export only the selected kit and empties. All kit meshes have the hull origin.
+
+The center saddle grips the underside of the aft fuselage at Attach_Boost. Its narrow rail runs under the exhaust before dropping to the thruster behind the tank. The only allowed wing contact is inside the central wing root at the saddle. Use [the donor's outlets](../../models/boosts.json) unchanged on mixed aircraft. Keep indexed suffixes for animation but remove the last two digits for palette lookup. Apply the donor tier tint to Paint and Glow.
+
+Review [the synchronized clips](review/Boost). Each MP4 shows the chase camera, a six-second orbit, profile, moving detail camera, Glacier and Canyon contrast tests, and matched before/after views. This is the first Boost, so the baseline is the original five-slot plane. The renderer reads the exported triangles and plays the JSON on the GPU preview scene. Lighting, bloom and procedural terrain approximate the look for review. Studio checks belong to tasks 48 and 49.
+
+## Reproduction
+
+Run Blender 5.3 in background from the repository root with these arguments. The last step needs Pillow, ModernGL and imageio-ffmpeg installed on Blender's Python path, a desktop OpenGL context and Segoe UI Bold on Windows. The generator and checker use only Blender's bundled Python packages.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets/vfx/3d/src/boost.py
+blender -b --factory-startup --python-exit-code 1 -P assets/vfx/3d/src/check.py
+blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P assets/vfx/3d/src/review.py -- Boost
+```
+
+The checker's moving count includes pieces with position, orientation or scale tracks. Pure color animation does not move a part. The triangle total counts each exported triangle once. Keep the legacy aircraft verifier for the original five slots. The new checker extends its BVH pair test to the accessory on all 169 pairings.

@@ -90,8 +90,10 @@ Up to Mythic the Blender sources keep five slot meshes. Each FBX splits by mater
 | [Wings](previews/JetWings.png) | 0, −0.5, −0.3 | 0, −0.3, −0.5 | 7 / 1,824 | 5 / 588 |
 | [FuelTank](previews/JetFuelTank.png) | 0, 0.5, −1.4 | 0, −1.4, 0.5 | 6 / 324 | 5 / 192 |
 | [Weapon](previews/JetWeapon.png) | 0, −3.5, −0.6 | 0, −0.6, −3.5 | 5 / 528 | 5 / 704 |
+| [Boost](../vfx/3d/README.md) | 0, 4.05, −0.38 | 0, −0.38, 4.05 | optional | separate FBX |
 | **Total** | | | **38 / 4,494** | **32 / 2,836** |
 
+- Import one separate `Boost_<Tier>.fbx` at the hull origin. Its `Attach_Boost` marks the rail contact. The two totals above cover the original five slots. See [boosts.json](boosts.json) for the exit centers and +Z directions. Bind just the donor's `Boost_` tracks from animations.json.
 - All mesh origins coincide at the hull center. The slot offset is already in the vertices. Align these origins once. If using attachment-relative coordinates, subtract the mount from the mesh position before attaching it.
 - Match the nose to Roblox −Z and the top to +Y. Blender uses −Y for the nose and +Z for the top. Check the conversion against the table and the [plane builder](../../src/server/Plane/init.luau).
 - Keep the centimeter export and apply the existing `0.01` scale once. Import separate meshes. Each `<Slot>_<Material>` or `<Enemy>_<Material>` suffix is a key in [materials.json](materials.json). Use RGB bytes, the Roblox material name and optional transparency (default 0).
