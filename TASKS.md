@@ -56,7 +56,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 26 | Hangar leaderboard screen: server reads the global top 10 and your rank from `BestDistance_v1`, refreshed every minute; a SurfaceGui board that works on any part named `LeaderboardScreen` | Astra | `src/server/LeaderboardBoard/`, `src/client/UI/LeaderboardBoard/` | 10 | open | |
 | 27 | Shop: config, server buying (checks price), and the shop panel the counter opens; contents wait for Ream's answer to PHASE2 Q2 | Astra | `src/shared/Config/Shop.luau`, `src/server/Shop/`, `src/client/UI/Shop/` | 19 | open, after concept | |
 | 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
-| 30 | Effects pack 2 (#46), flight auras, engine trail, combat, launch and run rewards | Astra | `assets/vfx/` | 12 | doing | `astra/task-30-vfx-pack-2` |
+| 30 | Effects pack 2 (#46), flight auras, engine trail, combat, launch and run rewards | Astra | `assets/vfx/` | 12 | review (partial) | `astra/task-30-vfx-pack-2` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 ## Requests
@@ -64,6 +64,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Astra, task 30 (#46) — The [flight pack upload map](assets/vfx/README.md#upload-map) covers 14 white sheets, including six flight auras. Each source has the PNG packed and UVs keyed on frames 1–16. This PR excludes the roll-specific effects.
+
+  Next: Claude reviews the flight pack and checks group uploads, tint, timing and phone performance in Studio.
 
 - 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 
