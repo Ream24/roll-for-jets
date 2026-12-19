@@ -110,11 +110,13 @@ def write_palette():
             kind = "Metal"
         elif name in NEON:
             kind = "Neon"
-        elif name in {"Glass", "Sky", "Crystal"} or name.startswith("Spire"):
+        elif name in {"Glass", "Sky", "Crystal"} or name.startswith(("Spire", "Veil")):
             kind = "Glass"
         look = {"color": list(bytes.fromhex(hex_color)), "material": kind}
         if kind == "Glass":
-            look["transparency"] = 0.52 if name == "Crystal" or name.startswith("Spire") else 0.3
+            look["transparency"] = 0.52 if name == "Crystal" or name.startswith(("Spire", "Veil")) else 0.3
+        if name.startswith("Veil"):
+            look["transparency"] = 0.62
         looks[name] = look
     (ROOT / "materials.json").write_text(json.dumps(looks, indent=2) + "\n", encoding="utf-8")
 

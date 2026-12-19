@@ -135,6 +135,11 @@ DETAILS = {
     "FloatDawn": "41b8ff",
     "LoopInfinite": "68c3ff",
 }
+from fx_palette import GLASS, LIGHTS
+
+COLORS.update(GLASS)
+COLORS.update(LIGHTS)
+NEON.update(LIGHTS)
 COLORS.update(DETAILS)
 for key in DETAILS:
     if key.startswith("Vane"):

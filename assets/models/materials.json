@@ -362,6 +362,331 @@
     ],
     "material": "Neon"
   },
+  "VeilCommon": {
+    "color": [
+      145,
+      189,
+      222
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilUncommon": {
+    "color": [
+      64,
+      212,
+      80
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilRare": {
+    "color": [
+      34,
+      96,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilEpic": {
+    "color": [
+      127,
+      34,
+      229
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilLegendary": {
+    "color": [
+      255,
+      98,
+      13
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilMythic": {
+    "color": [
+      238,
+      10,
+      75
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilExotic": {
+    "color": [
+      9,
+      202,
+      130
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilChromatic": {
+    "color": [
+      4,
+      91,
+      253
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilDarkMatter": {
+    "color": [
+      88,
+      6,
+      190
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilGodly": {
+    "color": [
+      255,
+      154,
+      6
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilAstral": {
+    "color": [
+      36,
+      65,
+      242
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilEthereal": {
+    "color": [
+      51,
+      207,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "VeilInfinite": {
+    "color": [
+      9,
+      96,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.62
+  },
+  "FluxCommon": {
+    "color": [
+      145,
+      189,
+      222
+    ],
+    "material": "Neon"
+  },
+  "SparkCommon": {
+    "color": [
+      229,
+      253,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FluxUncommon": {
+    "color": [
+      64,
+      212,
+      80
+    ],
+    "material": "Neon"
+  },
+  "SparkUncommon": {
+    "color": [
+      203,
+      255,
+      84
+    ],
+    "material": "Neon"
+  },
+  "FluxRare": {
+    "color": [
+      34,
+      96,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SparkRare": {
+    "color": [
+      32,
+      236,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FluxEpic": {
+    "color": [
+      127,
+      34,
+      229
+    ],
+    "material": "Neon"
+  },
+  "SparkEpic": {
+    "color": [
+      242,
+      132,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FluxLegendary": {
+    "color": [
+      255,
+      98,
+      13
+    ],
+    "material": "Neon"
+  },
+  "SparkLegendary": {
+    "color": [
+      255,
+      218,
+      55
+    ],
+    "material": "Neon"
+  },
+  "FluxMythic": {
+    "color": [
+      238,
+      10,
+      75
+    ],
+    "material": "Neon"
+  },
+  "SparkMythic": {
+    "color": [
+      255,
+      109,
+      176
+    ],
+    "material": "Neon"
+  },
+  "FluxExotic": {
+    "color": [
+      9,
+      202,
+      130
+    ],
+    "material": "Neon"
+  },
+  "SparkExotic": {
+    "color": [
+      250,
+      50,
+      139
+    ],
+    "material": "Neon"
+  },
+  "FluxChromatic": {
+    "color": [
+      4,
+      91,
+      253
+    ],
+    "material": "Neon"
+  },
+  "SparkChromatic": {
+    "color": [
+      255,
+      36,
+      93
+    ],
+    "material": "Neon"
+  },
+  "FluxDarkMatter": {
+    "color": [
+      88,
+      6,
+      190
+    ],
+    "material": "Neon"
+  },
+  "SparkDarkMatter": {
+    "color": [
+      209,
+      99,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FluxGodly": {
+    "color": [
+      255,
+      154,
+      6
+    ],
+    "material": "Neon"
+  },
+  "SparkGodly": {
+    "color": [
+      255,
+      246,
+      156
+    ],
+    "material": "Neon"
+  },
+  "FluxAstral": {
+    "color": [
+      36,
+      65,
+      242
+    ],
+    "material": "Neon"
+  },
+  "SparkAstral": {
+    "color": [
+      82,
+      237,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FluxEthereal": {
+    "color": [
+      51,
+      207,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SparkEthereal": {
+    "color": [
+      187,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FluxInfinite": {
+    "color": [
+      9,
+      96,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SparkInfinite": {
+    "color": [
+      252,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
   "SpineLeft": {
     "color": [
       22,

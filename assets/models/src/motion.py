@@ -11,10 +11,10 @@ TRACKS = json.loads((Path(__file__).resolve().parents[1] / "animations.json").re
 MOVES = {"bob", "spin", "rock", "wave", "orbit", "breathe"}
 
 
-def bind(tier, labels):
+def bind(tier, labels, tracks=None):
     out = defaultdict(list)
     has_boost = any(n.startswith("Boost_") for n in labels)
-    for r in TRACKS[tier]:
+    for r in (TRACKS[tier] if tracks is None else tracks):
         if not has_boost and r.get("mesh", r.get("chain", "")).startswith("Boost_"):
             continue
         if "chain" in r:

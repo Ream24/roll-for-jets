@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from forge import ROOT, MODELS, TIERS, np, plane, imported, read, base_key, tau, sin, cos
+from forge import ROOT, VFX, MODELS, TIERS, np, plane, imported, read, base_key, tau, sin, cos
 from motion import TRACKS, evaluate, bind, Vector
 import moderngl as gl
 from PIL import Image, ImageDraw, ImageFont
@@ -159,7 +159,14 @@ def frame(parts, time):
         if tracks:
             sign = -1 if legacy else 1
             origin = Vector([sign * center[0], center[2], center[1]])
-            m, c = evaluate(tracks, time, origin)
+            classic=[]
+            for r,i,n in tracks:
+                if r['type']=='fade':
+                    vals=r['values']
+                    x=time*r['speed']*len(vals)%len(vals)
+                    alpha=1-((1-x%1)*vals[int(x)]+(x%1)*vals[(int(x)+1)%len(vals)])
+                else:classic.append((r,i,n))
+            m, c = evaluate(classic, time, origin)
             if c is not None:
                 color = c
             if not m.is_identity:
@@ -281,7 +288,30 @@ def boost(t, donor):
     )
 
 
+def aura(t):
+    from PIL import ImageOps,ImageSequence
+    import io,subprocess
+    raw=subprocess.check_output(['git','show','ec9315929970e223ce1aead27c51b33c4ef1d6c2:assets/vfx/auras/previews/'+t+'Chase.gif'])
+    baseline=[ImageOps.pad(f.convert('RGB'),(W,H),color='#101b2c') for f in ImageSequence.Iterator(Image.open(io.BytesIO(raw)))]
+    body,_,span=aircraft(t,None)
+    data=imported(ROOT/'auras'/('Aura_'+t))
+    tracks=bind(t,data,read(VFX/'auras.json')[t]['tracks'])
+    aura=compile_parts(data,t,tracks)
+    pts=np.concatenate([p for p,f in data.values()])
+    width=max(22,abs(pts[:,0]).max()*2.57)
+    side=max(26,abs(pts[:,2]).max()*2.54,(abs(pts[:,1]).max()+1)*3.16)
+    def show(time):
+        b,k=upload(frame(body,time),frame(aura,time))
+        a=tau*time/6
+        full=[b,k]
+        def chase(biome=0):return view(full,0,tau/12,width,distance=35/cos(tau/12),biome=biome,travel=-time*34)
+        front=chase()
+        return [front,view(full,a,.2,max(side,width)*1.12,distance=58),view(full,tau/4,.04,side),view(full,-.56,-.56,max(width,side)*1.18,distance=53),chase(1),chase(2),baseline[int(time*10)%len(baseline)],front]
+    movie(ROOT/'review'/'Aura'/(t+'.mp4'),[t+'   /   CHASE','ORBIT   /   360°','PROFILE','UNDERWING','GLACIER','CANYON','BEFORE   /   #62','AFTER   /   WRAP'],show)
+
 def main(args):
+    if args[0]=='Aura':
+        for t in args[1:] or TIERS:aura(t)
     if args[0] == "Boost":
         for t in args[1:] or TIERS:
             boost(t, t)
