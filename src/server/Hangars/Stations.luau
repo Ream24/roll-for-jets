@@ -484,9 +484,9 @@ local function utilities(ctx: Context, parent: Instance)
 			Size = Vector3.new(reach(side) * 2 * 0.9, reach(Vector3.yAxis) * 2 * 0.86, 0.2),
 			CFrame = CFrame.lookAt(at, at + facing),
 			Color = Color3.fromRGB(8, 12, 28),
-			Material = Enum.Material.Glass,
+			Material = Enum.Material.SmoothPlastic, -- not Glass: glass hides SurfaceGui text
 		}, parent)
-		face.Reflectance = 0.1
+		face.CastShadow = false
 	end
 end
 
