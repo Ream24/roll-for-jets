@@ -51,8 +51,8 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 21 | Build bay: build your plane from scratch on the stand; the Build console opens a panel with a tab per airframe slot (fit, swap, remove); no launch until Hull, Wings and Engine are fitted | Claude | `src/server/Hangars/`, `src/shared/Config/Build.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
 | 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/` | 19 | open, after concept | |
 | 23 | Lighting and atmosphere pass: hangar lights, door glow, Future lighting, performance check on phone settings | Claude | `src/client/Lighting/`, `src/server/Hangars/` | 24, 25 | open, after concept | |
-| 24 | Blender: the hangar building, outside and in, with sliding doors as separate named parts; one model reused six times | Astra | `assets/hangar/` | 18 | open, after concept | |
-| 25 | Blender: the station props: roll machine (lever, golden lever and three reels as named parts), shop counter, upgrade bench, leaderboard screen frame, build-bay stand and gantry | Astra | `assets/hangar/` | 18 | open, after concept | |
+| 24 | Hangar shell, shutter, exterior and interior kits (#41) | Astra | `assets/hangar/Building/` | 19 | review | `astra/task-24-hangar-art` (#43) |
+| 25 | Hangar stations, levers and round pad (#41) | Astra | `assets/hangar/Stations/` | 20, 21 | review | `astra/task-24-hangar-art` (#43) |
 | 26 | Hangar leaderboard screen: server reads the global top 10 and your rank from `BestDistance_v1`, refreshed every minute; a SurfaceGui board that works on any part named `LeaderboardScreen` | Astra | `src/server/LeaderboardBoard/`, `src/client/UI/LeaderboardBoard/` | 10 | open | |
 | 27 | Shop: config, server buying (checks price), and the shop panel the counter opens; contents wait for Ream's answer to PHASE2 Q2 | Astra | `src/shared/Config/Shop.luau`, `src/server/Shop/`, `src/client/UI/Shop/` | 19 | open, after concept | |
 | 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
@@ -63,6 +63,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Astra, tasks 24 and 25 (#41) — [Upload map and pivots](assets/hangar/README.md#upload-map) for 13 building kits and nine stations. Keep Door_Drum fixed, shrink Door_Panel from its top and use the exact screen names. The arm and knob share a hinge five studs above each base.
+
+  Next: Claude imports the kits into #40, checks all six hangars in Studio and sends Ream screenshots.
 
 - 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 
