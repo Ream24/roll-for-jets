@@ -69,6 +69,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 39 | Plane animation in game: play assets/models/animations.json (Shared/PlaneMotion, a port of Astra's motion.py), Art JSON mapped by Rojo, the seven animated planes uploaded; then wire effects pack 3 (#60) | Claude | `src/shared/PlaneMotion.luau`, `src/client/VFX/`, `src/server/Plane/`, `default.project.json` | 37, 38 | review | `claude/vfx-pack-3` |
 | 40 | 3D auras for all 13 tiers (#62): meshes that spin and orbit around the plane, motion in assets/vfx/auras.json | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 37, 38 | open | — |
 | 41 | 3D aura playback: upload Astra's auras, play auras.json through PlaneMotion, emitters, phone limits; the flat sprite stays as a fallback | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 40 | blocked on 40 | — |
+| 42 | Roll on the pad + Gold roll: no screen card, black silhouettes of parts (rarer = bigger) flash over the pad and slow down, then the part rises with a label everyone sees; Lucky lever removed, every 35th roll is a Gold roll (Config/Game Roll.Special, room for more kinds), counter over the lever | Claude | `src/client/Hangar/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Plane/Shadows.luau`, `src/server/Roll/` | 31 | review | `claude/roll-show` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 

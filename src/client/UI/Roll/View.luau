@@ -55,9 +55,10 @@ function View.label(parent: Instance, name: string, value: string, y: number, si
 	return t
 end
 
-local function control(parent: Frame, lucky: boolean, cost: number)
+-- The dock's Roll button, only for players without a hangar (Config/Hangars DockRollButtons).
+local function control(parent: Frame)
 	local b = Instance.new("TextButton")
-	b.Name = if lucky then "LuckyRoll" else "Roll"
+	b.Name = "Roll"
 	b.AnchorPoint = Vector2.new(0.5, 0.5)
 	b.Text = ""
 	b.BorderSizePixel = 0
@@ -77,38 +78,25 @@ local function control(parent: Frame, lucky: boolean, cost: number)
 	fill.AnchorPoint = Vector2.new(0, 0.5)
 	View.round(fill, 2)
 
-	local title = View.label(
-		b,
-		"Title",
-		if lucky then "Lucky Roll" else "ROLL",
-		if lucky then -12 else -4,
-		if lucky then 21 else 33,
-		ink
-	)
+	local title = View.label(b, "Title", "ROLL", -4, 33, ink)
 	title.Font = Enum.Font.FredokaOne
-	if not lucky then
-		for _, side in { -1, 1 } do
-			for i = 0, 1 do
-				local stripe = View.frame(
-					b,
-					"Wing",
-					UDim2.fromOffset(5, 16 - i * 5),
-					UDim2.new(0.5, side * (49 + i * 9), 0.5, -4),
-					ink
-				)
-				stripe.Rotation = side * 24
-				stripe.BackgroundTransparency = 0.24
-				View.round(stripe, 2)
-			end
+	for _, side in { -1, 1 } do
+		for i = 0, 1 do
+			local stripe = View.frame(
+				b,
+				"Wing",
+				UDim2.fromOffset(5, 16 - i * 5),
+				UDim2.new(0.5, side * (49 + i * 9), 0.5, -4),
+				ink
+			)
+			stripe.Rotation = side * 24
+			stripe.BackgroundTransparency = 0.24
+			View.round(stripe, 2)
 		end
 	end
-	local price = View.label(b, "Cost", ("%d coins"):format(cost), 10, 15, ink)
-	price.Visible = lucky
 	local function refresh(available: boolean, ready: boolean)
-		local base = if lucky then gold else cyan
-		b.BackgroundColor3 = if available then base else Color3.fromHex("#465574")
+		b.BackgroundColor3 = if available then cyan else Color3.fromHex("#465574")
 		title.TextColor3 = if available then ink else muted
-		price.TextColor3 = title.TextColor3
 		fill.BackgroundColor3 = if available then white else muted
 		b.Interactable = available and ready
 		b.Selectable = b.Interactable
@@ -121,7 +109,7 @@ local function control(parent: Frame, lucky: boolean, cost: number)
 	return { button = b, refresh = refresh, cooldown = cooldown }
 end
 
-function View.create(parent: Instance, cost: number)
+function View.create(parent: Instance)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "RollUI"
 	gui.ResetOnSpawn = false
@@ -129,8 +117,7 @@ function View.create(parent: Instance, cost: number)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	local dock = View.frame(gui, "Dock", UDim2.fromOffset(1, 1), UDim2.fromScale(0.5, 1), nil)
-	local roll = control(dock, false, cost)
-	local lucky = control(dock, true, cost)
+	local roll = control(dock)
 	local wallet = View.frame(dock, "Wallet", UDim2.fromOffset(124, 29), UDim2.fromOffset(0, -62), ink)
 	View.round(wallet, 14)
 	local coin = View.frame(wallet, "Coin", UDim2.fromOffset(16, 16), UDim2.new(0, 18, 0.5, 0), gold)
@@ -147,22 +134,17 @@ function View.create(parent: Instance, cost: number)
 		local compact = width < 960
 		local narrow = width < 510
 		local a = if compact then 140 else 194
-		local b = if compact then 122 else 152
-		local gap = 14
 		-- Lift above the movement controls when a portrait viewport leaves no center lane.
 		local lift = if narrow then 188 else 20
 		dock.Position = UDim2.new(0.5, 0, 1, -lift - 37)
-		local x = if compact then -(b + gap) / 2 else 0
 		roll.button.Size = UDim2.fromOffset(a, 74)
-		roll.button.Position = UDim2.fromOffset(x, 0)
-		lucky.button.Size = UDim2.fromOffset(b, 64)
-		lucky.button.Position = UDim2.fromOffset(x + (a + b) / 2 + gap, 0)
-		wallet.Position = UDim2.fromOffset(x, -60)
+		roll.button.Position = UDim2.fromOffset(0, 0)
+		wallet.Position = UDim2.fromOffset(0, -60)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	gui.Parent = parent
 	layout()
-	return { gui = gui, roll = roll, lucky = lucky, balance = balance, dock = dock }
+	return { gui = gui, roll = roll, balance = balance, dock = dock }
 end
 
 return View

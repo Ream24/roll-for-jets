@@ -98,7 +98,7 @@ return {
 		HangingLamp = 128658589532480,
 		Banner = 122235642724708,
 		RollLever = 83259217982534,
-		LuckyLever = 112121101132036,
+		LuckyLever = 112121101132036, -- unused since the Gold roll (task 42); kept for a future station
 		RollPad = 105489122372717,
 		BuildStand = 104996098409945,
 		Gantry = 85571505261000,

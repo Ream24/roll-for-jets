@@ -1,6 +1,7 @@
 --!strict
--- Server roll system: handles RequestRoll, checks the cooldown and Lucky Roll cost, picks a part,
--- stores it through the Data module (task 3) and tells the player with RollResult.
+-- Server roll system: handles RequestRoll, checks the cooldown, picks a part (special rolls such as
+-- the Gold roll get extra luck), stores it through the Data module (task 3) and tells the player
+-- with RollResult.
 -- The client only asks; every result is decided here.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,9 +34,10 @@ end
 
 local Data: any = nil
 
--- One roll for a player, from the dock button or a hangar lever. Checks the cooldown and the Lucky
--- Roll cost, picks the part, saves it and tells the client (the reveal). Returns the result or nil.
-function Roll.request(player: Player, lucky: boolean): { [string]: any }?
+-- One roll for a player, from a hangar lever. Checks the cooldown, picks the part (with the special
+-- roll's luck when this roll is one, Config/Game Roll.Special), saves it and tells the client.
+-- Returns the result or nil.
+function Roll.request(player: Player): { [string]: any }?
 	if not Data then
 		return nil
 	end
@@ -47,14 +49,9 @@ function Roll.request(player: Player, lucky: boolean): { [string]: any }?
 	if not profile then
 		return nil
 	end
-	local luck = 1
-	if lucky then
-		if not Data.spendCoins(player, Game.Roll.LuckyRollCost) then
-			return nil
-		end
-		luck = Game.Roll.LuckyRollLuck
-	end
-	-- The Luck upgrade (task 15) applies to every roll, lever or Lucky.
+	local special = RollShow.special(profile.Rolls + 1)
+	local luck = if special then special.Luck else 1
+	-- The Luck upgrade (task 15) applies to every roll.
 	local upgrades = script.Parent:FindFirstChild("Upgrades")
 	if upgrades then
 		luck *= (require(upgrades) :: any).multiplier(player, "Luck")
@@ -82,7 +79,7 @@ function Roll.request(player: Player, lucky: boolean): { [string]: any }?
 		PartId = part.Id,
 		SlotId = part.SlotId,
 		RarityId = part.RarityId,
-		Lucky = lucky,
+		Kind = if special then special.Id else "Normal",
 		Equipped = equipped,
 	}
 	Remotes.RollResult:FireClient(player, result)
@@ -105,17 +102,14 @@ function Roll.start()
 	end
 	Data = require(dataModule) :: any
 
-	Remotes.RequestRoll.OnServerEvent:Connect(function(player: Player, lucky: unknown)
-		if type(lucky) ~= "boolean" then
-			return
-		end
-		-- Phase 2: rolling happens at your hangar's levers. Only players without a hangar
-		-- (more players than hangars) still roll from the dock.
+	Remotes.RequestRoll.OnServerEvent:Connect(function(player: Player)
+		-- Phase 2: rolling happens at your hangar's lever. Only players without a hangar (more
+		-- players than hangars) still roll from the dock.
 		local hangar = player:GetAttribute("Hangar")
 		if not HangarsConfig.DockRollButtons and type(hangar) == "number" and hangar > 0 then
 			return
 		end
-		Roll.request(player, lucky)
+		Roll.request(player)
 	end)
 
 	Players.PlayerRemoving:Connect(function(player)

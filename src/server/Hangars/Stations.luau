@@ -11,7 +11,6 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
-local Game = require(Config:WaitForChild("Game"))
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local RollShow = require(Config:WaitForChild("RollShow"))
@@ -119,7 +118,6 @@ end
 
 local STATION_KITS = {
 	"RollLever",
-	"LuckyLever",
 	"RollPad",
 	"BuildStand",
 	"Gantry",
@@ -202,12 +200,7 @@ local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instanc
 		light.Parent = knob
 	end
 	arm:SetAttribute("Hinge", hinge)
-	local pp = prompt(
-		holder:FindFirstChild("Housing") :: Instance,
-		"Pull",
-		if golden then ("Lucky Roll · %d coins"):format(Game.Roll.LuckyRollCost) else "Roll",
-		"Roll"
-	)
+	local pp = prompt(holder:FindFirstChild("Housing") :: Instance, "Pull", "Roll", "Roll")
 	sign(holder, if golden then "LUCKY" else "ROLL", at + Vector3.new(-1.4, 14.5, 0), inward, 6) -- above the arm's reach
 	if useArt then
 		hideAll(holder, { StationSign = true }) -- before the kit goes in, or it would hide that too
@@ -307,7 +300,6 @@ local function rollStation(ctx: Context, parent: Instance)
 	end
 
 	local arm, pp = lever(ctx, center + H.Stations.RollLever, false, holder)
-	local luckyArm, luckyPp = lever(ctx, center + H.Stations.LuckyLever, true, holder)
 
 	local idle = Color3.fromRGB(81, 237, 255)
 	local showing: Model? = nil
@@ -331,6 +323,8 @@ local function rollStation(ctx: Context, parent: Instance)
 		model:PivotTo(CFrame.new(base - Vector3.new(0, 40, 0))) -- hidden until it lands
 		model:SetAttribute("BaseCFrame", CFrame.new(base))
 		model:SetAttribute("RarityId", result.RarityId)
+		model:SetAttribute("PartId", result.PartId)
+		model:SetAttribute("Kind", result.Kind)
 		model:SetAttribute("Roller", player.UserId)
 		model:SetAttribute("ShownAt", workspace:GetServerTimeNow())
 		model:SetAttribute("RevealAt", workspace:GetServerTimeNow() + land)
@@ -352,23 +346,18 @@ local function rollStation(ctx: Context, parent: Instance)
 		end)
 	end
 
-	local function use(player: Player, lucky: boolean, which: BasePart)
+	local function use(player: Player)
 		if ctx.owner() ~= player then
 			return
 		end
 		local Roll = server("Roll")
-		local result = Roll and Roll.request(player, lucky)
+		local result = Roll and Roll.request(player)
 		if result then
-			pull(which)
+			pull(arm)
 			show(player, result)
 		end
 	end
-	pp.Triggered:Connect(function(player)
-		use(player, false, arm)
-	end)
-	luckyPp.Triggered:Connect(function(player)
-		use(player, true, luckyArm)
-	end)
+	pp.Triggered:Connect(use)
 end
 
 ---------------------------------------------------------------------------------------------

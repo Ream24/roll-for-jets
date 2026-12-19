@@ -1,9 +1,9 @@
 --!strict
--- The 3D half of the roll show (task 31, timings in Config/RollShow). UI/Roll/Reveal drives it:
--- pull() when the result arrives, charge() during the tease, land() when the reel stops,
--- cinematic() for Mythic and up, stop() when the show ends or is skipped.
--- It also raises every rolled part out of its pad (tag "Levitate"; the server hides the part under
--- the pad until RevealAt, and your own land() can bring yours up early when you skip).
+-- The roll show in the world (tasks 31 and 42, timings in Config/RollShow). UI/Roll/Reveal drives
+-- your own roll: pull() when the result arrives, charge() during the tease, land() when the reel
+-- stops, cinematic() for Mythic and up, stop() when the show ends or is skipped. start() runs the
+-- reel on every pad for everyone: shadows of parts while it spins (the server hides the real part
+-- under the pad until RevealAt), then the part rises with a label. Your land() can end yours early.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -13,6 +13,9 @@ local TweenService = game:GetService("TweenService")
 
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Rarities = require(Config:WaitForChild("Rarities"))
+local Parts = require(Config:WaitForChild("Parts")) :: any
+local Slots = require(Config:WaitForChild("Slots"))
+local Game = require(Config:WaitForChild("Game"))
 local Show = require(Config:WaitForChild("RollShow"))
 local H = require(Config:WaitForChild("Hangars"))
 local VFX = require((script:FindFirstAncestor("Client") :: Instance):WaitForChild("VFX"))
@@ -68,14 +71,20 @@ local function tween(obj: Instance, seconds: number, props: { [string]: any }, s
 	return t
 end
 
--- Lever pull: sparks off the knob (gold coins for the Lucky lever) and a small camera dip.
-function RollShow.pull(lucky: boolean)
+-- True if you have a hangar with a roll pad (else your rolls only show as a toast).
+function RollShow.hasPad(): boolean
+	return padTop() ~= nil
+end
+
+-- Lever pull: sparks off the knob (gold coins on a special roll) and a small camera dip.
+function RollShow.pull(kind: string?)
 	local s = station()
-	local lever = s and s:FindFirstChild(if lucky then "LuckyLever" else "RollLever")
+	local lever = s and s:FindFirstChild("RollLever")
 	local knob = lever and lever:FindFirstChild("Knob", true) :: BasePart?
+	local special = kind ~= nil and kind ~= "Normal"
 	if knob then
 		task.delay(Show.Lever.Seconds * 0.45, function()
-			VFX.burst(if lucky then "CoinBurst" else "HitSpark", knob.Position, if lucky then 0.6 else 1.6)
+			VFX.burst(if special then "CoinBurst" else "HitSpark", knob.Position, if special then 0.8 else 1.6)
 		end)
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -198,12 +207,229 @@ function RollShow.stop()
 	table.clear(temp)
 end
 
--- Rolled parts over every pad: hidden under it until they land, then they rise and turn.
+-- The reel on every pad (task 42): while a roll spins (until RevealAt) black silhouettes of parts
+-- flash over the pad, slowing down; rarer shapes are bigger and turn up more than real rolls do.
+-- The last one is the real part's own shape. Then the shadow goes, the real part rises out of the
+-- pad and a label names it for everyone nearby.
+type Reel = { shadow: Model?, nextAt: number, last: boolean, label: Instance? }
+local reels: { [Model]: Reel } = {}
+local rng = Random.new()
+
+local pool: { Model } = {}
+local weights: { number } = {}
+local function loadPool(): boolean
+	if #pool > 0 then
+		return true
+	end
+	local folder = ReplicatedStorage:FindFirstChild("RollShadows")
+	if not folder then
+		return false
+	end
+	for _, m in folder:GetChildren() do
+		if m:IsA("Model") then
+			table.insert(pool, m)
+			-- Real odds fall off much faster; the bias keeps the big shapes coming.
+			local o = (m:GetAttribute("Order") :: number?) or 1
+			table.insert(weights, 1 / o ^ (2 * (1 - Show.Shadow.RareBias)))
+		end
+	end
+	return #pool > 0
+end
+
+local function pickShadow(): Model
+	local total = 0
+	for _, w in weights do
+		total += w
+	end
+	local roll = rng:NextNumber() * total
+	for i, w in weights do
+		roll -= w
+		if roll <= 0 then
+			return pool[i]
+		end
+	end
+	return pool[#pool]
+end
+
+local function specialOf(kind: any): any
+	for _, s in Game.Roll.Special do
+		if s.Id == kind then
+			return s
+		end
+	end
+	return nil
+end
+
+local function makeLabel(model: Model, base: CFrame): Instance
+	local partId = model:GetAttribute("PartId")
+	local part = type(partId) == "string" and Parts.ById[partId] or nil
+	local tier = part and part.RarityId and Rarities.ById[part.RarityId]
+	local special = specialOf(model:GetAttribute("Kind"))
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "RollLabel"
+	anchor.WorldPosition = base.Position + Vector3.new(0, Show.Label.Height, 0)
+	anchor.Parent = workspace.Terrain
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(320, 110)
+	gui.MaxDistance = Show.Label.MaxDistance
+	gui.LightInfluence = 0
+	gui.AlwaysOnTop = false
+	gui.Adornee = anchor
+	gui.Parent = anchor
+	local list = Instance.new("UIListLayout")
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = gui
+	local function line(text: string, size: number, color: Color3, order: number)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.new(1, 0, 0, size)
+		t.Font = Enum.Font.FredokaOne
+		t.TextScaled = true
+		t.Text = text
+		t.TextColor3 = color
+		t.LayoutOrder = order
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 2.5
+		stroke.Color = Color3.new(0, 0, 0)
+		stroke.Parent = t
+		t.Parent = gui
+		return t
+	end
+	if special then
+		line(special.Name, 22, special.Color, 1)
+	end
+	if tier and part then
+		local title = line(string.upper(tier.Name), 40, tier.Color:Lerp(Color3.new(1, 1, 1), 0.2), 2)
+		line(("%s  •  %s"):format(part.Name, Slots.ById[part.SlotId].Name), 24, Color3.new(1, 1, 1), 3)
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.2
+		scale.Parent = title
+		TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+	return anchor
+end
+
+local function clear(model: Model)
+	local r = reels[model]
+	if r then
+		if r.shadow then
+			r.shadow:Destroy()
+		end
+		if r.label then
+			r.label:Destroy()
+		end
+		reels[model] = nil
+	end
+end
+
+-- One step of a pad's reel: swap the shadow when its time is up, and turn it.
+local function stepReel(model: Model, r: Reel, base: CFrame, now: number, from: number, to: number, t: number)
+	if now >= r.nextAt and not r.last and loadPool() then
+		local u = math.clamp((now - from) / math.max(to - from, 0.1), 0, 1)
+		local gap = Show.Shadow.FirstGap + (Show.Shadow.LastGap - Show.Shadow.FirstGap) * u * u
+		local source: Model? = nil
+		if to - now <= gap * 1.2 then
+			-- The last shadow is the real part's shape.
+			r.last = true
+			local partId = model:GetAttribute("PartId")
+			local part = type(partId) == "string" and Parts.ById[partId] or nil
+			local folder = ReplicatedStorage:FindFirstChild("RollShadows")
+			source = part and folder and folder:FindFirstChild(("%s_%s"):format(part.RarityId, part.SlotId)) :: Model?
+		end
+		source = source or pickShadow()
+		if r.shadow then
+			r.shadow:Destroy()
+		end
+		local shadow = (source :: Model):Clone()
+		local rim = Instance.new("Highlight")
+		rim.FillTransparency = 1
+		local special = specialOf(model:GetAttribute("Kind"))
+		rim.OutlineColor = if special then special.Color else Show.Shadow.Outline
+		rim.OutlineTransparency = 0.1
+		rim.DepthMode = Enum.HighlightDepthMode.Occluded
+		rim.Parent = shadow
+		shadow.Parent = workspace
+		r.shadow = shadow
+		r.nextAt = now + gap
+	end
+	if r.shadow then
+		r.shadow:PivotTo(base * CFrame.Angles(0, t * 2.4, 0))
+	end
+end
+
+-- Over your lever: how many rolls until each special roll (Config/Game Roll.Special), one line per
+-- kind. Reads your lifetime roll count from the "Rolls" attribute the server keeps on you.
+local function counter()
+	local gui: BillboardGui? = nil
+	local lines: { [string]: TextLabel } = {}
+	local function build(): BillboardGui?
+		local s = station()
+		local lever = s and s:FindFirstChild("RollLever")
+		local knob = lever and lever:FindFirstChild("Knob", true) :: BasePart?
+		if not knob then
+			return nil
+		end
+		local g = Instance.new("BillboardGui")
+		g.Name = "SpecialCounter"
+		g.Size = UDim2.fromOffset(280, 30 * #Game.Roll.Special)
+		g.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+		g.MaxDistance = 60
+		g.LightInfluence = 0
+		g.Adornee = knob
+		local list = Instance.new("UIListLayout")
+		list.Parent = g
+		for _, sp in Game.Roll.Special do
+			local t = Instance.new("TextLabel")
+			t.BackgroundTransparency = 1
+			t.Size = UDim2.new(1, 0, 0, 28)
+			t.Font = Enum.Font.FredokaOne
+			t.TextScaled = true
+			t.TextColor3 = sp.Color
+			local stroke = Instance.new("UIStroke")
+			stroke.Thickness = 2
+			stroke.Parent = t
+			t.Parent = g
+			lines[sp.Id] = t
+		end
+		g.Parent = player:WaitForChild("PlayerGui")
+		return g
+	end
+	while true do
+		local count = player:GetAttribute("Rolls")
+		if type(count) == "number" then
+			local adornee = gui and gui.Adornee
+			if not adornee or not adornee:IsDescendantOf(workspace) then
+				if gui then
+					gui:Destroy()
+				end
+				gui = build()
+			end
+			for _, sp in Game.Roll.Special do
+				local t = lines[sp.Id]
+				if t then
+					local left = Show.untilSpecial(count, sp)
+					t.Text = if left == 1 then ("NEXT: %s!"):format(sp.Name) else ("%s IN %d"):format(sp.Name, left)
+				end
+			end
+		end
+		task.wait(0.5)
+	end
+end
+
+-- Rolled parts over every pad: the reel until they land, then they rise and turn.
 function RollShow.start()
+	task.spawn(counter)
 	local start = os.clock()
 	RunService.RenderStepped:Connect(function()
 		local t = os.clock() - start
 		local now = workspace:GetServerTimeNow()
+		for model in reels do
+			if not model:IsDescendantOf(workspace) then
+				clear(model)
+			end
+		end
 		for _, model in CollectionService:GetTagged("Levitate") do
 			if not model:IsA("Model") or not model:IsDescendantOf(workspace) then
 				continue
@@ -223,9 +449,25 @@ function RollShow.start()
 			then
 				at = landedAt -- you landed (or skipped) before the server's timer
 			end
+			local r = reels[model]
+			if not r then
+				r = { shadow = nil, nextAt = 0, last = false, label = nil }
+				reels[model] = r
+			end
 			if now < at then
 				model:PivotTo(base - Vector3.new(0, 40, 0))
+				local from = (if type(shownAt) == "number" then shownAt else at) + Show.Lever.Seconds
+				if now >= from then
+					stepReel(model, r, base, now, from, at, t)
+				end
 				continue
+			end
+			if r.shadow then
+				r.shadow:Destroy()
+				r.shadow = nil
+			end
+			if not r.label then
+				r.label = makeLabel(model, base)
 			end
 			local rarityId = model:GetAttribute("RarityId")
 			local cinematic = type(rarityId) == "string" and Show.is(rarityId, Show.CinematicFrom)

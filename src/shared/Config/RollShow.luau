@@ -7,6 +7,7 @@
 --   lever (Lever.Seconds) -> reel spin and slowdown (reel) -> LAND: the part appears -> cinematic
 --   (Mythic and up) -> result card holds -> gone.
 local Rarities = require(script.Parent:WaitForChild("Rarities"))
+local Game = require(script.Parent:WaitForChild("Game"))
 
 local RollShow = {
 	Lever = {
@@ -36,6 +37,19 @@ local RollShow = {
 	Rise = { Normal = 0.6, Cinematic = 2.0 }, -- seconds the part takes to rise out of the pad
 	Hold = { Normal = 2.0, Flash = 2.6, Cinematic = 1.8 }, -- result card stays this long after the show
 	SkipAfter = 1, -- seconds before a tap can skip
+	-- The reel on the pad (task 42): black silhouettes of parts flash over the pad, slowing down,
+	-- then the real part rises. Built by server/Plane/Shadows, played by client Hangar/RollShow.
+	Shadow = {
+		Color = Color3.fromRGB(8, 8, 12),
+		Size = 7, -- studs across for a Common part
+		GrowPerOrder = 0.07, -- each tier up is this much bigger (Infinite: 1.84x)
+		RareBias = 0.7, -- 0 = shadows as common as real rolls, 1 = every tier equally often
+		FirstGap = 0.06, -- seconds between shadows at the start
+		LastGap = 0.42, -- and at the end
+		Outline = Color3.fromRGB(235, 240, 255), -- the rim light that makes the shape readable
+	},
+	-- The label over the pad when the part lands, seen by everyone near the hangar.
+	Label = { MaxDistance = 110, Height = 6 },
 }
 
 local function order(id: string): number
@@ -63,6 +77,23 @@ end
 
 function RollShow.is(rarityId: string, from: string): boolean
 	return order(rarityId) >= order(from)
+end
+
+-- The special roll (Config/Game Roll.Special) that a player's `count`th roll is, or nil. The rarest
+-- (largest Every) wins when two line up.
+function RollShow.special(count: number): any
+	local best = nil
+	for _, s in Game.Roll.Special do
+		if count > 0 and count % s.Every == 0 and (best == nil or s.Every > best.Every) then
+			best = s
+		end
+	end
+	return best
+end
+
+-- Rolls left until the next roll of special kind `s`, after `count` rolls (1 = the next one).
+function RollShow.untilSpecial(count: number, s: any): number
+	return s.Every - (count % s.Every)
 end
 
 return RollShow
