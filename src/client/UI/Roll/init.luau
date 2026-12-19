@@ -18,10 +18,15 @@ function Roll.start()
 	local cooldown = Game.Roll.CooldownSeconds
 	local ui = View.create(player:WaitForChild("PlayerGui"), cost)
 	-- Phase 2: rolling happens at the levers in your hangar; the dock keeps the wallet and Inventory.
-	if not require(Config:WaitForChild("Hangars")).DockRollButtons then
-		ui.roll.button.Visible = false
-		ui.lucky.button.Visible = false
+	-- Players without a hangar (Hangar = 0: more players than hangars) keep the buttons.
+	local function dockButtons()
+		local hangar = player:GetAttribute("Hangar")
+		local show = require(Config:WaitForChild("Hangars")).DockRollButtons or hangar == 0
+		ui.roll.button.Visible = show
+		ui.lucky.button.Visible = show
 	end
+	player:GetAttributeChangedSignal("Hangar"):Connect(dockButtons)
+	dockButtons()
 	local coins = 0
 	local readyAt = 0
 	local reveal: Frame? = nil

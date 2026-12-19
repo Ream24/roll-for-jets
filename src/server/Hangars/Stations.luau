@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
+local Game = require(Config:WaitForChild("Game"))
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -173,7 +174,7 @@ local function lever(_ctx: Context, at: Vector3, golden: boolean, parent: Instan
 	local pp = prompt(
 		holder:FindFirstChild("Housing") :: Instance,
 		"Pull",
-		if golden then "Lucky Roll · 25 coins" else "Roll",
+		if golden then ("Lucky Roll · %d coins"):format(Game.Roll.LuckyRollCost) else "Roll",
 		"Roll"
 	)
 	sign(holder, if golden then "LUCKY" else "ROLL", at + Vector3.new(-1.4, 14.5, 0), inward, 6) -- above the arm's reach

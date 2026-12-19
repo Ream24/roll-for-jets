@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Game = require(Config:WaitForChild("Game"))
+local HangarsConfig = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Picker = require(script:WaitForChild("Picker"))
@@ -90,6 +91,12 @@ function Roll.start()
 
 	Remotes.RequestRoll.OnServerEvent:Connect(function(player: Player, lucky: unknown)
 		if type(lucky) ~= "boolean" then
+			return
+		end
+		-- Phase 2: rolling happens at your hangar's levers. Only players without a hangar
+		-- (more players than hangars) still roll from the dock.
+		local hangar = player:GetAttribute("Hangar")
+		if not HangarsConfig.DockRollButtons and type(hangar) == "number" and hangar > 0 then
 			return
 		end
 		Roll.request(player, lucky)

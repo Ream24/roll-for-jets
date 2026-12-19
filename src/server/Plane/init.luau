@@ -204,7 +204,8 @@ function Plane.build(equipped: { [string]: string }): Model
 		attach.CFrame = ATTACH[slot.Id] or CFrame.new()
 		attach.Parent = hull
 
-		local builder = BUILD[slot.Id]
+		-- An empty slot (building from scratch) gets no part; the hull is always drawn as the frame.
+		local builder = if slot.Id == "Hull" or PlaneStats.fitted(equipped, slot.Id) then BUILD[slot.Id] else nil
 		if builder then
 			local folder = Instance.new("Model")
 			folder.Name = slot.Id
@@ -215,7 +216,7 @@ function Plane.build(equipped: { [string]: string }): Model
 				weld(piece, hull)
 			end
 			folder.Parent = model
-		else
+		elseif slot.Id == "Hull" then
 			hull:SetAttribute("PartId", part.Id) -- the hull is its own slot
 		end
 	end
