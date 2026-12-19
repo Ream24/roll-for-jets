@@ -1,8 +1,8 @@
 --!strict
 -- Plane builder (task 5): turns a player's equipped parts into a plane Model with combined stats.
 --
--- Each slot is built from Astra's Blender meshes (task 11): the wooden ones, or the jet ones with Paint
--- and Glow in the part's rarity color. If the meshes fail to load, each slot falls back to simple blocks. Either way
+-- Each slot is built from Astra's Blender meshes: the wooden starter, or the plane of the part's own rarity
+-- (task 33) with Paint and Glow in its rarity color. If the meshes fail to load, each slot falls back to simple blocks. Either way
 -- the layout is the same: a "Hull" PrimaryPart with an Attachment "Attach_<Slot>" per slot, and
 -- each slot's pieces in a child Model named after the slot, welded to the hull.
 --
@@ -150,7 +150,7 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 		attach.CFrame = ATTACH[slot.Id] or CFrame.new()
 		attach.Parent = root
 
-		local pieces = if fitted then Meshes.get(if part.RarityId then "Jet" else "Wooden", slot.Id) else nil
+		local pieces = if fitted then Meshes.get(part.RarityId, slot.Id) else nil
 		if pieces then
 			local holder = Instance.new("Model")
 			holder.Name = slot.Id
@@ -235,7 +235,7 @@ function Plane.partModel(partId: string): Model?
 	if not part or not Meshes.isReady() then
 		return nil
 	end
-	local pieces = Meshes.get(if part.RarityId then "Jet" else "Wooden", part.SlotId)
+	local pieces = Meshes.get(part.RarityId, part.SlotId)
 	if not pieces then
 		return nil
 	end
