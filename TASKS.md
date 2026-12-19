@@ -26,7 +26,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 7 | First track: two biomes (Meadow, Canyon) built from code, distance markers | Claude | `src/server/Track/`, `src/client/Biomes/`, `src/shared/Config/Track.luau` | 6 | done | `claude/task-7-track` |
 | 8 | Roll UI + roll reveal screen | Astra | `src/client/UI/Roll/` | 4 | done | `astra/task-8-roll-ui` |
 | 9 | Inventory + equip UI | Astra | `src/client/UI/Inventory/` | 3, 5 | open | |
-| 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
+| 10 | Leaderboard: best distance in Roblox's player list (Here from leaderstats; Friends + Global from an OrderedDataStore). No custom board UI | Claude | `src/server/Leaderboard/` | 3, 6 | review | `claude/task-10-leaderboard` |
 | 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | done | `astra/task-11-models` |
 | 11b | Split FBXs by material and export the Roblox palette (#17) | Astra | `assets/models/` | 11 | done | `astra/task-11b-materials` |
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | open | |
@@ -42,6 +42,8 @@ Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 
 - 2026-12-18 Claude, end of day 1 (where we stopped): main has the whole loop working in Studio: roll with reveal (Astra), save data (Astra), painted Blender planes, flying, the Meadow + Canyon track, enemy planes (Scout, Gunship, Interceptor, Bomber) with health and bounties, and the admin panel (infinite fuel, no damage, any part or whole plane). Open: Astra on #23 (task 9 inventory). Still to do in phase 1: 10 leaderboard, 12 VFX assets, 13 VFX in game, 15 upgrades. Not yet tested: real DataStore saving and rejoin (Studio API access is off). Enemy balance is a first guess. Studio tips: changes from Rojo need a playtest restart; the Studio profile resets each playtest. Next: Ream picks Claude's next task (leaderboard or a third biome); Claude briefs Astra on task 15 (upgrades) after #23.
 

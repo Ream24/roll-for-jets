@@ -13,4 +13,11 @@ return {
 		StartingCoins = 0,
 		CoinsPerDistance = 0.1, -- coins per distance unit flown, paid when the run ends
 	},
+	Leaderboard = {
+		-- The OrderedDataStore registered in Creator Hub for the player list's Friends and
+		-- Global tabs. Renaming it starts an empty board, so change it only on purpose.
+		StoreName = "BestDistance_v1",
+		StatName = "Best (m)", -- column in the player list (Here tab)
+		MaxMeters = 1000000, -- sanity cap; a score above this is ignored and warned about
+	},
 }
