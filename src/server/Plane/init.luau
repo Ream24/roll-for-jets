@@ -143,13 +143,14 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 	model.PrimaryPart = root
 
 	for _, slot in Slots.List do
-		local part = PlaneStats.partIn(equipped, slot.Id)
+		local fitted = PlaneStats.fitted(equipped, slot.Id) -- nil: an empty slot (building from scratch)
+		local part = fitted or PlaneStats.partIn(equipped, slot.Id)
 		local attach = Instance.new("Attachment")
 		attach.Name = "Attach_" .. slot.Id
 		attach.CFrame = ATTACH[slot.Id] or CFrame.new()
 		attach.Parent = root
 
-		local pieces = Meshes.get(if part.RarityId then "Jet" else "Wooden", slot.Id)
+		local pieces = if fitted then Meshes.get(if part.RarityId then "Jet" else "Wooden", slot.Id) else nil
 		if pieces then
 			local holder = Instance.new("Model")
 			holder.Name = slot.Id
@@ -222,6 +223,34 @@ function Plane.build(equipped: { [string]: string }): Model
 	for stat, value in PlaneStats.compute(equipped) :: any do
 		model:SetAttribute(stat, value)
 	end
+	return model
+end
+
+-- One part on its own, painted like on a plane: for the roll pad, where a rolled part floats.
+-- Returns nil until the meshes are loaded. Pivot at the part's center.
+function Plane.partModel(partId: string): Model?
+	local Parts = require(Config:WaitForChild("Parts")) :: any
+	local part = Parts.ById[partId]
+	if not part or not Meshes.isReady() then
+		return nil
+	end
+	local pieces = Meshes.get(if part.RarityId then "Jet" else "Wooden", part.SlotId)
+	if not pieces then
+		return nil
+	end
+	local model = Instance.new("Model")
+	model.Name = part.Id
+	for _, piece in pieces do
+		paintMesh(piece.part, piece.material, part.RarityId)
+		piece.part.CFrame = piece.offset
+		piece.part.Anchored = true
+		piece.part.CanCollide = false
+		piece.part.CanQuery = false
+		piece.part.CanTouch = false
+		piece.part.Parent = model
+	end
+	local cf = model:GetBoundingBox()
+	model.WorldPivot = cf
 	return model
 end
 

@@ -8,6 +8,8 @@ require(script.Parent:WaitForChild("Roll")).start()
 require(script.Parent:WaitForChild("Inventory")).start()
 task.spawn(function()
 	require(script.Parent:WaitForChild("Plane")).start()
+	-- The hangars show planes and parts, so they wait for the plane meshes.
+	require(script.Parent:WaitForChild("Hangars")).start()
 end)
 task.spawn(function()
 	require(script.Parent:WaitForChild("Enemies")).start()

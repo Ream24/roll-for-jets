@@ -17,6 +17,11 @@ function Roll.start()
 	local cost = Game.Roll.LuckyRollCost
 	local cooldown = Game.Roll.CooldownSeconds
 	local ui = View.create(player:WaitForChild("PlayerGui"), cost)
+	-- Phase 2: rolling happens at the levers in your hangar; the dock keeps the wallet and Inventory.
+	if not require(Config:WaitForChild("Hangars")).DockRollButtons then
+		ui.roll.button.Visible = false
+		ui.lucky.button.Visible = false
+	end
 	local coins = 0
 	local readyAt = 0
 	local reveal: Frame? = nil

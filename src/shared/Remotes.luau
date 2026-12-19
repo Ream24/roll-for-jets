@@ -16,6 +16,8 @@ local NAMES = {
 }
 
 table.insert(NAMES, "ProfileUpdated")
+table.insert(NAMES, "RequestFit")
+table.insert(NAMES, "HangarEvent")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -43,4 +45,6 @@ return {
 	AdminAction = get("AdminAction"), -- client -> server: (flag name or "Refresh", value)
 	AdminState = get("AdminState"), -- server -> admin client: { [flag]: boolean }
 	EnemyEvent = get("EnemyEvent"), -- server -> client: enemy spawns, hits, kills, shots (task 14)
+	RequestFit = get("RequestFit"), -- client -> server: (slot id, owned part id or "" to empty it) at your build bay
+	HangarEvent = get("HangarEvent"), -- server -> client: { Type = "Rolled" | "Notice", ... } from your hangar
 }

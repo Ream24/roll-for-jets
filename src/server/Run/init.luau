@@ -157,6 +157,15 @@ function Run.launch(player: Player): boolean
 	end
 
 	local equipped = equippedFor(player)
+	-- Building from scratch: no flying until the required slots are fitted (Config/Build).
+	local missing = PlaneStats.missing(equipped)
+	if #missing > 0 then
+		Remotes.HangarEvent:FireClient(player, {
+			Type = "Notice",
+			Text = ("Fit a %s at your build bay before you fly"):format(table.concat(missing, ", ")),
+		})
+		return false
+	end
 	local stats = PlaneStats.compute(equipped)
 	local model = Plane.build(equipped)
 	model.Name = player.Name .. "_Plane"
