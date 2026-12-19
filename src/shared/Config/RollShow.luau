@@ -37,6 +37,9 @@ local RollShow = {
 	Rise = { Normal = 0.6, Cinematic = 2.0 }, -- seconds the part takes to rise out of the pad
 	Hold = { Normal = 2.0, Flash = 2.6, Cinematic = 1.8 }, -- result card stays this long after the show
 	SkipAfter = 1, -- seconds before a tap can skip
+	-- After a part lands (and its cinematic ends), you see it this long before the lever works again,
+	-- so a quick second pull never replaces it unseen (Ream). Auto roll waits the same.
+	MinView = 1.5,
 	-- The reel on the pad (task 42): black silhouettes of parts flash over the pad, slowing down,
 	-- then the real part rises. Built by server/Plane/Shadows, played by client Hangar/RollShow.
 	Shadow = {

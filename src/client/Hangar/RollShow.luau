@@ -18,7 +18,6 @@ local Slots = require(Config:WaitForChild("Slots"))
 local Game = require(Config:WaitForChild("Game"))
 local Show = require(Config:WaitForChild("RollShow"))
 local H = require(Config:WaitForChild("Hangars"))
-local VFX = require((script:FindFirstAncestor("Client") :: Instance):WaitForChild("VFX"))
 
 local player = Players.LocalPlayer
 local RollShow = {}
@@ -76,17 +75,8 @@ function RollShow.hasPad(): boolean
 	return padTop() ~= nil
 end
 
--- Lever pull: sparks off the knob (gold coins on a special roll) and a small camera dip.
-function RollShow.pull(kind: string?)
-	local s = station()
-	local lever = s and s:FindFirstChild("RollLever")
-	local knob = lever and lever:FindFirstChild("Knob", true) :: BasePart?
-	local special = kind ~= nil and kind ~= "Normal"
-	if knob then
-		task.delay(Show.Lever.Seconds * 0.45, function()
-			VFX.burst(if special then "CoinBurst" else "HitSpark", knob.Position, if special then 0.8 else 1.6)
-		end)
-	end
+-- Lever pull: a small camera dip. No coins or bursts (Ream).
+function RollShow.pull(_kind: string?)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid and not GuiService.ReducedMotionEnabled then
 		local kick = Vector3.new(0, -Show.Lever.CameraKick, 0)
@@ -132,16 +122,9 @@ function RollShow.charge(rarityId: string, seconds: number)
 	end)
 end
 
--- The reel stopped: bring your part up now (also when you skipped) and burst at the pad.
-function RollShow.land(rarityId: string)
+-- The reel stopped: bring your part up now (also when you skipped).
+function RollShow.land(_rarityId: string)
 	landedAt = workspace:GetServerTimeNow()
-	local at = padTop()
-	if at then
-		VFX.burst("CoinBurst", at + Vector3.new(0, 2, 0), 1.5)
-		if Show.is(rarityId, Show.FlashFrom) then
-			VFX.burst("Explosion", at + Vector3.new(0, H.RollPad.FloatHeight, 0), 0.6)
-		end
-	end
 end
 
 -- Mythic and up: the camera pulls in on the pad and a beam of the rarity's colour comes down.

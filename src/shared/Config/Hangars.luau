@@ -47,6 +47,20 @@ Hangars.Stations = {
 -- Rolling moved into the hangars: false hides the old Roll button in the dock.
 Hangars.DockRollButtons = false
 
+-- Two speed rails along the front of the hangar row, one each way (Ream, task 50). Stand on one
+-- and it carries you to the other hangars. FromDoor: studs from the doors to the first rail.
+Hangars.SpeedRails = {
+	Speed = 70, -- studs per second
+	Width = 5,
+	Gap = 1.5,
+	FromDoor = 34.25, -- puts the two rails either side of the yellow taxiway line (40 studs out)
+	ChevronEvery = 20,
+	Colors = { Color3.fromRGB(70, 225, 250), Color3.fromRGB(255, 170, 40) }, -- toward +X, toward -X
+}
+
+-- The rarity banners inside the hangars (Ream: remove the flags). true brings them back.
+Hangars.Banners = false
+
 -- The roll pad: the rolled part floats over it, turning, with its rarity's color.
 Hangars.RollPad = {
 	Radius = 7,

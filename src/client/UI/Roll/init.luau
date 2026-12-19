@@ -25,6 +25,27 @@ function Roll.start()
 	end
 	player:GetAttributeChangedSignal("Hangar"):Connect(dockButtons)
 	dockButtons()
+
+	-- Play launches your run (it replaced the Fly prompt in the hangar doorway). AUTO turns the
+	-- hangar lever's auto roll on and off. Both hide while you fly; AUTO also needs a hangar.
+	local autoOn = false
+	local function playButtons()
+		local flying = player:GetAttribute("Flying") == true
+		local hangar = player:GetAttribute("Hangar")
+		ui.play.Visible = not flying
+		ui.auto.button.Visible = not flying and type(hangar) == "number" and hangar > 0
+	end
+	player:GetAttributeChangedSignal("Flying"):Connect(playButtons)
+	player:GetAttributeChangedSignal("Hangar"):Connect(playButtons)
+	playButtons()
+	ui.play.Activated:Connect(function()
+		Remotes.RequestPlay:FireServer()
+	end)
+	ui.auto.button.Activated:Connect(function()
+		autoOn = not autoOn
+		ui.auto.set(autoOn)
+		Remotes.SetAutoRoll:FireServer(autoOn)
+	end)
 	local coins = 0
 	local readyAt = 0
 	local reveal: Frame? = nil

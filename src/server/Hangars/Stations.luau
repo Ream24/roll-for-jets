@@ -346,18 +346,44 @@ local function rollStation(ctx: Context, parent: Instance)
 		end)
 	end
 
+	-- One roll at a time: the lever stays off until the part has landed, its cinematic has played
+	-- and you've had RollShow.MinView seconds to see it (Ream: a quick second pull skipped it).
+	local busyUntil = 0
 	local function use(player: Player)
-		if ctx.owner() ~= player then
+		if ctx.owner() ~= player or os.clock() < busyUntil then
 			return
 		end
 		local Roll = server("Roll")
 		local result = Roll and Roll.request(player)
 		if result then
+			local rarity = result.RarityId or "Common"
+			local hold = RollShow.landSeconds(rarity) + RollShow.cinematicSeconds(rarity) + RollShow.MinView
+			busyUntil = os.clock() + hold
+			pp.Enabled = false
+			task.delay(hold, function()
+				pp.Enabled = true
+			end)
 			pull(arm)
 			show(player, result)
 		end
 	end
 	pp.Triggered:Connect(use)
+	-- Auto roll (the AUTO button; player attribute "AutoRoll", set by server Roll): pulls for the
+	-- owner whenever the lever is free and they aren't flying.
+	task.spawn(function()
+		while holder.Parent do
+			local owner = ctx.owner()
+			if
+				owner
+				and owner:GetAttribute("AutoRoll") == true
+				and owner:GetAttribute("Flying") ~= true
+				and os.clock() >= busyUntil
+			then
+				use(owner)
+			end
+			task.wait(0.25)
+		end
+	end)
 end
 
 ---------------------------------------------------------------------------------------------
