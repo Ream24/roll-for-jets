@@ -26,6 +26,11 @@ local FLAGS = { InfiniteFuel = true, NoDamage = true } -- known flag names
 local flags: { [Player]: { [string]: boolean } } = {}
 
 function Admin.isAdmin(player: Player): boolean
+	-- Only people who can edit the place can playtest it in Studio, so every Studio player is
+	-- an admin there. The live game uses the owner and the list in Config/Admins.
+	if game:GetService("RunService"):IsStudio() then
+		return true
+	end
 	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
 		return true
 	end
