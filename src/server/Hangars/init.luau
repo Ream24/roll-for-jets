@@ -108,7 +108,8 @@ local function buildAirfield(parent: Instance)
 		Building.text(pad, Enum.NormalId.Top, tostring(i), C.Line, 4)
 	end
 	-- Speed rails in front of the hangars, one each way (config SpeedRails). A rail is an anchored
-	-- conveyor: its AssemblyLinearVelocity carries anyone standing on it.
+	-- conveyor: its AssemblyLinearVelocity carries anyone standing on it. Low-key on purpose (Ream):
+	-- a dark metal strip, thin coloured edges, and small painted arrows; only a faint glow.
 	local R = H.SpeedRails
 	local railLength = width - 60
 	for lane, dir in { 1, -1 } do
@@ -116,33 +117,34 @@ local function buildAirfield(parent: Instance)
 		local color = R.Colors[lane]
 		local rail = part({
 			Name = "SpeedRail",
-			Size = Vector3.new(railLength, 0.5, R.Width),
-			Position = Vector3.new(0, 0.1, z),
-			Color = Color3.fromRGB(28, 32, 44),
-			Material = Enum.Material.DiamondPlate,
+			Size = Vector3.new(railLength, 0.3, R.Width),
+			Position = Vector3.new(0, 0.22, z),
+			Color = Color3.fromRGB(46, 50, 58),
+			Material = Enum.Material.Metal,
 		}, m)
 		rail.AssemblyLinearVelocity = Vector3.new(dir * R.Speed, 0, 0)
 		for _, side in { -1, 1 } do
 			part({
 				Name = "RailEdge",
-				Size = Vector3.new(railLength, 0.12, 0.5),
-				Position = Vector3.new(0, 0.41, z + side * (R.Width / 2 - 0.25)),
+				Size = Vector3.new(railLength, 0.06, 0.25),
+				Position = Vector3.new(0, 0.4, z + side * (R.Width / 2 - 0.15)),
 				Color = color,
-				Material = Enum.Material.Neon,
+				Material = Enum.Material.SmoothPlastic,
 				CanCollide = false,
 				CanQuery = false,
 			}, m)
 		end
-		-- Chevrons pointing the way the rail runs.
+		-- Arrows: a ">" whose tip points the way the rail moves (+X for dir 1).
 		for x = -railLength / 2 + R.ChevronEvery, railLength / 2 - R.ChevronEvery, R.ChevronEvery do
 			for _, arm in { -1, 1 } do
 				part({
 					Name = "Chevron",
-					Size = Vector3.new(0.6, 0.1, R.Width * 0.45),
-					CFrame = CFrame.new(x, 0.4, z + arm * R.Width * 0.18)
-						* CFrame.Angles(0, dir * arm * math.rad(35), 0),
+					Size = Vector3.new(0.3, 0.06, R.Width * 0.4),
+					CFrame = CFrame.new(x, 0.4, z + arm * R.Width * 0.14)
+						* CFrame.Angles(0, -dir * arm * math.rad(40), 0),
 					Color = color,
-					Material = Enum.Material.Neon,
+					Material = Enum.Material.SmoothPlastic,
+					Transparency = 0.15,
 					CanCollide = false,
 					CanQuery = false,
 				}, m)

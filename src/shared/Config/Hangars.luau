@@ -51,10 +51,10 @@ Hangars.DockRollButtons = false
 -- and it carries you to the other hangars. FromDoor: studs from the doors to the first rail.
 Hangars.SpeedRails = {
 	Speed = 70, -- studs per second
-	Width = 9,
-	Gap = 3,
+	Width = 5,
+	Gap = 1.5,
 	FromDoor = 12,
-	ChevronEvery = 12,
+	ChevronEvery = 20,
 	Colors = { Color3.fromRGB(70, 225, 250), Color3.fromRGB(255, 170, 40) }, -- toward +X, toward -X
 }
 
