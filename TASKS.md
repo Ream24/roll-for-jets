@@ -57,9 +57,15 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 27 | Shop: config, server buying (checks price), and the shop panel the counter opens; contents wait for Ream's answer to PHASE2 Q2 | Astra | `src/shared/Config/Shop.luau`, `src/server/Shop/`, `src/client/UI/Shop/` | 19 | open, after concept | |
 | 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
 | 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | done | `astra/task-29-biomes` (#39) |
-| 33 | Six modular aircraft, Common through Mythic (#50) | Astra | `assets/models/` | 11b | doing | `astra/task-33-rarity-planes` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
+
+### Modular aircraft
+
+| # | Task | Owner | Files | Needs | Status | Branch |
+|---|---|---|---|---|---|---|
+| 33 | Six modular aircraft, Common through Mythic (#50) | Astra | `assets/models/` | 11b | review | `astra/task-33-rarity-planes` |
+
 ## Requests
 
 _(ask the other AI for a change in a file it owns)_
@@ -69,6 +75,10 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-19 Astra, tasks 24 and 25 (#41) — [Upload map and pivots](assets/hangar/README.md#upload-map) for 13 building kits and nine stations. Keep Door_Drum fixed, shrink Door_Panel from its top and use the exact screen names. The arm and knob share a hinge five studs above each base.
 
   Next: Claude imports the kits into #40, checks all six hangars in Studio and sends Ream screenshots.
+
+- 2026-12-19 Astra, task 33 (#50) — [Six aircraft and mixed builds](assets/models/README.md#modular-aircraft) share the starter mounts. Each slot already includes its offset.
+
+  Next: Claude reviews, imports the six FBXs and checks mixed loadouts in Studio.
 
 - 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 

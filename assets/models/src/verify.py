@@ -9,11 +9,12 @@ import bmesh
 import bpy
 from io_scene_fbx import parse_fbx
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import MOUNTS, NAMES, ROOT, assemble
+from build import FLEET, MOUNTS, NAMES, ROOT, assemble
 from shapes import COLORS
 
 
@@ -79,7 +80,7 @@ def surfaces(meshes, source, vertices):
 
 def inspect(name, source, vertices):
     meshes = {o.name: o for o in bpy.context.scene.objects if o.type == "MESH"}
-    slots = set(MOUNTS) if name in ("WoodenPlane", "JetPlane") else {name.removeprefix("Jet")}
+    slots = set(MOUNTS) if name in ("WoodenPlane", "JetPlane", *FLEET) else {name.removeprefix("Jet")}
     assert {key.split("_")[0] for key in meshes} == slots
     if "Hull" in slots:
         hull = bpy.data.objects["Hull"]
@@ -94,11 +95,37 @@ def inspect(name, source, vertices):
     return surfaces(meshes, source, vertices)
 
 
+def bounds(coords):
+    return tuple(max(a) - min(a) for a in zip(*coords, strict=True))
+
+
+def check_fits(hardware):
+    reference = hardware["JetPlane"]
+    # Check every hull/slot pair directly. Internal root overlap is deliberate.
+    for name in FLEET:
+        for slot, (size, tree, _) in hardware[name].items():
+            assert all(x <= 1.5 * limit + 0.001 for x, limit in zip(size, reference[slot][0], strict=True)), (
+                name,
+                slot,
+                size,
+                reference[slot][0],
+            )
+            if slot != "Hull":
+                for other, part in hardware.items():
+                    assert tree.overlap(part["Hull"][1]), (name, slot, "misses", other)
+    for slot in MOUNTS:
+        assert len({hardware[name][slot][2] for name in FLEET}) == len(FLEET), slot
+    print(
+        "CHECK", len(FLEET) * 4 * len(hardware), "hull/slot contacts and individual size limits", flush=True
+    )
+
+
 def check():
     assert bpy.app.background
     palette = check_palette()
     used = set()
     player = {}
+    hardware = {}
     for name in NAMES:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         assemble(name)
@@ -111,6 +138,11 @@ def check():
             vertices.insert(co, i)
         vertices.balance()
         source = inspect(name, True, vertices)
+        if name in ("JetPlane", "WoodenPlane", *FLEET):
+            hardware[name] = {
+                slot: (bounds(points), BVHTree.FromPolygons(points, [f for f, _ in faces]), points)
+                for slot, (points, faces, _) in generated.items()
+            }
         bpy.ops.wm.read_factory_settings(use_empty=True)
         path = ROOT / (name + ".fbx")
         check_axes(path)
@@ -126,7 +158,9 @@ def check():
             counts[slot] += n
         for slot in counts:
             for mat in ("Paint", "Glow"):
-                assert (f"{slot}_{mat}" in labels) == name.startswith("Jet")
+                assert (f"{slot}_{mat}" in labels) == (name.startswith("Jet") or name in FLEET)
+        if name in FLEET:
+            assert max(counts.values()) <= 1500 and sum(counts.values()) <= 4000
         assert sum(counts.values()) < 5000
         if name in ("WoodenPlane", "JetPlane"):
             player[name] = source
@@ -135,6 +169,7 @@ def check():
             assert source == {k: v for k, v in player["JetPlane"].items() if k[0].startswith(prefix)}
         assert (ROOT / "previews" / (name + ".png")).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         print("VERIFIED", name, len(labels), "meshes,", sum(counts.values()), "triangles", flush=True)
+    check_fits(hardware)
     print("Materials covered:", len(used & palette.keys()), "of", len(used))
     maximum = sum(
         max(sum(n for (k, _), n in p.items() if k.startswith(slot + "_")) for p in player.values())
