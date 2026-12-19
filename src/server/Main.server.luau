@@ -14,5 +14,6 @@ task.spawn(function()
 end)
 require(script.Parent:WaitForChild("Track")).start()
 require(script.Parent:WaitForChild("Run")).start()
+require(script.Parent:WaitForChild("Leaderboard")).start()
 
 print("[Roll for Jets] server started")
