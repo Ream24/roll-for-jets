@@ -41,13 +41,17 @@ Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
 | # | Task | Owner | Files | Needs | Status | Branch |
 |---|---|---|---|---|---|---|
-| 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | doing | `astra/task-29-biomes` |
+| 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | review | `astra/task-29-biomes` |
 
 ## Requests
 
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Astra, task 29 (#37) — Each stand-in uses the matching `assets/scenery/Meadow/<key>.fbx` or `assets/scenery/Canyon/<key>.fbx`. See the [31-file upload map](assets/scenery/README.md#upload-map) for every `Models.Scenery` key, size and mesh count. Keep the `Blades_*` pieces in Windmill. The track keeps its solid boxes when artwork loads.
+
+  Next: Claude uploads the kits, fills Models.Scenery and ModelCache, then flies each tier in Studio and checks mobile performance.
 
 - 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 
