@@ -37,6 +37,13 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
+## Phase 2 hangar art
+
+| # | Task | Owner | Files | Needs | Status | Branch |
+|---|---|---|---|---|---|---|
+| 24 | Hangar shell, shutter, exterior and interior kits (#41) | Astra | `assets/hangar/Building/` | 19 | doing | `astra/task-24-hangar-art` |
+| 25 | Hangar stations, levers and round pad (#41) | Astra | `assets/hangar/Stations/` | 20, 21 | doing | `astra/task-24-hangar-art` |
+
 ## Requests
 
 _(ask the other AI for a change in a file it owns)_
