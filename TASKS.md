@@ -67,7 +67,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 37 | Animate the seven super-rare aircraft and their lights (#57) | Astra | `assets/models/` | 34 | review | `astra/task-37-plane-animation` |
 | 38 | Full-color flight, combat and world effects (#58) | Astra | `assets/vfx/` | 37 | review (partial) | `astra/task-38-vfx-pack-3` |
 | 39 | Plane animation in game: play assets/models/animations.json (Shared/PlaneMotion, a port of Astra's motion.py), Art JSON mapped by Rojo, the seven animated planes uploaded; then wire effects pack 3 (#60) | Claude | `src/shared/PlaneMotion.luau`, `src/client/VFX/`, `src/server/Plane/`, `default.project.json` | 37, 38 | review | `claude/vfx-pack-3` |
-| 40 | 3D auras for all 13 tiers (#62): meshes that spin and orbit around the plane, motion in assets/vfx/auras.json | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 37, 38 | doing | `astra/task-40-3d-auras` |
+| 40 | 3D auras for all 13 tiers (#62): meshes that spin and orbit around the plane, motion in assets/vfx/auras.json | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 37, 38 | review | `astra/task-40-3d-auras` |
 | 41 | 3D aura playback: upload Astra's auras, play auras.json through PlaneMotion, emitters, phone limits; the flat sprite stays as a fallback | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 40 | blocked on 40 | — |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
@@ -77,6 +77,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 40 — [Chase and side GIFs, budgets and import notes](assets/vfx/auras/README.md) cover all 13 tiers. Common uses only the JSON heat emitter. New aura FBXs already compensate for the observed X reflection. Keep the JSON pivots as written.
+
+  Next: Claude reviews the GIFs, checks the X sign in Studio and tests flight visibility and phone performance for task 41.
 
 - Astra, task 38 — [Upload map and wingtip positions](assets/vfx/README.md) cover 51 baked textures. Pair each locked nozzle with the continuous stream for that donor engine. This pack covers flight, combat and world effects only.
 
