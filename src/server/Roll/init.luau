@@ -51,6 +51,11 @@ function Roll.request(player: Player, lucky: boolean): { [string]: any }?
 		end
 		luck = Game.Roll.LuckyRollLuck
 	end
+	-- The Luck upgrade (task 15) applies to every roll, lever or Lucky.
+	local upgrades = script.Parent:FindFirstChild("Upgrades")
+	if upgrades then
+		luck *= (require(upgrades) :: any).multiplier(player, "Luck")
+	end
 	lastRoll[player] = now
 
 	local part = Picker.pickPart(luck, rng)

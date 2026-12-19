@@ -8,6 +8,7 @@ local FOLDER_NAME = "Remotes"
 local NAMES = {
 	"RequestRoll",
 	"RequestEquip",
+	"RequestUpgrade",
 	"RollResult",
 	"RunEnded",
 	"AdminAction",
@@ -40,6 +41,7 @@ end
 return {
 	RequestRoll = get("RequestRoll"),
 	RequestEquip = get("RequestEquip"), -- client -> server: owned part id
+	RequestUpgrade = get("RequestUpgrade"), -- client -> server: upgrade id
 	RollResult = get("RollResult"),
 	RunEnded = get("RunEnded"), -- server -> client: { DistanceMeters, Coins, Reason, NewBest }
 	AdminAction = get("AdminAction"), -- client -> server: (flag name or "Refresh", value)
