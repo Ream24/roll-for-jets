@@ -58,6 +58,11 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
 | 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | done | `astra/task-29-biomes` (#39) |
 | 30 | Effects pack 2 (#46), flight auras, engine trail, combat, launch and run rewards | Astra | `assets/vfx/` | 12 | review (partial) | `astra/task-30-vfx-pack-2` (#48) |
+| 31 | Rolling animation (#47): lever, slot-machine reel, reveals that grow with rarity, a cinematic per tier from Mythic up | Astra | `src/client/UI/Roll/` | 30 | open | |
+| 32 | Wire effects pack 2: upload the 14 sheets under the group; auras, exhaust, hit sparks, muzzle flash, explosions, bounty coins, crash smoke, door steam, speed lines | Claude | `src/client/VFX/`, `src/client/Enemies/`, `src/shared/Config/Vfx.luau` | 30 | review | `claude/vfx-pack-2` |
+| 33 | A unique plane for every rarity, Common to Mythic (#50), split into the 5 slot parts on shared mounts | Astra | `assets/models/` | — | open | |
+| 34 | Seven super-rare planes above Mythic (#51): Exotic, Chromatic, Dark Matter, Godly, Astral, Ethereal, Infinite | Astra | `assets/models/` | 33 | open | |
+| 35 | Seven new tiers in game: Rarities config (odds and stats approved by Ream: Exotic 1/15k ×6.5, Chromatic 1/50k ×9, Dark Matter 1/200k ×13, Godly 1/750k ×19, Astral 1/3M ×28, Ethereal 1/10M ×42, Infinite 1/50M ×65), each rarity loads its own plane, floating parts animated, flight-physics cap | Claude | `src/shared/Config/Rarities.luau`, `src/server/Plane/`, `src/client/VFX/` | 33, 34 | open | |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 ## Requests

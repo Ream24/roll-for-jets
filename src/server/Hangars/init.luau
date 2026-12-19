@@ -158,6 +158,11 @@ end
 -- Roll-up doors: opening rolls each panel up into a thin drum under the lintel.
 local function setDoors(slot: Slot, open: boolean)
 	local rolled = 1.6
+	-- Clients puff steam across the doorway when DoorsOpen turns true (VFX, task 32).
+	local d1, d2 = slot.built.Doors[1], slot.built.Doors[2]
+	local doorway = (d1.Position + d2.Position) / 2
+	slot.built.Model:SetAttribute("DoorAt", Vector3.new(doorway.X, 0, doorway.Z - 2))
+	slot.built.Model:SetAttribute("DoorsOpen", open)
 	-- Astra's shutter: one panel rolls up toward its top edge, the same way the stand-ins do.
 	local panel = slot.built.DoorPanel
 	if panel then
