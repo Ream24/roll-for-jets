@@ -55,6 +55,7 @@ function Roll.start()
 			end
 			luck = Game.Roll.LuckyRollLuck
 		end
+		luck *= require(script.Parent.Upgrades).multiplier(player, "Luck")
 		lastRoll[player] = now
 
 		local part = Picker.pickPart(luck, rng)
