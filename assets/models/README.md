@@ -19,41 +19,41 @@ Use each `Plane_<Rarity>.fbx` with the matching editable `.blend`. All five part
 
 ## Exotic to Infinite
 
-Use `Plane_DarkMatter` for Dark Matter. The seven aircraft use the same mounts with a 2× limit per reference slot axis, 2,500 triangles per part and 7,000 per complete matching set.
+Use `Plane_DarkMatter` for Dark Matter. The seven aircraft have a maximum of 72 meshes and 9,000 triangles each. Both the FBX and editable Blender scene contain the material pieces at rest. Click a name for a four-second playback from [animations.json](animations.json).
 
 | Preview | Design | Hull | Engine | Wings | FuelTank | Weapon | Total triangles |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Exotic](previews/Plane_Exotic.png) | Curved fins with a fan of spines | 1352 | 896 | 2264 | 416 | 624 | 5552 |
-| [Chromatic](previews/Plane_Chromatic.png) | Mirror vanes and seven spectral strips | 864 | 536 | 1516 | 416 | 608 | 3940 |
-| [DarkMatter](previews/Plane_DarkMatter.png) | Forward claws and a suspended violet core | 856 | 490 | 1504 | 356 | 660 | 3866 |
-| [Godly](previews/Plane_Godly.png) | Gold leading edges and nine feathers per wing | 924 | 1356 | 2196 | 480 | 624 | 5580 |
-| [Astral](previews/Plane_Astral.png) | Constellation panels and a tilted orbital ring | 1216 | 1364 | 2316 | 484 | 824 | 6204 |
-| [Ethereal](previews/Plane_Ethereal.png) | Translucent crystal spires and wingtip wisps | 1052 | 756 | 1792 | 564 | 440 | 4604 |
-| [Infinite](previews/Plane_Infinite.png) | Black and white crown with a raised figure eight | 988 | 1208 | 2364 | 456 | 832 | 5848 |
-
-New keys in [materials.json](materials.json) use these Roblox materials.
-
-- Metal — `Chrome`, `FloatChrome`, `Gold`
-- SmoothPlastic — `Void`, `StarPanel`
-- Glass — `Crystal` with 0.52 transparency
-- Neon — `Fuchsia`, `FloatJade`, `FloatCore`, `FloatGold`, `FloatOrbit`, `FloatPrism`, `FloatEclipse`, `FloatLight`
-
-On Chromatic, cycle the existing `Scarlet`, `Signal`, `Lemon`, `Mint`, `Sky`, `Violet` and new `Fuchsia` bands in order. Keep the mirror facets metallic. Apply this only to Chromatic parts.
+| [Exotic](previews/Exotic.gif) | Jade veins and a rippling spine fan | 1576 | 896 | 1544 | 416 | 624 | 5056 |
+| [Chromatic](previews/Chromatic.gif) | Mirror vanes and seven spectral strips | 948 | 536 | 1516 | 416 | 608 | 4024 |
+| [DarkMatter](previews/DarkMatter.gif) | Forward claws and a double-beat core | 1016 | 874 | 1784 | 356 | 660 | 4690 |
+| [Godly](previews/Godly.gif) | Gold glints and nine feathers per wing | 984 | 1524 | 1292 | 480 | 624 | 4904 |
+| [Astral](previews/Astral.gif) | Twinkling stars and a moon | 1216 | 1440 | 2236 | 484 | 824 | 6200 |
+| [Ethereal](previews/Ethereal.gif) | Crystal spires and wingtip wisps | 1052 | 1188 | 1856 | 564 | 440 | 5100 |
+| [Infinite](previews/Infinite.gif) | Crown lights and a 32-piece figure eight | 988 | 1688 | 2860 | 456 | 832 | 6824 |
 
 ### Animated details
 
-Keep each `_Float` mesh independent of the fixed slot weld. The exported origins remain at the hull. Transform around these hull-local centers after import. Start with small motions and check clearance at the extremes in Studio.
+Use the donor tier for each slot. A Common hull with Infinite wings keeps the figure eight. All pivot and offset vectors use hull-local Roblox studs (+Y up, nose −Z). The export keeps the common origin. Keep each transformed mesh independent of fixed welds. Use the original local transform every frame.
 
-| Tier | FBX mesh | Roblox pivot (X, Y, Z) | Suggested motion |
-| --- | --- | --- | --- |
-| Exotic | `Engine_FloatJade` | 0, 0, −7.98 | Slowly roll the three lobes around local Z |
-| Chromatic | `Engine_FloatChrome` | 0, 0, −8.36 | Rock the tilted octagon about Z to catch highlights |
-| Dark Matter | `Engine_FloatCore` | 0, 0, −7.21 | Spin the faceted core about Y and bob it gently |
-| Godly | `Engine_FloatGold` | 0, 0, −8.27 | Let the halo breathe slightly along Z |
-| Astral | `Engine_FloatOrbit` | 0, 0, −8.52 | Precess the tilted ring slowly around Z |
-| Ethereal | `Engine_FloatPrism` | 0, 0, −9.17 | Turn the scalloped crystal ring around Z |
-| Infinite | `Engine_FloatEclipse` | 0, 0, −9.16 | Spin the four waves around Z |
-| Infinite | `Wings_FloatLight` | 0, 3.12, 1.84 | Lift and settle the entire infinity loop along Y |
+The JSON maps a tier to an ordered array. `mesh` names a single object. For `chain`, append 01, 02, … through the last consecutive piece in this slot. Strip the two digits from the material suffix for the [palette](materials.json) lookup. Matched left and right lights that always share timing use one mesh per step on the crown, rainbow strips and crystal beams. Use the numbered material in preference to a general rarity tint. The seven band colors are baked into the palette.
+
+For time t in seconds set p = speed × t + phase (default 0). Rotation angles are radians. Read tracks in file order. RGB values are bytes. Use the following examples from the file.
+
+| Type | Example | Playback |
+| --- | --- | --- |
+| spin | Infinite / Engine_FloatDawn | Rotate by p around axis through pivot. Negative speed reverses the turn. |
+| rock | Chromatic / Engine_FloatChrome | Rotate by amplitude × sin(p) around the hinge. |
+| bob | Infinite / Wings_LoopInfinite | Translate the entire chain by offset × sin(p). |
+| breathe | Exotic / Engine_FloatJade | Scale by 1 + scale × sin(p) around the original bounding-box center. |
+| pulse | Godly / Hull_Sun | Lerp colors with (1 + sin(p))/2. |
+| chase | Infinite / Wings_LoopInfinite | For zero-based i, d = (p − i) modulo count. Lerp with max(0, 1 − d/tail, 1 + d − count). Speed and phase use pieces. If the mesh also pulses, use the pulsed color as the low endpoint. |
+| wave | Godly / Wings_FeatherLeft | Use the matching pivot in the array. Rock by amplitude × sin(p − i × phaseStep). |
+| twinkle | Astral / Wings_StarLeft | Lerp with max(0, cos(2π × (rate × t + seed)))⁶. For repeatable offsets use the fractional part of sin((sum of chain ASCII bytes + i × 127) × 78.23) × 43758.54 as seed. |
+| orbit | Chromatic / Hull_PrismA | Spin around the given remote pivot, carrying both position and orientation. |
+
+Dark Matter uses `beats` for the core. Replace sin(p) by 2 × max(((1 + cos(p − 2π × beat))/2)¹⁴) − 1 across those offsets on both tracks. This produces two sharp peaks per second.
+
+Run `blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P assets/models/src/showcase.py` with Pillow available to Blender's Python. This renders 50 frames at 80 ms each with a faceted preview shader. The script and clearance checks share the evaluator in `src/motion.py`. Check [Infinite wings on an Ethereal hull](previews/MixFlight.gif) and [Ethereal wings on a Chromatic hull](previews/MixFrost.gif) through a complete cycle. The verifier samples moving surfaces against fixed geometry at 24 Hz and at oscillation extrema. This does not certify continuous clearance between samples or Studio playback.
 
 ## Mixed builds
 
@@ -81,7 +81,7 @@ Each preview combines five different aircraft. B and C use a fixed sample seed. 
 
 ## Swapping parts
 
-The editable Blender sources keep five slot meshes. Each FBX splits the faces of a slot by material. Weld all meshes with the same slot prefix as one unit. The non-rendering `Hull` empty owns the five `Attach_<Slot>` mounts. The assembled jet is a fit reference. The heaviest starter/jet build uses 4,670 triangles.
+Up to Mythic the Blender sources keep five slot meshes. Each FBX splits by material. Weld the fixed meshes with the same slot prefix as one unit. The non-rendering `Hull` empty owns the five `Attach_<Slot>` mounts. The assembled jet is a fit reference. The heaviest starter/jet build uses 4,670 triangles.
 
 | Slot and preview | Blender mount (X, Y, Z) | Roblox mount (X, Y, Z) | Wooden meshes / triangles | Jet meshes / triangles |
 | --- | --- | --- | ---: | ---: |

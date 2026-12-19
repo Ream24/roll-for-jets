@@ -110,11 +110,11 @@ def write_palette():
             kind = "Metal"
         elif name in NEON:
             kind = "Neon"
-        elif name in {"Glass", "Sky", "Crystal"}:
+        elif name in {"Glass", "Sky", "Crystal"} or name.startswith("Spire"):
             kind = "Glass"
         look = {"color": list(bytes.fromhex(hex_color)), "material": kind}
         if kind == "Glass":
-            look["transparency"] = 0.52 if name == "Crystal" else 0.3
+            look["transparency"] = 0.52 if name == "Crystal" or name.startswith("Spire") else 0.3
         looks[name] = look
     (ROOT / "materials.json").write_text(json.dumps(looks, indent=2) + "\n", encoding="utf-8")
 
@@ -165,10 +165,16 @@ def generate(name, fbx_only=False):
         o.select_set(True)
     bpy.context.view_layer.objects.active = objects[0]
     bpy.context.preferences.filepaths.save_version = 0
+    moving = name.removeprefix("Plane_") in SUPER
+    if moving:
+        for obj in objects:
+            split_materials(obj)
+        print("CHECK", name, "meshes", sum(o.type == "MESH" for o in bpy.context.scene.objects), flush=True)
     if not fbx_only:
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / (name + ".blend")), compress=True)
-    for obj in objects:
-        split_materials(obj)
+    if not moving:
+        for obj in objects:
+            split_materials(obj)
     bpy.ops.export_scene.fbx(
         filepath=str(ROOT / (name + ".fbx")),
         object_types={"EMPTY", "MESH"},

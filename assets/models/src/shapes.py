@@ -71,24 +71,101 @@ NEON = {
 METAL = {"Brass", "Steel", "Trim", "Chrome", "FloatChrome", "Gold"}
 
 
+DETAILS = {
+    "SpineLeft": "16bb92",
+    "SpineRight": "16bb92",
+    "ThornLeft": "ff208e",
+    "ThornRight": "ff208e",
+    "FinJadeLeft": "0dffe6",
+    "FinJadeRight": "0dffe6",
+    "VeinLeft": "27ffb0",
+    "VeinRight": "27ffb0",
+    "VaneLeft": "99eaff",
+    "VaneRight": "99eaff",
+    "ClawLeft": "21073d",
+    "ClawRight": "21073d",
+    "RiftLeft": "bc30ff",
+    "RiftRight": "bc30ff",
+    "CrackLeft": "b945ff",
+    "CrackRight": "b945ff",
+    "FeatherLeft": "fff5bf",
+    "FeatherRight": "fff5bf",
+    "EdgeLeft": "ffbf22",
+    "EdgeRight": "ffbf22",
+    "StarLeft": "edfdff",
+    "StarRight": "edfdff",
+    "TraceLeft": "4ebdff",
+    "TraceRight": "4ebdff",
+    "WispLeft": "3be8ff",
+    "WispRight": "3be8ff",
+    "SpireLeftA": "91edff",
+    "SpireRightA": "91edff",
+    "BeamA": "11e6ff",
+    "SeamA": "88deff",
+    "SpireLeftB": "91edff",
+    "SpireRightB": "91edff",
+    "BeamB": "11e6ff",
+    "SeamB": "88deff",
+    "SpireLeftC": "91edff",
+    "SpireRightC": "91edff",
+    "BeamC": "11e6ff",
+    "SeamC": "88deff",
+    "SpireLeftD": "91edff",
+    "SpireRightD": "91edff",
+    "BeamD": "11e6ff",
+    "SeamD": "88deff",
+    "SpireLeftE": "91edff",
+    "SpireRightE": "91edff",
+    "BeamE": "11e6ff",
+    "BandScarlet": "ff1531",
+    "BandSignal": "ff7310",
+    "BandLemon": "ffd916",
+    "BandMint": "00fa80",
+    "BandSky": "00acff",
+    "BandViolet": "7223ff",
+    "BandFuchsia": "ff1494",
+    "PrismA": "fa1064",
+    "PrismB": "1deaff",
+    "PrismC": "ffad2a",
+    "Sun": "ffcc31",
+    "FloatDisk": "ee4aff",
+    "Ray": "ffdf56",
+    "Moon": "e5ffff",
+    "FloatFrost": "93ffff",
+    "FloatDawn": "41b8ff",
+    "LoopInfinite": "68c3ff",
+}
+COLORS.update(DETAILS)
+for key in DETAILS:
+    if key.startswith("Vane"):
+        METAL.add(key)
+    elif not key.startswith(("Spire", "Claw", "Spine", "Feather")):
+        NEON.add(key)
+
+
+def base_key(name):
+    return name.rstrip("0123456789")
+
+
 def material(name):
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = bpy.data.materials.new(name)
-    rgb = tuple((v / 255) ** 2.2 for v in bytes.fromhex(COLORS[name])) + (1,)
+    key = base_key(name)
+    rgb = tuple((v / 255) ** 2.2 for v in bytes.fromhex(COLORS[key])) + (1,)
     mat.diffuse_color = rgb
     mat.use_nodes = True
     node = mat.node_tree.nodes.get("Principled BSDF")
     node.inputs["Base Color"].default_value = rgb
     node.inputs["Roughness"].default_value = 0.23 if name in ("Glass", "Sky") else 0.43
     node.inputs["Metallic"].default_value = 0.4 if name in ("Trim", "Steel", "Brass") else 0.08
-    if name in {"Chrome", "FloatChrome", "Gold"}:
+    if key in {"Chrome", "FloatChrome", "Gold"} or key.startswith("Vane"):
         node.inputs["Metallic"].default_value = 0.92
         node.inputs["Roughness"].default_value = 0.16
-    if name == "Crystal":
+    if key == "Crystal" or key.startswith("Spire"):
         node.inputs["Alpha"].default_value = 0.48
         node.inputs["Roughness"].default_value = 0.14
-    if name in NEON:
+    if key in NEON:
         node.inputs["Emission Color"].default_value = rgb
         node.inputs["Emission Strength"].default_value = 1.6
     return mat
