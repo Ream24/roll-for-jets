@@ -306,7 +306,13 @@ function Hangar.start()
 		if station == "Shop" then
 			showNotice("The shop opens soon")
 		elseif station == "Upgrades" then
-			showNotice("Upgrades arrive with the next update")
+			local ui = script.Parent:FindFirstChild("UI")
+			local panel = ui and ui:FindFirstChild("Upgrades")
+			if panel then
+				(require(panel) :: any).open()
+			else
+				showNotice("Upgrades arrive with the next update")
+			end
 		end
 	end)
 
