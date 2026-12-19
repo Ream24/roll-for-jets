@@ -63,6 +63,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 33 | A unique plane for every rarity, Common to Mythic (#50), split into the 5 slot parts on shared mounts | Astra | `assets/models/` | — | review | `astra/task-33-rarity-planes` (#52) |
 | 34 | Seven super-rare planes above Mythic (#51): Exotic, Chromatic, Dark Matter, Godly, Astral, Ethereal, Infinite | Astra | `assets/models/` | 33 | review | `astra/task-34-super-rare-planes` |
 | 35 | Seven new tiers in game: Rarities config (odds and stats approved by Ream: Exotic 1/15k ×6.5, Chromatic 1/50k ×9, Dark Matter 1/200k ×13, Godly 1/750k ×19, Astral 1/3M ×28, Ethereal 1/10M ×42, Infinite 1/50M ×65), each rarity loads its own plane, floating parts animated, flight-physics cap | Claude | `src/shared/Config/Rarities.luau`, `src/server/Plane/`, `src/client/VFX/` | 33, 34 | open | |
+| 36 | Rarity planes in game: upload Astra's six planes (#52) to the group, each rolled part loads its own rarity's shape, mixed builds mix shapes, higher tiers borrow Mythic until #51 lands | Claude | `src/server/Plane/`, `src/shared/Config/Models.luau` | 33 | review | `claude/rarity-planes` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 

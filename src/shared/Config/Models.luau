@@ -17,6 +17,18 @@ return {
 		Weapon = 99330904108928,
 	},
 
+	-- A plane per rarity (task 33, #50): each tier has its own shape and is split into the same five
+	-- slots on shared mounts, so parts from different tiers mix. Rescaled to studs and uploaded to the
+	-- group. Tiers missing here borrow the rarest plane below them (see server/Plane/Meshes).
+	Planes = {
+		Common = 134625439065826,
+		Uncommon = 103804686317590,
+		Rare = 115946237590264,
+		Epic = 112672868625161,
+		Legendary = 124514427031206,
+		Mythic = 87656419052483,
+	},
+
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.
 	Enemies = {
 		Scout = 107836054563570,
