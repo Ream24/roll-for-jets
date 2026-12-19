@@ -76,6 +76,19 @@ function Data.equip(player: Player, partId: string): boolean
 	return true
 end
 
+-- Empties a slot (building from scratch, Config/Build). The part stays in the inventory.
+function Data.unequip(player: Player, slotId: string): boolean
+	local p = Data.get(player)
+	if not p or p.Equipped[slotId] == nil then
+		return false
+	end
+	if p.Equipped[slotId] ~= "" then
+		p.Equipped[slotId] = ""
+		publish(player, p)
+	end
+	return true
+end
+
 function Data.addCoins(player: Player, amount: number)
 	local p = Data.get(player)
 	if p and Profiles.count(amount) and amount > 0 and Profiles.count(p.Coins + amount) then

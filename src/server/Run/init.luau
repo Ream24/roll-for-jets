@@ -13,6 +13,8 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local Build = require(Config:WaitForChild("Build"))
+local Slots = require(Config:WaitForChild("Slots"))
 local Flight = require(Config:WaitForChild("Flight"))
 local Game = require(Config:WaitForChild("Game"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
@@ -110,7 +112,9 @@ local function finish(run: Active, reason: string)
 
 	local meters = math.floor(run.progress / Flight.StudsPerMeter)
 	run.enemies:stop()
-	local coins = math.floor(meters * Game.Economy.CoinsPerDistance) + run.bounty
+	-- Whole percentages keep 45 coins at +40% from flooring to 62 instead of 63.
+	local percent = math.round(require(script.Parent.Upgrades).multiplier(run.player, "CoinBonus") * 100)
+	local coins = math.floor(meters * Game.Economy.CoinsPerDistance * percent / 100) + run.bounty
 	local newBest = false
 	local Data = data()
 	if Data and run.player.Parent then
@@ -157,11 +161,25 @@ function Run.launch(player: Player): boolean
 	end
 
 	local equipped = equippedFor(player)
+	-- Building from scratch: no flying until the required slots are fitted (Config/Build).
+	local missing = PlaneStats.missing(equipped)
+	if #missing > 0 then
+		local names = {}
+		for _, slotId in missing do
+			table.insert(names, Slots.ById[slotId].Name)
+		end
+		Remotes.HangarEvent:FireClient(player, {
+			Type = "Notice",
+			Text = Build.Text.Missing:format(table.concat(names, ", ")),
+		})
+		return false
+	end
 	local stats = PlaneStats.compute(equipped)
 	local model = Plane.build(equipped)
 	model.Name = player.Name .. "_Plane"
 	local seat = addFlightRig(model)
 	local fuelMax = Flight.BaseFuelSeconds + stats.Fuel * Flight.FuelSecondsPerPoint
+	fuelMax *= require(script.Parent.Upgrades).multiplier(player, "FuelEfficiency")
 	local speed = Flight.BaseSpeed + stats.Thrust * Flight.SpeedPerThrust
 	local turnRate = Flight.BaseTurnRate + stats.Handling * Flight.TurnRatePerHandling
 	model:SetAttribute("Speed", speed)
