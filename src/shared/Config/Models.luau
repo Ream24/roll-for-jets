@@ -60,4 +60,31 @@ return {
 		Billboard = 72441869026666,
 		Skybridge = 71356164625627,
 	},
+
+	-- Hangar building and station kits (tasks 24 and 25): rescaled to studs and uploaded to the group.
+	-- Placement lives in Config/HangarArt.
+	Hangar = {
+		Shell = 77224338990978,
+		Frame = 119923737134408,
+		Door = 106035466963696,
+		Office = 135999852713671,
+		Floodlight = 89908509844201,
+		Windsock = 131259289951520,
+		Crate = 120667214277865,
+		Barrel = 94721069873512,
+		ToolCart = 77424033243037,
+		ToolWall = 73613593179229,
+		CableReel = 85284127942392,
+		HangingLamp = 128658589532480,
+		Banner = 122235642724708,
+		RollLever = 83259217982534,
+		LuckyLever = 112121101132036,
+		RollPad = 105489122372717,
+		BuildStand = 104996098409945,
+		Gantry = 85571505261000,
+		BuildConsole = 140023487341904,
+		ShopCounter = 124974826761885,
+		UpgradeBench = 137936383658297,
+		LeaderboardFrame = 78591215126362,
+	},
 }
