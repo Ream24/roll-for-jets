@@ -6,6 +6,7 @@
 
 return {
 	UserIds = {
+		11979860321, -- Ream2419, owner (game moved to a group on 2026-12-19)
 		1631328302, -- AndreiArdeiH00t, collaborator (2026-12-19)
 	} :: { number },
 	TagText = "🔨 Admin",
