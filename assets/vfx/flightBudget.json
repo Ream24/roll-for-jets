@@ -1,0 +1,116 @@
+{
+  "limit": 80,
+  "onOverflow": {
+    "omit": {
+      "type": "bob",
+      "chain": "Wings_LoopInfinite"
+    }
+  },
+  "moving": {
+    "Hull": {
+      "Common": 0,
+      "Uncommon": 0,
+      "Rare": 0,
+      "Epic": 0,
+      "Legendary": 0,
+      "Mythic": 0,
+      "Exotic": 0,
+      "Chromatic": 3,
+      "DarkMatter": 0,
+      "Godly": 0,
+      "Astral": 0,
+      "Ethereal": 0,
+      "Infinite": 0
+    },
+    "Wings": {
+      "Common": 0,
+      "Uncommon": 0,
+      "Rare": 0,
+      "Epic": 0,
+      "Legendary": 0,
+      "Mythic": 0,
+      "Exotic": 16,
+      "Chromatic": 6,
+      "DarkMatter": 10,
+      "Godly": 18,
+      "Astral": 0,
+      "Ethereal": 16,
+      "Infinite": 32
+    },
+    "FuelTank": {
+      "Common": 0,
+      "Uncommon": 0,
+      "Rare": 0,
+      "Epic": 0,
+      "Legendary": 0,
+      "Mythic": 0,
+      "Exotic": 0,
+      "Chromatic": 0,
+      "DarkMatter": 0,
+      "Godly": 0,
+      "Astral": 0,
+      "Ethereal": 0,
+      "Infinite": 0
+    },
+    "Weapon": {
+      "Common": 0,
+      "Uncommon": 0,
+      "Rare": 0,
+      "Epic": 0,
+      "Legendary": 0,
+      "Mythic": 0,
+      "Exotic": 0,
+      "Chromatic": 0,
+      "DarkMatter": 0,
+      "Godly": 0,
+      "Astral": 0,
+      "Ethereal": 0,
+      "Infinite": 0
+    },
+    "Engine": {
+      "Common": 10,
+      "Uncommon": 10,
+      "Rare": 10,
+      "Epic": 10,
+      "Legendary": 10,
+      "Mythic": 10,
+      "Exotic": 11,
+      "Chromatic": 11,
+      "DarkMatter": 19,
+      "Godly": 11,
+      "Astral": 12,
+      "Ethereal": 12,
+      "Infinite": 12
+    },
+    "Boost": {
+      "Common": 8,
+      "Uncommon": 8,
+      "Rare": 14,
+      "Epic": 14,
+      "Legendary": 8,
+      "Mythic": 18,
+      "Exotic": 12,
+      "Chromatic": 24,
+      "DarkMatter": 10,
+      "Godly": 10,
+      "Astral": 12,
+      "Ethereal": 18,
+      "Infinite": 30
+    },
+    "Aura": {
+      "Common": 6,
+      "Uncommon": 6,
+      "Rare": 6,
+      "Epic": 6,
+      "Legendary": 6,
+      "Mythic": 6,
+      "Exotic": 6,
+      "Chromatic": 6,
+      "DarkMatter": 6,
+      "Godly": 6,
+      "Astral": 6,
+      "Ethereal": 6,
+      "Infinite": 6
+    }
+  }
+}

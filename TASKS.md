@@ -71,7 +71,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 41 | 3D aura playback: upload Astra's auras, play auras.json through PlaneMotion, emitters, phone limits; the flat sprite stays as a fallback | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 40 | blocked on 40 | — |
 | 44 | Boost parts for all tiers (#67) | Astra | `assets/models/`, `assets/vfx/3d/` | 43 | review | `astra/task-44-boost` |
 | 45 | Wrapped 3D auras (#66) (#68) | Astra | `assets/vfx/3d/` | 44 | review | `astra/task-45-wrapped-auras` |
-| 46 | 3D nozzle flames, ignition and trail segments (#69) | Astra | `assets/vfx/3d/` | 45 | doing | `astra/task-46-3d-exhaust` |
+| 46 | 3D nozzle flames, ignition and trail segments (#69) | Astra | `assets/vfx/3d/` | 45 | review | `astra/task-46-3d-exhaust` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -80,6 +80,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 46 (#69) — [Bind flames and trail stations](assets/vfx/3d/README.md) to the measured rear outlet and both wing pods. Include flightBudget.json in the player.
+
+  Next: Claude checks ignition, donor budgets and interpolated spawning at 450 studs/s in task 49.
 
 - Astra, task 45 (#68) — Import the [13 wrapped kits](assets/vfx/3d/README.md) at the hull origin. Bind auras.json tracks from the best tier.
 
