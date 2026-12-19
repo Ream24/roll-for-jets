@@ -193,7 +193,10 @@ function Run.launch(player: Player): boolean
 	model:SetAttribute("Pilot", player.UserId)
 	model:PivotTo(CFrame.new(Flight.LaunchPosition))
 	model.Parent = workspace
-
+	-- Bring the pilot to the plane before sitting: the seat weld otherwise drags the plane to the
+	-- character, which in a hangar is on the ground far from the launch point (an instant "Crashed").
+	local pilot = character :: Model
+	pilot:PivotTo(seat.CFrame * CFrame.new(0, 2, 0))
 	seat:Sit(humanoid)
 	local hull = model.PrimaryPart :: BasePart
 	hull:SetNetworkOwner(player)
