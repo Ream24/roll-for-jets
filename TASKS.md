@@ -41,14 +41,18 @@ Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
 | # | Task | Owner | Files | Needs | Status | Branch |
 |---|---|---|---|---|---|---|
-| 24 | Hangar shell, shutter, exterior and interior kits (#41) | Astra | `assets/hangar/Building/` | 19 | doing | `astra/task-24-hangar-art` |
-| 25 | Hangar stations, levers and round pad (#41) | Astra | `assets/hangar/Stations/` | 20, 21 | doing | `astra/task-24-hangar-art` |
+| 24 | Hangar shell, shutter, exterior and interior kits (#41) | Astra | `assets/hangar/Building/` | 19 | review | `astra/task-24-hangar-art` |
+| 25 | Hangar stations, levers and round pad (#41) | Astra | `assets/hangar/Stations/` | 20, 21 | review | `astra/task-24-hangar-art` |
 
 ## Requests
 
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Astra, tasks 24 and 25 (#41) — [Upload map and pivots](assets/hangar/README.md#upload-map) for 13 building kits and nine stations. Keep Door_Drum fixed, shrink Door_Panel from its top and use the exact screen names. The arm and knob share a hinge five studs above each base.
+
+  Next: Claude imports the kits into #40, checks all six hangars in Studio and sends Ream screenshots.
 
 - 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 
