@@ -3,6 +3,7 @@
 import json
 import sys
 from collections import Counter
+from math import tau
 from pathlib import Path
 
 import bmesh
@@ -14,9 +15,10 @@ from mathutils.kdtree import KDTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import FLEET, MOUNTS, NAMES, ROOT, assemble
+from build import FLEET, MOUNTS, NAMES, ROOT, assemble, split_materials
+from motion import MOVES, bind, center, evaluate
 from rarity import SUPER, limits
-from shapes import COLORS
+from shapes import COLORS, DETAILS, NEON, base_key
 
 
 def geometry():
@@ -83,7 +85,7 @@ def surfaces(meshes, source, vertices):
             points = []
             for v in face.verts:
                 # Snap import noise to source vertices before comparing triangle winding.
-                co, _, distance = vertices.find(obj.matrix_world @ v.co)
+                co, _, distance = vertices[label].find(obj.matrix_world @ v.co)
                 assert distance < 1e-5, key
                 points.append(tuple(co))
             result[label, min(tuple(points[i:] + points[:i]) for i in range(3))] += 1
@@ -113,32 +115,65 @@ def bounds(coords):
 
 
 def collect_parts(name, generated, floats):
-    """Separate resting animation geometry from solid mount surfaces."""
+    tier = name.removeprefix("Plane_")
     parts = {}
-    present = False
+    labels = {f"{slot}_{mats[idx]}" for slot, (_, faces, mats) in generated.items() for _, idx in faces}
+    tracks = bind(tier, labels) if tier in SUPER else {}
+    if tracks:
+        assert len(labels) <= 72
+        for key in labels:
+            base = base_key(key.split("_")[1])
+            if base in NEON or base in DETAILS or base.startswith("Float"):
+                assert key in tracks, key
     for slot, (points, faces, mats) in generated.items():
         fixed = []
         for i, key in enumerate(mats):
             group = [f for f, mat in faces if mat == i]
-            if key.startswith("Float"):
-                floats.append((name, slot, key, BVHTree.FromPolygons(points, group)))
-                present = True
+            entries = tracks.get(slot + "_" + key, [])
+            if any(r["type"] in MOVES for r, _, _ in entries):
+                ids = sorted({j for face in group for j in face})
+                idx = {p: j for j, p in enumerate(ids)}
+                floats.append(
+                    (
+                        name,
+                        slot,
+                        key,
+                        entries,
+                        [Vector(points[j]) for j in ids],
+                        [[idx[j] for j in face] for face in group],
+                    )
+                )
             else:
                 fixed.extend(group)
         parts[slot] = (bounds(points), BVHTree.FromPolygons(points, fixed), points)
-    assert present == (name.removeprefix("Plane_") in SUPER), name
     return parts
 
 
 def check_fits(hardware, floats):
-    for owner, slot, key, moving in floats:
-        for name, plane in hardware.items():
-            for fixed, (_, tree, _) in plane.items():
-                if name == owner or fixed != slot:
-                    assert not moving.overlap(tree), (key, "hits", name, fixed)
-    print(
-        "CHECK", len(floats), "floating details clear of fixed surfaces at rest across all mixes", flush=True
-    )
+    failures = set()
+    for owner, slot, key, entries, pts, faces in floats:
+        origin = center(pts)
+        targets = [
+            (name, fixed, tree)
+            for name, plane in hardware.items()
+            for fixed, (_, tree, _) in plane.items()
+            if name == owner or fixed != slot
+        ]
+        times = {i / 24 for i in range(96)}
+        for r, i, _ in entries:
+            if r["type"] in MOVES:
+                for a in [0.25, 0.75, *r.get("beats", [])]:
+                    times.add((a * tau - r.get("phase", 0) + i * r.get("phaseStep", 0)) / r["speed"] % 4)
+        for t in times:
+            pose, _ = evaluate(entries, t, origin)
+            moving = BVHTree.FromPolygons([pose @ p for p in pts], faces)
+            for name, fixed, tree in targets:
+                if moving.overlap(tree):
+                    failures.add((owner, key, name, fixed))
+    for f in sorted(failures):
+        print("HIT", *f, flush=True)
+    assert not failures, len(failures)
+    print("CHECK", len(floats), "moving parts at 24 Hz and motion extrema across all mixed sets", flush=True)
     reference = hardware["JetPlane"]
     # Check every hull/slot pair directly. Internal root overlap is deliberate.
     for name in FLEET:
@@ -171,16 +206,37 @@ def check():
     floats = []
     for name in NAMES:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        assemble(name)
+        objects = assemble(name)
         generated = geometry()
-        bpy.ops.wm.open_mainfile(filepath=str(ROOT / (name + ".blend")))
-        assert geometry() == generated, name
-        coords = sorted({v for points, _, _ in generated.values() for v in points})
-        vertices = KDTree(len(coords))
-        for i, co in enumerate(coords):
-            vertices.insert(co, i)
-        vertices.balance()
+        # Adjacent chase cells share nearly coincident tips. Snap within each
+        # material so importer rounding cannot cross into the next segment.
+        vertices = {}
+        for slot, (points, faces, mats) in generated.items():
+            for idx, mat in enumerate(mats):
+                ids = {p for face, i in faces if i == idx for p in face}
+                if ids:
+                    tree = KDTree(len(ids))
+                    for i in ids:
+                        tree.insert(points[i], i)
+                    tree.balance()
+                    vertices[f"{slot}_{mat}"] = tree
+        bpy.context.view_layer.update()
         source = inspect(name, True, vertices)
+        if name.removeprefix("Plane_") in SUPER:
+            for obj in objects:
+                split_materials(obj)
+        saved = geometry()
+        bpy.ops.wm.open_mainfile(filepath=str(ROOT / (name + ".blend")))
+        assert geometry() == saved, name
+        if name.removeprefix("Plane_") not in SUPER:
+            assert inspect(name, True, vertices) == source
+        else:
+            for slot, pos in MOUNTS.items():
+                anchor = bpy.data.objects["Attach_" + slot]
+                assert (
+                    anchor.parent == bpy.data.objects["Hull"]
+                    and (anchor.location - Vector(pos)).length < 0.001
+                )
         if name in ("JetPlane", "WoodenPlane", *FLEET):
             hardware[name] = collect_parts(name, generated, floats)
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -193,6 +249,7 @@ def check():
         counts = Counter()
         for (key, _), n in imported.items():
             slot, mat = key.split("_")
+            mat = base_key(mat)
             used.add(mat)
             assert mat in palette
             counts[slot] += n

@@ -361,5 +361,511 @@
       255
     ],
     "material": "Neon"
+  },
+  "SpineLeft": {
+    "color": [
+      22,
+      187,
+      146
+    ],
+    "material": "SmoothPlastic"
+  },
+  "SpineRight": {
+    "color": [
+      22,
+      187,
+      146
+    ],
+    "material": "SmoothPlastic"
+  },
+  "ThornLeft": {
+    "color": [
+      255,
+      32,
+      142
+    ],
+    "material": "Neon"
+  },
+  "ThornRight": {
+    "color": [
+      255,
+      32,
+      142
+    ],
+    "material": "Neon"
+  },
+  "FinJadeLeft": {
+    "color": [
+      13,
+      255,
+      230
+    ],
+    "material": "Neon"
+  },
+  "FinJadeRight": {
+    "color": [
+      13,
+      255,
+      230
+    ],
+    "material": "Neon"
+  },
+  "VeinLeft": {
+    "color": [
+      39,
+      255,
+      176
+    ],
+    "material": "Neon"
+  },
+  "VeinRight": {
+    "color": [
+      39,
+      255,
+      176
+    ],
+    "material": "Neon"
+  },
+  "VaneLeft": {
+    "color": [
+      153,
+      234,
+      255
+    ],
+    "material": "Metal"
+  },
+  "VaneRight": {
+    "color": [
+      153,
+      234,
+      255
+    ],
+    "material": "Metal"
+  },
+  "ClawLeft": {
+    "color": [
+      33,
+      7,
+      61
+    ],
+    "material": "SmoothPlastic"
+  },
+  "ClawRight": {
+    "color": [
+      33,
+      7,
+      61
+    ],
+    "material": "SmoothPlastic"
+  },
+  "RiftLeft": {
+    "color": [
+      188,
+      48,
+      255
+    ],
+    "material": "Neon"
+  },
+  "RiftRight": {
+    "color": [
+      188,
+      48,
+      255
+    ],
+    "material": "Neon"
+  },
+  "CrackLeft": {
+    "color": [
+      185,
+      69,
+      255
+    ],
+    "material": "Neon"
+  },
+  "CrackRight": {
+    "color": [
+      185,
+      69,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FeatherLeft": {
+    "color": [
+      255,
+      245,
+      191
+    ],
+    "material": "SmoothPlastic"
+  },
+  "FeatherRight": {
+    "color": [
+      255,
+      245,
+      191
+    ],
+    "material": "SmoothPlastic"
+  },
+  "EdgeLeft": {
+    "color": [
+      255,
+      191,
+      34
+    ],
+    "material": "Neon"
+  },
+  "EdgeRight": {
+    "color": [
+      255,
+      191,
+      34
+    ],
+    "material": "Neon"
+  },
+  "StarLeft": {
+    "color": [
+      237,
+      253,
+      255
+    ],
+    "material": "Neon"
+  },
+  "StarRight": {
+    "color": [
+      237,
+      253,
+      255
+    ],
+    "material": "Neon"
+  },
+  "TraceLeft": {
+    "color": [
+      78,
+      189,
+      255
+    ],
+    "material": "Neon"
+  },
+  "TraceRight": {
+    "color": [
+      78,
+      189,
+      255
+    ],
+    "material": "Neon"
+  },
+  "WispLeft": {
+    "color": [
+      59,
+      232,
+      255
+    ],
+    "material": "Neon"
+  },
+  "WispRight": {
+    "color": [
+      59,
+      232,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SpireLeftA": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "SpireRightA": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "BeamA": {
+    "color": [
+      17,
+      230,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SeamA": {
+    "color": [
+      136,
+      222,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SpireLeftB": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "SpireRightB": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "BeamB": {
+    "color": [
+      17,
+      230,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SeamB": {
+    "color": [
+      136,
+      222,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SpireLeftC": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "SpireRightC": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "BeamC": {
+    "color": [
+      17,
+      230,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SeamC": {
+    "color": [
+      136,
+      222,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SpireLeftD": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "SpireRightD": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "BeamD": {
+    "color": [
+      17,
+      230,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SeamD": {
+    "color": [
+      136,
+      222,
+      255
+    ],
+    "material": "Neon"
+  },
+  "SpireLeftE": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "SpireRightE": {
+    "color": [
+      145,
+      237,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.52
+  },
+  "BeamE": {
+    "color": [
+      17,
+      230,
+      255
+    ],
+    "material": "Neon"
+  },
+  "BandScarlet": {
+    "color": [
+      255,
+      21,
+      49
+    ],
+    "material": "Neon"
+  },
+  "BandSignal": {
+    "color": [
+      255,
+      115,
+      16
+    ],
+    "material": "Neon"
+  },
+  "BandLemon": {
+    "color": [
+      255,
+      217,
+      22
+    ],
+    "material": "Neon"
+  },
+  "BandMint": {
+    "color": [
+      0,
+      250,
+      128
+    ],
+    "material": "Neon"
+  },
+  "BandSky": {
+    "color": [
+      0,
+      172,
+      255
+    ],
+    "material": "Neon"
+  },
+  "BandViolet": {
+    "color": [
+      114,
+      35,
+      255
+    ],
+    "material": "Neon"
+  },
+  "BandFuchsia": {
+    "color": [
+      255,
+      20,
+      148
+    ],
+    "material": "Neon"
+  },
+  "PrismA": {
+    "color": [
+      250,
+      16,
+      100
+    ],
+    "material": "Neon"
+  },
+  "PrismB": {
+    "color": [
+      29,
+      234,
+      255
+    ],
+    "material": "Neon"
+  },
+  "PrismC": {
+    "color": [
+      255,
+      173,
+      42
+    ],
+    "material": "Neon"
+  },
+  "Sun": {
+    "color": [
+      255,
+      204,
+      49
+    ],
+    "material": "Neon"
+  },
+  "FloatDisk": {
+    "color": [
+      238,
+      74,
+      255
+    ],
+    "material": "Neon"
+  },
+  "Ray": {
+    "color": [
+      255,
+      223,
+      86
+    ],
+    "material": "Neon"
+  },
+  "Moon": {
+    "color": [
+      229,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FloatFrost": {
+    "color": [
+      147,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "FloatDawn": {
+    "color": [
+      65,
+      184,
+      255
+    ],
+    "material": "Neon"
+  },
+  "LoopInfinite": {
+    "color": [
+      104,
+      195,
+      255
+    ],
+    "material": "Neon"
   }
 }

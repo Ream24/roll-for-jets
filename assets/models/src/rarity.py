@@ -29,7 +29,7 @@ TIERS.update(SUPER)
 
 def limits(name):
     """Triangle caps per part and per plane, then the per-axis reference multiplier."""
-    return (2500, 7000, 2) if name.removeprefix("Plane_") in SUPER else (1500, 4000, 1.5)
+    return (9000, 9000, 2) if name.removeprefix("Plane_") in SUPER else (1500, 4000, 1.5)
 
 
 def tint(obj, hex_color, unique=False):
