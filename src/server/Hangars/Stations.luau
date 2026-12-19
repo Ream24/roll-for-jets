@@ -13,7 +13,6 @@ local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
-local Slots = require(Config:WaitForChild("Slots"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local C = H.Colors
@@ -356,8 +355,9 @@ local function buildBay(ctx: Context, parent: Instance)
 	slotsFolder.Parent = holder
 	local rootCF = CFrame.new(at + Vector3.new(0, 6.5, 0))
 
-	-- Prompt anchors stay put; their text changes with what's fitted.
-	local anchors: { [string]: { prompt: ProximityPrompt, ghost: BasePart } } = {}
+	-- Ghost outlines show where a slot is still empty. One console in front of the stand opens
+	-- the build panel (client), with a tab per slot: stacked prompts on the plane would hide each other.
+	local ghosts: { [string]: BasePart } = {}
 	local frame = Build.Airframes[Build.DefaultAirframe]
 	for _, slotId in frame.Slots do
 		local ghost = part({
@@ -371,22 +371,47 @@ local function buildBay(ctx: Context, parent: Instance)
 			CanQuery = false,
 		}, slotsFolder)
 		ghost.CastShadow = false
-		local pp = prompt(ghost, "Fit", Slots.ById[slotId].Name or slotId, "Fit")
-		pp:SetAttribute("SlotId", slotId)
-		pp.UIOffset = Vector2.new(0, 0)
-		pp.Triggered:Connect(function(player)
-			if ctx.owner() == player then
-				Remotes.HangarEvent:FireClient(player, { Type = "OpenFit", SlotId = slotId })
-			end
-		end)
-		anchors[slotId] = { prompt = pp, ghost = ghost }
+		ghosts[slotId] = ghost
 	end
+	local consoleAt = at + Vector3.new(0, 0, -16)
+	part({
+		Name = "ConsoleBase",
+		Size = Vector3.new(4, 3.2, 2),
+		Position = consoleAt + Vector3.new(0, 1.6, 0),
+		Color = C.SteelDark,
+		Material = Enum.Material.DiamondPlate,
+	}, holder)
+	local screen = part({
+		Name = "ConsoleScreen",
+		Size = Vector3.new(3.6, 2.2, 0.3),
+		CFrame = CFrame.new(consoleAt + Vector3.new(0, 3.9, -0.3)) * CFrame.Angles(math.rad(-25), math.pi, 0),
+		Color = Color3.fromRGB(81, 237, 255),
+		Material = Enum.Material.Neon,
+	}, holder)
+	local Building = require(script.Parent:WaitForChild("Building")) :: any
+	local screenText = Building.text(screen, Enum.NormalId.Front, "BUILD", Color3.fromRGB(12, 18, 36), 60)
+	local console = prompt(screen, "Build", "Your plane", "Build")
+	console.Triggered:Connect(function(player)
+		if ctx.owner() ~= player then
+			return
+		end
+		local Data = server("Data")
+		local profile = Data and Data.get(player)
+		local PlaneStats = require(Shared:WaitForChild("PlaneStats")) :: any
+		local missing = profile and PlaneStats.missing(profile.Equipped) or {}
+		Remotes.HangarEvent:FireClient(player, { Type = "OpenFit", SlotId = missing[1] or frame.Slots[1] })
+	end)
 
 	local function refresh(equipped: { [string]: string }?)
 		planeHolder:ClearAllChildren()
 		local Plane = server("Plane")
 		local PlaneStats = require(Shared:WaitForChild("PlaneStats")) :: any
 		local eq = equipped or {}
+		local missing = #PlaneStats.missing(eq)
+		screenText.Text = if equipped == nil
+			then "BUILD"
+			elseif missing > 0 then ("%d TO FIT"):format(missing)
+			else "READY"
 		if Plane then
 			local model: Model = Plane.build(eq)
 			model:ScaleTo(DISPLAY_SCALE)
@@ -401,18 +426,14 @@ local function buildBay(ctx: Context, parent: Instance)
 				end
 			end
 			model.Parent = planeHolder
-			-- Put each slot's prompt on its attachment, and show the ghost where the slot is empty.
+			-- Move each ghost onto its slot's attachment; hide it once the slot is fitted.
 			local root = model.PrimaryPart
-			for slotId, a in anchors do
+			for slotId, ghost in ghosts do
 				local attach = root and root:FindFirstChild("Attach_" .. slotId)
 				if attach and attach:IsA("Attachment") then
-					a.ghost.CFrame = attach.WorldCFrame
+					ghost.CFrame = attach.WorldCFrame
 				end
-				local fitted = PlaneStats.fitted(eq, slotId)
-				a.ghost.Transparency = if fitted then 1 else 0.2
-				a.prompt.ActionText = (if fitted then Build.Text.Swap else Build.Text.Fit):format(
-					Slots.ById[slotId].Name or slotId
-				)
+				ghost.Transparency = if PlaneStats.fitted(eq, slotId) then 1 else 0.2
 			end
 		end
 	end

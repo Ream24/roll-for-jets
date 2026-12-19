@@ -67,7 +67,16 @@ local function closePicker()
 	picker.Visible = false
 end
 
+local currentSlot: string? = nil
+local tabs: { [string]: TextButton } = {}
+
 local function openPicker(slotId: string)
+	currentSlot = slotId
+	for id, tab in tabs do
+		local has = profile ~= nil and profile.Equipped[id] ~= nil and profile.Equipped[id] ~= Build.Empty
+		tab.BackgroundColor3 = if id == slotId then ORANGE else Color3.fromRGB(40, 52, 86)
+		tab.Text = (if has then "✓ " else "+ ") .. (Slots.ById[id] and Slots.ById[id].Name or id)
+	end
 	local list = picker:FindFirstChild("List") :: ScrollingFrame
 	for _, c in list:GetChildren() do
 		if c:IsA("GuiButton") then
@@ -93,6 +102,7 @@ local function openPicker(slotId: string)
 	end)
 	for i, p in owned do
 		local b = Instance.new("TextButton")
+		b.Name = p.Id
 		b.Size = UDim2.new(1, -8, 0, 52)
 		b.LayoutOrder = i
 		b.AutoButtonColor = true
@@ -111,9 +121,10 @@ local function openPicker(slotId: string)
 		b.Parent = list
 		b.Activated:Connect(function()
 			Remotes.RequestFit:FireServer(slotId, p.Id)
-			closePicker()
 		end)
 	end
+	local emptyNote = picker:FindFirstChild("Empty") :: TextLabel
+	emptyNote.Visible = #owned == 0
 	local remove = picker:FindFirstChild("Remove") :: TextButton
 	remove.Visible = fitted ~= nil and fitted ~= Build.Empty
 	remove:SetAttribute("SlotId", slotId)
@@ -145,7 +156,7 @@ local function buildGui()
 
 	picker = Instance.new("Frame")
 	picker.Name = "FitPicker"
-	picker.Size = UDim2.new(0, 360, 0, 420)
+	picker.Size = UDim2.new(0, 440, 0, 470)
 	picker.AnchorPoint = Vector2.new(1, 0.5)
 	picker.Position = UDim2.new(1, -24, 0.5, 0)
 	picker.BackgroundColor3 = NAVY
@@ -158,7 +169,7 @@ local function buildGui()
 	stroke.Color = ORANGE
 	stroke.Parent = picker
 	local fit = Instance.new("UISizeConstraint")
-	fit.MaxSize = Vector2.new(360, 420)
+	fit.MaxSize = Vector2.new(440, 470)
 	fit.Parent = picker
 	local title = label(picker, "Fit", UDim2.new(1, -70, 0, 40), ORANGE)
 	title.Name = "Title"
@@ -168,17 +179,56 @@ local function buildGui()
 	close.Size = UDim2.fromOffset(44, 44)
 	close.Position = UDim2.new(1, -54, 0, 10)
 	close.BackgroundColor3 = Color3.fromRGB(40, 52, 86)
-	close.Text = "✕"
+	close.Text = "X"
 	close.TextScaled = true
 	close.TextColor3 = Color3.fromRGB(235, 240, 255)
 	close.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
 	close.Parent = picker
 	corner(close, 10)
 	close.Activated:Connect(closePicker)
+	-- One tab per slot of the airframe: ✓ fitted, + still empty
+	local tabRow = Instance.new("Frame")
+	tabRow.Name = "Tabs"
+	tabRow.Size = UDim2.new(1, -24, 0, 34)
+	tabRow.Position = UDim2.fromOffset(12, 60)
+	tabRow.BackgroundTransparency = 1
+	tabRow.Parent = picker
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 6)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Parent = tabRow
+	local frameSlots = Build.Airframes[Build.DefaultAirframe].Slots
+	for i, slotId in frameSlots do
+		local tab = Instance.new("TextButton")
+		tab.Name = slotId
+		tab.LayoutOrder = i
+		tab.Size = UDim2.new(1 / #frameSlots, -6, 1, 0)
+		tab.BackgroundColor3 = Color3.fromRGB(40, 52, 86)
+		tab.TextScaled = true
+		tab.TextColor3 = Color3.fromRGB(235, 240, 255)
+		tab.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
+		tab.Text = slotId
+		tab.Parent = tabRow
+		corner(tab, 8)
+		local tp = Instance.new("UIPadding")
+		tp.PaddingTop = UDim.new(0, 6)
+		tp.PaddingBottom = UDim.new(0, 6)
+		tp.Parent = tab
+		tab.Activated:Connect(function()
+			openPicker(slotId)
+		end)
+		tabs[slotId] = tab
+	end
+	local empty = label(picker, "No parts for this slot yet.\nPull the lever to roll one!", UDim2.new(1, -60, 0, 60))
+	empty.Name = "Empty"
+	empty.Position = UDim2.fromOffset(30, 150)
+	empty.TextColor3 = Color3.fromRGB(160, 175, 210)
+	empty.Visible = false
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "List"
-	list.Size = UDim2.new(1, -24, 1, -130)
-	list.Position = UDim2.fromOffset(12, 62)
+	list.Size = UDim2.new(1, -24, 1, -170)
+	list.Position = UDim2.fromOffset(12, 102)
 	list.BackgroundTransparency = 1
 	list.ScrollBarThickness = 6
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -204,7 +254,6 @@ local function buildGui()
 		if type(slotId) == "string" then
 			Remotes.RequestFit:FireServer(slotId, Build.Empty)
 		end
-		closePicker()
 	end)
 end
 
@@ -227,6 +276,9 @@ function Hangar.start()
 	local profileRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 	profileRemote.OnClientEvent:Connect(function(snapshot: any)
 		profile = snapshot
+		if picker.Visible and currentSlot then
+			openPicker(currentSlot) -- keep the panel live while you build
+		end
 	end)
 	profileRemote:FireServer()
 

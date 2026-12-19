@@ -321,10 +321,11 @@ function Hangars.start()
 		if not table.find(Build.Airframes[Build.DefaultAirframe].Slots, slotId) then
 			return
 		end
-		-- Only at your own build bay
+		-- Only from inside your own hangar
 		local character = player.Character
 		local pos = character and character:GetPivot().Position
-		if not pos or (pos - (slot.center + H.Stations.BuildBay)).Magnitude > 40 then
+		local offset = if pos then pos - slot.center else nil
+		if not offset or math.abs(offset.X) > H.Width / 2 or math.abs(offset.Z) > H.Depth / 2 + 8 then
 			return
 		end
 		if partId == Build.Empty then

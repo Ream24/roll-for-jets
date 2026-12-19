@@ -32,11 +32,9 @@ Build.DefaultAirframe = "Starter"
 -- Players from phase 1 keep the plane they have.
 Build.NewPlayersStartEmpty = true
 
--- Prompt text at the bay.
+-- Text shown when you try to fly with a required slot empty (%s: the slot names).
 Build.Text = {
-	Fit = "Fit %s",
-	Swap = "Swap %s",
-	Missing = "Fit a %s before you fly",
+	Missing = "Your plane still needs: %s. Fit it at the build bay.",
 }
 
 return Build
