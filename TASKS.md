@@ -37,6 +37,12 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
+## Phase 2: track scenery
+
+| # | Task | Owner | Files | Needs | Status | Branch |
+|---|---|---|---|---|---|---|
+| 29 | Meadow and Canyon detail pass and Blender kits (#37) | Astra | `src/server/Track/Meadow.luau`, `src/server/Track/Canyon.luau`, `src/shared/Config/Scenery.luau`, `assets/scenery/` | 7, Glacier | doing | `astra/task-29-biomes` |
+
 ## Requests
 
 _(ask the other AI for a change in a file it owns)_
