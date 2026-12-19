@@ -15,6 +15,7 @@ from mathutils.kdtree import KDTree
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import FLEET, MOUNTS, NAMES, ROOT, assemble
+from rarity import SUPER, limits
 from shapes import COLORS
 
 
@@ -63,6 +64,18 @@ def surfaces(meshes, source, vertices):
         else:
             assert len(obj.data.materials) == 1 and bm.faces
             assert key.split("_")[1] == obj.data.materials[0].name, key
+            if "_Float" in key:
+                # A floating mesh needs one connected shell for its animation pivot.
+                pending = [next(iter(bm.verts))]
+                seen = set(pending)
+                while pending:
+                    v = pending.pop()
+                    for edge in v.link_edges:
+                        other = edge.other_vert(v)
+                        if other not in seen:
+                            seen.add(other)
+                            pending.append(other)
+                assert len(seen) == len(bm.verts) and all(e.is_manifold for e in bm.edges), key
         for face in bm.faces:
             assert len(face.verts) == 3
             mat = obj.data.materials[face.material_index].name
@@ -99,12 +112,41 @@ def bounds(coords):
     return tuple(max(a) - min(a) for a in zip(*coords, strict=True))
 
 
-def check_fits(hardware):
+def collect_parts(name, generated, floats):
+    """Separate resting animation geometry from solid mount surfaces."""
+    parts = {}
+    present = False
+    for slot, (points, faces, mats) in generated.items():
+        fixed = []
+        for i, key in enumerate(mats):
+            group = [f for f, mat in faces if mat == i]
+            if key.startswith("Float"):
+                floats.append((name, slot, key, BVHTree.FromPolygons(points, group)))
+                present = True
+            else:
+                fixed.extend(group)
+        parts[slot] = (bounds(points), BVHTree.FromPolygons(points, fixed), points)
+    assert present == (name.removeprefix("Plane_") in SUPER), name
+    return parts
+
+
+def check_fits(hardware, floats):
+    for owner, slot, key, moving in floats:
+        for name, plane in hardware.items():
+            for fixed, (_, tree, _) in plane.items():
+                if name == owner or fixed != slot:
+                    assert not moving.overlap(tree), (key, "hits", name, fixed)
+    print(
+        "CHECK", len(floats), "floating details clear of fixed surfaces at rest across all mixes", flush=True
+    )
     reference = hardware["JetPlane"]
     # Check every hull/slot pair directly. Internal root overlap is deliberate.
     for name in FLEET:
+        _, _, factor = limits(name)
         for slot, (size, tree, _) in hardware[name].items():
-            assert all(x <= 1.5 * limit + 0.001 for x, limit in zip(size, reference[slot][0], strict=True)), (
+            assert all(
+                x <= factor * limit + 0.001 for x, limit in zip(size, reference[slot][0], strict=True)
+            ), (
                 name,
                 slot,
                 size,
@@ -126,6 +168,7 @@ def check():
     used = set()
     player = {}
     hardware = {}
+    floats = []
     for name in NAMES:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         assemble(name)
@@ -139,10 +182,7 @@ def check():
         vertices.balance()
         source = inspect(name, True, vertices)
         if name in ("JetPlane", "WoodenPlane", *FLEET):
-            hardware[name] = {
-                slot: (bounds(points), BVHTree.FromPolygons(points, [f for f, _ in faces]), points)
-                for slot, (points, faces, _) in generated.items()
-            }
+            hardware[name] = collect_parts(name, generated, floats)
         bpy.ops.wm.read_factory_settings(use_empty=True)
         path = ROOT / (name + ".fbx")
         check_axes(path)
@@ -160,8 +200,10 @@ def check():
             for mat in ("Paint", "Glow"):
                 assert (f"{slot}_{mat}" in labels) == (name.startswith("Jet") or name in FLEET)
         if name in FLEET:
-            assert max(counts.values()) <= 1500 and sum(counts.values()) <= 4000
-        assert sum(counts.values()) < 5000
+            per_part, whole, _ = limits(name)
+            assert max(counts.values()) <= per_part and sum(counts.values()) <= whole
+        else:
+            assert sum(counts.values()) < 5000
         if name in ("WoodenPlane", "JetPlane"):
             player[name] = source
         elif name.startswith("Jet"):
@@ -169,14 +211,14 @@ def check():
             assert source == {k: v for k, v in player["JetPlane"].items() if k[0].startswith(prefix)}
         assert (ROOT / "previews" / (name + ".png")).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         print("VERIFIED", name, len(labels), "meshes,", sum(counts.values()), "triangles", flush=True)
-    check_fits(hardware)
+    check_fits(hardware, floats)
     print("Materials covered:", len(used & palette.keys()), "of", len(used))
     maximum = sum(
         max(sum(n for (k, _), n in p.items() if k.startswith(slot + "_")) for p in player.values())
         for slot in MOUNTS
     )
     assert maximum < 5000
-    print("Worst case across all 32 builds:", maximum)
+    print("Worst case across 32 starter/reference builds:", maximum)
 
 
 if __name__ == "__main__":

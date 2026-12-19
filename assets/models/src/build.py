@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "src"))
 from players import MOUNTS, build
-from rarity import TIERS, build_slot
-from shapes import COLORS, material
+from rarity import SUPER, TIERS, build_slot, limits
+from shapes import COLORS, METAL, NEON, material
 
 ENEMIES = ["Scout", "Gunship", "Interceptor", "Bomber"]
 FLEET = ["Plane_" + tier for tier in TIERS]
@@ -91,7 +91,8 @@ def preview(objects, name, below=False):
     bpy.ops.mesh.primitive_plane_add(
         size=span * 10, location=(0, 0, min(v.z for v in vertices) - span * 0.039)
     )
-    bpy.context.object.data.materials.append(material("Pearl"))
+    night = name.removeprefix("Plane_") in SUPER or name.startswith("Cross")
+    bpy.context.object.data.materials.append(material("Intake" if night else "Pearl"))
     light((-0.4, -0.54, 0.87), 10, 0.62, (1, 0.86, 0.72), center, span)
     light((0.63, -0.25, 0.54), 4, 0.72, (0.71, 0.86, 1), center, span)
     light((0.12, 0.64, 0.65), 7, 0.43, (0.85, 0.94, 1), center, span)
@@ -105,15 +106,15 @@ def write_palette():
         kind = "SmoothPlastic"
         if name in {"Cedar", "Honey", "Oak", "Ash", "Walnut"}:
             kind = "Wood"
-        elif name in {"Brass", "Steel", "Trim"}:
+        elif name in METAL:
             kind = "Metal"
-        elif name in {"Glow", "Ember", "Ice"}:
+        elif name in NEON:
             kind = "Neon"
-        elif name in {"Glass", "Sky"}:
+        elif name in {"Glass", "Sky", "Crystal"}:
             kind = "Glass"
         look = {"color": list(bytes.fromhex(hex_color)), "material": kind}
         if kind == "Glass":
-            look["transparency"] = 0.3
+            look["transparency"] = 0.52 if name == "Crystal" else 0.3
         looks[name] = look
     (ROOT / "materials.json").write_text(json.dumps(looks, indent=2) + "\n", encoding="utf-8")
 
@@ -155,7 +156,8 @@ def generate(name, fbx_only=False):
     count = sum(sizes.values())
     print("MODEL", name, count, sizes, flush=True)
     if name in FLEET:
-        assert count <= 4000 and max(sizes.values()) <= 1500, sizes
+        part_cap, plane_cap, _ = limits(name)
+        assert count <= plane_cap and max(sizes.values()) <= part_cap, sizes
     else:
         assert count < 5000
     for o in objects:

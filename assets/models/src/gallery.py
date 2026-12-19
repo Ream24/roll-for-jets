@@ -86,5 +86,11 @@ def lineup(tiers, name, width):
 
 if __name__ == "__main__":
     assert bpy.app.background
-    lineup(BASE, "Lineup", 24)
-    mixed()
+    lineup(list(TIERS), "Fleet", 33)
+    reset()
+    preview(loadout(["Common", "DarkMatter", "Infinite", "Ethereal", "Godly"]), "CrossA")
+    reset()
+    preview(loadout(["Infinite", "Common", "Exotic", "Astral", "Chromatic"]), "CrossB", True)
+    if "--fleet-only" not in sys.argv:
+        lineup(BASE, "Lineup", 24)
+        mixed()

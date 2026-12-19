@@ -38,7 +38,37 @@ COLORS = {
     "Mint": "7cc1a4",
     "Wine": "842642",
     "Slate": "43506b",
+    "Chrome": "cbddf5",
+    "Void": "0c0817",
+    "Crystal": "8ee9ff",
+    "Gold": "f6ac21",
+    "StarPanel": "11205c",
+    "Fuchsia": "f71f98",
+    "FloatJade": "48ffc6",
+    "FloatChrome": "c1e7ff",
+    "FloatCore": "ce47ff",
+    "FloatGold": "ffe06c",
+    "FloatOrbit": "88baff",
+    "FloatPrism": "d2ffff",
+    "FloatLight": "ffffff",
+    "FloatEclipse": "f8ffff",
 }
+
+
+NEON = {
+    "Glow",
+    "Ember",
+    "Ice",
+    "Fuchsia",
+    "FloatJade",
+    "FloatCore",
+    "FloatGold",
+    "FloatOrbit",
+    "FloatPrism",
+    "FloatLight",
+    "FloatEclipse",
+}
+METAL = {"Brass", "Steel", "Trim", "Chrome", "FloatChrome", "Gold"}
 
 
 def material(name):
@@ -52,7 +82,13 @@ def material(name):
     node.inputs["Base Color"].default_value = rgb
     node.inputs["Roughness"].default_value = 0.23 if name in ("Glass", "Sky") else 0.43
     node.inputs["Metallic"].default_value = 0.4 if name in ("Trim", "Steel", "Brass") else 0.08
-    if name in ("Glow", "Ember", "Ice"):
+    if name in {"Chrome", "FloatChrome", "Gold"}:
+        node.inputs["Metallic"].default_value = 0.92
+        node.inputs["Roughness"].default_value = 0.16
+    if name == "Crystal":
+        node.inputs["Alpha"].default_value = 0.48
+        node.inputs["Roughness"].default_value = 0.14
+    if name in NEON:
         node.inputs["Emission Color"].default_value = rgb
         node.inputs["Emission Strength"].default_value = 1.6
     return mat
