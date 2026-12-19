@@ -5,6 +5,7 @@ require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
 require(script.Parent:WaitForChild("Admin")).start()
 require(script.Parent:WaitForChild("Roll")).start()
+require(script.Parent:WaitForChild("Inventory")).start()
 task.spawn(function()
 	require(script.Parent:WaitForChild("Plane")).start()
 end)

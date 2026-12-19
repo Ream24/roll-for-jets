@@ -43,3 +43,7 @@ blender -b --factory-startup --python-exit-code 1 -P assets/models/src/verify.py
 Edit `src/players.py` for the starter and jet parts, `src/enemies.py` for enemies and `src/shapes.py` for shared geometry and colors. Rebuild both the standalone part and the assembled plane after changing a jet part.
 
 Use `--fbx-only` to regenerate the FBXs and palette while preserving the source files and previews. The verifier rebuilds the meshes in memory, compares them with the saved Blender files and reimports each FBX. It checks every triangle and its material, winding, origins, mounts, units, axes, palette, preview headers and triangle budgets. The final placement and appearance still need review in Studio.
+
+## In the game: model ids and the place's model cache
+
+The uploaded ids live in `src/shared/Config/Models.luau`. `InsertService:LoadAsset` only works for the account that owns the models (Ream), so the place keeps a copy of each one in `ServerStorage.ModelCache`, named by asset id. That copy is what every collaborator's playtest uses (`src/server/Assets.luau`). After uploading new versions, paste the new ids into `Models.luau`. Then, in Ream's Studio, load each new id into `ModelCache` (`InsertService:LoadAsset(id)`, rename the result to the id) and delete the old entries. Until that's done, the new ids still load for Ream, and collaborators see blocks.

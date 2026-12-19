@@ -4,7 +4,7 @@
 -- one origin (the hull's center), so each piece's position in the loaded model, scaled down, is
 -- exactly where it sits on the plane.
 
-local InsertService = game:GetService("InsertService")
+local Assets = require(script.Parent.Parent:WaitForChild("Assets"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Models = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Models"))
@@ -19,9 +19,9 @@ local ready = false
 -- All pieces in a model, grouped by the name before the first "_".
 local function load(assetId: number): { [string]: { Piece } }
 	local found: { [string]: { Piece } } = {}
-	local ok, result = pcall(InsertService.LoadAsset, InsertService, assetId)
-	if not ok then
-		warn("[Plane] Could not load model", assetId, result)
+	local result, err = Assets.load(assetId)
+	if not result then
+		warn("[Plane] Could not load model", assetId, err)
 		return found
 	end
 	local container = result :: Model

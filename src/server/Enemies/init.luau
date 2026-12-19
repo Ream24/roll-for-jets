@@ -8,7 +8,7 @@
 -- with the plane's position, and :stop when the run ends. :step returns the damage the plane took
 -- and the bounty earned this frame.
 
-local InsertService = game:GetService("InsertService")
+local Assets = require(script.Parent:WaitForChild("Assets"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -272,9 +272,9 @@ function Enemies.start()
 	local folder = Instance.new("Folder")
 	folder.Name = "EnemyModels"
 	for kindId, assetId in Models.Enemies do
-		local ok, result = pcall(InsertService.LoadAsset, InsertService, assetId)
-		if not ok then
-			warn("[Enemies] Could not load model", kindId, result)
+		local result, err = Assets.load(assetId)
+		if not result then
+			warn("[Enemies] Could not load model", kindId, err)
 			continue
 		end
 		local container = result :: Model
