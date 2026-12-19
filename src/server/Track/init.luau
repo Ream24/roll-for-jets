@@ -80,115 +80,103 @@ local function buildGround(parent: Instance)
 	end
 end
 
-local function tree(rng: Random, x: number, z: number, parent: Instance)
-	local h = rng:NextNumber(18, 40)
-	local trunk = part({
-		Name = "Trunk",
-		Size = Vector3.new(3, h, 3),
-		Position = Vector3.new(x, GROUND_TOP + h / 2, z),
-		Color = Color3.fromRGB(110, 74, 45),
-		Material = Enum.Material.Wood,
-	}, parent)
-	local r = rng:NextNumber(14, 24)
-	part({
-		Name = "Leaves",
-		Shape = Enum.PartType.Ball,
-		Size = Vector3.new(r, r, r),
-		Position = trunk.Position + Vector3.new(0, h / 2 + r * 0.3, 0),
-		Color = vary(rng, Color3.fromRGB(62, 140, 58), 0.08),
-		Material = Enum.Material.Grass,
-	}, parent)
+-- The last biome's scenery runs on past its end, as its ground does; the others stop at their end.
+local function endZ(b: TrackConfig.Biome): number
+	local last = TrackConfig.Biomes[#TrackConfig.Biomes]
+	return zAt(b.EndMeters) - (if b == last then 1500 else 0)
 end
 
-local function buildMeadow(rng: Random, b: TrackConfig.Biome, parent: Instance)
-	local z0, z1 = zAt(b.StartMeters) + 1000, zAt(b.EndMeters)
-	-- Trees in loose clumps beside the corridor.
-	local z = z0
-	while z > z1 do
-		local cx = sideX(rng, 30, 900)
-		for _ = 1, rng:NextInteger(2, 6) do
-			local x = cx + rng:NextNumber(-40, 40)
-			if math.abs(x) > TrackConfig.CorridorHalfWidth + 15 then
-				tree(rng, x, z + rng:NextNumber(-40, 40), parent)
-			end
-		end
-		z -= rng:NextNumber(35, 90)
-	end
-	-- Rolling hills: big balls sunk into the ground, away from the corridor.
-	for _ = 1, 45 do
-		local d = rng:NextNumber(150, 420)
-		part({
-			Name = "Hill",
-			Shape = Enum.PartType.Ball,
-			Size = Vector3.new(d, d, d),
-			Position = Vector3.new(sideX(rng, d / 2 + 60, 1150), GROUND_TOP - d * 0.38, rng:NextNumber(z1, z0)),
-			Color = vary(rng, b.Ground, 0.06),
-			Material = Enum.Material.Grass,
-		}, parent)
-	end
-	-- A river across the track: flat, below the crash height, just for looks.
-	part({
-		Name = "River",
-		Size = Vector3.new(TrackConfig.Width, 0.4, 60),
-		Position = Vector3.new(0, GROUND_TOP + 0.1, zAt(b.StartMeters + (b.EndMeters - b.StartMeters) * 0.6)),
-		Color = Color3.fromRGB(70, 150, 220),
-		Material = Enum.Material.Glass,
-		Transparency = 0.15,
-		CanQuery = false,
-	}, parent)
-end
-
-local ROCK = {
-	Color3.fromRGB(196, 112, 62),
-	Color3.fromRGB(170, 88, 52),
-	Color3.fromRGB(214, 150, 96),
-	Color3.fromRGB(150, 78, 48),
+local ICE = {
+	Color3.fromRGB(214, 236, 250),
+	Color3.fromRGB(186, 220, 245),
+	Color3.fromRGB(160, 205, 240),
+	Color3.fromRGB(235, 245, 252),
 }
 
-local function rock(rng: Random, size: Vector3, pos: Vector3, parent: Instance)
+local function ice(rng: Random, size: Vector3, cframe: CFrame, material: Enum.Material, parent: Instance)
 	part({
-		Name = "Rock",
+		Name = "Ice",
 		Size = size,
-		CFrame = CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(-0.25, 0.25), 0),
-		Color = vary(rng, ROCK[rng:NextInteger(1, #ROCK)], 0.05),
-		Material = Enum.Material.Sandstone,
+		CFrame = cframe,
+		Color = vary(rng, ICE[rng:NextInteger(1, #ICE)], 0.04),
+		Material = material,
 	}, parent)
 end
 
-local function buildCanyon(rng: Random, b: TrackConfig.Biome, parent: Instance)
-	local z0, z1 = zAt(b.StartMeters), zAt(b.EndMeters) - 1500
-	local step = 110
+local function buildGlacier(rng: Random, b: TrackConfig.Biome, parent: Instance)
+	local z0, z1 = zAt(b.StartMeters), endZ(b)
+	local step = 140
 	local z = z0
 	while z > z1 do
-		-- Walls on both sides, in stacked layers so they look like strata.
+		-- Ice cliffs on both sides: a snowy base with a sheer glacier face on top.
 		for _, side in { -1, 1 } do
-			local inner = TrackConfig.CorridorHalfWidth + 130 + rng:NextNumber(0, 110)
-			local w = rng:NextNumber(160, 260)
-			local h = rng:NextNumber(140, 320)
+			local inner = TrackConfig.CorridorHalfWidth + 110 + rng:NextNumber(0, 140)
+			local w = rng:NextNumber(150, 240)
+			local h = rng:NextNumber(110, 260)
 			local x = side * (inner + w / 2)
-			local zz = z + rng:NextNumber(-20, 20)
-			rock(rng, Vector3.new(w, h * 0.6, step + 30), Vector3.new(x, GROUND_TOP + h * 0.3, zz), parent)
-			rock(
+			local zz = z + rng:NextNumber(-25, 25)
+			ice(
 				rng,
-				Vector3.new(w * 0.8, h * 0.45, step + 10),
-				Vector3.new(x + side * w * 0.1, GROUND_TOP + h * 0.6 + h * 0.2, zz),
+				Vector3.new(w, h * 0.5, step + 30),
+				CFrame.new(x, GROUND_TOP + h * 0.25, zz),
+				Enum.Material.Snow,
+				parent
+			)
+			ice(
+				rng,
+				Vector3.new(w * 0.7, h * 0.6, step),
+				CFrame.new(x + side * w * 0.12, GROUND_TOP + h * 0.5 + h * 0.3, zz) * CFrame.Angles(0, 0, side * 0.08),
+				Enum.Material.Glacier,
 				parent
 			)
 		end
-		-- Lone mesas further out.
-		if rng:NextNumber() < 0.35 then
-			local d = rng:NextNumber(60, 140)
-			local h = rng:NextNumber(120, 380)
-			rock(rng, Vector3.new(d, h, d), Vector3.new(sideX(rng, 450, 1100), GROUND_TOP + h / 2, z), parent)
+		-- Crystal spires: tall, thin, tilted shards between the corridor and the cliffs.
+		for _ = 1, rng:NextInteger(0, 2) do
+			local h = rng:NextNumber(60, 170)
+			local t = rng:NextNumber(8, 18)
+			local x = sideX(rng, 40, TrackConfig.CorridorHalfWidth + 110)
+			local tilt =
+				CFrame.Angles(rng:NextNumber(-0.18, 0.18), rng:NextNumber(0, math.pi), rng:NextNumber(-0.18, 0.18))
+			local p = part({
+				Name = "Spire",
+				Size = Vector3.new(t, h, t),
+				CFrame = CFrame.new(x, GROUND_TOP + h / 2 - 4, z + rng:NextNumber(-60, 60)) * tilt,
+				Color = Color3.fromRGB(150, 215, 255),
+				Material = Enum.Material.Ice,
+				Transparency = 0.15,
+			}, parent)
+			p.Reflectance = 0.1
+		end
+		-- Snowy peaks far out, for the skyline.
+		if rng:NextNumber() < 0.3 then
+			local d = rng:NextNumber(220, 420)
+			local h = rng:NextNumber(260, 520)
+			ice(
+				rng,
+				Vector3.new(d, h, d),
+				CFrame.new(sideX(rng, 500, 1150), GROUND_TOP + h / 2 - 20, z)
+					* CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+				Enum.Material.Snow,
+				parent
+			)
 		end
 		z -= step
 	end
-	-- Natural arches high over the corridor: fly under them, or over if you climb.
-	for i = 1, 3 do
-		local az = zAt(b.StartMeters + (b.EndMeters - b.StartMeters) * (i / 4))
-		local span = (TrackConfig.CorridorHalfWidth + 220) * 2
-		rock(rng, Vector3.new(span, 40, 70), Vector3.new(0, GROUND_TOP + 190, az), parent)
+	-- Ice bridges across the corridor at different heights: under, over, or between them.
+	local span = (TrackConfig.CorridorHalfWidth + 200) * 2
+	for i, height in { 150, 95, 170, 120, 160 } do
+		local bz = zAt(b.StartMeters + (b.EndMeters - b.StartMeters) * (i / 6))
+		ice(rng, Vector3.new(span, 30, 60), CFrame.new(0, GROUND_TOP + height, bz), Enum.Material.Glacier, parent)
 	end
+	-- A frozen lake across the track: flat and below the crash height, just for looks.
+	part({
+		Name = "FrozenLake",
+		Size = Vector3.new(TrackConfig.Width, 0.4, 400),
+		Position = Vector3.new(0, GROUND_TOP + 0.1, zAt(b.StartMeters + (b.EndMeters - b.StartMeters) * 0.3)),
+		Color = Color3.fromRGB(170, 215, 240),
+		Material = Enum.Material.Ice,
+		CanQuery = false,
+	}, parent)
 end
 
 local function sign(text: string, color: Color3, size: UDim2, adornee: BasePart)
@@ -279,6 +267,9 @@ function Track.build()
 	local scen = Instance.new("Folder")
 	scen.Name = "Scenery"
 	scen.Parent = root
+	local decor = Instance.new("Folder")
+	decor.Name = "Decor"
+	decor.Parent = root
 	local markers = Instance.new("Folder")
 	markers.Name = "Markers"
 	markers.Parent = root
@@ -287,9 +278,11 @@ function Track.build()
 	buildGround(ground)
 	for _, b in TrackConfig.Biomes do
 		if b.Id == "Meadow" then
-			buildMeadow(rng, b, scen)
+			require(script.Meadow).build(rng, b, scen, decor)
 		elseif b.Id == "Canyon" then
-			buildCanyon(rng, b, scen)
+			require(script.Canyon).build(rng, b, scen, decor)
+		elseif b.Id == "Glacier" then
+			buildGlacier(rng, b, scen)
 		end
 	end
 	buildMarkers(markers)
