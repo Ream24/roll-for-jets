@@ -7,7 +7,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from forge import (
     MODELS,
-    ROOT,
     VFX,
     TIERS,
     bpy,
@@ -233,7 +232,7 @@ def check_auras(planes, totals):
     }
     for t, meta in kits.items():
         refs = landmarks_cache[t]
-        data = asset(ROOT / "auras" / ("Aura_" + t), refs)
+        data = asset(VFX / "auras" / ("Aura_" + t), refs)
         tracks = bind(t, data, meta["tracks"])
         assert data.keys() == tracks.keys()
         model = tree(data)
@@ -318,7 +317,7 @@ def check_flames(planes, totals):
             for n in item["nozzles"]:
                 refs[n["name"][4:]] = n["position"]
         assert item["Ref_EngineNozzle"] == refs["EngineNozzle"]
-        data = asset(ROOT / "flames" / ("Flame_" + t), refs)
+        data = asset(VFX / "flames" / ("Flame_" + t), refs)
         active = item["engine"]["tracks"] + item.get("burn", {}).get("tracks", [])
         tracks = bind(t, data, active)
         for k, r in tracks.items():

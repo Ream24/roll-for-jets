@@ -395,7 +395,7 @@ local function interior(center: Vector3, model: Model)
 		end
 	end
 	-- Rarity banners hanging from the inner ribs, one per rarity
-	local rarities = Rarities.List
+	local rarities = if H.Banners then Rarities.List else {}
 	for i, rarity in rarities do
 		local side = if i % 2 == 0 then 1 else -1
 		local z = center.Z - H.Depth / 2 + 14 + math.floor((i - 1) / 2) * 22
@@ -519,7 +519,7 @@ local function dress(center: Vector3, model: Model, label: TextLabel, glow: Surf
 		end
 	end
 	-- Banners face inward, one per rarity: left wall gets 1, 3, 5; right wall 2, 4, 6.
-	for i, rarity in Rarities.List do
+	for i, rarity in if H.Banners then Rarities.List else {} do
 		local side = if i % 2 == 1 then -1 else 1
 		local z = Art.BannerZ[math.floor((i - 1) / 2) + 1]
 		if not z then

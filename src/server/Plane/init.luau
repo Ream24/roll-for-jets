@@ -300,6 +300,8 @@ end
 -- Loads the meshes (yields). Call once from the server entry script.
 function Plane.start()
 	Meshes.start()
+	task.spawn(require(script:WaitForChild("Shadows")).start, Plane)
+	task.spawn(require(script:WaitForChild("Auras")).start)
 end
 
 return Plane

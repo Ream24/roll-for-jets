@@ -321,7 +321,7 @@ def aura(t):
         for f in ImageSequence.Iterator(Image.open(io.BytesIO(raw)))
     ]
     body, _, span = aircraft(t, None)
-    data = imported(ROOT / "auras" / ("Aura_" + t))
+    data = imported(VFX / "auras" / ("Aura_" + t))
     tracks = bind(t, data, read(VFX / "auras.json")[t]["tracks"])
     aura = compile_parts(data, t, tracks)
     pts = np.concatenate([p for p, f in data.values()])
@@ -390,7 +390,7 @@ def flame(t):
 
     wooden = t == "Wooden"
     body, pods, span = aircraft(t, None if wooden else t)
-    data = imported(ROOT / "flames" / ("Flame_" + t))
+    data = imported(VFX / "flames" / ("Flame_" + t))
     spec = read(VFX / "flames.json")[t]
     points = [spec["Ref_EngineNozzle"]] + [n["position"] for n in spec.get("nozzles", [])]
     outlet = np.array(points[0])

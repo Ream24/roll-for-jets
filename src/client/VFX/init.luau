@@ -12,6 +12,7 @@ local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -20,6 +21,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Vfx = require(Config:WaitForChild("Vfx"))
+local Models = require(Config:WaitForChild("Models")) :: any
 local PlaneMotion = require(Shared:WaitForChild("PlaneMotion"))
 local Flipbook = require(script:WaitForChild("Flipbook"))
 
@@ -180,6 +182,58 @@ local function settled(model: Model): boolean
 	return model.PrimaryPart ~= nil and model.Parent ~= nil
 end
 
+-- Astra's 3D aura for a tier (task 40): the kit's meshes welded around the hull (the server shares
+-- the kits in ReplicatedStorage.AuraKits), animated by animatePieces from assets/vfx/auras.json,
+-- plus the kit's small particle accents. Returns false if the tier has neither (the caller then
+-- uses the flat sprite aura).
+local AuraArt = require(Shared:WaitForChild("Art"):WaitForChild("Auras")) :: any
+local function aura3d(model: Model, hull: BasePart, tierId: string): boolean
+	local art = AuraArt[tierId]
+	local kits = if Models.Auras[tierId] then ReplicatedStorage:WaitForChild("AuraKits", 10) else nil
+	local kit = kits and kits:WaitForChild(tierId, 10)
+	if not art and not kit then
+		return false
+	end
+	if kit then
+		local holder = Instance.new("Model")
+		holder.Name = "Aura"
+		for _, source in kit:GetChildren() do
+			if source:IsA("MeshPart") then
+				local piece = source:Clone()
+				piece.Anchored = false
+				piece.CFrame = hull.CFrame * source.CFrame
+				piece:SetAttribute("AnimKey", source.Name)
+				piece:SetAttribute("AnimTier", tierId)
+				piece:SetAttribute("AnimSet", "Aura")
+				local w = Instance.new("Weld")
+				w.Name = "AnimWeld"
+				w.Part0 = hull
+				w.Part1 = piece
+				w.C0 = source.CFrame
+				w.Parent = piece
+				piece.Parent = holder
+				CollectionService:AddTag(piece, "AnimPiece")
+			end
+		end
+		holder.Parent = model
+	end
+	for i, e in (art and art.emitters) or {} do
+		if Vfx.Sheets[e.texture] then
+			local at = Instance.new("Attachment")
+			at.Name = "VfxAura" .. i
+			at.Position = Vector3.new(e.at[1], e.at[2], e.at[3])
+			at.Parent = hull
+			local p = emitter(at, e.texture)
+			p.LockedToPart = true
+			p.Rate = e.rate
+			p.Size = NumberSequence.new(e.size)
+			p.Lifetime = NumberRange.new(e.lifetime)
+			p.Speed = NumberRange.new(0.5)
+		end
+	end
+	return true
+end
+
 local function decorate(model: Model)
 	if not settled(model) then
 		return
@@ -213,7 +267,7 @@ local function decorate(model: Model)
 	-- Aura: the best part's tier, around the middle of the plane, locked to it.
 	local box, size = model:GetBoundingBox()
 	local center = hull.CFrame:PointToObjectSpace(box.Position)
-	if best then
+	if best and not aura3d(model, hull, best.Id) then
 		local middle = Instance.new("Attachment")
 		middle.Name = "VfxAura"
 		middle.Position = center
@@ -458,7 +512,6 @@ local ANIM_RANGE = 400 -- studs from the camera
 type Bound = { mesh: MeshPart, weld: Weld?, rest: CFrame, size: Vector3, entries: { PlaneMotion.Entry } }
 
 local function animatePieces()
-	local CollectionService = game:GetService("CollectionService")
 	local bound: { [MeshPart]: Bound } = {}
 
 	-- Bind every tagged piece in one slot model at once (chains need all their siblings). Pieces
@@ -474,17 +527,19 @@ local function animatePieces()
 		end
 		local names: { [string]: boolean } = {}
 		local tier: string? = nil
+		local set: string? = nil
 		for _, d in slotModel:GetChildren() do
 			local key = d:GetAttribute("AnimKey")
 			if typeof(key) == "string" then
 				names[key] = true
 			end
 			tier = tier or d:GetAttribute("AnimTier") :: string?
+			set = set or d:GetAttribute("AnimSet") :: string?
 		end
 		if not tier then
 			return
 		end
-		local motion = PlaneMotion.bind(tier, names)
+		local motion = PlaneMotion.bind(tier, names, set)
 		for _, d in slotModel:GetChildren() do
 			local entries = d:IsA("MeshPart") and motion[d:GetAttribute("AnimKey") :: string]
 			if entries then
