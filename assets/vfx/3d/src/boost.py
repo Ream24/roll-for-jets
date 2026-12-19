@@ -1,4 +1,4 @@
-"""Task 44. An interchangeable ventral rail with a throat below the engine plume."""
+"""Task 44. One slot carries two complete thrusters, one beneath each wing."""
 
 import sys
 from pathlib import Path
@@ -7,14 +7,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from forge import Kit, MODELS, TIERS, read, save, reference, landmarks, plane, cos, sin, tau, json
 
-MOUNT = [0, -0.38, 4.05]
-Y = -1.98
+STATIONS = {"Left": [-4.6, -0.12, 0.54], "Right": [4.6, -0.12, 0.54]}
+Y = -2.16
+SHIFT = 5.32
 
 
 def build(t, i):
     refs = landmarks(reference(plane(t)))
-    refs["Attach_Boost"] = MOUNT
-    kit = Kit("Boost", refs)
+    kit = Kit("Boost", {})
     skin = [
         "Pearl",
         "Steel",
@@ -45,27 +45,12 @@ def build(t, i):
         "FloatFrost",
         "FloatDawn",
     ][i]
-    kit.box("Steel", (0, -0.37, 4.055), (0.48, 0.52, 0.45))
-    kit.tube(
-        "Trim",
-        [(0, -0.49, 4.05), (0, -0.72, 4.4), (0, -0.72, 6.18), (0, -1.06, 6.6), (0, Y, 6.65)],
-        0.17,
-        8,
-    )
+    # In pod-local construction space the axle is at x=0 and the bell faces +Z.
+    kit.box("Steel", (0, -0.52, 5.86), (0.51, 0.89, 0.73))
+    kit.tube("Trim", [(0, -0.6, 5.79), (0, -1.34, 6.14), (0, Y, 6.65)], 0.25, 8)
     for s in (-1, 1):
-        kit.tube(
-            skin,
-            [
-                (s * 0.14, -0.43, 4.04),
-                (s * 0.14, -0.69, 4.5),
-                (s * 0.14, -0.69, 6.16),
-                (s * 0.25, -1.41, 6.64),
-                (s * 0.25, Y, 6.69),
-            ],
-            0.106,
-            5,
-        )
-        kit.tube(hot, [(s * 0.19, -0.7, 4.4), (s * 0.19, -0.7, 6.2), (s * 0.28, -1.53, 6.75)], 0.085, 5)
+        kit.tube(skin, [(s * 0.17, -0.55, 5.9), (s * 0.18, -1.37, 6.29), (s * 0.22, Y, 6.72)], 0.136, 6)
+        kit.tube(hot, [(s * 0.24, -0.84, 5.94), (s * 0.27, -1.66, 6.52)], 0.103, 6)
     dual = i in (2, 3, 5, 11, 12)
     span = 0.83 if i == 12 else 0.69
     if dual:
@@ -88,13 +73,11 @@ def build(t, i):
                 0.18,
             )
         kit.disk("Intake", x, Y, z - 0.13, r * 1.04, 0.34, 12, r * 0.92)
-        kit.torus(skin, (x, Y, z - 0.01), r * 0.87, 0.105, 14)
+        kit.torus(skin, (x, Y, z - 0.01), r * 0.87, 0.105, 12)
         kit.disk(hot, x, Y, z - 0.025, r * 0.71, 0.18, 12, r * 0.58)
         kit.disk("FloatLight", x, Y, z + 0.035, r * 0.38, 0.17, 10, r * 0.29)
         p = [x, Y, round(z + 0.12, 3)]
-        label = f"Ref_BoostNozzle{len(nozzles) + 1:02}"
-        refs[label[4:]] = p
-        nozzles.append(dict(name=label, position=p, direction=[0, 0, 1]))
+        nozzles.append(p)
         for s in (-1, 1):
             if i == 0:
                 kit.box("Scarlet", (x + s * 0.43, Y, 6.67), (0.17, 0.24, 0.46))
@@ -205,16 +188,49 @@ def build(t, i):
             def path(a):
                 return (1.59 * sin(a), Y + 0.78 * sin(2 * a), 7.29 + 0.22 * cos(a))
 
-            for j in range(14):
+            for j in range(8):
                 kit.tube(
-                    f"LoopInfinite{j + 1:02}", [path((j + k / 4) * tau / 14) for k in range(5)], 0.158, 7
+                    f"LoopInfinite{j + 1:02}", [path((j + k / 6) * tau / 8) for k in range(7)], 0.158, 7
                 )
             kit.track(
                 "chase", "LoopInfinite", True, colors=[[34, 91, 224], [255, 255, 255]], speed=10, tail=5
             )
             kit.track("rock", "LoopInfinite", True, pivot=pivot, axis=[0, 0, 1], speed=2.2, amplitude=0.14)
-    kit.export(MODELS / ("Boost_" + t))
-    return {"mount": MOUNT, "nozzles": nozzles}, kit.tracks
+    pair = Kit("Boost", refs)
+    exits = []
+    for index, (side, station) in enumerate(STATIONS.items()):
+        dx = station[0]
+        refs["Attach_Boost" + side] = station
+        for key, (verts, faces) in kit.parts.items():
+            label = (
+                key + f"{index + 1:02}"
+                if not key[-1].isdigit()
+                else "LoopInfinite" + f"{int(key[-2:]) + index * 8:02}"
+            )
+            # Vertices are already in Blender's compensated basis.
+            pair.parts[label] = ([(x - dx, y - SHIFT, z) for x, y, z in verts], faces)
+        for track in kit.tracks:
+            r = track.copy()
+            if "chain" in r:
+                if index:
+                    continue
+                if r["type"] == "rock":
+                    r.update(
+                        type="wave",
+                        phaseStep=0,
+                        pivot=[[x, Y, 7.23 - SHIFT] for x in (-4.6, 4.6) for _ in range(8)],
+                    )
+            else:
+                r["mesh"] += f"{index + 1:02}"
+                if "pivot" in r:
+                    r["pivot"] = [dx, Y, 7.23 - SHIFT]
+            pair.tracks.append(r)
+        for x, y, z in nozzles:
+            name = f"BoostNozzle{len(exits) + 1:02}"
+            refs[name] = [round(dx + x, 4), y, round(z - SHIFT, 4)]
+            exits.append(dict(name="Ref_" + name, position=refs[name], direction=[0, 0, 1], side=side))
+    pair.export(MODELS / ("Boost_" + t))
+    return {"mounts": STATIONS, "nozzles": exits}, pair.tracks
 
 
 if __name__ == "__main__":

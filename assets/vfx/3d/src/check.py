@@ -161,8 +161,11 @@ def check():
     contacts = 0
     for i, (t, data) in enumerate(planes.items()):
         refs = landmarks(data)
-        assert meta[t]["mount"] == [0, -0.38, 4.05]
-        refs["Attach_Boost"] = meta[t]["mount"]
+        from boost import STATIONS
+
+        assert meta[t]["mounts"] == STATIONS
+        for side, p in STATIONS.items():
+            refs["Attach_Boost" + side] = p
         for j, n in enumerate(meta[t]["nozzles"]):
             assert n["name"] == f"Ref_BoostNozzle{j + 1:02}" and n["direction"] == [0, 0, 1]
             refs[n["name"][4:]] = n["position"]
@@ -172,31 +175,30 @@ def check():
         if i >= 5:
             assert moving({k: v for k, v in tracks.items() if k.startswith("Boost_")})
         assert triangles(boost) <= (2500 if i < 6 else 5000)
-        pts = np.concatenate([p for p, f in boost.values()])
-        assert (np.ptp(pts, 0) <= limit + 0.001).all(), (t, np.ptp(pts, 0), limit)
+        pods = []
+        for sign in (-1, 1):
+            pod = {k: v for k, v in boost.items() if np.all(sign * v[0][:, 0] > 0)}
+            pts = np.concatenate([p for p, f in pod.values()])
+            assert (np.ptp(pts, 0) <= limit + 0.001).all(), (t, np.ptp(pts, 0), limit)
+            assert np.min(sign * pts[:, 0]) > 2.65 and pts[:, 1].max() < 0
+            pods.append(tree(pod))
+        assert sum(len(v[1]) for v in boost.values() if abs(v[0][:, 0].mean()) > 2.65) == triangles(boost)
         model = tree(boost)
-        root_faces = {
-            i
-            for i, f in enumerate([p[list(face)] for p, faces in boost.values() for face in faces])
-            if abs(f[:, 0]).max() < 0.34 and f[:, 1].max() < 0 and f[:, 2].max() < 4.6
-        }
         for n in meta[t]["nozzles"]:
             assert model.find_nearest(n["position"])[3] < 0.001, n
         for other, slots in fixed.items():
-            assert model.overlap(slots["Hull"]), (t, other, "miss")
-            contacts += 1
-            for face, _ in model.overlap(slots["Wings"]):
-                # Mixed wings may extend their central root through the hull.
-                assert face in root_faces, (t, other, "fin")
-            for slot in ("FuelTank", "Weapon", "Engine"):
+            for pod in pods:
+                assert pod.overlap(slots["Wings"]), (t, other, "miss")
+                contacts += 1
+            for slot in ("Hull", "FuelTank", "Weapon", "Engine"):
                 assert not model.overlap(slots[slot]), (t, other, slot)
             p = landmarks_cache[other]["EngineNozzle"]
             assert model.find_nearest(p)[3] > 0.36, (t, other, p)
         totals[t] = [triangles(data) + triangles(boost), moving(tracks)]
         print("PASS", t, "boost", triangles(boost), "tri | aircraft total", *totals[t], flush=True)
-    assert contacts == 169
+    assert contacts == 338
     print(
-        "PASS 169/169 Boost contacts, fin/outlet clearance (internal roots allowed) / JetEngine ×1.5 per axis",
+        "PASS 338/338 underwing contacts across 169 builds | hull, tanks, weapons and engine clear | per-pod JetEngine x1.5",
         flush=True,
     )
     assert all(n <= 30000 and m <= 80 for n, m in totals.values())

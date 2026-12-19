@@ -243,7 +243,7 @@ def boost(t, donor):
         b, k = upload(frame(body, time), frame(kit, time))
         full = [b, k]
         a = tau * time / 6
-        close = (0, -1.62, 6.65)
+        close = (4.6, -1.78, 1.48)
         dist = 35 / cos(tau / 12)
 
         def chase(biome=0):
@@ -252,13 +252,13 @@ def boost(t, donor):
             )
 
         def detail(parts):
-            return view(parts, 0.49, -0.28, 7.1, close, 10)
+            return view(parts, 0.23, -0.42, 16.4, (0, -1.05, 1.1), 20)
 
         return [
             chase(),
             view(full, a, 0.27, max(span * 1.27, 24)),
             view(full, tau / 4, 0.04, 23),
-            view(full, 0.91 * sin(a), -0.21, 6, close, 10),
+            view(full, 0.83 * sin(a), -0.19, 6.5, close, 10),
             chase(1),
             chase(2),
             detail([b]),

@@ -24,9 +24,12 @@
     {"type":"spin","mesh":"Engine_FloatJade","pivot":[0,0,-8.88],"axis":[0,0,1],"speed":3.141593},
     {"type":"breathe","mesh":"Engine_FloatJade","scale":0.069,"speed":3.141593,"phase":0},
     {"type":"pulse","mesh":"Engine_FloatJade","colors":[[8,119,94],[43,255,181]],"speed":3.141593,"phase":0},
-    {"type":"pulse","mesh":"Boost_FloatJade","colors":[[0,235,186],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Mint","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_Fuchsia","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2}
+    {"type":"pulse","mesh":"Boost_FloatJade01","colors":[[0,235,186],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Mint01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_Fuchsia01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"pulse","mesh":"Boost_FloatJade02","colors":[[0,235,186],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Mint02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_Fuchsia02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2}
   ],
   "Chromatic": [
     {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.15},
@@ -55,15 +58,24 @@
     {"type":"pulse","mesh":"Hull_PrismB","colors":[[29,234,255],[255,255,255]],"speed":6.283185,"phase":2},
     {"type":"orbit","mesh":"Hull_PrismC","pivot":[0,3.35,0],"axis":[0,1,0],"speed":4.712389,"phase":4},
     {"type":"pulse","mesh":"Hull_PrismC","colors":[[255,173,42],[255,255,255]],"speed":6.283185,"phase":4},
-    {"type":"pulse","mesh":"Boost_Ice","colors":[[255,78,170],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_BandScarlet","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandSignal","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandLemon","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandMint","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandSky","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandViolet","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandFuchsia","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_FloatChrome","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2}
+    {"type":"pulse","mesh":"Boost_Ice01","colors":[[255,78,170],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_BandScarlet01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandSignal01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandLemon01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandMint01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandSky01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandViolet01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandFuchsia01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_FloatChrome01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"pulse","mesh":"Boost_Ice02","colors":[[255,78,170],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_BandScarlet02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandSignal02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandLemon02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandMint02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandSky02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandViolet02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_BandFuchsia02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_FloatChrome02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2}
   ],
   "DarkMatter": [
     {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
@@ -90,8 +102,10 @@
     {"type":"pulse","mesh":"Engine_FloatCore","colors":[[58,5,125],[255,206,250]],"speed":6.283185,"phase":0,"beats":[0,0.24]},
     {"type":"spin","mesh":"Engine_FloatDisk","pivot":[0,0,-7.26],"axis":[0,0,1],"speed":6.283185},
     {"type":"pulse","mesh":"Engine_FloatDisk","colors":[[132,10,255],[255,72,255]],"speed":6.283185,"phase":0},
-    {"type":"pulse","mesh":"Boost_FloatCore","colors":[[160,47,255],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Violet","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":-2.8}
+    {"type":"pulse","mesh":"Boost_FloatCore01","colors":[[160,47,255],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Violet01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":-2.8},
+    {"type":"pulse","mesh":"Boost_FloatCore02","colors":[[160,47,255],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Violet02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":-2.8}
   ],
   "Godly": [
     {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
@@ -109,8 +123,10 @@
     {"type":"pulse","mesh":"Engine_FloatGold","colors":[[216,117,10],[255,251,180]],"speed":3.141593,"phase":16},
     {"type":"pulse","chain":"Engine_Ray","colors":[[216,117,10],[255,251,180]],"speed":3.141593,"phase":10},
     {"type":"pulse","mesh":"Hull_Sun","colors":[[216,117,10],[255,251,180]],"speed":3.141593,"phase":8},
-    {"type":"pulse","mesh":"Boost_Sun","colors":[[255,210,73],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Ray","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":1.72}
+    {"type":"pulse","mesh":"Boost_Sun01","colors":[[255,210,73],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Ray01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":1.72},
+    {"type":"pulse","mesh":"Boost_Sun02","colors":[[255,210,73],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Ray02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":1.72}
   ],
   "Astral": [
     {"type":"pulse","mesh":"Hull_StarPanel","colors":[[8,25,71],[103,26,169]],"speed":1.570796,"phase":0.32},
@@ -136,9 +152,12 @@
     {"type":"pulse","mesh":"Engine_FloatOrbit","colors":[[73,66,187],[130,244,255]],"speed":3.141593,"phase":0},
     {"type":"orbit","mesh":"Engine_Moon","pivot":[0,0,-9.18],"axis":[0,0,1],"speed":1.570796},
     {"type":"pulse","mesh":"Engine_Moon","colors":[[255,132,255],[255,255,255]],"speed":6.283185,"phase":0},
-    {"type":"pulse","mesh":"Boost_FloatOrbit","colors":[[88,152,255],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Moon","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_FloatOrbit","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2}
+    {"type":"pulse","mesh":"Boost_FloatOrbit01","colors":[[88,152,255],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Moon01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_FloatOrbit01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"pulse","mesh":"Boost_FloatOrbit02","colors":[[88,152,255],[255,255,255]],"speed":5},
+    {"type":"spin","mesh":"Boost_Moon02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
+    {"type":"spin","mesh":"Boost_FloatOrbit02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2}
   ],
   "Ethereal": [
     {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
@@ -171,9 +190,12 @@
     {"type":"chase","chain":"Wings_BeamC","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-1.48},
     {"type":"chase","chain":"Wings_BeamD","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-2.2199999999999998},
     {"type":"chase","chain":"Wings_BeamE","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-2.96},
-    {"type":"pulse","mesh":"Boost_FloatFrost","colors":[[142,255,255],[255,255,255]],"speed":5},
-    {"type":"rock","mesh":"Boost_Crystal","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"rock","mesh":"Boost_Ice","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":3,"amplitude":0.13}
+    {"type":"pulse","mesh":"Boost_FloatFrost01","colors":[[142,255,255],[255,255,255]],"speed":5},
+    {"type":"rock","mesh":"Boost_Crystal01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
+    {"type":"rock","mesh":"Boost_Ice01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
+    {"type":"pulse","mesh":"Boost_FloatFrost02","colors":[[142,255,255],[255,255,255]],"speed":5},
+    {"type":"rock","mesh":"Boost_Crystal02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
+    {"type":"rock","mesh":"Boost_Ice02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13}
   ],
   "Infinite": [
     {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
@@ -196,13 +218,17 @@
     {"type":"chase","chain":"Wings_SeamC","colors":[[16,23,56],[255,255,255]],"tail":2,"speed":1.5,"phase":-0.64},
     {"type":"pulse","chain":"Wings_SeamD","colors":[[25,32,65],[67,141,236]],"speed":3.141593,"phase":2.0100000000000002},
     {"type":"chase","chain":"Wings_SeamD","colors":[[16,23,56],[255,255,255]],"tail":2,"speed":1.5,"phase":-0.96},
-    {"type":"pulse","mesh":"Boost_FloatDawn","colors":[[250,252,255],[255,255,255]],"speed":5},
+    {"type":"pulse","mesh":"Boost_FloatDawn01","colors":[[250,252,255],[255,255,255]],"speed":5},
     {"type":"chase","chain":"Boost_LoopInfinite","colors":[[34,91,224],[255,255,255]],"speed":10,"tail":5},
-    {"type":"rock","chain":"Boost_LoopInfinite","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":2.2,"amplitude":0.14}
+    {"type":"wave","chain":"Boost_LoopInfinite","pivot":[[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001]],"axis":[0,0,1],"speed":2.2,"amplitude":0.14,"phaseStep":0},
+    {"type":"pulse","mesh":"Boost_FloatDawn02","colors":[[250,252,255],[255,255,255]],"speed":5}
   ],
   "Mythic": [
-    {"type":"pulse","mesh":"Boost_Fuchsia","colors":[[255,61,139],[255,255,255]],"speed":5},
-    {"type":"rock","mesh":"Boost_Chrome","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"rock","mesh":"Boost_Fuchsia","pivot":[0,-1.98,7.23],"axis":[0,0,1],"speed":3,"amplitude":0.13}
+    {"type":"pulse","mesh":"Boost_Fuchsia01","colors":[[255,61,139],[255,255,255]],"speed":5},
+    {"type":"rock","mesh":"Boost_Chrome01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
+    {"type":"rock","mesh":"Boost_Fuchsia01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
+    {"type":"pulse","mesh":"Boost_Fuchsia02","colors":[[255,61,139],[255,255,255]],"speed":5},
+    {"type":"rock","mesh":"Boost_Chrome02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
+    {"type":"rock","mesh":"Boost_Fuchsia02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13}
   ]
 }
