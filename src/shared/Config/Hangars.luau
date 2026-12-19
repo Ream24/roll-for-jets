@@ -1,0 +1,59 @@
+--!strict
+-- The hangar area (phase 2, tasks 19-23): six hangars, one per player, built by code at server
+-- start behind the launch point. Distances in studs; the track runs along -Z from z = 0, and the
+-- hangars face it.
+
+local Hangars = {}
+
+Hangars.Count = 6
+Hangars.Spacing = 150 -- center to center; leaves a clear gap with both neighbours' doors open
+Hangars.RowZ = 270 -- hangar centers; doors at RowZ - Depth/2
+Hangars.Width = 92
+Hangars.Depth = 116
+Hangars.Radius = 46 -- the arched roof
+Hangars.WallBase = 4
+Hangars.DoorWidth = 64
+Hangars.DoorHeight = 31
+Hangars.DoorOpenSeconds = 1.6
+
+Hangars.Colors = {
+	Steel = Color3.fromRGB(184, 192, 204),
+	SteelDark = Color3.fromRGB(70, 78, 92),
+	Paint = Color3.fromRGB(34, 66, 128),
+	PaintDark = Color3.fromRGB(22, 44, 92),
+	Trim = Color3.fromRGB(255, 138, 28),
+	Concrete = Color3.fromRGB(158, 158, 162),
+	FloorTile = Color3.fromRGB(120, 124, 132),
+	Asphalt = Color3.fromRGB(52, 54, 58),
+	Line = Color3.fromRGB(250, 200, 30),
+	Light = Color3.fromRGB(255, 240, 215),
+	SignFree = Color3.fromRGB(140, 200, 255),
+	SignOwned = Color3.fromRGB(255, 138, 28),
+}
+
+-- Stations, as offsets from the hangar's floor center. +X is the hangar's left as you walk in
+-- (doors at -Z). Each station faces the middle of the hangar.
+Hangars.Stations = {
+	BuildBay = Vector3.new(0, 0, 14),
+	RollPad = Vector3.new(-25, 0, -26),
+	RollLever = Vector3.new(-37, 0, -35),
+	LuckyLever = Vector3.new(-37, 0, -17),
+	Shop = Vector3.new(31, 0, -32),
+	Upgrades = Vector3.new(33, 0, -10),
+	Leaderboard = Vector3.new(36, 0, 34), -- on the right wall, facing the middle
+}
+
+-- Rolling moved into the hangars: false hides the old Roll and Lucky Roll buttons in the dock.
+Hangars.DockRollButtons = false
+
+-- The roll pad: the rolled part floats over it, turning, with its rarity's color.
+Hangars.RollPad = {
+	Radius = 7,
+	FloatHeight = 6,
+	ShowSeconds = 6, -- how long the item floats before it goes into your inventory
+}
+
+-- How close a player must be for a station's prompt.
+Hangars.PromptDistance = 10
+
+return Hangars

@@ -32,7 +32,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | done | `astra/task-12-vfx` |
 | 13 | VFX in game: reveal aura + burst, engine exhaust and rarity aura in flight (flipbook sheets; meshes not used yet) | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 8, 12 | done | `claude/task-13-vfx` |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | done | `claude/task-14-enemies` |
-| 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | review | `astra/task-15-upgrades` (#33) |
+| 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | done | `astra/task-15-upgrades` (#33) |
 | 16 | Admin panel: infinite fuel, no damage, equip any part or whole plane, give all parts | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | done | `claude/admin-panel` |
 | 17 | Run results screen (#34) | Astra | `src/client/UI/Results/` | 6 | parked (Ream: later) | |
 
@@ -45,10 +45,10 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 
 | # | Task | Owner | Files | Needs | Status | Branch |
 |---|---|---|---|---|---|---|
-| 18 | Hangar concept: a start version of the 6-hangar area in Studio with placeholder art (AI meshes, simple shapes), shown to Ream as screenshots | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | — | doing | `claude/hangar-concept` |
-| 19 | Hangar area for real: 6 hangars built by code, a hangar per player, spawn inside, name and best over the door, 6-player servers | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | 18 | open, after concept | |
-| 20 | Roll machine: pull the lever (and the golden Lucky lever), reels spin and land on the rarity, then the reveal; replaces the roll dock buttons | Claude | `src/server/Hangars/Stations/Roll.luau`, `src/client/Stations/` | 19, 25 | open, after concept | |
-| 21 | Build bay: your plane on the assembly stand, built from your equipped parts; walk up to a slot to swap the part | Claude | `src/server/Hangars/Stations/Build.luau`, `src/client/Stations/` | 19 | open, after concept | |
+| 18 | Hangar concept: a start version of the 6-hangar area in Studio with placeholder art (AI meshes, simple shapes), shown to Ream as screenshots | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | — | done | concept shown (artifact page) |
+| 19 | Hangar area for real: 6 hangars built by code, a hangar per player, spawn inside, name and best over the door, 6-player servers | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | 18 | done | `claude/hangars` (#40) |
+| 20 | Roll lever: pull the lever (or the golden Lucky lever) and the rolled part floats over a round pad in its rarity color; replaces the roll dock buttons | Claude | `src/server/Hangars/Stations.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
+| 21 | Build bay: build your plane from scratch on the stand; the Build console opens a panel with a tab per airframe slot (fit, swap, remove); no launch until Hull, Wings and Engine are fitted | Claude | `src/server/Hangars/`, `src/shared/Config/Build.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
 | 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/` | 19 | open, after concept | |
 | 23 | Lighting and atmosphere pass: hangar lights, door glow, Future lighting, performance check on phone settings | Claude | `src/client/Lighting/`, `src/server/Hangars/` | 24, 25 | open, after concept | |
 | 24 | Blender: the hangar building, outside and in, with sliding doors as separate named parts; one model reused six times | Astra | `assets/hangar/` | 18 | open, after concept | |
