@@ -1,0 +1,120 @@
+--!strict
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local Slots = require(Config:WaitForChild("Slots"))
+local Parts = require(Config:WaitForChild("Parts"))
+local Rarities = require(Config:WaitForChild("Rarities"))
+local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
+local View = require(script.View)
+
+type Snapshot = { Inventory: { [string]: number }, Equipped: { [string]: string } }
+local Inventory = {}
+
+local function order(part: Parts.Part): number
+	return if part.RarityId then Rarities.ById[part.RarityId].Order else 0
+end
+
+function Inventory.start()
+	local parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- RollUI already tracks PilotSeat across character changes.
+	local roll = parent:WaitForChild("RollUI") :: ScreenGui
+	local ui = View.create(parent, roll:WaitForChild("Dock") :: Frame)
+	local selected = Slots.List[1]
+	local profile: Snapshot? = nil
+	local parts = table.clone(Parts.List)
+	table.sort(parts, function(a, b)
+		return order(a) > order(b)
+	end)
+
+	local cards: { [string]: View.Card } = {}
+	local function render()
+		local data = profile
+		if not ui.shade.Visible or not data then
+			return
+		end
+		ui.hint.Text = "Tap a part to equip"
+		local stats = PlaneStats.compute(data.Equipped)
+		for _, slot in Slots.List do
+			local value = (stats :: any)[slot.Stat]
+			View.tab(ui.tabs[slot.Id], selected == slot, ("%s %d"):format(slot.Stat, value))
+		end
+
+		local current = PlaneStats.partIn(data.Equipped, selected.Id)
+		local index = 0
+		for _, part in parts do
+			local count = data.Inventory[part.Id] or 0
+			local card = cards[part.Id]
+			if part.SlotId == selected.Id and count > 0 then
+				if not card then
+					local tier = if part.RarityId then Rarities.ById[part.RarityId] else nil
+					card = View.card(
+						ui.list,
+						part.Id,
+						part.Name,
+						if tier then tier.Name else "Wooden",
+						if tier then tier.Color else Color3.fromHex("#BE8955")
+					)
+					cards[part.Id] = card
+					card.button.Activated:Connect(function()
+						if ui.gui.Enabled and ui.shade.Visible then
+							Remotes.RequestEquip:FireServer(part.Id)
+						end
+					end)
+				end
+				index += 1
+				card.update(
+					index,
+					count,
+					("%s %d"):format(selected.Stat, part.Value),
+					part.Value - current.Value,
+					part.Id == current.Id
+				)
+			elseif card then
+				card.button.Visible = false
+			end
+		end
+		ui.list.CanvasSize = UDim2.fromOffset(0, index * View.RowHeight)
+	end
+
+	local function show(visible: boolean)
+		ui.open.Visible = not visible
+		ui.shade.Visible = visible
+		if visible then
+			render()
+		end
+	end
+	ui.open.Activated:Connect(function()
+		show(true)
+	end)
+	ui.close.Activated:Connect(function()
+		show(false)
+	end)
+	for _, slot in Slots.List do
+		ui.tabs[slot.Id].button.Activated:Connect(function()
+			selected = slot
+			ui.list.CanvasPosition = Vector2.zero
+			render()
+		end)
+	end
+	local function followFlight()
+		ui.gui.Enabled = roll.Enabled
+		if not roll.Enabled then
+			show(false)
+		end
+	end
+	roll:GetPropertyChangedSignal("Enabled"):Connect(followFlight)
+	followFlight()
+
+	ui.hint.Text = "Loading parts…"
+	updated.OnClientEvent:Connect(function(snapshot: Snapshot)
+		profile = snapshot
+		render()
+	end)
+	updated:FireServer()
+end
+
+return Inventory
