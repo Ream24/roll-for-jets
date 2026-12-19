@@ -1,44 +1,69 @@
-# Flight effects • pack 2
+# Flight effects • pack 3
 
-![Tinted flight auras, exhaust, combat effects, run rewards, door steam and speed lines](preview.png)
+[![All 13 aircraft and their auras](preview.png)](previews/Flight.gif)
 
-These 14 effects use white RGBA [sheets](flipbooks/) with 16 frames each, ordered left to right from the top left. The preview tints a sample from every sheet. The first six colors come from [Rarities.luau](../../src/shared/Config/Rarities.luau). Each [Blender source](source/) includes its packed PNG, animated UVs, an editable tint and a camera. Play frames 1–16 in Material Preview or render the camera with transparency.
+[Aircraft and auras](previews/Flight.gif) · [Auras alone](previews/Auras.gif) · [Exhausts in flight](previews/Engines.gif) · [Wingtip ribbons](previews/Wingtips.gif) · [Combat and world](previews/World.gif)
 
 ## Upload map
 
-Upload the linked PNGs under the group for task 32. Each square tile is 128 or 256 pixels. Use `Grid4x4` with the first frame fixed on one-shots. FPS is the nominal rate for all 16 frames. For one-shots, let the particle lifetime drive playback. Durations and dimensions below are starting points for Studio.
+Use the 51 entries in [vfx.json](vfx.json) as the upload list. Each key matches a packed Blender scene in [source](source/). The 30 [flipbooks](flipbooks/) contain 16 frames each. The 21 [strips](trails/) tile horizontally. The earlier roll assets are unchanged and outside this flight pack.
 
-| Effect | Pixels | Mode | FPS | Lifetime or full cycle | Suggested size | Motion |
-| --- | ---: | --- | ---: | --- | --- | --- |
-| [AuraCommon](flipbooks/AuraCommon.png) | 512² | Loop | 8 | 2 s | 9 studs | Breathing halo and tiny beads |
-| [AuraUncommon](flipbooks/AuraUncommon.png) | 512² | Loop | 10 | 1.6 s | 10 studs | Three tapered slipstreams |
-| [AuraRare](flipbooks/AuraRare.png) | 512² | Loop | 12 | 1.33 s | 11 studs | Six turning crystals and a dial |
-| [AuraEpic](flipbooks/AuraEpic.png) | 512² | Loop | 14 | 1.14 s | 11 studs | Forked plasma rotating against its outer arcs |
-| [AuraLegendary](flipbooks/AuraLegendary.png) | 1024² | Loop | 16 | 1 s | 13 studs | Swept wings with staggered feather motion |
-| [AuraMythic](flipbooks/AuraMythic.png) | 1024² | Loop | 16 | 1 s | 14 studs | Pulsing rings, crossing orbits and moving sparks |
-| [EngineTrail](flipbooks/EngineTrail.png) | 1024² | Loop | 24 | 0.67 s cycle, 0.35 s particle | 3.4 studs | Hot nozzle and shock cells flowing into soft smoke |
-| [HitSpark](flipbooks/HitSpark.png) | 512² | OneShot | 80 | 0.2 s | 2 studs | Impact flash and spreading fragments |
-| [MuzzleFlash](flipbooks/MuzzleFlash.png) | 512² | Loop | 40 | 0.1 s per flash, 0.4 s cycle | 1.25 studs | Four alternating pulses per sheet |
-| [Explosion](flipbooks/Explosion.png) | 1024² | OneShot | 16 | 1 s | 13 studs | Fireball, debris and a lifting smoke crown |
-| [CrashSmoke](flipbooks/CrashSmoke.png) | 1024² | OneShot | 10⅔ | 1.5 s | 17 studs | Ground dust with a drifting smoke column |
-| [CoinBurst](flipbooks/CoinBurst.png) | 512² | OneShot | 20 | 0.8 s | 6 studs | Nine spinning coins for bounties and end-of-run rewards |
-| [DoorSteam](flipbooks/DoorSteam.png) | 512² | OneShot | 20 | 0.8 s | 9 studs | Twin jets and a dust skirt at the threshold |
-| [SpeedLines](flipbooks/SpeedLines.png) | 1024² | Loop | 24 | 0.67 s | One full-screen overlay | Radial streaks and a clear central sightline |
+| Kind | Count | Placement | Contrast proof |
+| --- | ---: | --- | --- |
+| aura | 13 | One locked emitter per aircraft, at most two sprites during handover | [Hangar, sky, snow](previews/aura.png) |
+| nozzle | 10 | One flame locked to the outlet, root at left | [Hangar, sky, snow](previews/nozzle.png) |
+| engineRibbon | 10 | One continuous stream from the outlet | [Hangar, sky, snow](previews/engineRibbon.png) |
+| wingRibbon | 11 | A matching pair from Rare upward | [Hangar, sky, snow](previews/wingRibbon.png) |
+| world | 7 | Five impact, smoke and reward sheets plus steam and speed lines | [Hangar, sky, snow](previews/world.png) |
 
-## Studio handoff
+### Manifest fields
 
-- One sprite carries the complete pattern, including coins, debris and smoke. Use one live particle per aura or muzzle and one emit per impact, explosion, reward or plume. For the trail, 60 emissions/s with a 0.35 s lifetime gives about 21 live particles per nozzle. The tile flows from top to bottom. Keep the aggregate budget in mind when several jets share the camera.
-- Use warm tints for impacts and coins. For the explosion, transition from pale yellow through orange to gray as the fire dissipates. Give crash smoke and steam low glow. For speed lines, crop one cell at a time in screen space, fade with speed and keep the center clear.
-- The six auras and exhaust retain their [Neon fallback meshes](meshes/). Their sources keep the mesh hidden while the preview plane plays. Import the FBXs at 0.01 scale once. Disable collisions and shadows. Auras lie in Blender XY. The exhaust extends four studs from the nozzle along Blender +Y, or Roblox +Z. New sheet-only effects require no mesh.
-- Confirm upload fidelity, tint, timing at phone frame rates, aircraft attachment orientation and particle counts in Studio. The previous pack's `RollBurst` files are unchanged and outside this build.
+- Load the relative `file` for each entry. Match the engine or wings to `tiers` on that donor part. All colors are baked into the PNG. Use a white multiplier and start with the supplied `LightEmission` so snow and sky retain colored contours. The Common heat shimmer is intentionally faint and neutral.
+- `grid` is columns and rows. A 4×4 sheet is 1024×1024 with straight alpha, read from top left across each row. Use `fps` for the intended 16-frame cycle. `loop: false` starts on frame one, lasts 16/fps seconds and ends clear. On short impacts drive the sequence by the particle lifetime. The hit and muzzle last 0.2 and 0.1 seconds. A 1×1 strip is 512×128 with no frame rate.
+- `size` is the nominal sprite extent or trail width in studs. SpeedLines uses a fraction of the viewport. `sizeOverLife` gives normalized time and size multiplier pairs. `speed` is studs per second, `spread` gives two angles in degrees and `rotation` is degrees per second. Fixed sprites move with their attachment.
+- `length` and `textureLength` are studs, `scrollSpeed` is the desired visual scroll in studs per second. `transparency` gives normalized time and transparency pairs. Apply the fade to the length of the trail, keeping the repeated texture opaque along the centerline. The GIF boards synchronize the 16 sample frames for comparison. Use the manifest timings in Studio.
 
-## Rebuild and verify
+### Exhausts
 
-Run with Blender 5.3.1 from the repository root. Generation replaces the listed sources, PNGs and preview. It creates missing fallback FBXs. Append `-- --meshes` to regenerate the existing fallback FBXs too.
+| Engine tier | Locked flame | Continuous strip |
+| --- | --- | --- |
+| Wooden, Common | EngineTrail | StreamProp |
+| Uncommon, Rare | NozzleJet | StreamJet |
+| Epic, Legendary, Mythic | NozzleBurner | StreamBurner |
+| Exotic through Infinite | Nozzle plus tier ID | Stream plus tier ID |
+
+The legacy EngineTrail filename now holds the short prop flame. Aim each flame's left edge at the actual rear outlet and its right edge aft. The 3–8 stud flame overlaps the first part of the continuous ribbon. Use the aircraft's rear outlet for this effect even though the engine slot mount is near the nose. Keep both trail attachments on the aircraft. Sample the full ribbon continuously with a 52-stud target length, about 0.26 seconds at 200 studs/s or 0.116 seconds at 450. Clear old trails on teleport. The stream texture repeats over 14 studs. Scroll is a visual target for the renderer. If only a static trail texture is available, prioritize continuous tiling and the end fade.
+
+### Wingtip positions
+
+Use the hull-local coordinates below with +Y up, nose −Z. Each row gives the right tip. Negate X for the left. Add no second mount offset. The table follows the trailing vertex within 0.31 studs of the maximum span in the exported wing mesh. On moving wings apply the named part's transform to the rest point too.
+
+| Wings | X | Y | Z | Anchor or note |
+| --- | ---: | ---: | ---: | --- |
+| Common | 7.02 | −0.10 | 0.45 | No ribbon |
+| Uncommon | 7.80 | 1.27 | 3.40 | No ribbon |
+| Rare | 8.64 | −0.10 | 5.08 | Paint |
+| Epic | 9.07 | 1.41 | −1.48 | Paint |
+| Legendary | 9.74 | −0.01 | 3.89 | Paint |
+| Mythic | 11.04 | 1.76 | 6.17 | Paint |
+| Exotic | 11.50 | 1.72 | 4.51 | Paint |
+| Chromatic | 12.33 | 1.77 | 6.22 | BandFuchsia04 |
+| DarkMatter | 13.14 | 2.29 | −6.24 | Void |
+| Godly | 14.63 | 2.82 | −0.74 | FeatherRight09 / FeatherLeft09 |
+| Astral | 14.79 | 1.00 | 2.52 | StarPanel |
+| Ethereal | 15.64 | 1.88 | 0.88 | WispRight01 / WispLeft01 |
+| Infinite | 16.00 | 2.23 | −3.81 | Void |
+
+## Rebuild and review
+
+Use Blender 5.3.1 with Pillow 13 on its Python path and the aircraft sources from task 37. Run from the repository root. Generation replaces the matching PNGs and Blender files. Append `-- AuraAstral` to the build command to regenerate just that entry.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P assets/vfx/src/build.py
-blender -b --factory-startup --python-exit-code 1 -P assets/vfx/src/verify.py -- --render
+blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P assets/vfx/src/build.py
+blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P assets/vfx/src/preview.py
+blender -b --factory-startup --python-use-system-env --python-exit-code 1 -P assets/vfx/src/verify.py
 ```
 
-The verifier checks every frame against the generated mask, the packed PNG bytes, keyed UV order, white pixels, padding, one-shot fade, loop continuity, clear center of the speed overlay and existing FBX geometry. The optional `--render` check compares a camera render from each scene to the selected frame.
+Edit the procedural strokes and aura shapes in `src/flipbooks.py`, engine and world art in `src/flight.py`, and emitter settings in `src/build.py`. Each Blender scene packs its PNG and keys the UV crop or scroll over frames 1–16. The verification script checks pixel reproduction, frame borders, loop endpoints, final transparency, ribbon coverage and seams, the packed playback scenes, existing flight fallback FBXs and the five animated comparison boards.
+
+Studio review still needs a chase-camera pass over Meadow and Glacier, trail continuity at 200–450 studs/s, transforms on mixed wings, and a six-aircraft frame-time test on a phone. The preview boards use Blender aircraft passes and offline sprite compositing. They cannot establish Roblox performance or exact glow.

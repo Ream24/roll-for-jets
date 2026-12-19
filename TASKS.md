@@ -65,7 +65,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 35 | Seven new tiers in game: Rarities config (odds and stats approved by Ream: Exotic 1/15k ×6.5, Chromatic 1/50k ×9, Dark Matter 1/200k ×13, Godly 1/750k ×19, Astral 1/3M ×28, Ethereal 1/10M ×42, Infinite 1/50M ×65), each rarity loads its own plane, floating parts animated, flight-physics cap | Claude | `src/shared/Config/Rarities.luau`, `src/server/Plane/`, `src/client/VFX/` | 33, 34 | review | `claude/super-rare-tiers` |
 | 36 | Rarity planes in game: upload Astra's six planes (#52) to the group, each rolled part loads its own rarity's shape, mixed builds mix shapes, higher tiers borrow Mythic until #51 lands | Claude | `src/server/Plane/`, `src/shared/Config/Models.luau` | 33 | done | #54 |
 | 37 | Animate the seven super-rare aircraft and their lights (#57) | Astra | `assets/models/` | 34 | review | `astra/task-37-plane-animation` |
-| 38 | Full-color flight, combat and world effects (#58) | Astra | `assets/vfx/` | 37 | doing | `astra/task-38-vfx-pack-3` |
+| 38 | Full-color flight, combat and world effects (#58) | Astra | `assets/vfx/` | 37 | review (partial) | `astra/task-38-vfx-pack-3` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -74,6 +74,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 38 — [Upload map and wingtip positions](assets/vfx/README.md) cover 51 baked textures. Pair each locked nozzle with the continuous stream for that donor engine. This pack covers flight, combat and world effects only.
+
+  Next: Claude reviews the comparison GIFs and checks trail continuity and six-plane performance in Studio.
 
 - Astra, task 37 — [Playback and mixed builds](assets/models/README.md#animated-details) use the donor tier per slot. Strip the two-digit suffix for palette lookup and use the indexed pivots for each wave.
 
