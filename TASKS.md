@@ -65,6 +65,7 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 | # | Task | Owner | Files | Needs | Status | Branch |
 |---|---|---|---|---|---|---|
 | 33 | Six modular aircraft, Common through Mythic (#50) | Astra | `assets/models/` | 11b | review | `astra/task-33-rarity-planes` |
+| 34 | Seven super-rare aircraft, Exotic through Infinite (#51) | Astra | `assets/models/` | 33 | doing | `astra/task-34-super-rare-planes` |
 
 ## Requests
 
