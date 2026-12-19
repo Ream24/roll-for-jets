@@ -32,7 +32,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | done | `astra/task-12-vfx` |
 | 13 | VFX in game: reveal aura + burst, engine exhaust and rarity aura in flight (flipbook sheets; meshes not used yet) | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 8, 12 | done | `claude/task-13-vfx` |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | done | `claude/task-14-enemies` |
-| 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | open (issue #32) | |
+| 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | doing | `astra/task-15-upgrades` |
 | 16 | Admin panel: infinite fuel, no damage, equip any part or whole plane, give all parts | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | done | `claude/admin-panel` |
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
