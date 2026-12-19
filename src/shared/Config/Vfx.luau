@@ -1,7 +1,8 @@
 --!strict
 -- Effects (task 13): Astra's flipbook sheets from assets/vfx/flipbooks (task 12), uploaded to
--- Ream's account. Each sheet is white on transparent, 4x4 frames read left to right from the
--- top left, and gets tinted in game. Re-upload after a rebuild and paste the new ids here.
+-- the group that owns the game (1094505934); images on a personal account won't load in it.
+-- Each sheet is white on transparent, 4x4 frames read left to right from the top left, tinted
+-- in game. Re-upload after a rebuild and paste the new ids here.
 
 export type Sheet = {
 	Image: string,
@@ -11,14 +12,14 @@ export type Sheet = {
 }
 
 local Sheets: { [string]: Sheet } = {
-	RollBurst = { Image = "rbxassetid://122532604611604", Size = 1024, Fps = 16 / 0.6, Loop = false },
-	AuraCommon = { Image = "rbxassetid://89624347675594", Size = 512, Fps = 8, Loop = true },
-	AuraUncommon = { Image = "rbxassetid://134161936701851", Size = 512, Fps = 10, Loop = true },
-	AuraRare = { Image = "rbxassetid://89926087341666", Size = 512, Fps = 12, Loop = true },
-	AuraEpic = { Image = "rbxassetid://86424401488472", Size = 512, Fps = 14, Loop = true },
-	AuraLegendary = { Image = "rbxassetid://109394524154679", Size = 1024, Fps = 16, Loop = true },
-	AuraMythic = { Image = "rbxassetid://97594955988748", Size = 1024, Fps = 16, Loop = true },
-	EngineTrail = { Image = "rbxassetid://125000937059034", Size = 1024, Fps = 24, Loop = true },
+	RollBurst = { Image = "rbxassetid://99710454525729", Size = 1024, Fps = 16 / 0.6, Loop = false },
+	AuraCommon = { Image = "rbxassetid://113608944395421", Size = 512, Fps = 8, Loop = true },
+	AuraUncommon = { Image = "rbxassetid://120051717162890", Size = 512, Fps = 10, Loop = true },
+	AuraRare = { Image = "rbxassetid://130757590805696", Size = 512, Fps = 12, Loop = true },
+	AuraEpic = { Image = "rbxassetid://134050532080874", Size = 512, Fps = 14, Loop = true },
+	AuraLegendary = { Image = "rbxassetid://139948522220860", Size = 1024, Fps = 16, Loop = true },
+	AuraMythic = { Image = "rbxassetid://132154060434062", Size = 1024, Fps = 16, Loop = true },
+	EngineTrail = { Image = "rbxassetid://122864180040822", Size = 1024, Fps = 24, Loop = true },
 }
 
 return {

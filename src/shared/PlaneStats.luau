@@ -5,6 +5,7 @@
 local Config = script.Parent:WaitForChild("Config")
 local Slots = require(Config:WaitForChild("Slots"))
 local Parts = require(Config:WaitForChild("Parts"))
+local Build = require(Config:WaitForChild("Build"))
 
 export type Stats = {
 	Thrust: number,
@@ -26,11 +27,30 @@ function PlaneStats.partIn(equipped: { [string]: string }, slotId: string): Part
 	return Parts.ById[Parts.WoodenId(slotId)]
 end
 
+-- The part fitted in a slot, or nil if the slot is empty (Config/Build) or holds something invalid.
+function PlaneStats.fitted(equipped: { [string]: string }, slotId: string): Parts.Part?
+	local part = Parts.ById[equipped[slotId] or ""]
+	return if part and part.SlotId == slotId then part else nil
+end
+
+-- The required slots of an airframe that are still empty, in fitting order.
+function PlaneStats.missing(equipped: { [string]: string }, airframeId: string?): { string }
+	local frame = Build.Airframes[airframeId or Build.DefaultAirframe]
+	local out = {}
+	for _, slotId in frame.Slots do
+		if frame.Required[slotId] and not PlaneStats.fitted(equipped, slotId) then
+			table.insert(out, slotId)
+		end
+	end
+	return out
+end
+
 function PlaneStats.compute(equipped: { [string]: string }): Stats
 	local stats = { Thrust = 0, Handling = 0, Fuel = 0, Health = 0, Firepower = 0 }
 	for _, slot in Slots.List do
 		local key = slot.Stat :: string
-		stats[key] = (stats :: any)[key] + PlaneStats.partIn(equipped, slot.Id).Value
+		local part = PlaneStats.fitted(equipped, slot.Id)
+		stats[key] = (stats :: any)[key] + (if part then part.Value else 0)
 	end
 	return stats :: Stats
 end

@@ -8,6 +8,7 @@ local FOLDER_NAME = "Remotes"
 local NAMES = {
 	"RequestRoll",
 	"RequestEquip",
+	"RequestUpgrade",
 	"RollResult",
 	"RunEnded",
 	"AdminAction",
@@ -16,6 +17,8 @@ local NAMES = {
 }
 
 table.insert(NAMES, "ProfileUpdated")
+table.insert(NAMES, "RequestFit")
+table.insert(NAMES, "HangarEvent")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -38,9 +41,12 @@ end
 return {
 	RequestRoll = get("RequestRoll"),
 	RequestEquip = get("RequestEquip"), -- client -> server: owned part id
+	RequestUpgrade = get("RequestUpgrade"), -- client -> server: upgrade id
 	RollResult = get("RollResult"),
 	RunEnded = get("RunEnded"), -- server -> client: { DistanceMeters, Coins, Reason, NewBest }
 	AdminAction = get("AdminAction"), -- client -> server: (flag name or "Refresh", value)
 	AdminState = get("AdminState"), -- server -> admin client: { [flag]: boolean }
 	EnemyEvent = get("EnemyEvent"), -- server -> client: enemy spawns, hits, kills, shots (task 14)
+	RequestFit = get("RequestFit"), -- client -> server: (slot id, owned part id or "" to empty it) at your build bay
+	HangarEvent = get("HangarEvent"), -- server -> client: { Type = "Rolled" | "Notice", ... } from your hangar
 }

@@ -1,5 +1,6 @@
 --!strict
 local Config = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config")
+local Build = require(Config:WaitForChild("Build"))
 local Game = require(Config:WaitForChild("Game"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Slots = require(Config:WaitForChild("Slots"))
@@ -68,15 +69,17 @@ function Profiles.read(raw: any): Profile?
 			profile.Inventory[id] = count
 		end
 	end
+	-- Building from scratch (Config/Build): an empty slot is stored as Build.Empty. Brand-new
+	-- players start with an empty frame; their wooden parts wait in the inventory.
+	local startEmpty = raw == nil and Build.NewPlayersStartEmpty
 	for _, slot in Slots.List do
 		local starter = Parts.WoodenId(slot.Id)
 		profile.Inventory[starter] = 1
 		local id = raw and raw.Equipped[slot.Id]
 		local part = type(id) == "string" and Parts.ById[id]
-		profile.Equipped[slot.Id] = if part
-				and part.SlotId == slot.Id
-				and (profile.Inventory[id] or 0) > 0
-			then id
+		profile.Equipped[slot.Id] = if startEmpty or id == Build.Empty
+			then Build.Empty
+			elseif part and part.SlotId == slot.Id and (profile.Inventory[id] or 0) > 0 then id
 			else starter
 	end
 	return profile

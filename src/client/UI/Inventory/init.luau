@@ -43,7 +43,8 @@ function Inventory.start()
 			View.tab(ui.tabs[slot.Id], selected == slot, ("%s %d"):format(slot.Stat, value))
 		end
 
-		local current = PlaneStats.partIn(data.Equipped, selected.Id)
+		-- nil when the slot is empty (building from scratch): nothing is marked equipped.
+		local current = PlaneStats.fitted(data.Equipped, selected.Id)
 		local index = 0
 		for _, part in parts do
 			local count = data.Inventory[part.Id] or 0
@@ -70,8 +71,8 @@ function Inventory.start()
 					index,
 					count,
 					("%s %d"):format(selected.Stat, part.Value),
-					part.Value - current.Value,
-					part.Id == current.Id
+					part.Value - (if current then current.Value else 0),
+					current ~= nil and part.Id == current.Id
 				)
 			elseif card then
 				card.button.Visible = false
