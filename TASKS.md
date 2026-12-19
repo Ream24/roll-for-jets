@@ -72,6 +72,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 44 | Boost parts for all tiers (#67) | Astra | `assets/models/`, `assets/vfx/3d/` | 43 | review | `astra/task-44-boost` |
 | 45 | Wrapped 3D auras (#66) (#68) | Astra | `assets/vfx/3d/` | 44 | review | `astra/task-45-wrapped-auras` |
 | 46 | 3D nozzle flames, ignition and trail segments (#69) | Astra | `assets/vfx/3d/` | 45 | review | `astra/task-46-3d-exhaust` |
+| 47 | 3D combat, world and roll effects (#70) | Astra | `assets/vfx/3d/` | 46 | doing | `astra/task-47-3d-effects` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
