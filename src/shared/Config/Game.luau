@@ -19,5 +19,9 @@ return {
 		StoreName = "BestDistance_v1",
 		StatName = "Best (m)", -- column in the player list (Here tab)
 		MaxMeters = 1000000, -- sanity cap; a score above this is ignored and warned about
+		BoardRows = 10,
+		BoardRefreshSeconds = 60,
+		BoardPagesPerMinute = 5, -- shared by every screen and pilot in this server
+		BoardMaxDistance = 150, -- studs
 	},
 }
