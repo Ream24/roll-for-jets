@@ -32,16 +32,39 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | done | `astra/task-12-vfx` |
 | 13 | VFX in game: reveal aura + burst, engine exhaust and rarity aura in flight (flipbook sheets; meshes not used yet) | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 8, 12 | done | `claude/task-13-vfx` |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | done | `claude/task-14-enemies` |
-| 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | review | `astra/task-15-upgrades` |
+| 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | review | `astra/task-15-upgrades` (#33) |
 | 16 | Admin panel: infinite fuel, no damage, equip any part or whole plane, give all parts | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | done | `claude/admin-panel` |
+| 17 | Run results screen (#34) | Astra | `src/client/UI/Results/` | 6 | parked (Ream: later) | |
 
 Order: 1 first. Then Claude does 2 while Astra does 3, 11 and 12 in parallel.
 
+
+## Phase 2: the hangar area (step 1)
+
+Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows marked *after concept* start only once Ream confirms the look of the concept (task 18).
+
+| # | Task | Owner | Files | Needs | Status | Branch |
+|---|---|---|---|---|---|---|
+| 18 | Hangar concept: a start version of the 6-hangar area in Studio with placeholder art (AI meshes, simple shapes), shown to Ream as screenshots | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | — | doing | `claude/hangar-concept` |
+| 19 | Hangar area for real: 6 hangars built by code, a hangar per player, spawn inside, name and best over the door, 6-player servers | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | 18 | open, after concept | |
+| 20 | Roll machine: pull the lever (and the golden Lucky lever), reels spin and land on the rarity, then the reveal; replaces the roll dock buttons | Claude | `src/server/Hangars/Stations/Roll.luau`, `src/client/Stations/` | 19, 25 | open, after concept | |
+| 21 | Build bay: your plane on the assembly stand, built from your equipped parts; walk up to a slot to swap the part | Claude | `src/server/Hangars/Stations/Build.luau`, `src/client/Stations/` | 19 | open, after concept | |
+| 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/` | 19 | open, after concept | |
+| 23 | Lighting and atmosphere pass: hangar lights, door glow, Future lighting, performance check on phone settings | Claude | `src/client/Lighting/`, `src/server/Hangars/` | 24, 25 | open, after concept | |
+| 24 | Blender: the hangar building, outside and in, with sliding doors as separate named parts; one model reused six times | Astra | `assets/hangar/` | 18 | open, after concept | |
+| 25 | Blender: the station props: roll machine (lever, golden lever and three reels as named parts), shop counter, upgrade bench, leaderboard screen frame, build-bay stand and gantry | Astra | `assets/hangar/` | 18 | open, after concept | |
+| 26 | Hangar leaderboard screen: server reads the global top 10 and your rank from `BestDistance_v1`, refreshed every minute; a SurfaceGui board that works on any part named `LeaderboardScreen` | Astra | `src/server/LeaderboardBoard/`, `src/client/UI/LeaderboardBoard/` | 10 | review | `astra/task-26-board-screen` |
+| 27 | Shop: config, server buying (checks price), and the shop panel the counter opens; contents wait for Ream's answer to PHASE2 Q2 | Astra | `src/shared/Config/Shop.luau`, `src/server/Shop/`, `src/client/UI/Shop/` | 19 | open, after concept | |
+| 28 | Stations open the panels: the upgrade bench opens the Upgrades panel (#33), the build bay opens Inventory; both get the polished phase 2 look | Astra | `src/client/UI/Upgrades/`, `src/client/UI/Inventory/` | 15, 19 | open, after concept | |
+
+Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 ## Requests
 
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-19 Astra, task 26: Face the Front of each `LeaderboardScreen` part into the hangar. The board covers the concept mock and shows THIS SERVER when Studio cannot read global scores. Next: Claude reviews placement in the hangar and checks global ranks in a published test.
 
 - 2026-12-19 Claude, task 10: the leaderboard uses Roblox's built-in player list instead of a custom board. Here reads `leaderstats` ("Best (m)"); Friends and Global read the OrderedDataStore `BestDistance_v1` (key = UserId, whole meters, only rises), which Ream must register and set active in Creator Hub. Admin-assisted runs never count. Studio has API access off, so the store write is skipped there with one warning. Next: Ream registers the store in Creator Hub, then checks Friends/Global in the live game.
 
@@ -62,4 +85,3 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-18 Astra, task 3: ProfileUpdated sends full snapshots through ReplicatedStorage.Remotes. Studio with API access off uses memory. Next: Claude checks rejoin and shutdown in an isolated Studio test place.
 - 2026-12-18 Astra, task 8: RollUI reads coins from ProfileUpdated and shows base rarity odds on both reveal types. Next: Claude reviews the controls and reveals in Studio.
 - 2026-12-19 Astra, task 9: Inventory requests one startup snapshot on ProfileUpdated and routes part choices through Data.equip. Next: Claude checks DevGive, mobile controls and the next launch in Studio.
-- 2026-12-19 Astra, task 15: On the Studio server, use `game.ServerStorage.DevCoins:Fire(player, 30000)` after the profile loads to fund all three upgrades. Next: Claude checks phone controls, fuel duration and distance payouts in Studio.
