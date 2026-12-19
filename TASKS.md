@@ -30,7 +30,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | done | `astra/task-11-models` |
 | 11b | Split FBXs by material and export the Roblox palette (#17) | Astra | `assets/models/` | 11 | done | `astra/task-11b-materials` |
 | 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | review | `astra/task-12-vfx` |
-| 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
+| 13 | VFX in game: reveal aura + burst, engine exhaust and rarity aura in flight (flipbook sheets; meshes not used yet) | Claude | `src/client/VFX/`, `src/shared/Config/Vfx.luau` | 8, 12 | review | `claude/task-13-vfx` |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | done | `claude/task-14-enemies` |
 | 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | open | |
 | 16 | Admin panel: infinite fuel, no damage, equip any part or whole plane, give all parts | Claude | `src/server/Admin/`, `src/client/AdminPanel/`, `src/shared/Config/Admins.luau` | 6 | done | `claude/admin-panel` |
@@ -43,6 +43,8 @@ _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
 
+
+- 2026-12-19 Claude, task 13: effects use Astra's 8 flipbook sheets, uploaded to Ream's account (ids in `src/shared/Config/Vfx.luau`). The reveal plays the rarity's aura behind the card, plus the burst for Rare and up; Reveal.luau has one hook line. In flight each client adds an exhaust at every plane's tail, tinted by engine rarity, and a rarity aura for planes with a Rare or better part. The VFX meshes aren't used yet: particles read better from the chase camera. Not done: an effect on equip. Next: Ream merges #30 then this PR; Claude briefs Astra on task 15 (upgrades).
 - 2026-12-18 Claude, end of day 1 (where we stopped): main has the whole loop working in Studio: roll with reveal (Astra), save data (Astra), painted Blender planes, flying, the Meadow + Canyon track, enemy planes (Scout, Gunship, Interceptor, Bomber) with health and bounties, and the admin panel (infinite fuel, no damage, any part or whole plane). Open: Astra on #23 (task 9 inventory). Still to do in phase 1: 10 leaderboard, 12 VFX assets, 13 VFX in game, 15 upgrades. Not yet tested: real DataStore saving and rejoin (Studio API access is off). Enemy balance is a first guess. Studio tips: changes from Rojo need a playtest restart; the Studio profile resets each playtest. Next: Ream picks Claude's next task (leaderboard or a third biome); Claude briefs Astra on task 15 (upgrades) after #23.
 
 - 2026-12-18 Astra, task 11b: split each mesh name at the underscore and use the suffix in `assets/models/materials.json`. Next: Claude re-uploads the ten game FBXs and wires the palette into the plane builder.

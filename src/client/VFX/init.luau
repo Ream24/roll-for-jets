@@ -93,7 +93,8 @@ local function decorate(model: Model)
 	exhaust.Speed = NumberRange.new(4)
 	exhaust.EmissionDirection = Enum.NormalId.Back
 	exhaust.Size = NumberSequence.new(settings.TrailSize, settings.TrailSize / 3)
-	exhaust.Transparency = NumberSequence.new(0.1, 1)
+	exhaust.Transparency = NumberSequence.new(0, 1)
+	exhaust.LightEmission = settings.TrailGlow
 	exhaust.FlipbookStartRandom = true
 
 	if best and best.Order >= settings.AuraMinRarity then
@@ -115,6 +116,7 @@ local function decorate(model: Model)
 		})
 		aura.Rotation = NumberRange.new(0, 360)
 		aura.FlipbookStartRandom = true
+		aura.LightEmission = settings.AuraGlow
 	end
 end
 

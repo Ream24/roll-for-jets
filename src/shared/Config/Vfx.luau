@@ -33,11 +33,13 @@ return {
 
 	Flight = {
 		TrailColorWooden = Color3.fromRGB(255, 196, 120), -- exhaust tint for a wooden engine
-		TrailRate = 45, -- particles per second
+		TrailRate = 60, -- particles per second
 		TrailLifetime = 0.35, -- seconds
-		TrailSize = 2.6, -- studs at the nozzle, shrinking to a third
+		TrailSize = 3.4, -- studs at the nozzle, shrinking to a third
+		TrailGlow = 0.45, -- LightEmission: higher is brighter but washes the color toward white
 		AuraMinRarity = 3, -- Rarities Order: Rare and up glow in flight
-		AuraSize = 16, -- studs
-		AuraTransparency = 0.55, -- 0 = solid, 1 = invisible
+		AuraSize = 11, -- studs
+		AuraTransparency = 0.6, -- 0 = solid, 1 = invisible
+		AuraGlow = 0.25, -- LightEmission, as for the trail
 	},
 }
