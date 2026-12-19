@@ -37,13 +37,14 @@ Hangars.Stations = {
 	BuildBay = Vector3.new(0, 0, 14),
 	RollPad = Vector3.new(-25, 0, -26),
 	RollLever = Vector3.new(-37, 0, -35),
-	LuckyLever = Vector3.new(-37, 0, -17),
+	-- Free spot for a future station (the Lucky lever stood here until the Gold roll replaced it).
+	Spare = Vector3.new(-37, 0, -17),
 	Shop = Vector3.new(31, 0, -32),
 	Upgrades = Vector3.new(33, 0, -10),
 	Leaderboard = Vector3.new(36, 0, 34), -- on the right wall, facing the middle
 }
 
--- Rolling moved into the hangars: false hides the old Roll and Lucky Roll buttons in the dock.
+-- Rolling moved into the hangars: false hides the old Roll button in the dock.
 Hangars.DockRollButtons = false
 
 -- The roll pad: the rolled part floats over it, turning, with its rarity's color.

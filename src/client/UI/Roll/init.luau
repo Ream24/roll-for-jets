@@ -14,16 +14,14 @@ local player = Players.LocalPlayer
 local Roll = {}
 
 function Roll.start()
-	local cost = Game.Roll.LuckyRollCost
 	local cooldown = Game.Roll.CooldownSeconds
-	local ui = View.create(player:WaitForChild("PlayerGui"), cost)
+	local ui = View.create(player:WaitForChild("PlayerGui"))
 	-- Phase 2: rolling happens at the levers in your hangar; the dock keeps the wallet and Inventory.
-	-- Players without a hangar (Hangar = 0: more players than hangars) keep the buttons.
+	-- Players without a hangar (Hangar = 0: more players than hangars) keep the Roll button.
 	local function dockButtons()
 		local hangar = player:GetAttribute("Hangar")
 		local show = require(Config:WaitForChild("Hangars")).DockRollButtons or hangar == 0
 		ui.roll.button.Visible = show
-		ui.lucky.button.Visible = show
 	end
 	player:GetAttributeChangedSignal("Hangar"):Connect(dockButtons)
 	dockButtons()
@@ -35,7 +33,6 @@ function Roll.start()
 	local function refresh()
 		local ready = os.clock() >= readyAt
 		ui.roll.refresh(true, ready)
-		ui.lucky.refresh(coins >= cost, ready)
 	end
 	local function clear()
 		if reveal then
@@ -45,16 +42,15 @@ function Roll.start()
 	end
 
 	-- Re-check both controls at activation, including simultaneous touch and gamepad input.
-	local function request(lucky: boolean)
+	local function request()
 		local now = os.clock()
-		if not ui.gui.Enabled or now < readyAt or (lucky and coins < cost) then
+		if not ui.gui.Enabled or now < readyAt then
 			return
 		end
 		readyAt = now + cooldown
 		refresh()
 		ui.roll.cooldown(cooldown)
-		ui.lucky.cooldown(cooldown)
-		Remotes.RequestRoll:FireServer(lucky)
+		Remotes.RequestRoll:FireServer()
 		-- The server silently rejects requests made before data has loaded.
 		local deadline = readyAt
 		task.delay(cooldown, function()
@@ -65,12 +61,7 @@ function Roll.start()
 		end)
 	end
 
-	ui.roll.button.Activated:Connect(function()
-		request(false)
-	end)
-	ui.lucky.button.Activated:Connect(function()
-		request(true)
-	end)
+	ui.roll.button.Activated:Connect(request)
 	ProfileUpdated.OnClientEvent:Connect(function(profile)
 		coins = profile.Coins
 		ui.balance.Text = ("%d coins"):format(coins)
@@ -82,7 +73,70 @@ function Roll.start()
 			return
 		end
 		clear()
-		reveal = Reveal.play(ui.gui, ui.dock, part.Id, result.Equipped, result.Lucky)
+		reveal = Reveal.play(ui.gui, part.Id, result.Equipped, result.Kind)
+	end)
+
+	-- Someone landed Mythic or better: a banner at the top and a line in chat. (Your own roll's
+	-- cinematic already said it, so yours only goes to chat.)
+	local Rarities = require(Config:WaitForChild("Rarities"))
+	local Slots = require(Config:WaitForChild("Slots"))
+	Remotes.RollShout.OnClientEvent:Connect(function(msg: any)
+		local part = type(msg) == "table" and Parts.ById[msg.PartId]
+		local tier = part and part.RarityId and Rarities.ById[part.RarityId]
+		if not part or not tier or type(msg.Name) ~= "string" then
+			return
+		end
+		local text = ("%s rolled %s %s %s!"):format(
+			msg.Name,
+			if string.find("AEIOU", string.sub(tier.Name, 1, 1), 1, true) then "an" else "a",
+			string.upper(tier.Name),
+			part.Name
+		)
+		local channels = game:GetService("TextChatService"):FindFirstChild("TextChannels")
+		local general = channels and channels:FindFirstChild("RBXGeneral")
+		if general and general:IsA("TextChannel") then
+			local hex = tier.Color:ToHex()
+			pcall(function()
+				general:DisplaySystemMessage(('<font color="#%s">%s</font>'):format(hex, text))
+			end)
+		end
+		if msg.UserId == player.UserId then
+			return
+		end
+		local banner = Instance.new("TextLabel")
+		banner.Name = "RollShout"
+		banner.AnchorPoint = Vector2.new(0.5, 0)
+		banner.Position = UDim2.new(0.5, 0, 0, -60)
+		banner.Size = UDim2.new(0.6, 0, 0, 46)
+		banner.BackgroundColor3 = Color3.fromHex("#09162B")
+		banner.BackgroundTransparency = 0.1
+		banner.Font = Enum.Font.FredokaOne
+		banner.TextScaled = true
+		banner.TextColor3 = tier.Color:Lerp(Color3.new(1, 1, 1), 0.3)
+		banner.Text = text .. "  (" .. Slots.ById[part.SlotId].Name .. ")"
+		banner.ZIndex = 30
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 14)
+		corner.Parent = banner
+		local stroke = Instance.new("UIStroke")
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Color = tier.Color
+		stroke.Thickness = 3
+		stroke.Parent = banner
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 6)
+		pad.PaddingBottom = UDim.new(0, 6)
+		pad.Parent = banner
+		banner.Parent = ui.gui
+		local TweenService = game:GetService("TweenService")
+		TweenService:Create(banner, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 0, 70) })
+			:Play()
+		task.delay(5, function()
+			local out = TweenService:Create(banner, TweenInfo.new(0.3), { Position = UDim2.new(0.5, 0, 0, -60) })
+			out:Play()
+			out.Completed:Wait()
+			banner:Destroy()
+		end)
 	end)
 
 	local function watch(character: Model)
