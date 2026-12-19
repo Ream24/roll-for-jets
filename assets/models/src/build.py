@@ -14,18 +14,24 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "src"))
 from players import MOUNTS, build
+from rarity import TIERS, build_slot
 from shapes import COLORS, material
 
-NAMES = ["WoodenPlane", "JetPlane", *("Jet" + s for s in MOUNTS), "Scout", "Gunship", "Interceptor", "Bomber"]
+ENEMIES = ["Scout", "Gunship", "Interceptor", "Bomber"]
+FLEET = ["Plane_" + tier for tier in TIERS]
+NAMES = ["WoodenPlane", "JetPlane", *("Jet" + s for s in MOUNTS), *ENEMIES, *FLEET]
 
 
 def assemble(name):
-    if name in NAMES[7:]:
+    if name in ENEMIES:
         from enemies import enemy
 
         return [enemy(name)]
-    parts = list(MOUNTS) if name.endswith("Plane") else [name[3:]]
-    objects = [build(slot, name != "WoodenPlane") for slot in parts]
+    parts = list(MOUNTS) if name.endswith("Plane") or name in FLEET else [name[3:]]
+    if name in FLEET:
+        objects = [build_slot(slot, name.removeprefix("Plane_")) for slot in parts]
+    else:
+        objects = [build(slot, name != "WoodenPlane") for slot in parts]
     if "Hull" in parts:
         for slot, pos in MOUNTS.items():
             obj = bpy.data.objects.new("Attach_" + slot, None)
@@ -148,7 +154,10 @@ def generate(name, fbx_only=False):
     sizes = {o.name: sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objects}
     count = sum(sizes.values())
     print("MODEL", name, count, sizes, flush=True)
-    assert count < 5000
+    if name in FLEET:
+        assert count <= 4000 and max(sizes.values()) <= 1500, sizes
+    else:
+        assert count < 5000
     for o in objects:
         assert o.matrix_world.is_identity
         o.select_set(True)
@@ -182,5 +191,6 @@ if __name__ == "__main__":
     (ROOT / "previews").mkdir(exist_ok=True)
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     write_palette()
-    for name in [arg for arg in args if arg != "--fbx-only"] or NAMES:
+    selected = [arg for arg in args if arg != "--fbx-only"] or NAMES
+    for name in selected:
         generate(name, fbx_only="--fbx-only" in args)
