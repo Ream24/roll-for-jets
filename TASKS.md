@@ -29,7 +29,7 @@ Goal: roll a part, equip it on the wooden plane, fly a short track with two biom
 | 10 | Leaderboard: global best distance (OrderedDataStore) + board UI | Astra | `src/server/Leaderboard/`, `src/client/UI/Leaderboard/` | 3, 6 | open | |
 | 11 | Blender models: wooden plane, first parts for each slot, and the four enemy planes | Astra | `assets/models/` | 1 | done | `astra/task-11-models` |
 | 11b | Split FBXs by material and export the Roblox palette (#17) | Astra | `assets/models/` | 11 | done | `astra/task-11b-materials` |
-| 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | open | |
+| 12 | Blender VFX assets: roll reveal burst, rarity auras, engine trail (meshes + flipbook textures) | Astra | `assets/vfx/` | 1 | doing | `astra/task-12-vfx` |
 | 13 | VFX in game: import task 11–12 assets, build particles/beams/trails, hook to roll, equip and flight | Claude | `src/client/VFX/` | 8, 12 | open | |
 | 14 | Enemy planes: the four kinds, spawning by distance, scaling, AI, bounties | Claude | `src/server/Enemies/`, `src/shared/Config/Enemies.luau` | 6, 11 | done | `claude/task-14-enemies` |
 | 15 | Upgrades: config, buying (server, checks price), upgrade shop UI | Astra | `src/shared/Config/Upgrades.luau`, `src/server/Upgrades/`, `src/client/UI/Upgrades/` | 3 | open | |
