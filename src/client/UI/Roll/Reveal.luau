@@ -83,7 +83,7 @@ function Reveal.play(gui: ScreenGui, dock: Frame, partId: string, equipped: bool
 	local tier = Rarities.ById[part.RarityId :: string]
 	local slot = Slots.ById[part.SlotId]
 	local epic = tier.Order >= Rarities.ById.Epic.Order
-	local mythic = tier.Id == "Mythic"
+	local mythic = tier.Order >= Rarities.ById.Mythic.Order -- Mythic and every tier above it
 	local still = GuiService.ReducedMotionEnabled
 	local root = View.frame(gui, "Reveal", UDim2.fromScale(1, 1), center, nil)
 	root.ZIndex = 0

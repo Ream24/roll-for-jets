@@ -178,10 +178,16 @@ function Run.launch(player: Player): boolean
 	local model = Plane.build(equipped)
 	model.Name = player.Name .. "_Plane"
 	local seat = addFlightRig(model)
-	local fuelMax = Flight.BaseFuelSeconds + stats.Fuel * Flight.FuelSecondsPerPoint
+	local fuelMax =
+		Flight.soften(Flight.BaseFuelSeconds + stats.Fuel * Flight.FuelSecondsPerPoint, Flight.FuelSoft, Flight.FuelMax)
 	fuelMax *= require(script.Parent.Upgrades).multiplier(player, "FuelEfficiency")
-	local speed = Flight.BaseSpeed + stats.Thrust * Flight.SpeedPerThrust
-	local turnRate = Flight.BaseTurnRate + stats.Handling * Flight.TurnRatePerHandling
+	local speed =
+		Flight.soften(Flight.BaseSpeed + stats.Thrust * Flight.SpeedPerThrust, Flight.SpeedSoft, Flight.SpeedMax)
+	local turnRate = Flight.soften(
+		Flight.BaseTurnRate + stats.Handling * Flight.TurnRatePerHandling,
+		Flight.TurnSoft,
+		Flight.TurnMax
+	)
 	model:SetAttribute("Speed", speed)
 	model:SetAttribute("TurnRate", turnRate)
 	model:SetAttribute("FuelMax", fuelMax)

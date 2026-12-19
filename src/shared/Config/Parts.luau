@@ -1,8 +1,8 @@
 --!strict
 -- Every part in the game, built from Slots × Rarities plus the wooden starters.
 -- A part id is "<SlotId>_<RarityId>", for example "Engine_Rare", or "<SlotId>_Wooden".
--- Phase 1: one part per slot per tier (30 rollable parts). Each slot shares one model;
--- tiers differ by material, color and aura.
+-- One part per slot per tier (65 rollable parts). Each tier has its own plane model (Config/Models.Planes);
+-- parts from different tiers mix.
 
 local Rarities = require(script.Parent.Rarities)
 local Slots = require(script.Parent.Slots)
@@ -16,11 +16,53 @@ export type Part = {
 	Rollable: boolean,
 }
 
--- Names per slot, in rarity order (Common → Mythic).
+-- Names per slot, in rarity order (Common → Infinite).
 local NAMES: { [string]: { string } } = {
-	Engine = { "Rusty Prop", "Twin Prop", "Turbo Prop", "Jet Turbine", "Afterburner", "Plasma Core" },
-	Wings = { "Canvas Wings", "Alloy Wings", "Swept Wings", "Delta Wings", "Variable Sweep", "Phantom Blades" },
-	FuelTank = { "Jerry Can", "Drop Tank", "Long Tank", "Aux Cell", "Fusion Cell", "Void Reservoir" },
+	Engine = {
+		"Rusty Prop",
+		"Twin Prop",
+		"Turbo Prop",
+		"Jet Turbine",
+		"Afterburner",
+		"Plasma Core",
+		"Jade Lobes",
+		"Prism Drive",
+		"Singularity Core",
+		"Halo Turbine",
+		"Orbit Engine",
+		"Crystal Wake",
+		"Eclipse Drive",
+	},
+	Wings = {
+		"Canvas Wings",
+		"Alloy Wings",
+		"Swept Wings",
+		"Delta Wings",
+		"Variable Sweep",
+		"Phantom Blades",
+		"Spine Fan",
+		"Spectrum Vanes",
+		"Void Claws",
+		"Seraph Feathers",
+		"Constellation Wings",
+		"Wisp Spires",
+		"Infinity Crown",
+	},
+	FuelTank = {
+		"Jerry Can",
+		"Drop Tank",
+		"Long Tank",
+		"Aux Cell",
+		"Fusion Cell",
+		"Void Reservoir",
+		"Jade Flask",
+		"Prism Cell",
+		"Dark Reservoir",
+		"Ambrosia Tank",
+		"Nebula Cell",
+		"Spirit Vessel",
+		"Endless Well",
+	},
 	Hull = {
 		"Plywood Plates",
 		"Steel Skin",
@@ -28,8 +70,29 @@ local NAMES: { [string]: { string } } = {
 		"Composite Armor",
 		"Reactive Plating",
 		"Starforged Hull",
+		"Jade Carapace",
+		"Mirror Shell",
+		"Event Horizon",
+		"Divine Aegis",
+		"Celestial Frame",
+		"Phantom Shell",
+		"Infinity Hull",
 	},
-	Weapon = { "Flare Gun", "Machine Gun", "Twin Cannons", "Rotary Cannon", "Rail Gun", "Ion Lance" },
+	Weapon = {
+		"Flare Gun",
+		"Machine Gun",
+		"Twin Cannons",
+		"Rotary Cannon",
+		"Rail Gun",
+		"Ion Lance",
+		"Thorn Spitter",
+		"Spectrum Ray",
+		"Graviton Lance",
+		"Judgement Bolt",
+		"Starfall Array",
+		"Phantom Beam",
+		"Omega Lance",
+	},
 }
 
 local List: { Part } = {}

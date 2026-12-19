@@ -10,6 +10,7 @@ export type Rarity = {
 	OneIn: number?, -- nil for Common
 	StatMultiplier: number,
 	Color: Color3,
+	Rainbow: boolean?, -- Chromatic: Paint and Glow cycle colors
 }
 
 local List: { Rarity } = {
@@ -39,6 +40,65 @@ local List: { Rarity } = {
 		OneIn = 3000,
 		StatMultiplier = 4.5,
 		Color = Color3.fromHex("#ff3d8b"),
+	},
+	-- Super-rare tiers (task 35). Odds and multipliers approved by Ream on 2026-12-19.
+	-- Flight caps keep the huge stats playable; see Config/Flight.
+	{
+		Id = "Exotic",
+		Name = "Exotic",
+		Order = 7,
+		OneIn = 15000,
+		StatMultiplier = 6.5,
+		Color = Color3.fromHex("#19d9b4"),
+	},
+	{
+		Id = "Chromatic",
+		Name = "Chromatic",
+		Order = 8,
+		OneIn = 50000,
+		StatMultiplier = 9,
+		Color = Color3.fromHex("#ff6ad5"),
+		Rainbow = true, -- Paint and Glow cycle through the spectrum (client VFX)
+	},
+	{
+		Id = "DarkMatter",
+		Name = "Dark Matter",
+		Order = 9,
+		OneIn = 200000,
+		StatMultiplier = 13,
+		Color = Color3.fromHex("#7a2cff"),
+	},
+	{
+		Id = "Godly",
+		Name = "Godly",
+		Order = 10,
+		OneIn = 750000,
+		StatMultiplier = 19,
+		Color = Color3.fromHex("#ffd23f"),
+	},
+	{
+		Id = "Astral",
+		Name = "Astral",
+		Order = 11,
+		OneIn = 3000000,
+		StatMultiplier = 28,
+		Color = Color3.fromHex("#3d6bff"),
+	},
+	{
+		Id = "Ethereal",
+		Name = "Ethereal",
+		Order = 12,
+		OneIn = 10000000,
+		StatMultiplier = 42,
+		Color = Color3.fromHex("#9ff3ff"),
+	},
+	{
+		Id = "Infinite",
+		Name = "Infinite",
+		Order = 13,
+		OneIn = 50000000,
+		StatMultiplier = 65,
+		Color = Color3.fromHex("#f5f6ff"),
 	},
 }
 

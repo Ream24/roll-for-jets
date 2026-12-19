@@ -27,6 +27,14 @@ return {
 		Epic = 112672868625161,
 		Legendary = 124514427031206,
 		Mythic = 87656419052483,
+		-- Super-rare planes (task 34, #51), with floating pieces animated by the client (Config/Vfx.Floats).
+		Exotic = 140608876617493,
+		Chromatic = 127220148675081,
+		DarkMatter = 123520159591980,
+		Godly = 85852777507614,
+		Astral = 74631348498276,
+		Ethereal = 102421918338434,
+		Infinite = 122015368508022,
 	},
 
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.
