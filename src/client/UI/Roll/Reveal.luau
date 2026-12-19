@@ -7,6 +7,7 @@ local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
 local View = require(script.Parent.View)
+local Effects = require((script:FindFirstAncestor("Client") :: Instance):WaitForChild("VFX"))
 
 local white = Color3.fromHex("#F7FAFF")
 local muted = Color3.fromHex("#B7C9E1")
@@ -135,6 +136,7 @@ function Reveal.play(gui: ScreenGui, dock: Frame, partId: string, equipped: bool
 			return
 		end
 		edge.Color = tier.Color
+		Effects.reveal(card, tier.Id)
 		for _, child in card:GetChildren() do
 			if child:IsA("Frame") and child.Name == "Wing" then
 				child.BackgroundColor3 = tier.Color
