@@ -62,10 +62,55 @@ local function announce(label: TextLabel, name: string)
 	end)
 end
 
+-- Snowfall: an invisible emitter slab that rides ahead of and above the camera. The flakes stay
+-- in the world, so flying through them reads as speed. Rate 0 outside snowy biomes.
+local SNOW_RATE = 260
+local function snowfall(): ParticleEmitter
+	local slab = Instance.new("Part")
+	slab.Name = "Snowfall"
+	slab.Anchored = true
+	slab.CanCollide = false
+	slab.CanQuery = false
+	slab.CanTouch = false
+	slab.Transparency = 1
+	slab.Size = Vector3.new(360, 1, 360)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.EmissionDirection = Enum.NormalId.Bottom
+	e.Speed = NumberRange.new(18, 30)
+	e.Acceleration = Vector3.new(4, -6, 0)
+	e.Lifetime = NumberRange.new(4, 6)
+	e.Size = NumberSequence.new(0.5)
+	e.Transparency = NumberSequence.new(0.15)
+	e.LightEmission = 0.3
+	e.Rotation = NumberRange.new(0, 360)
+	e.RotSpeed = NumberRange.new(-60, 60)
+	e.Rate = 0
+	e.Parent = slab
+	slab.Parent = workspace.CurrentCamera
+	RunService.RenderStepped:Connect(function()
+		local camera = workspace.CurrentCamera
+		if camera then
+			local look = camera.CFrame.LookVector
+			slab.CFrame =
+				CFrame.new(camera.CFrame.Position + Vector3.new(look.X, 0, look.Z) * 150 + Vector3.new(0, 70, 0))
+		end
+	end)
+	return e
+end
+
+local snow: ParticleEmitter? = nil
+
 local function apply(biome: Track.Biome)
 	local info = TweenInfo.new(BLEND_SECONDS)
 	TweenService:Create(atmosphere(), info, { Color = biome.Haze, Density = biome.HazeDensity }):Play()
 	TweenService:Create(Lighting, info, { OutdoorAmbient = biome.Ambient }):Play()
+	if biome.Snow and not snow then
+		snow = snowfall()
+	end
+	if snow then
+		snow.Rate = if biome.Snow then SNOW_RATE else 0
+	end
 end
 
 function Biomes.start()

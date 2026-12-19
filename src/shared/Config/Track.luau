@@ -14,6 +14,7 @@ export type Biome = {
 	Haze: Color3,
 	HazeDensity: number,
 	Ambient: Color3,
+	Snow: boolean?, -- snowfall around the camera while inside this biome
 }
 
 local Track = {}
@@ -51,6 +52,18 @@ Track.Biomes = {
 		Haze = Color3.fromRGB(255, 196, 140),
 		HazeDensity = 0.28,
 		Ambient = Color3.fromRGB(140, 110, 90),
+	},
+	{
+		Id = "Glacier",
+		Name = "Glacier",
+		StartMeters = 4000,
+		EndMeters = 9000,
+		Ground = Color3.fromRGB(232, 240, 248),
+		GroundMaterial = Enum.Material.Snow,
+		Haze = Color3.fromRGB(205, 228, 255),
+		HazeDensity = 0.32,
+		Ambient = Color3.fromRGB(120, 135, 160),
+		Snow = true,
 	},
 } :: { Biome }
 

@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
+local Art = require(Config:WaitForChild("HangarArt"))
+local Kits = require(script.Parent:WaitForChild("Kits"))
 
 local C = H.Colors
 local Building = {}
@@ -17,6 +19,7 @@ export type Built = {
 	DoorClosedX: { number },
 	NameLabel: TextLabel,
 	NameLight: SurfaceLight,
+	DoorPanel: MeshPart?, -- Astra's roll-up shutter, when the art loaded (the stand-in doors are then invisible)
 }
 
 local function part(props: { [string]: any }, parent: Instance): Part
@@ -467,6 +470,83 @@ local function interior(center: Vector3, model: Model)
 	Building.text(logo, Enum.NormalId.Front, "ROLL FOR JETS", C.Trim, 20)
 end
 
+-- Astra's art (tasks 24 and 25) over the stand-in building. The stand-in parts stay as invisible
+-- collision; pure decoration that the art replaces is removed. Returns the shutter's panel.
+local BUILDING_KITS = { "Shell", "Frame", "Door", "Office", "HangingLamp", "Banner" }
+-- Stand-in decoration with no job once the art is up.
+local REMOVE = {
+	Floor = true,
+	Walkway = true,
+	Hazard = true,
+	Chain = true,
+	LampShade = true,
+	Banner = true,
+	Tool = true,
+	ToolWall = true,
+	Window = true,
+	WindowFrame = true,
+	OfficeDoor = true,
+	DoorBand = true,
+}
+-- Kept visible: text carriers that are already see-through.
+local KEEP = { RoofNumber = true, Logo = true }
+
+local function dress(center: Vector3, model: Model, label: TextLabel, glow: SurfaceLight): MeshPart?
+	if not Kits.ready(BUILDING_KITS) then
+		return nil
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Parent then
+			if REMOVE[d.Name] then
+				d:Destroy()
+			elseif not KEEP[d.Name] then
+				Kits.hide(d)
+			end
+		elseif d:IsA("Model") and REMOVE[d.Name] then
+			d:Destroy()
+		end
+	end
+
+	local art = Instance.new("Model")
+	art.Name = "Art"
+	art.Parent = model
+	for _, entry in Art.Building do
+		Kits.put(entry, center, art)
+	end
+	for _, x in Art.LampX do
+		for _, z in Art.LampZ do
+			Kits.place("HangingLamp", CFrame.new(center + Vector3.new(x, Art.LampY, z)), art)
+		end
+	end
+	-- Banners face inward, one per rarity: left wall gets 1, 3, 5; right wall 2, 4, 6.
+	for i, rarity in Rarities.List do
+		local side = if i % 2 == 1 then -1 else 1
+		local z = Art.BannerZ[math.floor((i - 1) / 2) + 1]
+		if not z then
+			break
+		end
+		local at = center + Vector3.new(side * Art.BannerX, Art.BannerY, z)
+		local banner = Kits.place("Banner", CFrame.new(at) * CFrame.Angles(0, side * math.pi / 2, 0), art)
+		local fabric = banner and banner:FindFirstChild("Banner_Fabric") :: BasePart?
+		if fabric then
+			fabric.Color = rarity.Color
+			Building.text(fabric, Enum.NormalId.Front, rarity.Name, Color3.fromRGB(255, 255, 255), 30)
+		end
+	end
+
+	-- The name goes on Astra's sign, and the shutter replaces the two stand-in door panels.
+	local frame = art:FindFirstChild("Frame")
+	local sign = frame and frame:FindFirstChild("NameSign") :: BasePart?
+	if sign then
+		local gui = label.Parent :: SurfaceGui
+		gui.Parent = sign
+		gui.Face = Enum.NormalId.Front
+		glow.Parent = sign
+	end
+	local door = Kits.place("Door", CFrame.new(center + Art.DoorAt), art)
+	return door and door:FindFirstChild("Door_Panel") :: MeshPart?
+end
+
 function Building.build(index: number, center: Vector3, parent: Instance): Built
 	local model = Instance.new("Model")
 	model.Name = "Hangar" .. index
@@ -504,8 +584,16 @@ function Building.build(index: number, center: Vector3, parent: Instance): Built
 		doors[i] = door
 		closedX[i] = x
 	end
+	local panel = dress(center, model, label, glow)
 	model.Parent = parent
-	return { Model = model, Doors = doors, DoorClosedX = closedX, NameLabel = label, NameLight = glow }
+	return {
+		Model = model,
+		Doors = doors,
+		DoorClosedX = closedX,
+		NameLabel = label,
+		NameLight = glow,
+		DoorPanel = panel,
+	}
 end
 
 return Building

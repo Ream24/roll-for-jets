@@ -15,6 +15,8 @@ local Game = require(Config:WaitForChild("Game"))
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Art = require(Config:WaitForChild("HangarArt"))
+local Kits = require(script.Parent:WaitForChild("Kits"))
 
 local C = H.Colors
 local Stations = {}
@@ -111,9 +113,37 @@ local function sign(parent: Instance, text: string, at: Vector3, facing: Vector3
 end
 
 ---------------------------------------------------------------------------------------------
+-- Astra's station kits (task 25) over the stand-ins. The stand-ins keep their jobs (prompts,
+-- the lever's moving arm, the pad's colour) but go invisible; the kits follow them.
+
+local STATION_KITS = {
+	"RollLever",
+	"LuckyLever",
+	"RollPad",
+	"BuildStand",
+	"Gantry",
+	"BuildConsole",
+	"ShopCounter",
+	"UpgradeBench",
+	"LeaderboardFrame",
+}
+local useArt = false
+
+local function hideAll(root: Instance, keep: { [string]: boolean }?)
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") and not (keep and keep[d.Name]) then
+			Kits.hide(d)
+		end
+	end
+end
+
+local function station(ctx: Context, key: string, parent: Instance): Model?
+	return Kits.put(Art.Stations[key], ctx.center, parent)
+end
+---------------------------------------------------------------------------------------------
 -- Roll: two levers and a round pad. The rolled part floats over the pad (the client spins it).
 
-local function lever(_ctx: Context, at: Vector3, golden: boolean, parent: Instance): (BasePart, ProximityPrompt)
+local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instance): (BasePart, ProximityPrompt)
 	local holder = Instance.new("Model")
 	holder.Name = if golden then "LuckyLever" else "RollLever"
 	holder.Parent = parent
@@ -178,6 +208,22 @@ local function lever(_ctx: Context, at: Vector3, golden: boolean, parent: Instan
 		"Roll"
 	)
 	sign(holder, if golden then "LUCKY" else "ROLL", at + Vector3.new(-1.4, 14.5, 0), inward, 6) -- above the arm's reach
+	if useArt then
+		hideAll(holder, { StationSign = true }) -- before the kit goes in, or it would hide that too
+		local kit = station(ctx, if golden then "LuckyLever" else "RollLever", holder)
+		if kit then
+			-- The kit's arm and knob ride on the stand-in arm, which pull() swings.
+			for _, piece in kit:GetChildren() do
+				if piece:IsA("BasePart") and (piece.Name:find("^Arm_") or piece.Name:find("^Knob_")) then
+					local ride = Instance.new("WeldConstraint")
+					ride.Part0, ride.Part1 = arm, piece
+					ride.Parent = piece
+					piece.Anchored = false
+					piece.Massless = true
+				end
+			end
+		end
+	end
 	return arm, pp
 end
 
@@ -243,6 +289,21 @@ local function rollStation(ctx: Context, parent: Instance)
 		CanQuery = false,
 	}, holder)
 	beam.CastShadow = false
+	if useArt then
+		local kit = station(ctx, "RollPad", holder)
+		local kitRing = kit and kit:FindFirstChild("Pad_Ring") :: BasePart?
+		if kit then
+			for _, p in { "PadBase", "PadRing", "Pad" } do
+				Kits.hide(holder:FindFirstChild(p) :: BasePart)
+			end
+		end
+		if kitRing then
+			kitRing.Color = ring.Color
+			ring:GetPropertyChangedSignal("Color"):Connect(function()
+				kitRing.Color = ring.Color
+			end)
+		end
+	end
 
 	local arm, pp = lever(ctx, center + H.Stations.RollLever, false, holder)
 	local luckyArm, luckyPp = lever(ctx, center + H.Stations.LuckyLever, true, holder)
@@ -345,7 +406,7 @@ local function buildBay(ctx: Context, parent: Instance)
 		Color = C.Trim,
 		Material = Enum.Material.Metal,
 	}, holder)
-	prop("Gantry", at, Vector3.new(0, 0, -1), 1.7, Vector3.new(36, 30, 6), holder)
+	local oldGantry = prop("Gantry", at, Vector3.new(0, 0, -1), 1.7, Vector3.new(36, 30, 6), holder)
 	sign(holder, "BUILD BAY", at + Vector3.new(0, 1.6, -20.6), Vector3.new(0, 0, -1), 12)
 
 	local planeHolder = Instance.new("Model")
@@ -391,6 +452,24 @@ local function buildBay(ctx: Context, parent: Instance)
 	}, holder)
 	local Building = require(script.Parent:WaitForChild("Building")) :: any
 	local screenText = Building.text(screen, Enum.NormalId.Front, "BUILD", Color3.fromRGB(12, 18, 36), 60)
+	if useArt then
+		local stand = station(ctx, "BuildStand", holder)
+		local gantry = station(ctx, "Gantry", holder)
+		local kitConsole = station(ctx, "BuildConsole", holder)
+		if stand and gantry and kitConsole then
+			for _, p in { "Stand", "StandTrim", "ConsoleBase", "ConsoleScreen" } do
+				Kits.hide(holder:FindFirstChild(p) :: BasePart)
+			end
+			oldGantry:Destroy()
+			-- The console's label moves onto the kit's screen.
+			local kitScreen = kitConsole:FindFirstChild("ConsoleScreen")
+			local gui = screenText.Parent :: SurfaceGui
+			if kitScreen then
+				gui.Parent = kitScreen
+				gui.Face = Enum.NormalId.Front
+			end
+		end
+	end
 	local console = prompt(screen, "Build", "Your plane", "Build")
 	console.Triggered:Connect(function(player)
 		if ctx.owner() ~= player then
@@ -459,9 +538,22 @@ local function utilities(ctx: Context, parent: Instance)
 		"Upgrades"
 	)
 	sign(parent, "UPGRADES", c + H.Stations.Upgrades + Vector3.new(2.5, 11, 0), Vector3.new(-1, 0, 0), 9)
+	if useArt then
+		if station(ctx, "ShopCounter", parent) then
+			hideAll(shop)
+		end
+		if station(ctx, "UpgradeBench", parent) then
+			hideAll(bench)
+		end
+	end
 	local facing = Vector3.new(-1, 0, 0) -- the board hangs on the right wall, facing the middle
 	local board = prop("Scoreboard", c + H.Stations.Leaderboard, facing, 1.2, Vector3.new(2, 16, 16), parent)
 	board.Name = "Leaderboard"
+	-- Astra's frame carries its own LeaderboardScreen, which the board draws on.
+	if useArt and station(ctx, "LeaderboardFrame", parent) then
+		board:Destroy()
+		return
+	end
 	-- Task 26 (Astra) draws the board on a part named LeaderboardScreen, laid over the prop's screen.
 	local screenPart: BasePart? = nil
 	for _, d in board:GetDescendants() do
@@ -495,6 +587,7 @@ function Stations.build(ctx: Context): (equipped: { [string]: string }?) -> ()
 	local folder = Instance.new("Model")
 	folder.Name = "Stations"
 	folder.Parent = ctx.model
+	useArt = Kits.ready(STATION_KITS)
 	rollStation(ctx, folder)
 	utilities(ctx, folder)
 	return buildBay(ctx, folder)
