@@ -9,5 +9,6 @@ require(script.Parent:WaitForChild("Biomes")).start()
 require(script.Parent:WaitForChild("VFX")).start()
 require(script.Parent:WaitForChild("Enemies")).start()
 require(script.Parent:WaitForChild("UI"):WaitForChild("Roll")).start()
+require(script.Parent:WaitForChild("UI"):WaitForChild("Inventory")).start()
 
 print("[Roll for Jets] client started")

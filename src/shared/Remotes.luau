@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local FOLDER_NAME = "Remotes"
 local NAMES = {
 	"RequestRoll",
+	"RequestEquip",
 	"RollResult",
 	"RunEnded",
 	"AdminAction",
@@ -36,6 +37,7 @@ end
 
 return {
 	RequestRoll = get("RequestRoll"),
+	RequestEquip = get("RequestEquip"), -- client -> server: owned part id
 	RollResult = get("RollResult"),
 	RunEnded = get("RunEnded"), -- server -> client: { DistanceMeters, Coins, Reason, NewBest }
 	AdminAction = get("AdminAction"), -- client -> server: (flag name or "Refresh", value)
