@@ -1434,5 +1434,2988 @@
       255
     ],
     "material": "Neon"
+  },
+  "JetRareShell": {
+    "color": [
+      36,
+      106,
+      233
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareStripe": {
+    "color": [
+      229,
+      239,
+      253
+    ],
+    "material": "Metal"
+  },
+  "JetRareInk": {
+    "color": [
+      18,
+      43,
+      84
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareLit": {
+    "color": [
+      111,
+      234,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareDeep": {
+    "color": [
+      7,
+      86,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareHot": {
+    "color": [
+      86,
+      234,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareMetal": {
+    "color": [
+      204,
+      227,
+      254
+    ],
+    "material": "Metal"
+  },
+  "JetRareCoat": {
+    "color": [
+      17,
+      68,
+      150
+    ],
+    "material": "Metal"
+  },
+  "JetRareSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetRareOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetRareChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetRarePower": {
+    "color": [
+      115,
+      216,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetRareCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetRareSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetRareGlassA": {
+    "color": [
+      0,
+      181,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetRareCoreA": {
+    "color": [
+      146,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareGlassB": {
+    "color": [
+      0,
+      181,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetRareCoreB": {
+    "color": [
+      146,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareGlassC": {
+    "color": [
+      0,
+      181,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetRareCoreC": {
+    "color": [
+      146,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetRareWrapLeft": {
+    "color": [
+      7,
+      86,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetRareWrapRight": {
+    "color": [
+      7,
+      86,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetEpicShell": {
+    "color": [
+      70,
+      39,
+      129
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicStripe": {
+    "color": [
+      186,
+      82,
+      252
+    ],
+    "material": "Metal"
+  },
+  "JetEpicInk": {
+    "color": [
+      27,
+      22,
+      55
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicLit": {
+    "color": [
+      223,
+      170,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEpicDeep": {
+    "color": [
+      132,
+      40,
+      250
+    ],
+    "material": "Neon"
+  },
+  "JetEpicHot": {
+    "color": [
+      255,
+      191,
+      250
+    ],
+    "material": "Neon"
+  },
+  "JetEpicMetal": {
+    "color": [
+      245,
+      203,
+      176
+    ],
+    "material": "Metal"
+  },
+  "JetEpicCoat": {
+    "color": [
+      53,
+      21,
+      96
+    ],
+    "material": "Metal"
+  },
+  "JetEpicSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetEpicOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetEpicChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetEpicPower": {
+    "color": [
+      220,
+      117,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEpicHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEpicMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetEpicCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetEpicSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEpicGlassA": {
+    "color": [
+      172,
+      80,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetEpicCoreA": {
+    "color": [
+      255,
+      207,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEpicGlassB": {
+    "color": [
+      172,
+      80,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetEpicCoreB": {
+    "color": [
+      255,
+      207,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEpicGlassC": {
+    "color": [
+      172,
+      80,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetEpicCoreC": {
+    "color": [
+      255,
+      207,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEpicWrapLeft": {
+    "color": [
+      132,
+      40,
+      250
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetEpicWrapRight": {
+    "color": [
+      132,
+      40,
+      250
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetLegendaryShell": {
+    "color": [
+      239,
+      145,
+      18
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryStripe": {
+    "color": [
+      255,
+      242,
+      204
+    ],
+    "material": "Metal"
+  },
+  "JetLegendaryInk": {
+    "color": [
+      43,
+      34,
+      45
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryLit": {
+    "color": [
+      255,
+      216,
+      58
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryDeep": {
+    "color": [
+      227,
+      90,
+      0
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryHot": {
+    "color": [
+      255,
+      234,
+      101
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryMetal": {
+    "color": [
+      255,
+      213,
+      131
+    ],
+    "material": "Metal"
+  },
+  "JetLegendaryCoat": {
+    "color": [
+      157,
+      70,
+      14
+    ],
+    "material": "Metal"
+  },
+  "JetLegendarySatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetLegendaryOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetLegendaryChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetLegendaryPower": {
+    "color": [
+      255,
+      180,
+      53
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetLegendaryCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetLegendarySpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendarySpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendarySpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendarySpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendarySpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendarySpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetLegendaryGlassA": {
+    "color": [
+      255,
+      148,
+      39
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetLegendaryCoreA": {
+    "color": [
+      255,
+      255,
+      132
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryGlassB": {
+    "color": [
+      255,
+      148,
+      39
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetLegendaryCoreB": {
+    "color": [
+      255,
+      255,
+      132
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryGlassC": {
+    "color": [
+      255,
+      148,
+      39
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetLegendaryCoreC": {
+    "color": [
+      255,
+      255,
+      132
+    ],
+    "material": "Neon"
+  },
+  "JetLegendaryWrapLeft": {
+    "color": [
+      227,
+      90,
+      0
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetLegendaryWrapRight": {
+    "color": [
+      227,
+      90,
+      0
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetMythicShell": {
+    "color": [
+      225,
+      233,
+      250
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicStripe": {
+    "color": [
+      245,
+      30,
+      96
+    ],
+    "material": "Metal"
+  },
+  "JetMythicInk": {
+    "color": [
+      56,
+      23,
+      53
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicLit": {
+    "color": [
+      255,
+      121,
+      152
+    ],
+    "material": "Neon"
+  },
+  "JetMythicDeep": {
+    "color": [
+      254,
+      20,
+      88
+    ],
+    "material": "Neon"
+  },
+  "JetMythicHot": {
+    "color": [
+      255,
+      200,
+      111
+    ],
+    "material": "Neon"
+  },
+  "JetMythicMetal": {
+    "color": [
+      255,
+      196,
+      160
+    ],
+    "material": "Metal"
+  },
+  "JetMythicCoat": {
+    "color": [
+      144,
+      32,
+      61
+    ],
+    "material": "Metal"
+  },
+  "JetMythicSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetMythicOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetMythicChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetMythicPower": {
+    "color": [
+      255,
+      50,
+      102
+    ],
+    "material": "Neon"
+  },
+  "JetMythicHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetMythicMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetMythicCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetMythicSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetMythicGlassA": {
+    "color": [
+      255,
+      34,
+      95
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetMythicCoreA": {
+    "color": [
+      255,
+      178,
+      136
+    ],
+    "material": "Neon"
+  },
+  "JetMythicGlassB": {
+    "color": [
+      255,
+      34,
+      95
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetMythicCoreB": {
+    "color": [
+      255,
+      178,
+      136
+    ],
+    "material": "Neon"
+  },
+  "JetMythicGlassC": {
+    "color": [
+      255,
+      34,
+      95
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetMythicCoreC": {
+    "color": [
+      255,
+      178,
+      136
+    ],
+    "material": "Neon"
+  },
+  "JetMythicWrapLeft": {
+    "color": [
+      254,
+      20,
+      88
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetMythicWrapRight": {
+    "color": [
+      254,
+      20,
+      88
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetExoticShell": {
+    "color": [
+      11,
+      88,
+      85
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticStripe": {
+    "color": [
+      17,
+      239,
+      176
+    ],
+    "material": "Metal"
+  },
+  "JetExoticInk": {
+    "color": [
+      11,
+      34,
+      50
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticLit": {
+    "color": [
+      255,
+      65,
+      131
+    ],
+    "material": "Neon"
+  },
+  "JetExoticDeep": {
+    "color": [
+      0,
+      206,
+      131
+    ],
+    "material": "Neon"
+  },
+  "JetExoticHot": {
+    "color": [
+      155,
+      255,
+      207
+    ],
+    "material": "Neon"
+  },
+  "JetExoticMetal": {
+    "color": [
+      227,
+      181,
+      113
+    ],
+    "material": "Metal"
+  },
+  "JetExoticCoat": {
+    "color": [
+      5,
+      105,
+      92
+    ],
+    "material": "Metal"
+  },
+  "JetExoticSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetExoticOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetExoticChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetExoticPower": {
+    "color": [
+      21,
+      255,
+      191
+    ],
+    "material": "Neon"
+  },
+  "JetExoticHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetExoticMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetExoticCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetExoticSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetExoticGlassA": {
+    "color": [
+      0,
+      225,
+      155
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetExoticCoreA": {
+    "color": [
+      154,
+      255,
+      187
+    ],
+    "material": "Neon"
+  },
+  "JetExoticGlassB": {
+    "color": [
+      0,
+      225,
+      155
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetExoticCoreB": {
+    "color": [
+      154,
+      255,
+      187
+    ],
+    "material": "Neon"
+  },
+  "JetExoticGlassC": {
+    "color": [
+      0,
+      225,
+      155
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetExoticCoreC": {
+    "color": [
+      154,
+      255,
+      187
+    ],
+    "material": "Neon"
+  },
+  "JetExoticWrapLeft": {
+    "color": [
+      0,
+      206,
+      131
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetExoticWrapRight": {
+    "color": [
+      0,
+      206,
+      131
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetChromaticShell": {
+    "color": [
+      163,
+      179,
+      210
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticStripe": {
+    "color": [
+      244,
+      44,
+      135
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticInk": {
+    "color": [
+      41,
+      35,
+      74
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticLit": {
+    "color": [
+      115,
+      248,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticDeep": {
+    "color": [
+      65,
+      214,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticHot": {
+    "color": [
+      255,
+      97,
+      194
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticMetal": {
+    "color": [
+      243,
+      245,
+      255
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticCoat": {
+    "color": [
+      52,
+      85,
+      136
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticPower": {
+    "color": [
+      255,
+      106,
+      237
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetChromaticSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetChromaticGlassA": {
+    "color": [
+      39,
+      250,
+      218
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetChromaticCoreA": {
+    "color": [
+      225,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticGlassB": {
+    "color": [
+      255,
+      88,
+      86
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetChromaticCoreB": {
+    "color": [
+      255,
+      243,
+      116
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticGlassC": {
+    "color": [
+      228,
+      22,
+      254
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetChromaticCoreC": {
+    "color": [
+      255,
+      192,
+      237
+    ],
+    "material": "Neon"
+  },
+  "JetChromaticWrapLeft": {
+    "color": [
+      65,
+      214,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetChromaticWrapRight": {
+    "color": [
+      65,
+      214,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetDarkMatterShell": {
+    "color": [
+      37,
+      32,
+      62
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterStripe": {
+    "color": [
+      153,
+      52,
+      255
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterInk": {
+    "color": [
+      16,
+      13,
+      35
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterLit": {
+    "color": [
+      220,
+      114,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterDeep": {
+    "color": [
+      96,
+      4,
+      238
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterHot": {
+    "color": [
+      240,
+      120,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterMetal": {
+    "color": [
+      185,
+      158,
+      217
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterCoat": {
+    "color": [
+      69,
+      44,
+      102
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterPower": {
+    "color": [
+      182,
+      72,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetDarkMatterSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetDarkMatterGlassA": {
+    "color": [
+      153,
+      39,
+      250
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetDarkMatterCoreA": {
+    "color": [
+      255,
+      121,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterGlassB": {
+    "color": [
+      153,
+      39,
+      250
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetDarkMatterCoreB": {
+    "color": [
+      255,
+      121,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterGlassC": {
+    "color": [
+      153,
+      39,
+      250
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetDarkMatterCoreC": {
+    "color": [
+      255,
+      121,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetDarkMatterWrapLeft": {
+    "color": [
+      96,
+      4,
+      238
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetDarkMatterWrapRight": {
+    "color": [
+      96,
+      4,
+      238
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetGodlyShell": {
+    "color": [
+      238,
+      234,
+      221
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyStripe": {
+    "color": [
+      244,
+      171,
+      40
+    ],
+    "material": "Metal"
+  },
+  "JetGodlyInk": {
+    "color": [
+      40,
+      37,
+      65
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyLit": {
+    "color": [
+      255,
+      231,
+      130
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyDeep": {
+    "color": [
+      255,
+      117,
+      15
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyHot": {
+    "color": [
+      255,
+      247,
+      152
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyMetal": {
+    "color": [
+      241,
+      163,
+      42
+    ],
+    "material": "Metal"
+  },
+  "JetGodlyCoat": {
+    "color": [
+      148,
+      81,
+      21
+    ],
+    "material": "Metal"
+  },
+  "JetGodlySatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetGodlyOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetGodlyChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetGodlyPower": {
+    "color": [
+      255,
+      173,
+      41
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetGodlyCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetGodlySpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlySpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlySpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlySpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlySpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlySpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetGodlyGlassA": {
+    "color": [
+      255,
+      173,
+      10
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetGodlyCoreA": {
+    "color": [
+      255,
+      251,
+      178
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyGlassB": {
+    "color": [
+      255,
+      173,
+      10
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetGodlyCoreB": {
+    "color": [
+      255,
+      251,
+      178
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyGlassC": {
+    "color": [
+      255,
+      173,
+      10
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetGodlyCoreC": {
+    "color": [
+      255,
+      251,
+      178
+    ],
+    "material": "Neon"
+  },
+  "JetGodlyWrapLeft": {
+    "color": [
+      255,
+      117,
+      15
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetGodlyWrapRight": {
+    "color": [
+      255,
+      117,
+      15
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetAstralShell": {
+    "color": [
+      24,
+      46,
+      106
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralStripe": {
+    "color": [
+      82,
+      132,
+      255
+    ],
+    "material": "Metal"
+  },
+  "JetAstralInk": {
+    "color": [
+      16,
+      23,
+      52
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralLit": {
+    "color": [
+      248,
+      213,
+      146
+    ],
+    "material": "Neon"
+  },
+  "JetAstralDeep": {
+    "color": [
+      55,
+      82,
+      239
+    ],
+    "material": "Neon"
+  },
+  "JetAstralHot": {
+    "color": [
+      85,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetAstralMetal": {
+    "color": [
+      246,
+      191,
+      102
+    ],
+    "material": "Metal"
+  },
+  "JetAstralCoat": {
+    "color": [
+      23,
+      64,
+      152
+    ],
+    "material": "Metal"
+  },
+  "JetAstralSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetAstralOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetAstralChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetAstralPower": {
+    "color": [
+      64,
+      170,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetAstralHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetAstralMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetAstralCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetAstralSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetAstralGlassA": {
+    "color": [
+      21,
+      123,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetAstralCoreA": {
+    "color": [
+      139,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetAstralGlassB": {
+    "color": [
+      255,
+      212,
+      107
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetAstralCoreB": {
+    "color": [
+      255,
+      251,
+      173
+    ],
+    "material": "Neon"
+  },
+  "JetAstralGlassC": {
+    "color": [
+      21,
+      123,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetAstralCoreC": {
+    "color": [
+      139,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetAstralWrapLeft": {
+    "color": [
+      55,
+      82,
+      239
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetAstralWrapRight": {
+    "color": [
+      55,
+      82,
+      239
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetEtherealShell": {
+    "color": [
+      176,
+      215,
+      232
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealStripe": {
+    "color": [
+      89,
+      218,
+      250
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealInk": {
+    "color": [
+      40,
+      98,
+      162
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealLit": {
+    "color": [
+      226,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealDeep": {
+    "color": [
+      32,
+      154,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealHot": {
+    "color": [
+      140,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealMetal": {
+    "color": [
+      239,
+      250,
+      255
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealCoat": {
+    "color": [
+      82,
+      171,
+      210
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealPower": {
+    "color": [
+      131,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetEtherealSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetEtherealGlassA": {
+    "color": [
+      53,
+      205,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetEtherealCoreA": {
+    "color": [
+      217,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealGlassB": {
+    "color": [
+      53,
+      205,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetEtherealCoreB": {
+    "color": [
+      217,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealGlassC": {
+    "color": [
+      53,
+      205,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetEtherealCoreC": {
+    "color": [
+      217,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetEtherealWrapLeft": {
+    "color": [
+      32,
+      154,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetEtherealWrapRight": {
+    "color": [
+      32,
+      154,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetInfiniteShell": {
+    "color": [
+      27,
+      35,
+      66
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteStripe": {
+    "color": [
+      207,
+      216,
+      242
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteInk": {
+    "color": [
+      8,
+      14,
+      35
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteLit": {
+    "color": [
+      82,
+      238,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteDeep": {
+    "color": [
+      113,
+      55,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteHot": {
+    "color": [
+      62,
+      250,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteMetal": {
+    "color": [
+      197,
+      224,
+      255
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteCoat": {
+    "color": [
+      52,
+      60,
+      101
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteSatin": {
+    "color": [
+      93,
+      112,
+      140
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteOnyx": {
+    "color": [
+      16,
+      24,
+      37
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteChrome": {
+    "color": [
+      202,
+      220,
+      234
+    ],
+    "material": "Metal"
+  },
+  "JetInfinitePower": {
+    "color": [
+      35,
+      244,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteHeart": {
+    "color": [
+      245,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteMidnight": {
+    "color": [
+      9,
+      19,
+      38
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteAlloy": {
+    "color": [
+      92,
+      114,
+      141
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteCarbon": {
+    "color": [
+      24,
+      29,
+      43
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteVent": {
+    "color": [
+      7,
+      13,
+      25
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteBright": {
+    "color": [
+      236,
+      251,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteEdge": {
+    "color": [
+      140,
+      163,
+      188
+    ],
+    "material": "Metal"
+  },
+  "JetInfiniteSpectrumA": {
+    "color": [
+      255,
+      38,
+      78
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteSpectrumB": {
+    "color": [
+      255,
+      165,
+      21
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteSpectrumC": {
+    "color": [
+      251,
+      248,
+      88
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteSpectrumD": {
+    "color": [
+      23,
+      252,
+      154
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteSpectrumE": {
+    "color": [
+      17,
+      205,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteSpectrumF": {
+    "color": [
+      131,
+      69,
+      255
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetInfiniteGlassA": {
+    "color": [
+      16,
+      205,
+      246
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetInfiniteCoreA": {
+    "color": [
+      194,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteGlassB": {
+    "color": [
+      176,
+      81,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetInfiniteCoreB": {
+    "color": [
+      238,
+      207,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteGlassC": {
+    "color": [
+      16,
+      205,
+      246
+    ],
+    "material": "Glass",
+    "transparency": 0.46
+  },
+  "JetInfiniteCoreC": {
+    "color": [
+      194,
+      255,
+      255
+    ],
+    "material": "Neon"
+  },
+  "JetInfiniteWrapLeft": {
+    "color": [
+      113,
+      55,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetInfiniteWrapRight": {
+    "color": [
+      113,
+      55,
+      255
+    ],
+    "material": "Glass",
+    "transparency": 0.67
+  },
+  "JetCanopy": {
+    "color": [
+      9,
+      22,
+      49
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetSky": {
+    "color": [
+      16,
+      84,
+      123
+    ],
+    "material": "SmoothPlastic"
+  },
+  "JetIce": {
+    "color": [
+      75,
+      179,
+      223
+    ],
+    "material": "SmoothPlastic"
   }
 }

@@ -116,11 +116,14 @@ def view(batches, a, e, width, aim=(0, 0, 0), distance=43, biome=0, travel=0):
     ctx.enable_only(gl.DEPTH_TEST | gl.BLEND | gl.CULL_FACE)
     ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
     for layer in (0, 1):
+        # Keep opaque occlusion while blending the nested glass and luminous cores.
+        target.depth_mask = layer == 0
         for batch in batches:
             first, count = batch[layer]
             if count:
                 vao.render(vertices=count, first=first)
     ctx.enable_only(0)
+    target.depth_mask = True
     ctx.copy_framebuffer(copy, target)
     screen.use()
     texture.use()
