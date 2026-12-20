@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Tree = require(Shared:WaitForChild("Config"):WaitForChild("SkillTree"))
 local Skills = require(Shared:WaitForChild("Skills"))
+local Game = require(Shared:WaitForChild("Config"):WaitForChild("Game"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local View = require(script.View)
@@ -27,6 +28,11 @@ local GOOD, BAD, GOLD = "#7DFF8A", "#FF8A8A", "#FFD84D"
 local function percent(x: number): string
 	local p = x * 100
 	return (if p % 1 == 0 then ("%d"):format(p) else ("%.1f"):format(p)) .. "%"
+end
+
+-- Admin "Infinite resources" (task 55): the server sets this attribute; buying is free.
+local function infinite(): boolean
+	return Players.LocalPlayer:GetAttribute("InfiniteResources") == true
 end
 
 local function compact(n: number): string
@@ -103,11 +109,22 @@ function Upgrades.start()
 		tip.change.Text = if state == "maxed"
 			then ("(+%s)"):format(percent(now))
 			else ("(+%s → +%s)"):format(percent(now), percent(nextLevel))
+		-- Unlock nodes (roll modes, task 56) describe themselves instead of a percentage.
+		local unlocks = nil
+		for _, s in Game.Roll.Special do
+			if s.Unlock == id then
+				unlocks = ("Unlocks the %s: every %dth roll, x%d luck"):format(s.Name, s.Every, s.Luck)
+			end
+		end
+		if unlocks or node.Text then
+			tip.effect.Text = unlocks or node.Text :: string
+			tip.change.Text = if level > 0 then "(unlocked)" else "(locked)"
+		end
 		local price, currency = Skills.cost(levels, id)
 		tip.priceRow.Visible = price ~= nil and state ~= "locked"
 		if price then
 			tip.price.Text = compact(price)
-			tip.price.TextColor3 = if (wallet :: any)[currency] >= price
+			tip.price.TextColor3 = if infinite() or (wallet :: any)[currency] >= price
 				then Color3.new(1, 1, 1)
 				else Color3.fromHex(BAD)
 			for kind, icon in tip.icons do
@@ -119,7 +136,7 @@ function Upgrades.start()
 		elseif state == "locked" then
 			local parentNode = node.Parent and Tree.ById[node.Parent]
 			tip.note.Text = ('<font color="%s">Buy %s first</font>'):format(BAD, parentNode and parentNode.Name or "")
-		elseif price and (wallet :: any)[currency] < price then
+		elseif price and not infinite() and (wallet :: any)[currency] < price then
 			local short = price - (wallet :: any)[currency]
 			local word = if currency == "Sapphires"
 				then (if short == 1 then "sapphire" else "sapphires")
@@ -206,7 +223,7 @@ function Upgrades.start()
 	local lastLevels: { [string]: number } = {}
 	local function render()
 		for kind, label in ui.counts do
-			label.Text = if loaded then compact((wallet :: any)[kind]) else "…"
+			label.Text = if infinite() then "∞" elseif loaded then compact((wallet :: any)[kind]) else "…"
 		end
 		for _, node in Tree.Nodes do
 			-- Only replay the pop for a real level change, not on the first snapshot.
@@ -405,6 +422,7 @@ function Upgrades.start()
 	followFlight()
 
 	render()
+	player:GetAttributeChangedSignal("InfiniteResources"):Connect(render)
 	updated.OnClientEvent:Connect(function(snapshot: Snapshot)
 		levels = snapshot.Upgrades or {}
 		wallet.Gems = snapshot.Gems or 0

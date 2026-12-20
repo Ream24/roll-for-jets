@@ -50,7 +50,7 @@ function Roll.request(player: Player): { [string]: any }?
 	if not profile then
 		return nil
 	end
-	local special = RollShow.special(profile.Rolls + 1)
+	local special = RollShow.special(profile.Rolls + 1, profile.Upgrades)
 	local luck = if special then special.Luck else 1
 	-- The Luck upgrade (task 15) applies to every roll.
 	local upgrades = script.Parent:FindFirstChild("Upgrades")
@@ -62,9 +62,10 @@ function Roll.request(player: Player): { [string]: any }?
 	lastRoll[player] = now
 
 	local part = Picker.pickPart(luck, rng)
-	-- Studio only: a tester can force the next rolls' rarity (player attribute DevForceRarity) to
-	-- check the roll show for each tier.
-	local forced = RunService:IsStudio() and player:GetAttribute("DevForceRarity")
+	-- Admins can force the next rolls' rarity (AdminForceRarity, set by the server from the admin
+	-- panel), and in Studio tests can too (DevForceRarity), to check the roll show for each tier.
+	local forced = player:GetAttribute("AdminForceRarity")
+		or (RunService:IsStudio() and player:GetAttribute("DevForceRarity"))
 	if type(forced) == "string" and Rarities.ById[forced] then
 		part = Parts.BySlotAndRarity[part.SlotId][forced] or part
 	end
