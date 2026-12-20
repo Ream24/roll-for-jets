@@ -12,5 +12,6 @@ require(script.Parent:WaitForChild("Enemies")).start()
 require(script.Parent:WaitForChild("UI"):WaitForChild("Roll")).start()
 require(script.Parent:WaitForChild("UI"):WaitForChild("Upgrades")).start()
 require(script.Parent:WaitForChild("UI"):WaitForChild("Inventory")).start()
+require(script.Parent:WaitForChild("UI"):WaitForChild("Index")).start()
 
 print("[Roll for Jets] client started")
