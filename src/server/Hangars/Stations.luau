@@ -319,12 +319,14 @@ local function rollStation(ctx: Context, parent: Instance)
 		local fit = 7 / math.max(size.X, size.Y, size.Z, 0.1) -- about 7 studs across
 		model:ScaleTo(model:GetScale() * fit)
 		local base = padAt + Vector3.new(0, H.RollPad.FloatHeight, 0)
-		local land = if result.RarityId then RollShow.landSeconds(result.RarityId) else 0
+		local fast = player:GetAttribute("FastSpin") == true
+		local land = if result.RarityId then RollShow.landSeconds(result.RarityId, fast) else 0
 		model:PivotTo(CFrame.new(base - Vector3.new(0, 40, 0))) -- hidden until it lands
 		model:SetAttribute("BaseCFrame", CFrame.new(base))
 		model:SetAttribute("RarityId", result.RarityId)
 		model:SetAttribute("PartId", result.PartId)
 		model:SetAttribute("Kind", result.Kind)
+		model:SetAttribute("Fast", fast or nil) -- every client speeds up the rise (task 57)
 		model:SetAttribute("Roller", player.UserId)
 		model:SetAttribute("ShownAt", workspace:GetServerTimeNow())
 		model:SetAttribute("RevealAt", workspace:GetServerTimeNow() + land)
@@ -337,7 +339,9 @@ local function rollStation(ctx: Context, parent: Instance)
 				ring.Color, glow.Color, beam.Color = color, color, color
 			end
 		end)
-		task.delay(land + RollShow.cinematicSeconds(result.RarityId or "Common") + H.RollPad.ShowSeconds, function()
+		local stay = RollShow.cinematicSeconds(result.RarityId or "Common", fast)
+			+ H.RollPad.ShowSeconds * RollShow.pace(fast)
+		task.delay(land + stay, function()
 			if showing == model then
 				model:Destroy()
 				showing = nil
@@ -357,7 +361,10 @@ local function rollStation(ctx: Context, parent: Instance)
 		local result = Roll and Roll.request(player)
 		if result then
 			local rarity = result.RarityId or "Common"
-			local hold = RollShow.landSeconds(rarity) + RollShow.cinematicSeconds(rarity) + RollShow.MinView
+			local fast = player:GetAttribute("FastSpin") == true
+			local hold = RollShow.landSeconds(rarity, fast)
+				+ RollShow.cinematicSeconds(rarity, fast)
+				+ RollShow.MinView * RollShow.pace(fast)
 			busyUntil = os.clock() + hold
 			pp.Enabled = false
 			task.delay(hold, function()

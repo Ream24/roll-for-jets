@@ -34,6 +34,7 @@ function Roll.start()
 		local hangar = player:GetAttribute("Hangar")
 		ui.play.Visible = not flying
 		ui.auto.button.Visible = not flying and type(hangar) == "number" and hangar > 0
+		ui.fast.button.Visible = ui.auto.button.Visible
 	end
 	player:GetAttributeChangedSignal("Flying"):Connect(playButtons)
 	player:GetAttributeChangedSignal("Hangar"):Connect(playButtons)
@@ -45,6 +46,13 @@ function Roll.start()
 		autoOn = not autoOn
 		ui.auto.set(autoOn)
 		Remotes.SetAutoRoll:FireServer(autoOn)
+	end)
+	-- FAST SPIN (task 57): the roll show plays faster. The server keeps the flag on you.
+	local fastOn = false
+	ui.fast.button.Activated:Connect(function()
+		fastOn = not fastOn
+		ui.fast.set(fastOn)
+		Remotes.SetFastSpin:FireServer(fastOn)
 	end)
 	local coins = 0
 	local readyAt = 0

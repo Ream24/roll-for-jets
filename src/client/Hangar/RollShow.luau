@@ -349,7 +349,8 @@ end
 local function stepReel(model: Model, r: Reel, base: CFrame, now: number, from: number, to: number, t: number)
 	if now >= r.nextAt and not r.last and loadPool() then
 		local u = math.clamp((now - from) / math.max(to - from, 0.1), 0, 1)
-		local gap = Show.Shadow.FirstGap + (Show.Shadow.LastGap - Show.Shadow.FirstGap) * u * u
+		local gap = (Show.Shadow.FirstGap + (Show.Shadow.LastGap - Show.Shadow.FirstGap) * u * u)
+			* Show.pace(model:GetAttribute("Fast") == true)
 		local source: Model? = nil
 		if to - now <= gap * 1.2 then
 			-- The last shadow is the real part's shape.
@@ -509,7 +510,8 @@ function RollShow.start()
 			end
 			local rarityId = model:GetAttribute("RarityId")
 			local cinematic = type(rarityId) == "string" and Show.is(rarityId, Show.CinematicFrom)
-			local rise = if cinematic then Show.Rise.Cinematic else Show.Rise.Normal
+			local rise = (if cinematic then Show.Rise.Cinematic else Show.Rise.Normal)
+				* Show.pace(model:GetAttribute("Fast") == true)
 			local k = math.clamp((now - at) / rise, 0, 1)
 			local eased = 1 - (1 - k) ^ 3
 			local lift = -H.RollPad.FloatHeight * (1 - eased) + math.sin(t * 2) * 0.6 * eased
