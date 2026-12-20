@@ -6,6 +6,7 @@
 -- SkipAfter) skips the current step. A small toast at the top says "Equipped!", and shows the
 -- whole result for a player rolling without a pad (no hangar free). Removing the returned frame
 -- stops everything.
+local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -50,6 +51,9 @@ function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: st
 	local tier = Rarities.ById[part.RarityId :: string]
 	local slot = Slots.ById[part.SlotId]
 	local cinematic = Show.is(tier.Id, Show.CinematicFrom)
+	-- Fast spin (task 57): the server times the pad the same way, from the same attribute.
+	local fast = Players.LocalPlayer:GetAttribute("FastSpin") == true
+	local pace = Show.pace(fast)
 	local still = GuiService.ReducedMotionEnabled
 	local root = View.frame(gui, "Reveal", UDim2.fromScale(1, 1), center, nil)
 	root.ZIndex = 0
@@ -90,8 +94,8 @@ function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: st
 	RollShow.pull(kind)
 	task.spawn(function()
 		-- Lever, then the reel on the pad (RollShow.start plays it from the server's RevealAt).
-		local tease = if Show.is(tier.Id, Show.TeaseFrom) then Show.Reel.Tease else 0
-		local reel = Show.reelSeconds(tier.Id)
+		local tease = if Show.is(tier.Id, Show.TeaseFrom) then Show.Reel.Tease * pace else 0
+		local reel = Show.reelSeconds(tier.Id, fast)
 		if not still then
 			hold(Show.Lever.Seconds + reel - tease)
 			if tease > 0 and root.Parent then
@@ -112,7 +116,7 @@ function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: st
 		end
 		-- Cinematic (Mythic and up).
 		if cinematic and not still then
-			local seconds = Show.cinematicSeconds(tier.Id)
+			local seconds = Show.cinematicSeconds(tier.Id, fast)
 			cine = Cinematic.play(gui, tier.Id, part.Name, slot.Name, seconds)
 			RollShow.cinematic(tier.Id, seconds)
 			hold(seconds)
@@ -122,7 +126,7 @@ function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: st
 			end
 			RollShow.stop()
 		end
-		hold(if cinematic then Show.Hold.Cinematic else Show.Hold.Normal)
+		hold((if cinematic then Show.Hold.Cinematic else Show.Hold.Normal) * pace)
 		if root.Parent then
 			root:Destroy()
 		end

@@ -82,6 +82,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 52 | Skill tree in the upgrade bench: glowing node tree that starts with one node and reveals more as you buy; gems (earned per run: distance and kills) buy normal nodes, rare sapphires (small chance per kill, one per new 2,000 m best) buy 9 special nodes at 1 sapphire each; boosts thrust, handling, fuel, health, firepower, boost recharge, coins, bounty, gems, luck and sapphire chance | Claude | `src/client/UI/Upgrades/`, `src/server/Upgrades/`, `src/shared/Skills.luau`, `src/shared/Config/SkillTree.luau` | — | done | `claude/skill-tree` |
 | 53 | Gem trails: short trails of spinning gems appear ahead of the plane during a run; fly through them to collect. Close together early (every 30 m for the first 300 m) so the first skill nodes come fast; gems grow in value with distance; every 4th trail ends in a big gem worth 5×; gem counter top right while flying | Claude | `src/server/Gems/`, `src/client/Gems/`, `src/shared/Config/Gems.luau` | — | done | `claude/gems` |
 | 54 | Big gems instead of gem trails: single big glowing gems ahead of the plane, each with a multiplier label that grows with distance (x1 → x2 at 150 m → x3, x5, x8, x12, x20 at 4,000 m) and changes color per step; "+N" popup on pickup; never placed inside scenery | Claude | `src/server/Gems/`, `src/client/Gems/`, `src/shared/Config/Gems.luau` | — | done | `claude/big-gems` |
+| 57 | Fast spin: a FAST SPIN dock button above AUTO ROLL; while on, the whole roll show (reel, rise, cinematic, result card, lever wait) runs 3x faster | Claude | `src/shared/Config/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Hangars/Stations.luau` | — | review | `claude/fast-spin` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -90,6 +91,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 57 (Fast spin): the server keeps a `FastSpin` player attribute (remote `SetFastSpin`). Every roll show timing function in `Config/RollShow` takes an optional `fast` flag, and `RollShow.pace(fast)` scales the rest; the pad model carries a `Fast` attribute so every client speeds up the same roll. The roll cooldown (`Game.Roll.CooldownSeconds`, 1.5 s) still applies, so fast spin can't go below it.
+
+  Next: Ream tries fast spin; decide later if it stays free or becomes a reward.
 
 - 2026-12-20 Claude, task 49: every one-shot in effects3d.json now plays in 3D from the FxBanks (hits, explosions, bomb blasts, coins, crash smoke, door steam, muzzles per weapon tier, speed streaks, pad charge, beam, land bursts, Mythic+ cinematics). The flipbooks stay only as a fallback while a bank is still loading. LeverSparks and GoldLeverSparks are not uploaded or played, because Ream wants no bursts on the lever (task 50). Checked in Studio: all 51 kits load, the effects render where they are fired, no errors.
 

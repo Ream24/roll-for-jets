@@ -89,7 +89,8 @@ function Roll.request(player: Player): { [string]: any }?
 	-- Mythic and up: tell the whole server once the roller's own show has landed, so the shout
 	-- never spoils the reveal for them.
 	if part.RarityId and RollShow.is(part.RarityId, RollShow.ShoutFrom) then
-		local delay = RollShow.landSeconds(part.RarityId) + RollShow.cinematicSeconds(part.RarityId) * 0.5
+		local fast = player:GetAttribute("FastSpin") == true
+		local delay = RollShow.landSeconds(part.RarityId, fast) + RollShow.cinematicSeconds(part.RarityId, fast) * 0.5
 		task.delay(delay, function()
 			Remotes.RollShout:FireAllClients({ UserId = player.UserId, Name = player.DisplayName, PartId = part.Id })
 		end)
@@ -119,6 +120,12 @@ function Roll.start()
 	Remotes.SetAutoRoll.OnServerEvent:Connect(function(player: Player, on: unknown)
 		if type(on) == "boolean" then
 			player:SetAttribute("AutoRoll", on)
+		end
+	end)
+	-- The FAST button (task 57): the roll show plays RollShow.FastSpin.Speed times faster.
+	Remotes.SetFastSpin.OnServerEvent:Connect(function(player: Player, on: unknown)
+		if type(on) == "boolean" then
+			player:SetAttribute("FastSpin", on or nil)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
