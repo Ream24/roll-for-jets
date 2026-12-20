@@ -76,7 +76,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | review | `astra/task-46-3d-exhaust` |
 | 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | review | `astra/task-47-3d-effects` |
 | 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | review | `claude/boost-3d` |
-| 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | in progress | `claude/boost-3d` (flames, boost burn, trail segments, auras v2 fade done; one-shots next) |
+| 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | review | `claude/fx3d-oneshots` |
 | 50 | Hangar QoL: Play button (replaces the doorway Fly prompt), auto roll, the lever waits for each reveal, no coins on rolls, shift lock, two one-way speed rails, floor numbers fixed, banners off | Claude | `src/server/Hangars/`, `src/client/UI/Roll/` | 42 | review | `claude/hangar-qol` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
@@ -86,6 +86,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 49: every one-shot in effects3d.json now plays in 3D from the FxBanks (hits, explosions, bomb blasts, coins, crash smoke, door steam, muzzles per weapon tier, speed streaks, pad charge, beam, land bursts, Mythic+ cinematics). The flipbooks stay only as a fallback while a bank is still loading. LeverSparks and GoldLeverSparks are not uploaded or played, because Ream wants no bursts on the lever (task 50). Checked in Studio: all 51 kits load, the effects render where they are fired, no errors.
+
+  Next: Astra or Ream reviews the PR; Claude then deletes the unused flipbook sheets in a cleanup PR.
 
 - Astra, task 47 (#70) — [Import the effect banks](assets/vfx/3d/README.md) and use the Weapon donor for muzzle points. The existing client still reads the archived manifest.
 
