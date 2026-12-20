@@ -11,4 +11,9 @@ return {
 	} :: { number },
 	TagText = "🔨 Admin",
 	TagColor = Color3.fromRGB(255, 170, 40),
+
+	-- Admin panel (task 55). Walk speeds to pick from; 16 is Roblox's normal speed.
+	WalkSpeeds = { 16, 32, 50, 80, 120 } :: { number },
+	-- What one press of a "give" button adds.
+	Give = { Coins = 100000, Gems = 1000, Sapphires = 10 } :: { [string]: number },
 }

@@ -6,6 +6,9 @@
 --   InfiniteFuel: fuel doesn't drain during runs. Such runs still pay coins but never set a
 --   best distance, so testing can't spoil the leaderboard.
 --   NoDamage: enemies, bullets and bombs don't hurt your plane (crashing into scenery still ends the run).
+--   InfiniteResources: buying costs nothing (skill tree, coins); sets the player attribute Data reads.
+--
+-- Value actions (WalkSpeed, ForceRarity, Give, Skills): see VALUE_ACTIONS below.
 --
 -- Part actions (EquipPart, EquipSet, GiveAll): see PART_ACTIONS below.
 
@@ -22,7 +25,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local Admin = {}
 
-local FLAGS = { InfiniteFuel = true, NoDamage = true } -- known flag names
+local FLAGS = { InfiniteFuel = true, NoDamage = true, InfiniteResources = true } -- known flag names
 local flags: { [Player]: { [string]: boolean } } = {}
 
 -- The owner and the people in Config/Admins: named admins, who wear the hammer tag.
@@ -79,7 +82,10 @@ function Admin.flag(player: Player, name: string): boolean
 end
 
 local function sendState(player: Player)
-	Remotes.AdminState:FireClient(player, flags[player] or {})
+	local state: { [string]: any } = table.clone(flags[player] or {})
+	state.WalkSpeed = player:GetAttribute("AdminWalkSpeed") or 16
+	state.ForceRarity = player:GetAttribute("AdminForceRarity") or "None"
+	Remotes.AdminState:FireClient(player, state)
 end
 
 -- Part actions: equip any part (owned or not), a whole plane of one tier, or get one of everything.
@@ -131,6 +137,57 @@ local PART_ACTIONS: { [string]: (Player, string) -> () } = {
 	end,
 }
 
+-- Player actions (task 55): walk speed, forced roll rarity, currencies and the skill tree.
+local Tree = require(Config:WaitForChild("SkillTree"))
+
+local function applyWalkSpeed(player: Player)
+	local speed = player:GetAttribute("AdminWalkSpeed")
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and type(speed) == "number" then
+		humanoid.WalkSpeed = speed
+	end
+end
+
+local VALUE_ACTIONS: { [string]: (Player, any) -> () } = {
+	WalkSpeed = function(player, speed)
+		if type(speed) == "number" and table.find(Admins.WalkSpeeds, speed) then
+			player:SetAttribute("AdminWalkSpeed", speed)
+			applyWalkSpeed(player)
+		end
+	end,
+	-- A rarity id forces every roll to that tier until turned off ("None").
+	ForceRarity = function(player, rarityId)
+		if rarityId == "None" then
+			player:SetAttribute("AdminForceRarity", nil)
+		elseif type(rarityId) == "string" and Rarities.ById[rarityId] then
+			player:SetAttribute("AdminForceRarity", rarityId)
+		end
+	end,
+	Give = function(player, currency)
+		local Data = data()
+		local amount = type(currency) == "string" and Admins.Give[currency]
+		if not Data or not amount then
+			return
+		end
+		if currency == "Coins" then
+			Data.addCoins(player, amount)
+		else
+			Data.addCurrency(player, currency, amount)
+		end
+	end,
+	-- "Max" fills every skill tree node; "Reset" empties the tree (no refund).
+	Skills = function(player, mode)
+		local Data = data()
+		if not Data or (mode ~= "Max" and mode ~= "Reset") then
+			return
+		end
+		for _, node in Tree.Nodes do
+			Data.setUpgradeLevel(player, node.Id, if mode == "Max" then node.MaxLevel else 0)
+		end
+	end,
+}
+
 function Admin.start()
 	-- Studio only: lets tests give and equip parts through the game's own Data module.
 	if game:GetService("RunService"):IsStudio() then
@@ -163,6 +220,11 @@ function Admin.start()
 		if Admin.isAdmin(player) then
 			flags[player] = {}
 			sendState(player)
+			-- Keep the admin walk speed across respawns.
+			player.CharacterAdded:Connect(function(character)
+				character:WaitForChild("Humanoid", 10)
+				applyWalkSpeed(player)
+			end)
 		end
 		if Admin.isNamed(player) then
 			player.CharacterAdded:Connect(tag)
@@ -194,12 +256,21 @@ function Admin.start()
 			end
 			return
 		end
+		local valueAction = type(name) == "string" and VALUE_ACTIONS[name]
+		if valueAction then
+			valueAction(player, value)
+			sendState(player)
+			return
+		end
 		if type(name) ~= "string" or not FLAGS[name] or type(value) ~= "boolean" then
 			return
 		end
 		local f = flags[player] or {}
 		flags[player] = f
 		f[name] = value
+		if name == "InfiniteResources" then
+			player:SetAttribute("InfiniteResources", value or nil)
+		end
 		sendState(player)
 	end)
 end

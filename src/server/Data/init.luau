@@ -93,6 +93,11 @@ function Data.unequip(player: Player, slotId: string): boolean
 	return true
 end
 
+-- Admin "Infinite resources" (task 55): the server sets this player attribute; buying then costs
+-- nothing. Clients can't set it (their attribute changes never reach the server).
+local function free(player: Player): boolean
+	return player:GetAttribute("InfiniteResources") == true
+end
 function Data.addCoins(player: Player, amount: number)
 	local p = Data.get(player)
 	if p and Profiles.count(amount) and amount > 0 and Profiles.count(p.Coins + amount) then
@@ -103,10 +108,12 @@ end
 
 function Data.spendCoins(player: Player, amount: number): boolean
 	local p = Data.get(player)
-	if not p or not Profiles.count(amount) or amount <= 0 or p.Coins < amount then
+	if not p or not Profiles.count(amount) or amount <= 0 or (p.Coins < amount and not free(player)) then
 		return false
 	end
-	p.Coins -= amount
+	if not free(player) then
+		p.Coins -= amount
+	end
 	publish(player, p)
 	return true
 end
@@ -174,12 +181,14 @@ function Data.buySkill(player: Player, nodeId: string, currency: string, price: 
 		not p
 		or not CURRENCIES[currency]
 		or not Profiles.count(price)
-		or p[currency] < price
+		or (p[currency] < price and not free(player))
 		or not Profiles.validUpgrade(nodeId, level)
 	then
 		return false
 	end
-	p[currency] -= price
+	if not free(player) then
+		p[currency] -= price
+	end
 	p.Upgrades[nodeId] = level
 	publish(player, p)
 	return true
