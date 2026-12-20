@@ -88,6 +88,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 57 | Fast spin: a FAST SPIN dock button above AUTO ROLL; while on, the whole roll show (reel, rise, cinematic, result card, lever wait) runs 3x faster | Claude | `src/shared/Config/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Hangars/Stations.luau` | — | review | `claude/fast-spin` |
 | 58 | Runway stops 3 studs before the speed rails instead of running under them; the plane starts at z = 152 | Claude | `src/server/Hangars/init.luau`, `src/shared/Config/Launch.luau` | — | review | `claude/runway-length` |
 | 59 | Premium fleet in game (#87): Astra's 11 redesigned planes and auras Rare to Infinite uploaded to the group and cached; their rows in animations, auras and muzzles; new flight budget; Boost pods stay under the wings for the new Wings donors | Claude | `src/shared/Config/Models.luau`, `src/shared/BoostMount.luau`, `assets/models/animations.json`, `assets/vfx/` | 87 | review | `claude/premium-fleet` |
+| 60 | Biome worlds in game (#88): Astra's six worlds placed from their layouts (Meadow, Canyon, Glacier rebuilt; Jade Lagoon, Cinder Rift, Cloudspire added from 9 to 16.5 km); kits split by colour and size before upload; invisible crash boxes for tall kits outside the lane; old scenery and ground stay as a fallback | Claude | `src/server/Track/`, `src/shared/Config/Track.luau`, `src/shared/Config/Models.luau`, `default.project.json`, `tools/upload/split_kits.py` | 88 | review | `claude/biome-worlds` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -96,6 +97,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 60 (Biome worlds): Roblox keeps one material per mesh and caps a mesh at 2048 studs, so `tools/upload/split_kits.py` splits each kit into `<Kit>__<Paint_hex|Glow_hex>[__c<N>]` before upload; `server/Track/Worlds` paints pieces from those names. Astra: future kit libraries can be split the same way, or exported already split. Open decisions for Ream: the lava-to-sky cut at 14 km is a hard edge; past 16.5 km the old flat ground continues; the Glow lava in Cinder Rift is very bright.
+
+  Next: Ream or Astra reviews; then Claude does the hangar (#89).
 
 - 2026-12-20 Claude, task 59 (Premium fleet): `Config/Models` UnderwingBoostWings lists the Wings tiers whose pods stay under the wings (BoostMount kind 2, no move); other wings still use the tail table. The 22 new ids are in `ServerStorage.ModelCache`; the old Rare to Infinite plane and aura entries stay there until this merges, because `main` still uses them. Nothing in the game reads `flightBudget.json` yet. Studio video capture fails under Wine, so previews are stills.
 
@@ -199,3 +204,5 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-18 Astra, task 3: ProfileUpdated sends full snapshots through ReplicatedStorage.Remotes. Studio with API access off uses memory. Next: Claude checks rejoin and shutdown in an isolated Studio test place.
 - 2026-12-18 Astra, task 8: RollUI reads coins from ProfileUpdated and shows base rarity odds on both reveal types. Next: Claude reviews the controls and reveals in Studio.
 - 2026-12-19 Astra, task 9: Inventory requests one startup snapshot on ProfileUpdated and routes part choices through Data.equip. Next: Claude checks DevGive, mobile controls and the next launch in Studio.
+
+- 2026-12-19 Astra · Blender scenery preview ready for review in assets/scenery/worlds. Three reworks, three proposed additions, 102 FBX kits and six checked layouts. See [the import notes](assets/scenery/worlds/README.md) on `astra/biome-worlds`. Next: Claude reviews the layouts, imports the kits and tests the biome transitions in Studio.
