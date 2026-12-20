@@ -25,6 +25,7 @@ export type Node = {
 	Growth: number?, -- cost multiplier per level (default DefaultGrowth)
 	Sapphire: boolean?, -- special: costs 1 sapphire, one level
 	Icon: string, -- short label on the node, or "part:<PartId>" for a 3D part icon
+	Text: string?, -- tooltip line instead of "+N% effect" (unlock nodes)
 }
 
 -- What each effect does, for tooltips. Where it applies is noted for programmers.
@@ -41,6 +42,7 @@ local Effects: { [string]: { Text: string } } = {
 	Luck = { Text = "roll luck" }, -- Roll.request (old coin upgrade)
 	BoostCooldown = { Text = "boost recharge speed" }, -- Run.launch: shorter boost cooldown
 	SapphireChance = { Text = "sapphire drop chance" }, -- Run.finish
+	RollMode = { Text = "unlocks a roll mode" }, -- Roll.request: Config/Game Roll.Special rows with this Unlock
 }
 
 local Nodes: { Node } = {
@@ -110,7 +112,7 @@ local Nodes: { Node } = {
 		Id = "SapphireNozzles",
 		Name = "Sapphire Nozzles",
 		Parent = "BoostCoolers",
-		Angle = 150,
+		Angle = 115, -- clear of Sapphire Clover (they overlapped at 150)
 		Length = 95,
 		Effect = "BoostCooldown",
 		PerLevel = 0.2,
@@ -381,6 +383,47 @@ local Nodes: { Node } = {
 		MaxLevel = 1,
 		Sapphire = true,
 		Icon = "SAP",
+	},
+
+	-- Roll modes (task 56): special rolls you unlock with sapphires. Rainbow off the luck branch;
+	-- Ultra two steps further, behind a pricey gem node, so it comes later.
+	{
+		Id = "RainbowRoll",
+		Name = "Rainbow Roll",
+		Parent = "SapphireClover",
+		Angle = 120,
+		Length = 100,
+		Effect = "RollMode",
+		PerLevel = 0,
+		MaxLevel = 1,
+		Sapphire = true,
+		Icon = "RBW",
+		Text = "Unlocks the Rainbow roll", -- the tooltip adds the numbers from Config/Game
+	},
+	{
+		Id = "LuckyStars",
+		Name = "Lucky Stars",
+		Parent = "RainbowRoll",
+		Angle = 150,
+		Length = 100,
+		Effect = "Luck",
+		PerLevel = 0.04,
+		MaxLevel = 5,
+		Cost = 400,
+		Icon = "LK+",
+	},
+	{
+		Id = "UltraRoll",
+		Name = "Ultra Roll",
+		Parent = "LuckyStars",
+		Angle = 120,
+		Length = 100,
+		Effect = "RollMode",
+		PerLevel = 0,
+		MaxLevel = 1,
+		Sapphire = true,
+		Icon = "ULT",
+		Text = "Unlocks the Ultra roll",
 	},
 }
 

@@ -82,12 +82,23 @@ function RollShow.is(rarityId: string, from: string): boolean
 	return order(rarityId) >= order(from)
 end
 
+-- Whether special roll `s` is on for a player with these skill tree levels: rows with an Unlock
+-- (Rainbow, Ultra; task 56) need that node bought.
+function RollShow.unlocked(s: any, upgrades: { [string]: number }?): boolean
+	return s.Unlock == nil or (upgrades ~= nil and (upgrades[s.Unlock] or 0) > 0)
+end
+
 -- The special roll (Config/Game Roll.Special) that a player's `count`th roll is, or nil. The rarest
--- (largest Every) wins when two line up.
-function RollShow.special(count: number): any
+-- (largest Every) wins when two line up. Locked kinds are skipped.
+function RollShow.special(count: number, upgrades: { [string]: number }?): any
 	local best = nil
 	for _, s in Game.Roll.Special do
-		if count > 0 and count % s.Every == 0 and (best == nil or s.Every > best.Every) then
+		if
+			count > 0
+			and count % s.Every == 0
+			and RollShow.unlocked(s, upgrades)
+			and (best == nil or s.Every > best.Every)
+		then
 			best = s
 		end
 	end

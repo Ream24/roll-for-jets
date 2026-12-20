@@ -50,7 +50,7 @@ function Roll.request(player: Player): { [string]: any }?
 	if not profile then
 		return nil
 	end
-	local special = RollShow.special(profile.Rolls + 1)
+	local special = RollShow.special(profile.Rolls + 1, profile.Upgrades)
 	local luck = if special then special.Luck else 1
 	-- The Luck upgrade (task 15) applies to every roll.
 	local upgrades = script.Parent:FindFirstChild("Upgrades")
