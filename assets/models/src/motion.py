@@ -13,7 +13,10 @@ MOVES = {"bob", "spin", "rock", "wave", "orbit", "breathe"}
 
 def bind(tier, labels):
     out = defaultdict(list)
+    has_boost = any(n.startswith("Boost_") for n in labels)
     for r in TRACKS[tier]:
+        if not has_boost and r.get("mesh", r.get("chain", "")).startswith("Boost_"):
+            continue
         if "chain" in r:
             key = r["chain"]
             names = sorted(n for n in labels if n[:-2] == key and n[-2:].isdigit())
