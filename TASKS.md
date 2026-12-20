@@ -91,9 +91,9 @@ _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
 
-- 2026-12-20 Claude, task 22 (Launch): Play now rolls your plane out of your hangar, along a curve to the runway, down the runway and up into the flight start: about 5 to 7 seconds, longer from the end hangars. The path is shared (`src/shared/Taxi.luau`) and timed in `Config/Launch`. Every client animates the tagged plane ("Taxiing"); the server holds it anchored and starts the run (fuel, enemies, gems) only once takeoff ends. The red launch pad is removed, and the windsock moved off the taxi route. A player without a hangar still starts in the air as before.
+- 2026-12-20 Claude, task 22 (Launch): Play now puts your plane on the runway. It speeds down the runway and lifts off into the flight start in 3 seconds (Ream: skip the hangar rollout). The path is shared (`src/shared/Taxi.luau`) and timed in `Config/Launch`. Every client animates the tagged plane ("Taxiing"); the server holds it anchored and starts the run (fuel, enemies, gems) only once takeoff ends. The red launch pad is removed.
 
-  Next: Ream tries the launch; a follow-camera for the taxi could come with task 23 (lighting and atmosphere).
+  Next: Ream tries the launch; a takeoff camera could come with task 23 (lighting and atmosphere).
 
 - 2026-12-20 Claude, task 54 (Big gems): trails are replaced by single big gems. Each is worth `BaseValue` × the multiplier of the distance tier it appeared in (`Config/Gems` Tiers, with a color per tier). Gems come every 25 m for the first 300 m, then spread out. A hands-off 883 m test run paid 68 gems. The gems are glowing cubes in a glass shell; Astra could model a proper gem mesh.
 

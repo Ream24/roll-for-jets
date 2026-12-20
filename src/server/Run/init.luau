@@ -62,7 +62,7 @@ local CRASH_BOX = Vector3.new(6, 2.5, 9)
 
 local Run = {}
 local active: { [Player]: Active } = {}
-local launching: { [Player]: boolean } = {} -- taxiing out to the runway (task 22)
+local launching: { [Player]: boolean } = {} -- taking off down the runway (task 22)
 local GROUND_Y = 0.35 -- top of the hangar slab and apron
 
 local function data(): any?
@@ -247,49 +247,38 @@ function Run.launch(player: Player): boolean
 	model:SetAttribute("Kills", 0)
 	model:SetAttribute("Pilot", player.UserId)
 	local hull = model.PrimaryPart :: BasePart
-	-- Launch (task 22): from your hangar the plane rolls out, taxis to the runway and takes off.
-	-- Every client animates it from the shared path (src/shared/Taxi); the server holds it anchored
-	-- at the start and only places it at the flight start, and starts the run, once takeoff ends.
-	local hangar = player:GetAttribute("Hangar")
-	local taxiing = type(hangar) == "number" and hangar > 0
-	local fromX, groundY = 0, 0
-	if taxiing then
-		model:PivotTo(CFrame.new())
-		local box, size = model:GetBoundingBox()
-		groundY = GROUND_Y + Launch.Clearance + (0 - (box.Position.Y - size.Y / 2))
-		fromX = Taxi.hangarX(hangar :: number)
-		hull.Anchored = true
-		model:SetAttribute("TaxiFromX", fromX)
-		model:SetAttribute("TaxiGroundY", groundY)
-		model:SetAttribute("TaxiStart", workspace:GetServerTimeNow())
-		model:AddTag("Taxiing")
-		model:PivotTo(Taxi.cframe(fromX, groundY, 0))
-	else
-		model:PivotTo(CFrame.new(Flight.LaunchPosition))
-	end
+	-- Launch (task 22): the plane starts on the runway, speeds down it and takes off. Every client
+	-- animates it from the shared path (src/shared/Taxi); the server holds it anchored and only
+	-- places it at the flight start, and starts the run, once takeoff ends.
+	model:PivotTo(CFrame.new())
+	local box, size = model:GetBoundingBox()
+	local groundY = GROUND_Y + Launch.Clearance - (box.Position.Y - size.Y / 2)
+	hull.Anchored = true
+	model:SetAttribute("TaxiGroundY", groundY)
+	model:SetAttribute("TaxiStart", workspace:GetServerTimeNow())
+	model:AddTag("Taxiing")
+	model:PivotTo(Taxi.cframe(groundY, 0))
 	model.Parent = workspace
 	-- Bring the pilot to the plane before sitting: the seat weld otherwise drags the plane to the
 	-- character, which in a hangar is on the ground far from the launch point (an instant "Crashed").
 	local pilot = character :: Model
 	pilot:PivotTo(seat.CFrame * CFrame.new(0, 2, 0))
 	seat:Sit(humanoid)
-	if taxiing then
-		launching[player] = true
-		player:SetAttribute("Flying", true) -- hides the Play button during the takeoff too
-		task.wait(Taxi.seconds(fromX))
-		launching[player] = nil
-		if not model.Parent or seat.Occupant ~= humanoid or not player.Parent then
-			-- Got out (or left) before takeoff: no run.
-			model:Destroy()
-			if player.Parent then
-				player:SetAttribute("Flying", false)
-			end
-			return false
+	launching[player] = true
+	player:SetAttribute("Flying", true) -- hides the Play button during the takeoff too
+	task.wait(Taxi.seconds())
+	launching[player] = nil
+	if not model.Parent or seat.Occupant ~= humanoid or not player.Parent then
+		-- Got out (or left) before takeoff: no run.
+		model:Destroy()
+		if player.Parent then
+			player:SetAttribute("Flying", false)
 		end
-		model:RemoveTag("Taxiing")
-		model:PivotTo(CFrame.new(Flight.LaunchPosition))
-		hull.Anchored = false
+		return false
 	end
+	model:RemoveTag("Taxiing")
+	model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	hull.Anchored = false
 	hull:SetNetworkOwner(player)
 	player.ReplicationFocus = hull
 
