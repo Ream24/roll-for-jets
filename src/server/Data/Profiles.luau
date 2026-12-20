@@ -74,13 +74,17 @@ function Profiles.read(raw: any): Profile?
 	local startEmpty = raw == nil and Build.NewPlayersStartEmpty
 	for _, slot in Slots.List do
 		local starter = Parts.WoodenId(slot.Id)
-		profile.Inventory[starter] = 1
 		local id = raw and raw.Equipped[slot.Id]
 		local part = type(id) == "string" and Parts.ById[id]
-		profile.Equipped[slot.Id] = if startEmpty or id == Build.Empty
-			then Build.Empty
-			elseif part and part.SlotId == slot.Id and (profile.Inventory[id] or 0) > 0 then id
-			else starter
+		local owned = part and part.SlotId == slot.Id and (profile.Inventory[id] or 0) > 0
+		if slot.NoStarter then
+			-- No wooden part to hand out (the Boost): empty until you fit one you rolled.
+			profile.Inventory[starter] = nil
+			profile.Equipped[slot.Id] = if owned and id ~= starter then id else Build.Empty
+			continue
+		end
+		profile.Inventory[starter] = 1
+		profile.Equipped[slot.Id] = if startEmpty or id == Build.Empty then Build.Empty elseif owned then id else starter
 	end
 	return profile
 end

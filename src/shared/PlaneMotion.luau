@@ -18,7 +18,7 @@ for tierId, kit in AuraArt do
 end
 
 export type Entry = { track: any, index: number, count: number } -- index is zero-based
-export type Pose = { cframe: CFrame, scale: number, color: Color3? }
+export type Pose = { cframe: CFrame, scale: number, color: Color3?, transparency: number? }
 
 local PlaneMotion = {}
 
@@ -88,6 +88,7 @@ function PlaneMotion.evaluate(entries: { Entry }, t: number): Pose
 	local world = CFrame.identity
 	local scale = 1
 	local color: Color3? = nil
+	local transparency: number? = nil
 	for _, e in entries do
 		local r = e.track
 		local kind = r.type
@@ -100,7 +101,15 @@ function PlaneMotion.evaluate(entries: { Entry }, t: number): Pose
 			end
 			wave = 2 * best - 1
 		end
-		if kind == "bob" then
+		if kind == "fade" then
+			-- Cycles through the listed transparencies, blending linearly (auras v2, task 46).
+			local vals = r.values
+			local n = #vals
+			local x = (t * r.speed * n) % n
+			local i = math.floor(x)
+			local f = x - i
+			transparency = (1 - f) * vals[i + 1] + f * vals[(i + 1) % n + 1]
+		elseif kind == "bob" then
 			world = CFrame.new(vec(r.offset) * wave) * world
 		elseif kind == "breathe" then
 			scale *= 1 + r.scale * wave
@@ -131,7 +140,7 @@ function PlaneMotion.evaluate(entries: { Entry }, t: number): Pose
 			color = low:Lerp(high, w)
 		end
 	end
-	return { cframe = world, scale = scale, color = color }
+	return { cframe = world, scale = scale, color = color, transparency = transparency }
 end
 
 return PlaneMotion

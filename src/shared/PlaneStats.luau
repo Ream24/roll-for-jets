@@ -13,6 +13,7 @@ export type Stats = {
 	Fuel: number,
 	Health: number,
 	Firepower: number,
+	Boost: number,
 }
 
 local PlaneStats = {}
@@ -46,7 +47,7 @@ function PlaneStats.missing(equipped: { [string]: string }, airframeId: string?)
 end
 
 function PlaneStats.compute(equipped: { [string]: string }): Stats
-	local stats = { Thrust = 0, Handling = 0, Fuel = 0, Health = 0, Firepower = 0 }
+	local stats = { Thrust = 0, Handling = 0, Fuel = 0, Health = 0, Firepower = 0, Boost = 0 }
 	for _, slot in Slots.List do
 		local key = slot.Stat :: string
 		local part = PlaneStats.fitted(equipped, slot.Id)

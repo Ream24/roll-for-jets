@@ -1,7 +1,7 @@
 --!strict
 -- Every part in the game, built from Slots × Rarities plus the wooden starters.
 -- A part id is "<SlotId>_<RarityId>", for example "Engine_Rare", or "<SlotId>_Wooden".
--- One part per slot per tier (65 rollable parts). Each tier has its own plane model (Config/Models.Planes);
+-- One part per slot per tier (78 rollable parts). Each tier has its own plane model (Config/Models.Planes);
 -- parts from different tiers mix.
 
 local Rarities = require(script.Parent.Rarities)
@@ -92,6 +92,21 @@ local NAMES: { [string]: { string } } = {
 		"Starfall Array",
 		"Phantom Beam",
 		"Omega Lance",
+	},
+	Boost = {
+		"Spark Pods",
+		"Twin Boosters",
+		"Ram Jets",
+		"Pulse Jets",
+		"Nitro Burners",
+		"Nova Boosters",
+		"Jade Thrusters",
+		"Prism Boosters",
+		"Void Thrusters",
+		"Seraph Boosters",
+		"Comet Boosters",
+		"Wraith Boosters",
+		"Infinity Boosters",
 	},
 }
 

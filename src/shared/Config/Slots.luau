@@ -1,7 +1,8 @@
 --!strict
--- The five part slots on a plane. Each slot raises one stat.
+-- The part slots on a plane. Each slot raises one stat.
 -- BaseValue is a Common part's stat; other tiers multiply it (see Rarities).
--- WoodenValue is the starter part every player owns from the start.
+-- WoodenValue is the starter part every player owns from the start. A slot with NoStarter has no
+-- wooden part to hand out: it stays empty until you roll one (the Boost, task 48).
 
 export type Slot = {
 	Id: string,
@@ -10,6 +11,7 @@ export type Slot = {
 	BaseValue: number,
 	WoodenValue: number,
 	WoodenName: string,
+	NoStarter: boolean?,
 }
 
 local List: { Slot } = {
@@ -25,6 +27,16 @@ local List: { Slot } = {
 	},
 	{ Id = "Hull", Name = "Hull", Stat = "Health", BaseValue = 100, WoodenValue = 60, WoodenName = "Wooden Frame" },
 	{ Id = "Weapon", Name = "Weapon", Stat = "Firepower", BaseValue = 10, WoodenValue = 6, WoodenName = "Slingshot" },
+	-- A burst of speed on a cooldown, separate from fuel and engine (task 48, #67; numbers in Config/Boost).
+	{
+		Id = "Boost",
+		Name = "Boost",
+		Stat = "Boost",
+		BaseValue = 10,
+		WoodenValue = 0,
+		WoodenName = "No Boost",
+		NoStarter = true,
+	},
 }
 
 local ById: { [string]: Slot } = {}

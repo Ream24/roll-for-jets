@@ -17,6 +17,7 @@ local Build = require(Config:WaitForChild("Build"))
 local Slots = require(Config:WaitForChild("Slots"))
 local Flight = require(Config:WaitForChild("Flight"))
 local Game = require(Config:WaitForChild("Game"))
+local BoostConfig = require(Config:WaitForChild("Boost"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
@@ -42,6 +43,11 @@ type Active = {
 	enemies: Enemies.Handle,
 	bounty: number,
 	kills: number,
+	-- Boost (task 48): nil when no Boost part is fitted.
+	boost: BoostConfig.Burst?,
+	boostUntil: number, -- os.clock() when the current burst ends
+	boostReady: number, -- os.clock() when the next burst may start
+	boostSlack: number, -- extra studs the distance cap allows for bursts so far
 }
 
 -- The plane's body for crash checks against the track's scenery (a little smaller than it looks).
@@ -227,7 +233,17 @@ function Run.launch(player: Player): boolean
 		enemies = Enemies.begin(player),
 		bounty = 0,
 		kills = 0,
+		boost = if stats.Boost > 0 then BoostConfig.burst(stats.Boost) else nil,
+		boostUntil = 0,
+		boostReady = 0,
+		boostSlack = 0,
 	}
+	if run.boost then
+		-- The client reads these to fly the burst and draw the cooldown; the server keeps the clock.
+		model:SetAttribute("BoostBonus", run.boost.bonus)
+		model:SetAttribute("BoostSeconds", run.boost.seconds)
+		model:SetAttribute("BoostCooldown", run.boost.cooldown)
+	end
 	active[player] = run
 	player:SetAttribute("Flying", true) -- hides the Play button and pauses auto roll (Hangars)
 
@@ -259,7 +275,7 @@ local function step(dt: number)
 		-- Distance can never pass what the plane could have flown since launch at top speed (10% and a
 		-- few studs of slack for lag), so teleporting forward gains nothing.
 		local reached = run.startZ - hull.Position.Z
-		local allowed = run.speed * run.elapsed * 1.1 + 30
+		local allowed = run.speed * run.elapsed * 1.1 + 30 + run.boostSlack
 		if reached > run.progress then
 			run.progress = math.min(reached, allowed)
 		end
@@ -325,6 +341,27 @@ function Run.start()
 	-- The Play button (bottom middle of the screen) launches your run from anywhere.
 	Remotes.RequestPlay.OnServerEvent:Connect(function(player: Player)
 		Run.launch(player)
+	end)
+	-- Boost (task 48, #67): no fuel, no limit, only a cooldown. The server owns the clock and widens
+	-- the distance cap by exactly what one burst can add, so spamming the remote gains nothing.
+	Remotes.RequestBoost.OnServerEvent:Connect(function(player: Player)
+		local run = active[player]
+		local burst = run and run.boost
+		if not run or not burst or run.ending then
+			return
+		end
+		local now = os.clock()
+		if now < run.boostReady then
+			return
+		end
+		run.boostUntil = now + burst.seconds
+		run.boostReady = now + burst.cooldown
+		local boosted = math.min(BoostConfig.SpeedMax, run.speed * (1 + burst.bonus))
+		run.boostSlack += (boosted - run.speed) * burst.seconds * 1.1
+		-- Server time, so every client sees the same burst (flames) and the pilot's cooldown bar.
+		local t = workspace:GetServerTimeNow()
+		run.model:SetAttribute("BoostUntil", t + burst.seconds)
+		run.model:SetAttribute("BoostReadyAt", t + burst.cooldown)
 	end)
 	-- Studio only: lets tests launch a player without walking to the pad.
 	if RunService:IsStudio() then
