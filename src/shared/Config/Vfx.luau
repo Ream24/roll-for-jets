@@ -160,6 +160,7 @@ return {
 		From = 100, -- starts fading in
 		Full = 300, -- fully shown
 		Transparency = 0.35, -- at full speed (1 = invisible)
+		StreakEvery = 0.12, -- seconds between 3D speed streak rings at full speed (task 49)
 	},
 
 	Flight = {
