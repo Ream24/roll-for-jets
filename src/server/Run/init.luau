@@ -19,11 +19,16 @@ local Flight = require(Config:WaitForChild("Flight"))
 local Game = require(Config:WaitForChild("Game"))
 local BoostConfig = require(Config:WaitForChild("Boost"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
+local Taxi = require(Shared:WaitForChild("Taxi"))
+local Launch = require(Config:WaitForChild("Launch"))
+local Tree = require(Config:WaitForChild("SkillTree"))
+local sapphireRng = Random.new()
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Enemies = require(script.Parent:WaitForChild("Enemies"))
+local GemTrails = require(script.Parent:WaitForChild("Gems"))
 
 type Active = {
 	player: Player,
@@ -41,6 +46,8 @@ type Active = {
 	healthMax: number,
 	firepower: number,
 	enemies: Enemies.Handle,
+	gems: GemTrails.Handle, -- gem trails along the route (task 53)
+	gemsPicked: number,
 	bounty: number,
 	kills: number,
 	-- Boost (task 48): nil when no Boost part is fitted.
@@ -55,6 +62,8 @@ local CRASH_BOX = Vector3.new(6, 2.5, 9)
 
 local Run = {}
 local active: { [Player]: Active } = {}
+local launching: { [Player]: boolean } = {} -- taking off down the runway (task 22)
+local GROUND_Y = 0.35 -- top of the hangar slab and apron
 
 local function data(): any?
 	local m = script.Parent:FindFirstChild("Data")
@@ -119,16 +128,40 @@ local function finish(run: Active, reason: string)
 
 	local meters = math.floor(run.progress / Flight.StudsPerMeter)
 	run.enemies:stop()
+	run.gems:stop()
 	-- Whole percentages keep 45 coins at +40% from flooring to 62 instead of 63.
-	local percent = math.round(require(script.Parent.Upgrades).multiplier(run.player, "CoinBonus") * 100)
-	local coins = math.floor(meters * Game.Economy.CoinsPerDistance * percent / 100) + run.bounty
+	local Upgrades = require(script.Parent.Upgrades) :: any
+	local percent = math.round(Upgrades.multiplier(run.player, "CoinBonus") * 100)
+	local bounty = math.floor(run.bounty * Upgrades.multiplier(run.player, "BountyBonus"))
+	local coins = math.floor(meters * Game.Economy.CoinsPerDistance * percent / 100) + bounty
+	-- Skill tree currencies (task 52, Config/SkillTree Economy): gems every run; sapphires are rare,
+	-- a small chance per kill plus one per new distance milestone.
+	local economy = Tree.Economy
+	local gems = math.floor(
+		(math.floor(meters / economy.GemsPerMeters) + run.kills * economy.GemsPerKill + run.gemsPicked)
+			* Upgrades.multiplier(run.player, "GemBonus")
+	)
+	local sapphires = 0
+	local chance = economy.SapphireKillChance * Upgrades.multiplier(run.player, "SapphireChance")
+	for _ = 1, run.kills do
+		if sapphireRng:NextNumber() < chance then
+			sapphires += 1
+		end
+	end
 	local newBest = false
 	local Data = data()
 	if Data and run.player.Parent then
 		Data.addCoins(run.player, coins)
 		if not run.assisted then
+			local before = (Data.get(run.player) or {}).BestDistance or 0
 			newBest = Data.setBestDistance(run.player, meters)
+			if newBest then
+				local every = economy.SapphireEveryMeters
+				sapphires += math.max(0, math.floor(meters / every) - math.floor(before / every))
+			end
 		end
+		Data.addCurrency(run.player, "Gems", gems)
+		Data.addCurrency(run.player, "Sapphires", sapphires)
 	end
 	if run.player.Parent then
 		Remotes.RunEnded:FireClient(run.player, {
@@ -137,7 +170,9 @@ local function finish(run: Active, reason: string)
 			Reason = reason,
 			NewBest = newBest,
 			Kills = run.kills,
-			Bounty = run.bounty,
+			Bounty = bounty,
+			Gems = gems,
+			Sapphires = sapphires,
 		})
 	end
 
@@ -158,7 +193,7 @@ local function finish(run: Active, reason: string)
 end
 
 function Run.launch(player: Player): boolean
-	if active[player] then
+	if active[player] or launching[player] then
 		return false
 	end
 	local character = player.Character
@@ -184,6 +219,13 @@ function Run.launch(player: Player): boolean
 	local stats = PlaneStats.compute(equipped)
 	local model = Plane.build(equipped)
 	model.Name = player.Name .. "_Plane"
+	-- Skill tree stat bonuses (task 52): each stat times 1 + its nodes' bonus.
+	local Upgrades = require(script.Parent.Upgrades) :: any
+	for _, stat in { "Thrust", "Handling", "Fuel", "Health", "Firepower" } do
+		local value = (stats :: any)[stat] * Upgrades.multiplier(player, stat);
+		(stats :: any)[stat] = value
+		model:SetAttribute(stat, value)
+	end
 	local seat = addFlightRig(model)
 	local fuelMax =
 		Flight.soften(Flight.BaseFuelSeconds + stats.Fuel * Flight.FuelSecondsPerPoint, Flight.FuelSoft, Flight.FuelMax)
@@ -204,14 +246,39 @@ function Run.launch(player: Player): boolean
 	model:SetAttribute("Health", stats.Health)
 	model:SetAttribute("Kills", 0)
 	model:SetAttribute("Pilot", player.UserId)
-	model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	local hull = model.PrimaryPart :: BasePart
+	-- Launch (task 22): the plane starts on the runway, speeds down it and takes off. Every client
+	-- animates it from the shared path (src/shared/Taxi); the server holds it anchored and only
+	-- places it at the flight start, and starts the run, once takeoff ends.
+	model:PivotTo(CFrame.new())
+	local box, size = model:GetBoundingBox()
+	local groundY = GROUND_Y + Launch.Clearance - (box.Position.Y - size.Y / 2)
+	hull.Anchored = true
+	model:SetAttribute("TaxiGroundY", groundY)
+	model:SetAttribute("TaxiStart", workspace:GetServerTimeNow())
+	model:AddTag("Taxiing")
+	model:PivotTo(Taxi.cframe(groundY, 0))
 	model.Parent = workspace
 	-- Bring the pilot to the plane before sitting: the seat weld otherwise drags the plane to the
 	-- character, which in a hangar is on the ground far from the launch point (an instant "Crashed").
 	local pilot = character :: Model
 	pilot:PivotTo(seat.CFrame * CFrame.new(0, 2, 0))
 	seat:Sit(humanoid)
-	local hull = model.PrimaryPart :: BasePart
+	launching[player] = true
+	player:SetAttribute("Flying", true) -- hides the Play button during the takeoff too
+	task.wait(Taxi.seconds())
+	launching[player] = nil
+	if not model.Parent or seat.Occupant ~= humanoid or not player.Parent then
+		-- Got out (or left) before takeoff: no run.
+		model:Destroy()
+		if player.Parent then
+			player:SetAttribute("Flying", false)
+		end
+		return false
+	end
+	model:RemoveTag("Taxiing")
+	model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	hull.Anchored = false
 	hull:SetNetworkOwner(player)
 	player.ReplicationFocus = hull
 
@@ -231,6 +298,8 @@ function Run.launch(player: Player): boolean
 		healthMax = stats.Health,
 		firepower = stats.Firepower,
 		enemies = Enemies.begin(player),
+		gems = GemTrails.begin(player),
+		gemsPicked = 0,
 		bounty = 0,
 		kills = 0,
 		boost = if stats.Boost > 0 then BoostConfig.burst(stats.Boost) else nil,
@@ -239,6 +308,8 @@ function Run.launch(player: Player): boolean
 		boostSlack = 0,
 	}
 	if run.boost then
+		-- Skill tree: faster boost recharge (task 52).
+		run.boost.cooldown /= Upgrades.multiplier(player, "BoostCooldown")
 		-- The client reads these to fly the burst and draw the cooldown; the server keeps the clock.
 		model:SetAttribute("BoostBonus", run.boost.bonus)
 		model:SetAttribute("BoostSeconds", run.boost.seconds)
@@ -286,6 +357,12 @@ local function step(dt: number)
 		local meters = run.progress / Flight.StudsPerMeter
 		local velocity = hull.CFrame.LookVector * run.speed
 		local damage, bounty, kills = run.enemies:step(hull.CFrame, velocity, meters, run.firepower)
+		-- Gem trails (task 53): the server checks each pickup against the hull.
+		local picked = run.gems:step(hull.CFrame, meters)
+		if picked > 0 then
+			run.gemsPicked += picked
+			run.model:SetAttribute("GemsPicked", run.gemsPicked)
+		end
 		if Admin.flag(run.player, "NoDamage") then
 			run.assisted = true
 		elseif damage > 0 then
@@ -310,33 +387,7 @@ local function step(dt: number)
 	end
 end
 
-local function makePad()
-	local pad = workspace:FindFirstChild("LaunchPad") :: BasePart?
-	if not pad then
-		local p = Instance.new("Part")
-		p.Name = "LaunchPad"
-		p.Anchored = true
-		p.Size = Vector3.new(14, 1, 14)
-		p.Position = Flight.LaunchPadPosition
-		p.Color = Color3.fromRGB(232, 52, 28)
-		p.Material = Enum.Material.SmoothPlastic
-		p.Parent = workspace
-		pad = p
-	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Fly"
-	prompt.ObjectText = "Launch pad"
-	prompt.HoldDuration = 0.3
-	prompt.MaxActivationDistance = 14
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = pad
-	prompt.Triggered:Connect(function(player)
-		Run.launch(player)
-	end)
-end
-
 function Run.start()
-	makePad()
 	RunService.Heartbeat:Connect(step)
 	-- The Play button (bottom middle of the screen) launches your run from anywhere.
 	Remotes.RequestPlay.OnServerEvent:Connect(function(player: Player)
@@ -363,7 +414,7 @@ function Run.start()
 		run.model:SetAttribute("BoostUntil", t + burst.seconds)
 		run.model:SetAttribute("BoostReadyAt", t + burst.cooldown)
 	end)
-	-- Studio only: lets tests launch a player without walking to the pad.
+	-- Studio only: lets tests launch a player without the Play button.
 	if RunService:IsStudio() then
 		local hook = Instance.new("BindableEvent")
 		hook.Name = "DevLaunch"

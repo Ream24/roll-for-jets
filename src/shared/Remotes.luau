@@ -23,6 +23,8 @@ table.insert(NAMES, "RollShout")
 table.insert(NAMES, "RequestPlay")
 table.insert(NAMES, "SetAutoRoll")
 table.insert(NAMES, "RequestBoost")
+table.insert(NAMES, "ClaimPlane")
+table.insert(NAMES, "GemEvent")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -57,4 +59,6 @@ return {
 	RequestPlay = get("RequestPlay"), -- client -> server: the Play button; launches your run
 	SetAutoRoll = get("SetAutoRoll"), -- client -> server: boolean, auto roll at your hangar lever
 	RequestBoost = get("RequestBoost"), -- client -> server: fire your Boost while flying (task 48; cooldown on the server)
+	ClaimPlane = get("ClaimPlane"), -- client -> server: tier id, claim that plane's Index reward; server -> client: (tier id, reward)
+	GemEvent = get("GemEvent"), -- server -> client: gem trails to draw and gems picked up during a run (task 53)
 }

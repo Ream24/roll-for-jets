@@ -8,11 +8,14 @@ local Slots = require(Config:WaitForChild("Slots"))
 export type Profile = {
 	Version: number,
 	Coins: number,
+	Gems: number, -- skill tree currency (task 52)
+	Sapphires: number, -- rare skill tree currency (task 52)
 	BestDistance: number,
 	Rolls: number,
 	Inventory: { [string]: number },
 	Equipped: { [string]: string },
 	Upgrades: { [string]: number },
+	Planes: { [string]: boolean }, -- plane rewards claimed in the Index, by tier id (task 51)
 }
 
 local Profiles = {}
@@ -34,11 +37,14 @@ function Profiles.read(raw: any): Profile?
 	local profile: Profile = {
 		Version = 1,
 		Coins = Game.Economy.StartingCoins,
+		Gems = 0,
+		Sapphires = 0,
 		BestDistance = 0,
 		Rolls = 0,
 		Inventory = {},
 		Equipped = {},
 		Upgrades = {},
+		Planes = {},
 	}
 	if raw ~= nil then
 		if
@@ -46,21 +52,32 @@ function Profiles.read(raw: any): Profile?
 			or raw.Version ~= 1
 			or not Profiles.count(raw.Coins)
 			or not Profiles.count(raw.Rolls)
+			or (raw.Gems ~= nil and not Profiles.count(raw.Gems))
+			or (raw.Sapphires ~= nil and not Profiles.count(raw.Sapphires))
 			or not Profiles.validNumber(raw.BestDistance)
 			or type(raw.Inventory) ~= "table"
 			or type(raw.Equipped) ~= "table"
 			or (raw.Upgrades ~= nil and type(raw.Upgrades) ~= "table")
+			or (raw.Planes ~= nil and type(raw.Planes) ~= "table")
 		then
 			return nil
 		end
 		profile.Coins = raw.Coins
 		profile.Rolls = raw.Rolls
+		profile.Gems = raw.Gems or 0
+		profile.Sapphires = raw.Sapphires or 0
 		profile.BestDistance = raw.BestDistance
 		for id, level in raw.Upgrades or {} do
 			if not Profiles.validUpgrade(id, level) then
 				return nil
 			end
 			profile.Upgrades[id] = level
+		end
+		for tier, claimed in raw.Planes or {} do
+			if type(tier) ~= "string" or type(claimed) ~= "boolean" then
+				return nil
+			end
+			profile.Planes[tier] = claimed or nil
 		end
 		for id, count in raw.Inventory do
 			if type(id) ~= "string" or not Profiles.count(count) then
@@ -94,6 +111,7 @@ function Profiles.snapshot(profile: Profile): Profile
 	copy.Inventory = table.freeze(table.clone(profile.Inventory))
 	copy.Equipped = table.freeze(table.clone(profile.Equipped))
 	copy.Upgrades = table.freeze(table.clone(profile.Upgrades))
+	copy.Planes = table.freeze(table.clone(profile.Planes))
 	return table.freeze(copy)
 end
 
