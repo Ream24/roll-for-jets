@@ -86,6 +86,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 56 | Roll modes: Rainbow roll (every 50th roll, x12 luck) and Ultra roll (every 75th, x30 luck), each unlocked by a 1-sapphire skill tree node; Ultra sits behind Rainbow and a gem node, so it comes later | Claude | `src/shared/Config/Game.luau`, `src/shared/Config/SkillTree.luau`, `src/shared/Config/RollShow.luau`, `src/client/Hangar/RollShow.luau` | — | review | `claude/roll-modes` |
 | 57 | Fast spin: a FAST SPIN dock button above AUTO ROLL; while on, the whole roll show (reel, rise, cinematic, result card, lever wait) runs 3x faster | Claude | `src/shared/Config/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Hangars/Stations.luau` | — | review | `claude/fast-spin` |
 | 58 | Runway stops 3 studs before the speed rails instead of running under them; the plane starts at z = 152 | Claude | `src/server/Hangars/init.luau`, `src/shared/Config/Launch.luau` | — | review | `claude/runway-length` |
+| 60 | Biome worlds in game (#88): Astra's six worlds placed from their layouts (Meadow, Canyon, Glacier rebuilt; Jade Lagoon, Cinder Rift, Cloudspire added from 9 to 16.5 km); kits split by colour and size before upload; invisible crash boxes for tall kits outside the lane; old scenery and ground stay as a fallback | Claude | `src/server/Track/`, `src/shared/Config/Track.luau`, `src/shared/Config/Models.luau`, `default.project.json`, `tools/upload/split_kits.py` | 88 | review | `claude/biome-worlds` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -94,6 +95,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 60 (Biome worlds): Roblox keeps one material per mesh and caps a mesh at 2048 studs, so `tools/upload/split_kits.py` splits each kit into `<Kit>__<Paint_hex|Glow_hex>[__c<N>]` before upload; `server/Track/Worlds` paints pieces from those names. Astra: future kit libraries can be split the same way, or exported already split. Open decisions for Ream: the lava-to-sky cut at 14 km is a hard edge; past 16.5 km the old flat ground continues; the Glow lava in Cinder Rift is very bright.
+
+  Next: Ream or Astra reviews; then Claude does the hangar (#89).
 
 - 2026-12-20 Claude, task 57 (Fast spin): the server keeps a `FastSpin` player attribute (remote `SetFastSpin`). Every roll show timing function in `Config/RollShow` takes an optional `fast` flag, and `RollShow.pace(fast)` scales the rest; the pad model carries a `Fast` attribute so every client speeds up the same roll. The roll cooldown (`Game.Roll.CooldownSeconds`, 1.5 s) still applies, so fast spin can't go below it.
 
