@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hangar 01 | Roll for Jets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8f4ff;background:#0b1524;font:15px "Segoe UI",sans-serif}main{max-width:1680px;margin:auto;padding:2vw 3vw}header,.row,.foot,nav,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.foot{justify-content:space-between}header{padding-bottom:22px;border-bottom:1px solid #293c53}.brand{border-left:6px solid #f88d32;padding-left:14px;letter-spacing:2px;font-weight:700;font-size:21px}span,small{color:#8facc6}small,.tag{font:bold 12px "Segoe UI";letter-spacing:1.55px;text-transform:uppercase}.row{margin:18px 0}.row h1{font-size:clamp(22px,2.1vw,38px);margin:0;font-weight:650;letter-spacing:-.7px}button{border:1px solid #344d68;background:transparent;color:#ccdef0;border-radius:6px;padding:10px 15px;cursor:pointer;font:600 14px "Segoe UI"}button:hover,button:focus-visible{background:#223a52}button.active{background:#8ff0ff;border-color:#8ff0ff;color:#081522}button:disabled{opacity:.35}#panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(465px,100%),1fr));gap:15px}figure{position:relative;margin:0;text-align:center;background:#101f31;border-radius:9px;overflow:hidden}figure img{height:min(62vh,58vw);width:100%;display:block;object-fit:contain;cursor:zoom-in}.tag{position:absolute;top:15px;left:15px;background:#0c1a2eeb;color:white;padding:7px 12px;border-radius:4px;pointer-events:none}.tag.new{color:#8ff0ff}.foot{margin:16px 0 25px;line-height:1.5}#strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:12px}#strip button{padding:0;overflow:hidden;text-align:left;background:#112236}#strip button.active{border:2px solid #8ff0ff;color:#8ff0ff}#strip div{padding:9px 10px}#strip img{width:100%;height:100px;object-fit:contain;background:#0d192a}a{color:#8ff0ff}b{color:#ffb36b}p{color:#9db6cc;margin:25px 0 10px}#counter{font-variant-numeric:tabular-nums} @media(max-width:780px){main{padding:18px 13px}header{gap:20px}.tag{top:4px;left:4px;font-size:10px}.foot{font-size:13px}button{padding:8px 11px}nav{gap:6px}#strip{grid-template-columns:repeat(3,1fr)}#strip div{font-size:12px}}
+</style></head>
+<body><main><header><div class="brand">HANGAR 01 <span> / ROLL FOR JETS</span></div><nav id="categories"></nav></header>
+<div class="row"><h1 id="title"></h1><div class="pair"><button id="compare">Compare with original</button><button id="prev" aria-label="Previous">←</button><small id="counter"></small><button id="next" aria-label="Next">→</button></div></div>
+<div id="panel"></div><div class="foot"><span id="caption"></span><small>Click a render for full size</small></div>
+<div id="strip"></div><p>Blender 5.3 · Use the arrow keys to browse. The jet, sign lettering and sample scores are for scale and layout. The optional banner and gold lever stay out of the assembled scene.</p>
+<script>
+const groups={
+'Walkthrough':'Workshop:Player view|Apron:Exterior|Arrival:Opening shutter|Hangar:From above|BuildBay:Build bay|Deck:Lift deck|Throttle:Throttle|Pulled:Full pull|Parts:Display pad|Shop:Parts shop|Service:Upgrade bench|Tools:Workshop|Records:Flight records',
+'Stations':'RollLever:Roll lever|RollPad:Display pad|BuildStand:Lift deck|Gantry:Gantry|BuildConsole:Build console|ShopCounter:Shop counter|UpgradeBench:Upgrade bench|LeaderboardFrame:Leaderboard|LuckyLever:Gold lever',
+'Building':'Shell:Shell and floor|Frame:Entry frame|Door:Shutter|Office:Office|Floodlight:Floodlights|Windsock:Windsock',
+'Equipment':'ToolWall:Tool wall|ToolCart:Tool cart|CableReel:Cable reel|Crate:Cargo case|Barrel:Service drum|HangingLamp:Pendant|Banner:Banner'
+};
+const $=id=>document.getElementById(id);
+let section,items,i,split=false;
+function button(title,fn){const b=document.createElement('button');b.textContent=title;b.onclick=fn;return b}
+function select(name){section=name;items=groups[name].split('|').map(v=>v.split(':'));$('categories').replaceChildren();for(const key of Object.keys(groups)){const b=button(key,()=>select(key));if(key===name)b.className='active';$('categories').append(b)}
+$('strip').replaceChildren();items.forEach(([file,label],j)=>{const b=button('',()=>show(j));const img=new Image();img.src='previews/'+file+'.png';img.alt='';b.append(img);const text=document.createElement('div');text.textContent=label;b.append(text);$('strip').append(b)});show(0)}
+function show(j){i=(j+items.length)%items.length;const [file,label]=items[i];const old=section==='Walkthrough'?({Workshop:'Interior',Apron:'Exterior',Parts:'Stations',BuildBay:'Interior',Arrival:'Exterior'})[file]:file;
+$('title').textContent=label;$('counter').textContent=(i+1)+' / '+items.length;$('compare').disabled=!old;$('compare').classList.toggle('active',!!old&&split);$('compare').textContent=split&&old?'New only':'Compare with original';
+$('panel').replaceChildren();
+function add(path,tag,style){const fig=document.createElement('figure');const a=document.createElement('a');a.href=path;a.target='_blank';a.rel='noopener';const img=new Image();img.alt=tag+' '+label;img.src=path;a.append(img);const t=document.createElement('span');t.className='tag '+style;t.textContent=tag;fig.append(a,t);$('panel').append(fig)}
+if(split&&old)add('../previews/'+old+'.png','Original','');add('previews/'+file+'.png','Redesign','new');
+$('caption').textContent=section==='Walkthrough'?'Assembled scene · '+(file==='Pulled'?'100° lever travel':'Rare jet at 1.6× display scale'):'Individual kit · '+(section==='Stations'?'Stations/':'Building/')+file+'.blend';
+Array.from($('strip').children).forEach((b,j)=>b.classList.toggle('active',i===j))}
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('compare').onclick=()=>{split=!split;show(i)};
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});select('Walkthrough');
+</script></main></body></html>

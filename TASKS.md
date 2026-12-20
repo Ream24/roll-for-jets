@@ -95,6 +95,8 @@ _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
 
+- Astra · All 22 hangar kits are ready on `astra/hangar-redesign`. See [the combined handoff](assets/hangar/atelier/CLAUDE-HANDOFF.md) for the aircraft and auras in #87, scenery in #88 and hangar assets. Next: Claude reviews the three packages and tests the integrated build in Studio.
+
 - 2026-12-20 Claude, task 57 (Fast spin): the server keeps a `FastSpin` player attribute (remote `SetFastSpin`). Every roll show timing function in `Config/RollShow` takes an optional `fast` flag, and `RollShow.pace(fast)` scales the rest; the pad model carries a `Fast` attribute so every client speeds up the same roll. The roll cooldown (`Game.Roll.CooldownSeconds`, 1.5 s) still applies, so fast spin can't go below it.
 
   Next: Ream tries fast spin; decide later if it stays free or becomes a reward.

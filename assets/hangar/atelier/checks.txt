@@ -1,0 +1,55 @@
+Kit, meshes, triangles, width, height, depth and largest mesh in triangles
+VERIFIED Shell 37 20544 94.32 51.16 118.07 2764
+VERIFIED Frame 10 2436 71.2 44.25 4.168 632
+VERIFIED Door 7 3452 65.8 34.26 4.118 2888
+VERIFIED Office 11 1828 12.22 14.805 27.42 656
+VERIFIED Floodlight 8 780 5.09 24.295 3.41 284
+VERIFIED Windsock 7 680 14.601 18.125 3.041 204
+VERIFIED Crate 6 616 4.13 4.027 4.508 268
+VERIFIED Barrel 6 584 2.42 3.6 2.514 240
+VERIFIED ToolCart 8 1004 5.435 4.485 2.74 280
+VERIFIED ToolWall 7 1084 16.0 7.33 1.285 560
+VERIFIED CableReel 6 960 2.22 3.97 4.77 360
+VERIFIED HangingLamp 8 436 5.24 9.0 5.24 100
+VERIFIED Banner 3 180 6.26 9.097 0.384 92
+VERIFIED RollLever 22 3072 4.0 9.0 3.0 660
+VERIFIED LuckyLever 23 3072 4.0 9.0 3.0 660
+VERIFIED RollPad 11 3304 15.4 0.797 15.4 632
+VERIFIED BuildStand 10 2020 26.0 1.149 26.073 552
+VERIFIED Gantry 10 3216 61.0 29.975 6.275 620
+VERIFIED BuildConsole 9 784 9.39 5.328 2.758 212
+VERIFIED ShopCounter 12 1976 10.48 8.276 6.56 560
+VERIFIED UpgradeBench 11 2284 8.16 8.31 4.29 540
+VERIFIED LeaderboardFrame 10 708 20.64 16.995 3.3 224
+TOTAL 34584 20436 42268
+Totals list the 13 building kits, the nine station kits, then building geometry with repeats including optional pennants.
+Full-airframe fit at 1.6x in studs. Columns give the set, airframe, half-span, lowest and highest points, and intersection status for the deck, overhead crane and terminal.
+FIT assets Plane_Astral 23.72 2.65 11.13 clear
+FIT assets Plane_Chromatic 20.21 2.75 12.88 clear
+FIT assets Plane_Common 11.23 3.16 9.56 clear
+FIT assets Plane_DarkMatter 21.46 2.69 12.69 clear
+FIT assets Plane_Epic 14.78 3.41 10.1 clear
+FIT assets Plane_Ethereal 25.41 2.16 13.56 clear
+FIT assets Plane_Exotic 18.5 2.7 11.07 clear
+FIT assets Plane_Godly 23.42 2.66 12.18 clear
+FIT assets Plane_Infinite 25.61 1.8 14.46 clear
+FIT assets Plane_Legendary 15.61 3.23 10.52 clear
+FIT assets Plane_Mythic 17.93 2.8 11.22 clear
+FIT assets Plane_Rare 13.82 3.04 10.77 clear
+FIT assets Plane_Uncommon 12.75 2.8 9.62 clear
+FIT premium Plane_Astral 15.25 2.65 11.83 clear
+FIT premium Plane_Chromatic 17.52 2.75 12.96 clear
+FIT premium Plane_DarkMatter 15.94 2.69 10.29 clear
+FIT premium Plane_Epic 13.57 3.41 11.83 clear
+FIT premium Plane_Ethereal 19.98 2.16 12.96 clear
+FIT premium Plane_Exotic 16.54 2.7 10.29 clear
+FIT premium Plane_Godly 17.2 2.66 12.6 clear
+FIT premium Plane_Infinite 17.54 1.8 11.22 clear
+FIT premium Plane_Legendary 16.64 3.23 12.6 clear
+FIT premium Plane_Mythic 13.95 2.8 12.39 clear
+FIT premium Plane_Rare 15.28 3.04 12.96 clear
+FRAME 1 Apron shutter 31 lever degrees 0
+FRAME 81 Workshop shutter 1.6 lever degrees 0
+FRAME 149 Pulled shutter 1.6 lever degrees 100
+FRAME 168 Parts shutter 1.6 lever degrees 0
+ASSEMBLY PASS
