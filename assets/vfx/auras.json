@@ -1,252 +1,2558 @@
 {
   "Common": {
-    "tracks": [],
-    "emitters": [
-      {"at": [0, 0.3, 6.1], "texture": "AuraCommon", "rate": 2, "size": 4.7, "lifetime": 0.74}
+    "tracks": [
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkCommon01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkCommon02",
+        "pivot": [
+          -4.0014,
+          0.96849,
+          -2.03689
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkCommon03",
+        "pivot": [
+          -5.72,
+          0.877,
+          -2.21395
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkCommon04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkCommon05",
+        "pivot": [
+          4.0014,
+          0.96849,
+          -2.03689
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkCommon06",
+        "pivot": [
+          5.72,
+          0.877,
+          -2.21395
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxCommon",
+        "colors": [
+          [
+            48,
+            63,
+            74
+          ],
+          [
+            229,
+            253,
+            255
+          ]
+        ],
+        "speed": 6.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkCommon",
+        "colors": [
+          [
+            229,
+            253,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxCommon",
+        "colors": [
+          [
+            89,
+            117,
+            137
+          ],
+          [
+            145,
+            189,
+            222
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilCommon",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      }
     ]
   },
   "Uncommon": {
     "tracks": [
-      {"type": "bob", "mesh": "Aura_LeafCore01", "offset": [0, 0.58, 0.34], "speed": 1.5707963267948966, "phase": 0.0},
-      {"type": "bob", "mesh": "Aura_LeafEdge01", "offset": [0, 0.58, 0.34], "speed": 1.5707963267948966, "phase": 0.0},
-      {"type": "pulse", "mesh": "Aura_LeafEdge01", "colors": [[4, 150, 56], [149, 255, 88]], "speed": 1.5707963, "phase": 0.0},
-      {"type": "bob", "mesh": "Aura_LeafCore02", "offset": [0, 0.58, 0.34], "speed": 1.5707963267948966, "phase": 3.141592653589793},
-      {"type": "bob", "mesh": "Aura_LeafEdge02", "offset": [0, 0.58, 0.34], "speed": 1.5707963267948966, "phase": 3.141592653589793},
-      {"type": "pulse", "mesh": "Aura_LeafEdge02", "colors": [[4, 150, 56], [149, 255, 88]], "speed": 1.5707963, "phase": 3.141592653589793}
-    ],
-    "emitters": []
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkUncommon01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkUncommon02",
+        "pivot": [
+          -4.54187,
+          1.9039,
+          0.382
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkUncommon03",
+        "pivot": [
+          -6.6682,
+          2.38,
+          2.35
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkUncommon04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkUncommon05",
+        "pivot": [
+          4.54187,
+          1.9039,
+          0.382
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkUncommon06",
+        "pivot": [
+          6.6682,
+          2.38,
+          2.35
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxUncommon",
+        "colors": [
+          [
+            21,
+            70,
+            26
+          ],
+          [
+            203,
+            255,
+            84
+          ]
+        ],
+        "speed": 6.5,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkUncommon",
+        "colors": [
+          [
+            203,
+            255,
+            84
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxUncommon",
+        "colors": [
+          [
+            39,
+            131,
+            49
+          ],
+          [
+            64,
+            212,
+            80
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilUncommon",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkUncommon",
+        "colors": [
+          [
+            125,
+            158,
+            52
+          ],
+          [
+            203,
+            255,
+            84
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
+    ]
   },
   "Rare": {
     "tracks": [
-      {"type": "pulse", "mesh": "Aura_ArcBlue01", "colors": [[4, 28, 105], [97, 237, 255]], "speed": 10.9955743, "phase": 0.0, "beats": [0, 0.24]},
-      {"type": "bob", "mesh": "Aura_ArcBlue01", "offset": [0, 0.23, 0.09], "speed": 4.71238898038469, "phase": 0.0},
-      {"type": "pulse", "mesh": "Aura_ArcBlue02", "colors": [[4, 28, 105], [97, 237, 255]], "speed": 10.9955743, "phase": 1.82, "beats": [0, 0.24]},
-      {"type": "bob", "mesh": "Aura_ArcBlue02", "offset": [0, 0.23, 0.09], "speed": 4.71238898038469, "phase": 1.2},
-      {"type": "pulse", "mesh": "Aura_ArcBlue03", "colors": [[4, 28, 105], [97, 237, 255]], "speed": 10.9955743, "phase": 3.64, "beats": [0, 0.24]},
-      {"type": "bob", "mesh": "Aura_ArcBlue03", "offset": [0, 0.23, 0.09], "speed": 4.71238898038469, "phase": 2.4},
-      {"type": "pulse", "mesh": "Aura_ArcBlue04", "colors": [[4, 28, 105], [97, 237, 255]], "speed": 10.9955743, "phase": 5.46, "beats": [0, 0.24]},
-      {"type": "bob", "mesh": "Aura_ArcBlue04", "offset": [0, 0.23, 0.09], "speed": 4.71238898038469, "phase": 3.5999999999999996},
-      {"type": "pulse", "mesh": "Aura_ArcBlue05", "colors": [[4, 28, 105], [97, 237, 255]], "speed": 10.9955743, "phase": 7.28, "beats": [0, 0.24]},
-      {"type": "bob", "mesh": "Aura_ArcBlue05", "offset": [0, 0.23, 0.09], "speed": 4.71238898038469, "phase": 4.8},
-      {"type": "pulse", "mesh": "Aura_ArcBlue06", "colors": [[4, 28, 105], [97, 237, 255]], "speed": 10.9955743, "phase": 9.1, "beats": [0, 0.24]},
-      {"type": "bob", "mesh": "Aura_ArcBlue06", "offset": [0, 0.23, 0.09], "speed": 4.71238898038469, "phase": 6.0}
-    ],
-    "emitters": [
-      {"at": [-8.6, 0.6, 3.8], "texture": "HitSpark", "rate": 2, "size": 0.82, "lifetime": 0.22},
-      {"at": [8.6, 0.6, 3.8], "texture": "HitSpark", "rate": 2, "size": 0.82, "lifetime": 0.22}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkRare01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkRare02",
+        "pivot": [
+          -4.9248,
+          1.22792,
+          0.36133
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkRare03",
+        "pivot": [
+          -7.34,
+          1.056,
+          2.311
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkRare04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkRare05",
+        "pivot": [
+          4.9248,
+          1.22792,
+          0.36133
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkRare06",
+        "pivot": [
+          7.34,
+          1.056,
+          2.311
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxRare",
+        "colors": [
+          [
+            15,
+            32,
+            85
+          ],
+          [
+            32,
+            236,
+            255
+          ]
+        ],
+        "speed": 7.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkRare",
+        "colors": [
+          [
+            32,
+            236,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxRare",
+        "colors": [
+          [
+            21,
+            59,
+            158
+          ],
+          [
+            34,
+            96,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilRare",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkRare",
+        "colors": [
+          [
+            19,
+            146,
+            158
+          ],
+          [
+            32,
+            236,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Epic": {
     "tracks": [
-      {"type": "orbit", "mesh": "Aura_StormViolet01", "pivot": [0.0, 0.0, 1.5], "axis": [0.0, 0.47515, 0.87991], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_StormViolet01", "colors": [[80, 0, 193], [244, 137, 255]], "speed": 4.712389, "phase": 0.0},
-      {"type": "orbit", "mesh": "Aura_StormViolet02", "pivot": [0.0, 0.0, 1.5], "axis": [0.28855, -0.24374, 0.92592], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_StormViolet02", "colors": [[80, 0, 193], [244, 137, 255]], "speed": 4.712389, "phase": 1.34},
-      {"type": "orbit", "mesh": "Aura_StormViolet03", "pivot": [0.0, 0.0, 1.5], "axis": [-0.135, -0.27012, 0.95332], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_StormViolet03", "colors": [[80, 0, 193], [244, 137, 255]], "speed": 4.712389, "phase": 2.68},
-      {"type": "orbit", "mesh": "Aura_StormViolet04", "pivot": [0.0, 0.0, 1.5], "axis": [-0.21266, 0.46395, 0.85996], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_StormViolet04", "colors": [[80, 0, 193], [244, 137, 255]], "speed": 4.712389, "phase": 4.0200000000000005},
-      {"type": "orbit", "mesh": "Aura_StormViolet05", "pivot": [0.0, 0.0, 1.5], "axis": [0.23962, -0.22893, 0.94349], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_StormViolet05", "colors": [[80, 0, 193], [244, 137, 255]], "speed": 4.712389, "phase": 5.36},
-      {"type": "orbit", "mesh": "Aura_StormViolet06", "pivot": [0.0, 0.0, 1.5], "axis": [0.12522, -0.28764, 0.94952], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_StormViolet06", "colors": [[80, 0, 193], [244, 137, 255]], "speed": 4.712389, "phase": 6.7}
-    ],
-    "emitters": [
-      {"at": [-9.2, 0, 4], "texture": "AuraEpic", "rate": 2, "size": 1.46, "lifetime": 0.46},
-      {"at": [9.2, 0, 4], "texture": "AuraEpic", "rate": 2, "size": 1.46, "lifetime": 0.46}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEpic01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEpic02",
+        "pivot": [
+          -5.26714,
+          2.2437,
+          -2.2044
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEpic03",
+        "pivot": [
+          -7.9406,
+          2.7,
+          -2.53
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEpic04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEpic05",
+        "pivot": [
+          5.26714,
+          2.2437,
+          -2.2044
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEpic06",
+        "pivot": [
+          7.9406,
+          2.7,
+          -2.53
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxEpic",
+        "colors": [
+          [
+            42,
+            15,
+            76
+          ],
+          [
+            242,
+            132,
+            255
+          ]
+        ],
+        "speed": 7.5,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkEpic",
+        "colors": [
+          [
+            242,
+            132,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxEpic",
+        "colors": [
+          [
+            78,
+            21,
+            141
+          ],
+          [
+            127,
+            34,
+            229
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilEpic",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkEpic",
+        "colors": [
+          [
+            150,
+            81,
+            158
+          ],
+          [
+            242,
+            132,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Legendary": {
     "tracks": [
-      {"type": "spin", "mesh": "Aura_Cinder", "pivot": [0.0, 0.63, 1.81], "axis": [0.0, 0.80769, 0.58961], "speed": 1.5707963},
-      {"type": "spin", "mesh": "Aura_FlareAmber", "pivot": [0.0, 0.63, 1.81], "axis": [0.0, 0.80769, 0.58961], "speed": 1.5707963},
-      {"type": "spin", "mesh": "Aura_SolarWhite", "pivot": [0.0, 0.63, 1.81], "axis": [0.0, 0.80769, 0.58961], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_FlareAmber01", "pivot": [0.0, 0.63, 1.81], "axis": [0.0, 0.80769, 0.58961], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Cinder", "colors": [[166, 17, 0], [255, 67, 0]], "speed": 4.712389, "phase": 0}
-    ],
-    "emitters": [
-      {"at": [-10.4, -0.48, 5.3], "texture": "HitSpark", "rate": 6, "size": 1.21, "lifetime": 0.34},
-      {"at": [10.4, -0.48, 5.3], "texture": "HitSpark", "rate": 6, "size": 1.21, "lifetime": 0.34}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkLegendary01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkLegendary02",
+        "pivot": [
+          -5.56207,
+          1.6618,
+          -0.04892
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkLegendary03",
+        "pivot": [
+          -8.45801,
+          1.54106,
+          1.53694
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkLegendary04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkLegendary05",
+        "pivot": [
+          5.56096,
+          1.67804,
+          -0.0461
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkLegendary06",
+        "pivot": [
+          8.45607,
+          1.56955,
+          1.54226
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxLegendary",
+        "colors": [
+          [
+            85,
+            32,
+            15
+          ],
+          [
+            255,
+            218,
+            55
+          ]
+        ],
+        "speed": 8.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkLegendary",
+        "colors": [
+          [
+            255,
+            218,
+            55
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxLegendary",
+        "colors": [
+          [
+            158,
+            60,
+            8
+          ],
+          [
+            255,
+            98,
+            13
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilLegendary",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkLegendary",
+        "colors": [
+          [
+            158,
+            135,
+            34
+          ],
+          [
+            255,
+            218,
+            55
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Mythic": {
     "tracks": [
-      {"type": "spin", "mesh": "Aura_BladeRose", "pivot": [0.0, 0.71, 2.0], "axis": [0.0, 0.91867, 0.39503], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_BladeRose", "colors": [[160, 3, 65], [255, 41, 138]], "speed": 3.1415927, "phase": 0},
-      {"type": "spin", "mesh": "Aura_BladeBlush", "pivot": [0.0, 0.71, 2.0], "axis": [0.55453, 0.60937, 0.56672], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_BladeBlush", "colors": [[253, 27, 134], [255, 234, 255]], "speed": 3.1415927, "phase": 2},
-      {"type": "spin", "mesh": "Aura_BladeRuby", "pivot": [0.0, 0.71, 2.0], "axis": [-0.55453, 0.60937, 0.56672], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_BladeRuby", "colors": [[144, 0, 41], [255, 7, 113]], "speed": 3.1415927, "phase": 4},
-      {"type": "twinkle", "chain": "Aura_Nova", "colors": [[252, 17, 126], [255, 255, 255]], "rate": 2.5}
-    ],
-    "emitters": [
-      {"at": [-8, -2, 11], "texture": "AuraMythic", "rate": 3, "size": 1.37, "lifetime": 0.37},
-      {"at": [8, -2, 11], "texture": "AuraMythic", "rate": 3, "size": 1.37, "lifetime": 0.37}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkMythic01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkMythic02",
+        "pivot": [
+          -6.38776,
+          2.7032,
+          1.8501
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkMythic03",
+        "pivot": [
+          -9.9066,
+          3.23,
+          5.12
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkMythic04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkMythic05",
+        "pivot": [
+          6.38776,
+          2.7032,
+          1.8501
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkMythic06",
+        "pivot": [
+          9.9066,
+          3.23,
+          5.12
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxMythic",
+        "colors": [
+          [
+            79,
+            15,
+            25
+          ],
+          [
+            255,
+            109,
+            176
+          ]
+        ],
+        "speed": 8.5,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkMythic",
+        "colors": [
+          [
+            255,
+            109,
+            176
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxMythic",
+        "colors": [
+          [
+            147,
+            6,
+            46
+          ],
+          [
+            238,
+            10,
+            75
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilMythic",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkMythic",
+        "colors": [
+          [
+            158,
+            67,
+            109
+          ],
+          [
+            255,
+            109,
+            176
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Exotic": {
     "tracks": [
-      {"type": "orbit", "mesh": "Aura_Briar01", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Petal01", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Bud01", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Briar02", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Petal02", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Bud02", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Briar03", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Petal03", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Bud03", "pivot": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "speed": 1.5707963},
-      {"type": "pulse", "chain": "Aura_Petal", "colors": [[4, 121, 88], [52, 255, 190]], "speed": 3.1415927, "phase": 0},
-      {"type": "pulse", "chain": "Aura_Bud", "colors": [[163, 7, 85], [255, 79, 190]], "speed": 4.712389, "phase": 0}
-    ],
-    "emitters": [
-      {"at": [-12, 2, 6], "texture": "AuraMythic", "rate": 6, "size": 1.12, "lifetime": 0.4},
-      {"at": [12, 2, 6], "texture": "AuraMythic", "rate": 6, "size": 1.12, "lifetime": 0.4}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkExotic01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkExotic02",
+        "pivot": [
+          -6.58831,
+          2.83314,
+          0.90326
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkExotic03",
+        "pivot": [
+          -10.25843,
+          3.3199,
+          3.3335
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkExotic04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkExotic05",
+        "pivot": [
+          6.59082,
+          2.84145,
+          0.89944
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkExotic06",
+        "pivot": [
+          10.26284,
+          3.33448,
+          3.3263
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxExotic",
+        "colors": [
+          [
+            15,
+            67,
+            43
+          ],
+          [
+            250,
+            50,
+            139
+          ]
+        ],
+        "speed": 9.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkExotic",
+        "colors": [
+          [
+            250,
+            50,
+            139
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxExotic",
+        "colors": [
+          [
+            5,
+            125,
+            80
+          ],
+          [
+            9,
+            202,
+            130
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilExotic",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkExotic",
+        "colors": [
+          [
+            155,
+            31,
+            86
+          ],
+          [
+            250,
+            50,
+            139
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Chromatic": {
     "tracks": [
-      {"type": "spin", "mesh": "Aura_Facet01", "pivot": [14.64722, -1.81836, -1.12814], "axis": [0.99901, -0.03521, -0.02711], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Facet01", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet01", "colors": [[255, 8, 35], [255, 226, 19]], "speed": 3.1415927, "phase": -0.0},
-      {"type": "spin", "mesh": "Aura_Facet02", "pivot": [11.84985, 4.24707, -7.73379], "axis": [0.81966, 0.35368, -0.45063], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_Facet02", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet02", "colors": [[255, 114, 7], [113, 255, 22]], "speed": 3.1415927, "phase": -0.6283185307179586},
-      {"type": "spin", "mesh": "Aura_Facet03", "pivot": [4.52624, 9.22502, -10.86975], "axis": [0.3501, 0.67284, -0.6517], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Facet03", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet03", "colors": [[255, 226, 19], [6, 227, 155]], "speed": 3.1415927, "phase": -1.2566370614359172},
-      {"type": "spin", "mesh": "Aura_Facet04", "pivot": [-4.52624, 11.21408, -9.33817], "axis": [-0.2303, 0.80037, -0.5535], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_Facet04", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet04", "colors": [[113, 255, 22], [8, 214, 255]], "speed": 3.1415927, "phase": -1.8849555921538759},
-      {"type": "spin", "mesh": "Aura_Facet05", "pivot": [-11.84985, 9.45449, -3.72408], "axis": [-0.69986, 0.68756, -0.19355], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Facet05", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet05", "colors": [[6, 227, 155], [40, 106, 255]], "speed": 3.1415927, "phase": -2.5132741228718345},
-      {"type": "spin", "mesh": "Aura_Facet06", "pivot": [-14.64722, 4.61836, 3.82814], "axis": [-0.87921, 0.37749, 0.29066], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_Facet06", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet06", "colors": [[8, 214, 255], [113, 49, 255]], "speed": 3.1415927, "phase": -3.141592653589793},
-      {"type": "spin", "mesh": "Aura_Facet07", "pivot": [-11.84985, -1.44707, 10.43379], "axis": [-0.69986, -0.0114, 0.71419], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Facet07", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet07", "colors": [[40, 106, 255], [189, 19, 255]], "speed": 3.1415927, "phase": -3.7699111843077517},
-      {"type": "spin", "mesh": "Aura_Facet08", "pivot": [-4.52624, -6.42502, 13.56975], "axis": [-0.2303, -0.33056, 0.91525], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_Facet08", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet08", "colors": [[113, 49, 255], [254, 19, 122]], "speed": 3.1415927, "phase": -4.39822971502571},
-      {"type": "spin", "mesh": "Aura_Facet09", "pivot": [4.52624, -8.41408, 12.03817], "axis": [0.3501, -0.45809, 0.81706], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Facet09", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet09", "colors": [[189, 19, 255], [255, 8, 35]], "speed": 3.1415927, "phase": -5.026548245743669},
-      {"type": "spin", "mesh": "Aura_Facet10", "pivot": [11.84985, -6.65449, 6.42408], "axis": [0.81966, -0.34528, 0.4571], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_Facet10", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_Facet10", "colors": [[254, 19, 122], [255, 114, 7]], "speed": 3.1415927, "phase": -5.654866776461628},
-      {"type": "orbit", "mesh": "Aura_PrismFlash", "pivot": [0.0, 1.4, 1.35], "axis": [0.26723, 0.76351, 0.58791], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_PrismFlash", "colors": [[84, 2, 235], [255, 250, 195]], "speed": 3.1415927, "phase": 0}
-    ],
-    "emitters": [
-      {"at": [-14.75, 0, 3.8], "texture": "AuraChromatic", "rate": 3, "size": 1.56, "lifetime": 0.41},
-      {"at": [14.75, 0, 3.8], "texture": "AuraChromatic", "rate": 3, "size": 1.56, "lifetime": 0.41}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkChromatic01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkChromatic02",
+        "pivot": [
+          -7.19043,
+          2.9328,
+          1.82455
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkChromatic03",
+        "pivot": [
+          -11.31479,
+          3.35667,
+          5.07179
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkChromatic04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkChromatic05",
+        "pivot": [
+          7.19889,
+          2.96412,
+          1.81503
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkChromatic06",
+        "pivot": [
+          11.32964,
+          3.41161,
+          5.05383
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxChromatic",
+        "colors": [
+          [
+            15,
+            30,
+            84
+          ],
+          [
+            255,
+            36,
+            93
+          ]
+        ],
+        "speed": 9.5,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkChromatic",
+        "colors": [
+          [
+            255,
+            36,
+            93
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxChromatic",
+        "colors": [
+          [
+            2,
+            56,
+            156
+          ],
+          [
+            4,
+            91,
+            253
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilChromatic",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandScarlet",
+        "colors": [
+          [
+            158,
+            13,
+            30
+          ],
+          [
+            255,
+            21,
+            49
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandSignal",
+        "colors": [
+          [
+            158,
+            71,
+            9
+          ],
+          [
+            255,
+            115,
+            16
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 3.3600000000000003
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandLemon",
+        "colors": [
+          [
+            158,
+            134,
+            13
+          ],
+          [
+            255,
+            217,
+            22
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 3.9200000000000004
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandMint",
+        "colors": [
+          [
+            0,
+            155,
+            79
+          ],
+          [
+            0,
+            250,
+            128
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 4.48
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandSky",
+        "colors": [
+          [
+            0,
+            106,
+            158
+          ],
+          [
+            0,
+            172,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 5.040000000000001
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandViolet",
+        "colors": [
+          [
+            70,
+            21,
+            158
+          ],
+          [
+            114,
+            35,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 5.6000000000000005
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandFuchsia",
+        "colors": [
+          [
+            158,
+            12,
+            91
+          ],
+          [
+            255,
+            20,
+            148
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 6.16
+      }
     ]
   },
   "DarkMatter": {
     "tracks": [
-      {"type": "spin", "mesh": "Aura_Singularity01", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": 3.1415927},
-      {"type": "spin", "mesh": "Aura_EventRim01", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": 3.1415927},
-      {"type": "spin", "mesh": "Aura_Singularity02", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": 1.5707963},
-      {"type": "spin", "mesh": "Aura_EventRim02", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": 1.5707963},
-      {"type": "pulse", "chain": "Aura_EventRim", "colors": [[91, 8, 185], [255, 97, 255]], "speed": 6.2831853, "phase": 0, "beats": [0, 0.23]},
-      {"type": "orbit", "mesh": "Aura_VoidShard01", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_VoidShard01", "colors": [[36, 2, 51], [149, 23, 255]], "speed": 6.2831853, "phase": 0.0, "beats": [0, 0.23]},
-      {"type": "orbit", "mesh": "Aura_VoidShard02", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_VoidShard02", "colors": [[36, 2, 51], [149, 23, 255]], "speed": 6.2831853, "phase": 1.18, "beats": [0, 0.23]},
-      {"type": "orbit", "mesh": "Aura_VoidShard03", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_VoidShard03", "colors": [[36, 2, 51], [149, 23, 255]], "speed": 6.2831853, "phase": 2.36, "beats": [0, 0.23]},
-      {"type": "orbit", "mesh": "Aura_VoidShard04", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_VoidShard04", "colors": [[36, 2, 51], [149, 23, 255]], "speed": 6.2831853, "phase": 3.54, "beats": [0, 0.23]},
-      {"type": "orbit", "mesh": "Aura_VoidShard05", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_VoidShard05", "colors": [[36, 2, 51], [149, 23, 255]], "speed": 6.2831853, "phase": 4.72, "beats": [0, 0.23]},
-      {"type": "orbit", "mesh": "Aura_VoidShard06", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_VoidShard06", "colors": [[36, 2, 51], [149, 23, 255]], "speed": 6.2831853, "phase": 5.8999999999999995, "beats": [0, 0.23]},
-      {"type": "spin", "mesh": "Aura_VoidFlame", "pivot": [0.0, 0.81, 1.82], "axis": [0.36521, 0.70233, 0.61103], "speed": 3.1415927},
-      {"type": "pulse", "mesh": "Aura_VoidFlame", "colors": [[83, 0, 142], [255, 188, 255]], "speed": 6.2831853, "phase": 0, "beats": [0, 0.23]}
-    ],
-    "emitters": [
-      {"at": [0, -2.36, 12], "texture": "AuraDarkMatter", "rate": 3, "size": 1.9, "lifetime": 0.54}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkDarkMatter01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkDarkMatter02",
+        "pivot": [
+          -7.64434,
+          4.2902,
+          -4.997
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkDarkMatter03",
+        "pivot": [
+          -12.11112,
+          5.6,
+          -7.79905
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkDarkMatter04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkDarkMatter05",
+        "pivot": [
+          7.64434,
+          4.2902,
+          -4.997
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkDarkMatter06",
+        "pivot": [
+          12.11112,
+          5.6,
+          -7.79906
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxDarkMatter",
+        "colors": [
+          [
+            29,
+            15,
+            63
+          ],
+          [
+            209,
+            99,
+            255
+          ]
+        ],
+        "speed": 10.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkDarkMatter",
+        "colors": [
+          [
+            209,
+            99,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxDarkMatter",
+        "colors": [
+          [
+            54,
+            3,
+            117
+          ],
+          [
+            88,
+            6,
+            190
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilDarkMatter",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_Void",
+        "colors": [
+          [
+            8,
+            4,
+            17
+          ],
+          [
+            53,
+            3,
+            82
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkDarkMatter",
+        "colors": [
+          [
+            129,
+            61,
+            158
+          ],
+          [
+            209,
+            99,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 3.3600000000000003
+      }
     ]
   },
   "Godly": {
     "tracks": [
-      {"type": "spin", "mesh": "Aura_Corona01", "pivot": [0.0, 12.1, 6.85], "axis": [0.0, 0.92525, 0.37935], "speed": -1.5707963},
-      {"type": "spin", "mesh": "Aura_Corona02", "pivot": [0.0, 12.1, 6.85], "axis": [0.0, 0.92525, 0.37935], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_DawnSun", "colors": [[255, 144, 5], [255, 254, 187]], "speed": 3.1415927, "phase": 0},
-      {"type": "rock", "mesh": "Aura_SolarWhite01", "pivot": [0.0, 12.1, 6.85], "axis": [0.0, 0.0, 1.0], "amplitude": 0.137, "speed": 1.5707963, "phase": 0.0},
-      {"type": "pulse", "mesh": "Aura_SolarWhite01", "colors": [[239, 138, 0], [255, 250, 192]], "speed": 3.1415927, "phase": 0.0},
-      {"type": "rock", "mesh": "Aura_SolarWhite02", "pivot": [0.0, 12.1, 6.85], "axis": [0.0, 0.0, 1.0], "amplitude": 0.137, "speed": 1.5707963, "phase": 3.141592653589793},
-      {"type": "pulse", "mesh": "Aura_SolarWhite02", "colors": [[239, 138, 0], [255, 250, 192]], "speed": 3.1415927, "phase": 3.141592653589793},
-      {"type": "orbit", "chain": "Aura_Nova", "pivot": [0.0, 12.1, 6.85], "axis": [0.0, 0.92525, 0.37935], "speed": -1.5707963},
-      {"type": "twinkle", "chain": "Aura_Nova", "colors": [[229, 106, 0], [255, 255, 255]], "rate": 2}
-    ],
-    "emitters": [
-      {"at": [-6, 10, 6], "texture": "HitSpark", "rate": 4, "size": 1.43, "lifetime": 0.41},
-      {"at": [6, 10, 6], "texture": "HitSpark", "rate": 4, "size": 1.43, "lifetime": 0.41}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkGodly01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkGodly02",
+        "pivot": [
+          -8.34391,
+          3.8274,
+          -1.83328
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkGodly03",
+        "pivot": [
+          -13.33843,
+          4.65,
+          -1.82977
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkGodly04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkGodly05",
+        "pivot": [
+          8.34391,
+          3.8274,
+          -1.83328
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkGodly06",
+        "pivot": [
+          13.33843,
+          4.65,
+          -1.82977
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxGodly",
+        "colors": [
+          [
+            85,
+            51,
+            15
+          ],
+          [
+            255,
+            246,
+            156
+          ]
+        ],
+        "speed": 10.5,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkGodly",
+        "colors": [
+          [
+            255,
+            246,
+            156
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxGodly",
+        "colors": [
+          [
+            158,
+            95,
+            3
+          ],
+          [
+            255,
+            154,
+            6
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilGodly",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkGodly",
+        "colors": [
+          [
+            158,
+            152,
+            96
+          ],
+          [
+            255,
+            246,
+            156
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Astral": {
     "tracks": [
-      {"type": "spin", "mesh": "Aura_OrbitBlue", "pivot": [0.0, 0.35, 1.18], "axis": [0.0, 0.90502, 0.42536], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_OrbitBlue01", "pivot": [0.0, 0.35, 1.18], "axis": [0.0, 0.90502, 0.42536], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova01", "pivot": [0.0, 0.35, 1.18], "axis": [0.0, 0.90502, 0.42536], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova02", "pivot": [0.0, 0.35, 1.18], "axis": [0.0, 0.90502, 0.42536], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova03", "pivot": [0.0, 0.35, 1.18], "axis": [0.0, 0.90502, 0.42536], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova04", "pivot": [0.0, 0.35, 1.18], "axis": [0.0, 0.90502, 0.42536], "speed": 1.5707963},
-      {"type": "spin", "mesh": "Aura_OrbitPink", "pivot": [0.0, 0.35, 1.18], "axis": [0.47586, 0.63448, -0.6091], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_OrbitPink01", "pivot": [0.0, 0.35, 1.18], "axis": [0.47586, 0.63448, -0.6091], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova05", "pivot": [0.0, 0.35, 1.18], "axis": [0.47586, 0.63448, -0.6091], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova06", "pivot": [0.0, 0.35, 1.18], "axis": [0.47586, 0.63448, -0.6091], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova07", "pivot": [0.0, 0.35, 1.18], "axis": [0.47586, 0.63448, -0.6091], "speed": -1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova08", "pivot": [0.0, 0.35, 1.18], "axis": [0.47586, 0.63448, -0.6091], "speed": -1.5707963},
-      {"type": "spin", "mesh": "Aura_OrbitIris", "pivot": [0.0, 0.35, 1.18], "axis": [-0.43855, 0.59264, -0.67561], "speed": 4.712389},
-      {"type": "orbit", "mesh": "Aura_OrbitIris01", "pivot": [0.0, 0.35, 1.18], "axis": [-0.43855, 0.59264, -0.67561], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova09", "pivot": [0.0, 0.35, 1.18], "axis": [-0.43855, 0.59264, -0.67561], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova10", "pivot": [0.0, 0.35, 1.18], "axis": [-0.43855, 0.59264, -0.67561], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova11", "pivot": [0.0, 0.35, 1.18], "axis": [-0.43855, 0.59264, -0.67561], "speed": 1.5707963},
-      {"type": "orbit", "mesh": "Aura_Nova12", "pivot": [0.0, 0.35, 1.18], "axis": [-0.43855, 0.59264, -0.67561], "speed": 1.5707963},
-      {"type": "twinkle", "chain": "Aura_Nova", "colors": [[100, 35, 237], [255, 250, 255]], "rate": 2},
-      {"type": "orbit", "mesh": "Aura_PrismFlash01", "pivot": [0.0, 0.35, 1.18], "axis": [0.36985, 0.73971, 0.56218], "speed": 3.1415927},
-      {"type": "orbit", "mesh": "Aura_PrismFlash02", "pivot": [0.0, 0.35, 1.18], "axis": [-0.36985, 0.73971, 0.56218], "speed": 3.1415927}
-    ],
-    "emitters": [
-      {"at": [-15.3, 2, 2.43], "texture": "AuraAstral", "rate": 4, "size": 2.4, "lifetime": 0.62},
-      {"at": [15.3, 2, 2.43], "texture": "AuraAstral", "rate": 4, "size": 2.4, "lifetime": 0.62}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkAstral01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkAstral02",
+        "pivot": [
+          -8.45197,
+          2.97879,
+          -0.15192
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkAstral03",
+        "pivot": [
+          -13.52802,
+          3.02314,
+          1.34261
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkAstral04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkAstral05",
+        "pivot": [
+          8.44953,
+          2.95734,
+          -0.14481
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkAstral06",
+        "pivot": [
+          13.52374,
+          2.98551,
+          1.35601
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxAstral",
+        "colors": [
+          [
+            15,
+            21,
+            80
+          ],
+          [
+            82,
+            237,
+            255
+          ]
+        ],
+        "speed": 11.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkAstral",
+        "colors": [
+          [
+            82,
+            237,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxAstral",
+        "colors": [
+          [
+            22,
+            40,
+            150
+          ],
+          [
+            36,
+            65,
+            242
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilAstral",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkAstral",
+        "colors": [
+          [
+            50,
+            146,
+            158
+          ],
+          [
+            82,
+            237,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Ethereal": {
     "tracks": [
-      {"type": "wave", "chain": "Aura_Vapor", "pivot": [[16.31062, -5.80595, 2.99679], [10.08052, -11.39718, 9.49823], [0.0, -13.53285, 11.98155], [-10.08052, -11.39718, 9.49823], [-16.31062, -5.80595, 2.99679], [-16.31062, 1.1052, -5.03943], [-10.08052, 6.69644, -11.54087], [0.0, 8.8321, -14.0242], [10.08052, 6.69644, -11.54087], [16.31062, 1.1052, -5.03943]], "axis": [0.6, -0.52163, 0.60655], "amplitude": 0.247, "speed": 3.1415927, "phaseStep": 0.62832},
-      {"type": "orbit", "chain": "Aura_Vapor", "pivot": [0.0, 0.0, 1.0], "axis": [0.0, 0.75819, 0.65204], "speed": 1.5707963},
-      {"type": "wave", "chain": "Aura_Wraith", "pivot": [[16.31062, -5.80595, 2.99679], [10.08052, -11.39718, 9.49823], [0.0, -13.53285, 11.98155], [-10.08052, -11.39718, 9.49823], [-16.31062, -5.80595, 2.99679], [-16.31062, 1.1052, -5.03943], [-10.08052, 6.69644, -11.54087], [0.0, 8.8321, -14.0242], [10.08052, 6.69644, -11.54087], [16.31062, 1.1052, -5.03943]], "axis": [0.6, -0.52163, 0.60655], "amplitude": 0.247, "speed": 3.1415927, "phaseStep": 0.62832},
-      {"type": "orbit", "chain": "Aura_Wraith", "pivot": [0.0, 0.0, 1.0], "axis": [0.0, 0.75819, 0.65204], "speed": 1.5707963},
-      {"type": "pulse", "chain": "Aura_Wraith", "colors": [[3, 105, 164], [130, 255, 255]], "speed": 3.1415927, "phase": 0}
-    ],
-    "emitters": [
-      {"at": [-16, 6.17, 5.21], "texture": "AuraEthereal", "rate": 4, "size": 2.45, "lifetime": 0.65},
-      {"at": [16, 6.17, 5.21], "texture": "AuraEthereal", "rate": 4, "size": 2.45, "lifetime": 0.65}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEthereal01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEthereal02",
+        "pivot": [
+          -9.05267,
+          3.53735,
+          -2.6867
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEthereal03",
+        "pivot": [
+          -14.58187,
+          3.865,
+          -3.44
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEthereal04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEthereal05",
+        "pivot": [
+          9.05267,
+          3.53735,
+          -2.6867
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkEthereal06",
+        "pivot": [
+          14.58187,
+          3.865,
+          -3.44
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxEthereal",
+        "colors": [
+          [
+            17,
+            69,
+            85
+          ],
+          [
+            187,
+            255,
+            255
+          ]
+        ],
+        "speed": 11.5,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkEthereal",
+        "colors": [
+          [
+            187,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxEthereal",
+        "colors": [
+          [
+            31,
+            128,
+            158
+          ],
+          [
+            51,
+            207,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilEthereal",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkEthereal",
+        "colors": [
+          [
+            115,
+            158,
+            158
+          ],
+          [
+            187,
+            255,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      }
     ]
   },
   "Infinite": {
     "tracks": [
-      {"type": "rock", "mesh": "Aura_NightEdge", "pivot": [0.0, 0.0, 2.35], "axis": [1.0, 0.0, 0.0], "amplitude": 0.087, "speed": 1.5707963, "phase": 0},
-      {"type": "bob", "mesh": "Aura_NightEdge", "offset": [0, 0.45, 0], "speed": 1.5707963267948966},
-      {"type": "rock", "chain": "Aura_Infinity", "pivot": [0.0, 0.0, 2.35], "axis": [1.0, 0.0, 0.0], "amplitude": 0.087, "speed": 1.5707963, "phase": 0},
-      {"type": "bob", "chain": "Aura_Infinity", "offset": [0, 0.45, 0], "speed": 1.5707963267948966},
-      {"type": "chase", "chain": "Aura_Infinity", "colors": [[35, 65, 107], [255, 255, 255]], "tail": 5, "speed": 12},
-      {"type": "orbit", "mesh": "Aura_PolarFlash01", "pivot": [-0.0, -1.72, -0.0], "axis": [0.27312, 0.44381, 0.85349], "speed": 1.5707963},
-      {"type": "pulse", "mesh": "Aura_PolarFlash01", "colors": [[36, 76, 168], [238, 255, 255]], "speed": 6.2831853, "phase": 0.0},
-      {"type": "orbit", "mesh": "Aura_PolarFlash02", "pivot": [-0.0, -1.72, -0.0], "axis": [-0.27312, 0.44381, 0.85349], "speed": -1.5707963},
-      {"type": "pulse", "mesh": "Aura_PolarFlash02", "colors": [[36, 76, 168], [238, 255, 255]], "speed": 6.2831853, "phase": 3.141592653589793},
-      {"type": "rock", "mesh": "Aura_Nova", "pivot": [0.0, 0.0, 2.35], "axis": [1.0, 0.0, 0.0], "amplitude": 0.087, "speed": 1.5707963, "phase": 0},
-      {"type": "bob", "mesh": "Aura_Nova", "offset": [0, 0.45, 0], "speed": 1.5707963267948966},
-      {"type": "pulse", "mesh": "Aura_Nova", "colors": [[18, 84, 175], [255, 255, 255]], "speed": 6.2831853, "phase": 0}
-    ],
-    "emitters": [
-      {"at": [-18, 1, 6], "texture": "HitSpark", "rate": 6, "size": 1.93, "lifetime": 0.36},
-      {"at": [18, 1, 6], "texture": "HitSpark", "rate": 6, "size": 1.93, "lifetime": 0.36},
-      {"at": [0, 3.69, 12.14], "texture": "AuraInfinite", "rate": 2, "size": 1.45, "lifetime": 0.52}
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkInfinite01",
+        "pivot": [
+          -2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkInfinite02",
+        "pivot": [
+          -9.12244,
+          3.8811,
+          -3.43934
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkInfinite03",
+        "pivot": [
+          -14.70428,
+          4.33,
+          -4.86008
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": -2.34
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkInfinite04",
+        "pivot": [
+          2.35,
+          0.93,
+          0.0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 0.78
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkInfinite05",
+        "pivot": [
+          9.12244,
+          3.8811,
+          -3.43935
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 1.56
+      },
+      {
+        "type": "rock",
+        "mesh": "Aura_SparkInfinite06",
+        "pivot": [
+          14.70428,
+          4.33,
+          -4.86009
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 3.6,
+        "amplitude": 0.25,
+        "phase": 2.34
+      },
+      {
+        "type": "chase",
+        "chain": "Aura_FluxInfinite",
+        "colors": [
+          [
+            15,
+            32,
+            85
+          ],
+          [
+            252,
+            255,
+            255
+          ]
+        ],
+        "speed": 12.0,
+        "tail": 3
+      },
+      {
+        "type": "pulse",
+        "chain": "Aura_SparkInfinite",
+        "colors": [
+          [
+            252,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "speed": 4
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_FluxInfinite",
+        "colors": [
+          [
+            5,
+            59,
+            158
+          ],
+          [
+            9,
+            96,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 0.0
+      },
+      {
+        "type": "fade",
+        "mesh": "Aura_VeilInfinite",
+        "values": [
+          0.5,
+          0.72,
+          0.56
+        ],
+        "speed": 1.2
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_BandViolet",
+        "colors": [
+          [
+            70,
+            21,
+            158
+          ],
+          [
+            114,
+            35,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 2.8000000000000003
+      },
+      {
+        "type": "pulse",
+        "mesh": "Aura_SparkInfinite",
+        "colors": [
+          [
+            156,
+            158,
+            158
+          ],
+          [
+            252,
+            255,
+            255
+          ]
+        ],
+        "speed": 3.15,
+        "phase": 3.3600000000000003
+      }
     ]
   }
 }

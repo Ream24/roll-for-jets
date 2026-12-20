@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from forge import (
     MODELS,
+    VFX,
     TIERS,
     bpy,
     bmesh,
@@ -201,9 +202,61 @@ def check():
         "PASS 338/338 underwing contacts across 169 builds | hull, tanks, weapons and engine clear | per-pod JetEngine x1.5",
         flush=True,
     )
+    check_auras(planes, totals)
     assert all(n <= 30000 and m <= 80 for n, m in totals.values())
     print(
         f"PASS {count} meshes × source + FBX | min side {minimum:.3f} | peak {max_mesh} tri | 0 non-manifold, flat, texture/image, palette or track errors",
+        flush=True,
+    )
+
+
+def check_auras(planes, totals):
+    from aura import ANCHORS
+
+    kits = read(VFX / "auras.json")
+    clean(kits)
+    assert kits.keys() == planes.keys()
+    mixed = {
+        t: (
+            tree({k: v for k, v in data.items() if k.startswith("Hull_")}),
+            tree({k: v for k, v in data.items() if k.startswith("Wings_")}),
+        )
+        for t, data in planes.items()
+    }
+    for t, meta in kits.items():
+        refs = landmarks_cache[t]
+        data = asset(VFX / "auras" / ("Aura_" + t), refs)
+        tracks = bind(t, data, meta["tracks"])
+        assert data.keys() == tracks.keys()
+        model = tree(data)
+        for k in ANCHORS:
+            assert model.find_nearest(refs[k])[3] < 0.41, (t, k)
+        for donor, (body, wings) in mixed.items():
+            assert model.overlap(body) and model.overlap(wings), (t, donor)
+        # Each moving blade is pinned outside the cockpit envelope. Check a
+        # conservative box around every triangle, including the full rock arc.
+        for name, (p, f) in data.items():
+            poses = [p]
+            for r, _, _ in tracks[name]:
+                if r["type"] == "rock":
+                    assert r["axis"] == [1, 0, 0]
+                    d = np.linalg.norm(p - np.array(r["pivot"]), axis=1) * r["amplitude"]
+                    poses.extend([p + d[:, None] * [0, 1, 1], p - d[:, None] * [0, 1, 1]])
+            lo = np.min(poses, 0)[f].min(1)
+            hi = np.max(poses, 0)[f].max(1)
+            assert not np.any(
+                (lo[:, 2] < -8) & ((np.maximum(0, np.maximum(lo[:, :2], -hi[:, :2])) ** 2).sum(1) < 16)
+            ), (t, name, "corridor")
+            assert not np.any(((lo < [1.09, 2.4, 0.51]) & (hi > [-1.09, -0.12, -4.24])).all(1)), (
+                t,
+                name,
+                "canopy",
+            )
+        totals[t][0] += triangles(data)
+        totals[t][1] += moving(tracks)
+        print("PASS", t, "aura", triangles(data), "tri | combined tri/moving", *totals[t], flush=True)
+    print(
+        "PASS 169 aura × hull and 169 aura × wing contacts / six anchors each / corridor and cockpit clear / zero emitters",
         flush=True,
     )
 

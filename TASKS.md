@@ -72,7 +72,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 42 | Roll on the pad + Gold roll: no screen card, black silhouettes of parts (rarer = bigger) flash over the pad and slow down, then the part rises with a label everyone sees; Lucky lever removed, every 35th roll is a Gold roll (Config/Game Roll.Special, room for more kinds), counter over the lever | Claude | `src/client/Hangar/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Plane/Shadows.luau`, `src/server/Roll/` | 31 | review | `claude/roll-show` |
 | 43 | EVERYTHING IN 3D, master spec (#66): no sprites or flat meshes, built in Blender around each plane, budgets, previews, check script | Astra | — | — | review | — |
 | 44 | Boost parts (#67): a sixth slot, 13 tiers on paired underwing mounts, nozzle points in boosts.json | Astra | `assets/models/` | 43 | review | `astra/task-44-boost` |
-| 45 | 3D auras v2 (#68): wrapped around and threaded through each plane, anchored on 4+ Ref points, connected pieces, layered motion | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 44 | open | — |
+| 45 | 3D auras v2 (#68): wrapped around and threaded through each plane, anchored on 4+ Ref points, connected pieces, layered motion | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 44 | review | `astra/task-45-wrapped-auras` |
 | 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | open | — |
 | 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | open | — |
 | 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | open | — |
@@ -86,6 +86,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 45 (#68) — Import the [13 wrapped kits](assets/vfx/3d/README.md) at the hull origin. Bind auras.json tracks from the best tier.
+
+  Next: Claude checks mixed wing sets and fade interpolation in Studio.
 
 - Astra, task 44 (#67) — Use the [separate Boost kits](assets/vfx/3d/README.md) at the common origin. Read tracks and outlets from the Boost donor.
 
