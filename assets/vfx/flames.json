@@ -1,0 +1,6762 @@
+{
+  "Wooden": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      5.375
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "flicker",
+          "mesh": "Fx_Cloud01",
+          "scale": [
+            0.11,
+            0.11,
+            0.21
+          ],
+          "speed": 7
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_Cloud01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.6,
+          "max": 1.28
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_Cloud90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            246,
+            249,
+            255
+          ]
+        ],
+        [
+          1.0,
+          [
+            149,
+            175,
+            207
+          ]
+        ]
+      ]
+    }
+  },
+  "Common": {
+    "Ref_EngineNozzle": [
+      -0.0,
+      0.2,
+      4.585
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilCommon01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilCommon01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkCommon01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkCommon01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkCommon01",
+          "pivot": [
+            -0.0,
+            0.2,
+            4.585
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.1
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkCommon01",
+          "colors": [
+            [
+              145,
+              189,
+              222
+            ],
+            [
+              229,
+              253,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.19
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.19
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkCommon80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                229,
+                253,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                229,
+                253,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilCommon02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilCommon02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkCommon02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkCommon02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkCommon02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.19
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.1
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkCommon02",
+          "colors": [
+            [
+              145,
+              189,
+              222
+            ],
+            [
+              229,
+              253,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkCommon03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkCommon03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkCommon03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.19
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.1
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkCommon03",
+          "colors": [
+            [
+              145,
+              189,
+              222
+            ],
+            [
+              229,
+              253,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_Cloud90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            246,
+            249,
+            255
+          ]
+        ],
+        [
+          1.0,
+          [
+            149,
+            175,
+            207
+          ]
+        ]
+      ]
+    }
+  },
+  "Uncommon": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.265
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilUncommon01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilUncommon01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkUncommon01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkUncommon01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkUncommon01",
+          "pivot": [
+            0.0,
+            0.2,
+            5.265
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.46
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkUncommon01",
+          "colors": [
+            [
+              64,
+              212,
+              80
+            ],
+            [
+              203,
+              255,
+              84
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkUncommon80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                203,
+                255,
+                84
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                203,
+                255,
+                84
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilUncommon02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilUncommon02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkUncommon02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkUncommon02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkUncommon02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.46
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkUncommon02",
+          "colors": [
+            [
+              64,
+              212,
+              80
+            ],
+            [
+              203,
+              255,
+              84
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkUncommon03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkUncommon03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkUncommon03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.46
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkUncommon03",
+          "colors": [
+            [
+              64,
+              212,
+              80
+            ],
+            [
+              203,
+              255,
+              84
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxUncommon90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            64,
+            212,
+            80
+          ]
+        ],
+        [
+          1.0,
+          [
+            203,
+            255,
+            84
+          ]
+        ]
+      ]
+    }
+  },
+  "Rare": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.915
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilRare01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilRare01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkRare01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkRare01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkRare01",
+          "pivot": [
+            0.0,
+            0.2,
+            5.915
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.8200000000000003
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkRare01",
+          "colors": [
+            [
+              34,
+              96,
+              255
+            ],
+            [
+              32,
+              236,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          -3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle03",
+        "position": [
+          3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      },
+      {
+        "name": "Ref_BoostNozzle04",
+        "position": [
+          5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkRare80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                32,
+                236,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                32,
+                236,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilRare02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilRare02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkRare02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkRare02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkRare02",
+          "pivot": [
+            -5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.8200000000000003
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkRare02",
+          "colors": [
+            [
+              34,
+              96,
+              255
+            ],
+            [
+              32,
+              236,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkRare03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkRare03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkRare03",
+          "pivot": [
+            -3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.8200000000000003
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkRare03",
+          "colors": [
+            [
+              34,
+              96,
+              255
+            ],
+            [
+              32,
+              236,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkRare04",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkRare04",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkRare04",
+          "pivot": [
+            3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.8200000000000003
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkRare04",
+          "colors": [
+            [
+              34,
+              96,
+              255
+            ],
+            [
+              32,
+              236,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkRare05",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkRare05",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkRare05",
+          "pivot": [
+            5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 3.8200000000000003
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkRare05",
+          "colors": [
+            [
+              34,
+              96,
+              255
+            ],
+            [
+              32,
+              236,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxRare90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            34,
+            96,
+            255
+          ]
+        ],
+        [
+          1.0,
+          [
+            32,
+            236,
+            255
+          ]
+        ]
+      ]
+    }
+  },
+  "Epic": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.405
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilEpic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilEpic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEpic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEpic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEpic01",
+          "pivot": [
+            0.0,
+            0.2,
+            5.405
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.18
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEpic01",
+          "colors": [
+            [
+              127,
+              34,
+              229
+            ],
+            [
+              242,
+              132,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          -3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle03",
+        "position": [
+          3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      },
+      {
+        "name": "Ref_BoostNozzle04",
+        "position": [
+          5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkEpic80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                242,
+                132,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                242,
+                132,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilEpic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilEpic02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEpic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEpic02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEpic02",
+          "pivot": [
+            -5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.18
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEpic02",
+          "colors": [
+            [
+              127,
+              34,
+              229
+            ],
+            [
+              242,
+              132,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEpic03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEpic03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEpic03",
+          "pivot": [
+            -3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.18
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEpic03",
+          "colors": [
+            [
+              127,
+              34,
+              229
+            ],
+            [
+              242,
+              132,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEpic04",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEpic04",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEpic04",
+          "pivot": [
+            3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.18
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEpic04",
+          "colors": [
+            [
+              127,
+              34,
+              229
+            ],
+            [
+              242,
+              132,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEpic05",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEpic05",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEpic05",
+          "pivot": [
+            5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.18
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEpic05",
+          "colors": [
+            [
+              127,
+              34,
+              229
+            ],
+            [
+              242,
+              132,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxEpic90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            127,
+            34,
+            229
+          ]
+        ],
+        [
+          1.0,
+          [
+            242,
+            132,
+            255
+          ]
+        ]
+      ]
+    }
+  },
+  "Legendary": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.2,
+      5.305
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilLegendary01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilLegendary01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkLegendary01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkLegendary01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkLegendary01",
+          "pivot": [
+            0.0,
+            0.2,
+            5.305
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.54
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkLegendary01",
+          "colors": [
+            [
+              255,
+              98,
+              13
+            ],
+            [
+              255,
+              218,
+              55
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkLegendary80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                218,
+                55
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                218,
+                55
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilLegendary02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilLegendary02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkLegendary02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkLegendary02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkLegendary02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.54
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkLegendary02",
+          "colors": [
+            [
+              255,
+              98,
+              13
+            ],
+            [
+              255,
+              218,
+              55
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkLegendary03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkLegendary03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkLegendary03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.54
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkLegendary03",
+          "colors": [
+            [
+              255,
+              98,
+              13
+            ],
+            [
+              255,
+              218,
+              55
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxLegendary90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            255,
+            98,
+            13
+          ]
+        ],
+        [
+          1.0,
+          [
+            255,
+            218,
+            55
+          ]
+        ]
+      ]
+    }
+  },
+  "Mythic": {
+    "Ref_EngineNozzle": [
+      -0.0,
+      0.2,
+      6.535
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilMythic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilMythic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkMythic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkMythic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkMythic01",
+          "pivot": [
+            -0.0,
+            0.2,
+            6.535
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.9
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkMythic01",
+          "colors": [
+            [
+              238,
+              10,
+              75
+            ],
+            [
+              255,
+              109,
+              176
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          -3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle03",
+        "position": [
+          3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      },
+      {
+        "name": "Ref_BoostNozzle04",
+        "position": [
+          5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkMythic80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                109,
+                176
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                109,
+                176
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilMythic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilMythic02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkMythic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkMythic02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkMythic02",
+          "pivot": [
+            -5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.9
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkMythic02",
+          "colors": [
+            [
+              238,
+              10,
+              75
+            ],
+            [
+              255,
+              109,
+              176
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkMythic03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkMythic03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkMythic03",
+          "pivot": [
+            -3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.9
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkMythic03",
+          "colors": [
+            [
+              238,
+              10,
+              75
+            ],
+            [
+              255,
+              109,
+              176
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkMythic04",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkMythic04",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkMythic04",
+          "pivot": [
+            3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.9
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkMythic04",
+          "colors": [
+            [
+              238,
+              10,
+              75
+            ],
+            [
+              255,
+              109,
+              176
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkMythic05",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkMythic05",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkMythic05",
+          "pivot": [
+            5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 4.9
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkMythic05",
+          "colors": [
+            [
+              238,
+              10,
+              75
+            ],
+            [
+              255,
+              109,
+              176
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxMythic90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            238,
+            10,
+            75
+          ]
+        ],
+        [
+          1.0,
+          [
+            255,
+            109,
+            176
+          ]
+        ]
+      ]
+    }
+  },
+  "Exotic": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      6.5
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilExotic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilExotic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkExotic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkExotic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkExotic01",
+          "pivot": [
+            0.0,
+            0.46,
+            6.5
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.26
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkExotic01",
+          "colors": [
+            [
+              9,
+              202,
+              130
+            ],
+            [
+              250,
+              50,
+              139
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkExotic80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                250,
+                50,
+                139
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                250,
+                50,
+                139
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilExotic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilExotic02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkExotic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkExotic02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkExotic02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.26
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkExotic02",
+          "colors": [
+            [
+              9,
+              202,
+              130
+            ],
+            [
+              250,
+              50,
+              139
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkExotic03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkExotic03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkExotic03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.26
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkExotic03",
+          "colors": [
+            [
+              9,
+              202,
+              130
+            ],
+            [
+              250,
+              50,
+              139
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxExotic90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            9,
+            202,
+            130
+          ]
+        ],
+        [
+          1.0,
+          [
+            250,
+            50,
+            139
+          ]
+        ]
+      ]
+    }
+  },
+  "Chromatic": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      6.1
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilChromatic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilChromatic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkChromatic01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkChromatic01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkChromatic01",
+          "pivot": [
+            0.0,
+            0.46,
+            6.1
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.62
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkChromatic01",
+          "colors": [
+            [
+              4,
+              91,
+              253
+            ],
+            [
+              255,
+              36,
+              93
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkChromatic80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                36,
+                93
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                36,
+                93
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilChromatic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilChromatic02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkChromatic02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkChromatic02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkChromatic02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.62
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkChromatic02",
+          "colors": [
+            [
+              4,
+              91,
+              253
+            ],
+            [
+              255,
+              36,
+              93
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkChromatic03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkChromatic03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkChromatic03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.62
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkChromatic03",
+          "colors": [
+            [
+              4,
+              91,
+              253
+            ],
+            [
+              255,
+              36,
+              93
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxChromatic90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            255,
+            35,
+            96
+          ]
+        ],
+        [
+          0.1667,
+          [
+            255,
+            144,
+            35
+          ]
+        ],
+        [
+          0.3333,
+          [
+            255,
+            237,
+            50
+          ]
+        ],
+        [
+          0.5,
+          [
+            74,
+            250,
+            120
+          ]
+        ],
+        [
+          0.6667,
+          [
+            8,
+            191,
+            255
+          ]
+        ],
+        [
+          0.8333,
+          [
+            121,
+            74,
+            255
+          ]
+        ],
+        [
+          1.0,
+          [
+            245,
+            34,
+            255
+          ]
+        ]
+      ]
+    }
+  },
+  "DarkMatter": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      5.73
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilDarkMatter01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilDarkMatter01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkDarkMatter01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkDarkMatter01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkDarkMatter01",
+          "pivot": [
+            0.0,
+            0.46,
+            5.73
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.98
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkDarkMatter01",
+          "colors": [
+            [
+              88,
+              6,
+              190
+            ],
+            [
+              209,
+              99,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkDarkMatter80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                209,
+                99,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                209,
+                99,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilDarkMatter02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilDarkMatter02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkDarkMatter02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkDarkMatter02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkDarkMatter02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.98
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkDarkMatter02",
+          "colors": [
+            [
+              88,
+              6,
+              190
+            ],
+            [
+              209,
+              99,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkDarkMatter03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkDarkMatter03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkDarkMatter03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 5.98
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkDarkMatter03",
+          "colors": [
+            [
+              88,
+              6,
+              190
+            ],
+            [
+              209,
+              99,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_Void90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            42,
+            12,
+            65
+          ]
+        ],
+        [
+          1.0,
+          [
+            8,
+            3,
+            14
+          ]
+        ]
+      ]
+    }
+  },
+  "Godly": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      6.87
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilGodly01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilGodly01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkGodly01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkGodly01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkGodly01",
+          "pivot": [
+            0.0,
+            0.46,
+            6.87
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 6.34
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkGodly01",
+          "colors": [
+            [
+              255,
+              154,
+              6
+            ],
+            [
+              255,
+              246,
+              156
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkGodly80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                246,
+                156
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                255,
+                246,
+                156
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilGodly02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilGodly02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkGodly02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkGodly02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkGodly02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 6.34
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkGodly02",
+          "colors": [
+            [
+              255,
+              154,
+              6
+            ],
+            [
+              255,
+              246,
+              156
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkGodly03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkGodly03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkGodly03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 6.34
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkGodly03",
+          "colors": [
+            [
+              255,
+              154,
+              6
+            ],
+            [
+              255,
+              246,
+              156
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxGodly90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            255,
+            154,
+            6
+          ]
+        ],
+        [
+          1.0,
+          [
+            255,
+            246,
+            156
+          ]
+        ]
+      ]
+    }
+  },
+  "Astral": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      7.17
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilAstral01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilAstral01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkAstral01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkAstral01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkAstral01",
+          "pivot": [
+            0.0,
+            0.46,
+            7.17
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 6.699999999999999
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkAstral01",
+          "colors": [
+            [
+              36,
+              65,
+              242
+            ],
+            [
+              82,
+              237,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          4.6,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkAstral80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                82,
+                237,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                82,
+                237,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilAstral02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilAstral02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkAstral02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkAstral02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkAstral02",
+          "pivot": [
+            -4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 6.699999999999999
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkAstral02",
+          "colors": [
+            [
+              36,
+              65,
+              242
+            ],
+            [
+              82,
+              237,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkAstral03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkAstral03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkAstral03",
+          "pivot": [
+            4.6,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 6.699999999999999
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkAstral03",
+          "colors": [
+            [
+              36,
+              65,
+              242
+            ],
+            [
+              82,
+              237,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxAstral90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            36,
+            65,
+            242
+          ]
+        ],
+        [
+          1.0,
+          [
+            82,
+            237,
+            255
+          ]
+        ]
+      ]
+    }
+  },
+  "Ethereal": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      7.78
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilEthereal01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilEthereal01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEthereal01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEthereal01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEthereal01",
+          "pivot": [
+            0.0,
+            0.46,
+            7.78
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.0600000000000005
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEthereal01",
+          "colors": [
+            [
+              51,
+              207,
+              255
+            ],
+            [
+              187,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          -3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle03",
+        "position": [
+          3.91,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      },
+      {
+        "name": "Ref_BoostNozzle04",
+        "position": [
+          5.29,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkEthereal80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                187,
+                255,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                187,
+                255,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilEthereal02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilEthereal02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEthereal02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEthereal02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEthereal02",
+          "pivot": [
+            -5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.0600000000000005
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEthereal02",
+          "colors": [
+            [
+              51,
+              207,
+              255
+            ],
+            [
+              187,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEthereal03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEthereal03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEthereal03",
+          "pivot": [
+            -3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.0600000000000005
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEthereal03",
+          "colors": [
+            [
+              51,
+              207,
+              255
+            ],
+            [
+              187,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEthereal04",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEthereal04",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEthereal04",
+          "pivot": [
+            3.91,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.0600000000000005
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEthereal04",
+          "colors": [
+            [
+              51,
+              207,
+              255
+            ],
+            [
+              187,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkEthereal05",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkEthereal05",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkEthereal05",
+          "pivot": [
+            5.29,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.0600000000000005
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkEthereal05",
+          "colors": [
+            [
+              51,
+              207,
+              255
+            ],
+            [
+              187,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxEthereal90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            51,
+            207,
+            255
+          ]
+        ],
+        [
+          1.0,
+          [
+            187,
+            255,
+            255
+          ]
+        ]
+      ]
+    }
+  },
+  "Infinite": {
+    "Ref_EngineNozzle": [
+      0.0,
+      0.46,
+      8.35
+    ],
+    "engine": {
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight01",
+          "scale": [
+            0.085,
+            0.085,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilInfinite01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilInfinite01",
+          "scale": [
+            0.085,
+            0.085,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkInfinite01",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.06
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkInfinite01",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkInfinite01",
+          "pivot": [
+            0.0,
+            0.46,
+            8.35
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.42
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkInfinite01",
+          "colors": [
+            [
+              9,
+              96,
+              255
+            ],
+            [
+              252,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "nozzles": [
+      {
+        "name": "Ref_BoostNozzle01",
+        "position": [
+          -5.43,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle02",
+        "position": [
+          -3.77,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Left"
+      },
+      {
+        "name": "Ref_BoostNozzle03",
+        "position": [
+          3.77,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      },
+      {
+        "name": "Ref_BoostNozzle04",
+        "position": [
+          5.43,
+          -2.16,
+          2.31
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "side": "Right"
+      }
+    ],
+    "ignite": {
+      "lifetime": 0.37,
+      "pieces": [
+        {
+          "mesh": "Fx_SparkInfinite80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.54
+            ],
+            [
+              1,
+              3.8
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                252,
+                255,
+                255
+              ]
+            ]
+          ]
+        },
+        {
+          "mesh": "Fx_FloatLight80",
+          "count": 1,
+          "spawn": {
+            "shape": "point",
+            "radius": 0,
+            "angle": 0
+          },
+          "speed": [
+            0,
+            0
+          ],
+          "gravity": 0,
+          "drag": 0,
+          "spin": [
+            0,
+            0
+          ],
+          "scale": [
+            [
+              0,
+              0.31
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "color": [
+            [
+              0,
+              [
+                255,
+                255,
+                255
+              ]
+            ],
+            [
+              1,
+              [
+                252,
+                255,
+                255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "burn": {
+      "enabled": false,
+      "tracks": [
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_FloatLight02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_FloatLight02",
+          "scale": [
+            0,
+            0,
+            0.12
+          ],
+          "speed": 10.4
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_VeilInfinite02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_VeilInfinite02",
+          "scale": [
+            0,
+            0,
+            0.146
+          ],
+          "speed": 13.5
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkInfinite02",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkInfinite02",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkInfinite02",
+          "pivot": [
+            -5.43,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.42
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkInfinite02",
+          "colors": [
+            [
+              9,
+              96,
+              255
+            ],
+            [
+              252,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkInfinite03",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkInfinite03",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkInfinite03",
+          "pivot": [
+            -3.77,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.42
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkInfinite03",
+          "colors": [
+            [
+              9,
+              96,
+              255
+            ],
+            [
+              252,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkInfinite04",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkInfinite04",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkInfinite04",
+          "pivot": [
+            3.77,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.42
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkInfinite04",
+          "colors": [
+            [
+              9,
+              96,
+              255
+            ],
+            [
+              252,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        },
+        {
+          "type": "speedStretch",
+          "mesh": "Fx_SparkInfinite05",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "min": 0.44,
+          "max": 1.22
+        },
+        {
+          "type": "flicker",
+          "mesh": "Fx_SparkInfinite05",
+          "scale": [
+            0.085,
+            0.085,
+            0.172
+          ],
+          "speed": 16.6
+        },
+        {
+          "type": "spin",
+          "mesh": "Fx_SparkInfinite05",
+          "pivot": [
+            5.43,
+            -2.16,
+            2.31
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "speed": 7.42
+        },
+        {
+          "type": "pulse",
+          "mesh": "Fx_SparkInfinite05",
+          "colors": [
+            [
+              9,
+              96,
+              255
+            ],
+            [
+              252,
+              255,
+              255
+            ]
+          ],
+          "speed": 7.73
+        }
+      ]
+    },
+    "trail": {
+      "segment": "Fx_FluxInfinite90",
+      "every": 4.4,
+      "life": 0.068,
+      "scale": [
+        [
+          0,
+          1
+        ],
+        [
+          0.6,
+          1.05
+        ],
+        [
+          1,
+          0.91
+        ]
+      ],
+      "transparency": [
+        [
+          0,
+          0.22
+        ],
+        [
+          0.55,
+          0.29
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": [
+        [
+          0.0,
+          [
+            9,
+            96,
+            255
+          ]
+        ],
+        [
+          1.0,
+          [
+            252,
+            255,
+            255
+          ]
+        ]
+      ]
+    }
+  }
+}

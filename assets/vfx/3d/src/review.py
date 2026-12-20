@@ -350,7 +350,154 @@ def aura(t):
     )
 
 
+def interpolate(pairs, t):
+    for (a, v), (b, w) in zip(pairs, pairs[1:]):
+        if t <= b:
+            return np.asarray(v) + (np.asarray(w) - v) * (t - a) / (b - a)
+    return np.asarray(pairs[-1][1])
+
+
+def history(file, x, y, w, h):
+    import io, subprocess
+    from PIL import ImageOps, ImageSequence
+
+    raw = subprocess.check_output(["git", "show", "f81a92f:assets/vfx/previews/" + file + ".gif"])
+    return [
+        ImageOps.pad(f.convert("RGB").crop((x, y, x + w, y + h)), (W, H), color="#101b2c")
+        for f in ImageSequence.Iterator(Image.open(io.BytesIO(raw)))
+    ]
+
+
+def flame(t):
+    from mathutils import Matrix
+    from math import floor
+
+    wooden = t == "Wooden"
+    body, pods, span = aircraft(t, None if wooden else t)
+    data = imported(VFX / "flames" / ("Flame_" + t))
+    spec = read(VFX / "flames.json")[t]
+    points = [spec["Ref_EngineNozzle"]] + [n["position"] for n in spec.get("nozzles", [])]
+    outlet = np.array(points[0])
+    trail = spec["trail"]
+    tracks = bind(t, data, spec["engine"]["tracks"] + spec.get("burn", {}).get("tracks", []))
+    old_index = 0 if wooden else [0, 1, 1, 2, 2, 2, 3, 4, 5, 6, 7, 8, 9][list(TIERS).index(t)]
+    old = history("Engines", 520 * (old_index % 2), 188 * (old_index // 2), 516, 184)
+
+    def show(time):
+        effects = []
+        flight = np.array([0, 0, -450 * time])
+        dt = time % 3 - 0.58
+        on = 0 <= dt < 1.96 and not wooden
+        for name, bindings in tracks.items():
+            idx = int(name[-2:]) - 1
+            if idx and not on:
+                continue
+            p, f = data[name]
+            pivot = np.array(points[idx])
+            col, alpha, lit = material(name, t)
+            local = p - pivot
+            for r, _, _ in bindings:
+                phase = time * r.get("speed", 0)
+                if r["type"] == "speedStretch":
+                    local[:, 2] *= r["max"]
+                if r["type"] == "flicker":
+                    s = 0.58 * sin(phase * 3.1 + idx) + 0.28 * sin(phase * 1.71) + 0.14 * cos(phase * 6.41)
+                    local *= 1 + s * np.array(r["scale"])
+                if r["type"] == "spin":
+                    local = local @ np.asarray(Matrix.Rotation(phase, 3, "Z")).T
+                if r["type"] == "pulse":
+                    col = interpolate(list(enumerate(r["colors"])), 0.5 + 0.5 * sin(phase))
+            effects.append(mesh(local + pivot, f, col, alpha, lit))
+        if on and dt < spec["ignite"]["lifetime"]:
+            u = dt / spec["ignite"]["lifetime"]
+            for part in spec["ignite"]["pieces"]:
+                p, f = data[part["mesh"]]
+                for pos in points[1:]:
+                    effects.append(
+                        mesh(
+                            (p - points[1]) * interpolate(part["scale"], u) + pos,
+                            f,
+                            interpolate(part["color"], u),
+                            1 - interpolate(part["transparency"], u),
+                            1,
+                        )
+                    )
+        # Emit every crossed station in world space, including subframe crossings.
+        step = trail["every"]
+        for j in range(12):
+            stamp = (floor(time * 450 / step) - j) * step / 450
+            age = (time - stamp) / trail["life"]
+            if age >= 1:
+                break
+            spawn = outlet + [0, 0, -450 * stamp]
+            for key in [n for n in data if n.endswith("90")]:
+                p, f = data[key]
+                local = (p - outlet) * interpolate(trail["scale"], age)
+                if t == "Infinite":
+                    local = (
+                        local
+                        @ np.asarray(
+                            Matrix.Rotation(time * 3.1 + round(stamp * 450 / step) * tau / 4, 3, "Z")
+                        ).T
+                    )
+                color = interpolate(trail["color"], age) if key == trail["segment"] else [179, 49, 255]
+                effects.append(
+                    mesh(
+                        local + spawn - flight,
+                        f,
+                        color,
+                        1 - interpolate(trail["transparency"], age),
+                        int(key != "Fx_Void90"),
+                    )
+                )
+        b, k = upload(frame(body, time) + frame(pods, time), effects)
+        full = [b, k]
+        a = tau * time / 6
+
+        def chase(biome=0):
+            return view(
+                full,
+                0,
+                tau / 12,
+                max(29, span * 1.36),
+                distance=35 / cos(tau / 12),
+                biome=biome,
+                travel=flight[2],
+            )
+
+        side = view(full, -tau / 4, 0.08, 57, (0, 0, 15), 65)
+        aim = (0, 0, 6.6) if wooden else (4.6, -2.16, 4.7)
+        return [
+            chase(),
+            view(full, a, 0.28, 59, (0, 0, 14), 78),
+            side,
+            view(full, 1.98, -0.28, 15, aim, 20),
+            chase(1),
+            chase(2),
+            old[int(time * 20) % len(old)],
+            view(full, -1.88, -0.25, 44, (0, 0, 10), 58),
+        ]
+
+    movie(
+        ROOT / "review" / "Flame" / (t + ".mp4"),
+        [
+            t + "   /   CHASE   ·   450 STUDS/S",
+            "ORBIT   /   360°",
+            "PROFILE   /   450 STUDS/S",
+            "STARTER PUFF" if wooden else "STARBOARD   /   IGNITION",
+            "GLACIER",
+            "CANYON",
+            "BEFORE   /   PACK 3",
+            "AFTER   /   VOLUME",
+        ],
+        show,
+    )
+
+
 def main(args):
+    if args[0] == "Flame":
+        for t in args[1:] or ["Wooden", *TIERS]:
+            flame(t)
     if args[0] == "Aura":
         for t in args[1:] or TIERS:
             aura(t)

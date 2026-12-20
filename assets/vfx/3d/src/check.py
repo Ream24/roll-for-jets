@@ -195,6 +195,11 @@ def check():
                 assert not model.overlap(slots[slot]), (t, other, slot)
             p = landmarks_cache[other]["EngineNozzle"]
             assert model.find_nearest(p)[3] > 0.36, (t, other, p)
+        for slot in ("Hull", "Wings", "FuelTank", "Weapon", "Engine", "Boost"):
+            subset = {k: v for k, v in (data | boost).items() if k.startswith(slot + "_")}
+            costs.setdefault(slot, {})[t] = np.array(
+                [triangles(subset), moving({k: v for k, v in tracks.items() if k in subset})]
+            )
         totals[t] = [triangles(data) + triangles(boost), moving(tracks)]
         print("PASS", t, "boost", triangles(boost), "tri | aircraft total", *totals[t], flush=True)
     assert contacts == 338
@@ -203,6 +208,7 @@ def check():
         flush=True,
     )
     check_auras(planes, totals)
+    check_flames(planes, totals)
     assert all(n <= 30000 and m <= 80 for n, m in totals.values())
     print(
         f"PASS {count} meshes × source + FBX | min side {minimum:.3f} | peak {max_mesh} tri | 0 non-manifold, flat, texture/image, palette or track errors",
@@ -252,6 +258,7 @@ def check_auras(planes, totals):
                 name,
                 "canopy",
             )
+        costs.setdefault("Aura", {})[t] = np.array([triangles(data), moving(tracks)])
         totals[t][0] += triangles(data)
         totals[t][1] += moving(tracks)
         print("PASS", t, "aura", triangles(data), "tri | combined tri/moving", *totals[t], flush=True)
@@ -261,6 +268,145 @@ def check_auras(planes, totals):
     )
 
 
+def curves(item):
+    for k in ("scale", "transparency", "color"):
+        pairs = item[k]
+        assert pairs[0][0] == 0 and pairs[-1][0] == 1
+        assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+        for _, value in pairs:
+            if k == "color":
+                assert len(value) == 3 and all(0 <= c <= 255 for c in value)
+            elif k == "scale":
+                assert value >= 0
+            else:
+                assert 0 <= value <= 1
+
+
+def shot(spec, data):
+    assert set(spec) == {"lifetime", "pieces"} and spec["lifetime"] > 0
+    count = 0
+    for part in spec["pieces"]:
+        assert set(part) == set("mesh count spawn speed gravity drag spin scale transparency color".split())
+        assert part["mesh"] in data and part["mesh"].startswith("Fx_")
+        assert set(part["spawn"]) == {"shape", "radius", "angle"}
+        assert part["spawn"]["shape"] in {"point", "sphere", "ring", "cone"}
+        assert type(part["count"]) is int and part["count"] > 0
+        count += part["count"]
+        curves(part)
+    assert 0 < count <= 60
+    return count
+
+
+def check_flames(planes, totals):
+    from math import ceil
+
+    kits = read(VFX / "flames.json")
+    clean(kits)
+    assert set(kits) == {"Wooden", *planes}
+    boosts = read(MODELS / "boosts.json")
+    for t, item in kits.items():
+        wooden = t == "Wooden"
+        if wooden:
+            starter = imported(plane(t))
+            totals[t] = [triangles(starter), 0]
+            refs = landmarks(starter)
+        else:
+            refs = landmarks_cache[t].copy()
+            assert item["nozzles"] == boosts[t]["nozzles"] and item["burn"]["enabled"] is False
+            for n in item["nozzles"]:
+                refs[n["name"][4:]] = n["position"]
+        assert item["Ref_EngineNozzle"] == refs["EngineNozzle"]
+        data = asset(VFX / "flames" / ("Flame_" + t), refs)
+        active = item["engine"]["tracks"] + item.get("burn", {}).get("tracks", [])
+        tracks = bind(t, data, active)
+        for k, r in tracks.items():
+            assert {"speedStretch", "flicker"} <= {v[0]["type"] for v in r}, k
+        for j, p in enumerate([refs["EngineNozzle"]] + [n["position"] for n in item.get("nozzles", [])]):
+            key = "Fx_Cloud01" if wooden else "Fx_FloatLight0" + str(min(2, j + 1))
+            assert tree({key: data[key]}).find_nearest(p)[3] < 0.12, (t, key, p)
+        trail = item["trail"]
+        curves(trail)
+        segment = trail["segment"]
+        assert segment in data
+        parts = {k: v for k, v in data.items() if k.endswith("90")}
+        assert triangles(parts) <= 300
+        length = np.ptp(data[segment][0][:, 2])
+        assert 0 < trail["every"] <= length * min(v for _, v in trail["scale"]) and length <= 6.00001
+        live = ceil(450 * trail["life"] / trail["every"])
+        shell = next(k for k in tracks if k.startswith("Fx_Veil") or wooden)
+        bb = [r for r, _, _ in tracks[shell]]
+        ahead = data[shell][0][:, 2].max() - item["Ref_EngineNozzle"][2]
+        for r in bb:
+            if r["type"] == "speedStretch":
+                ahead *= r["max"]
+            if r["type"] == "flicker":
+                ahead *= 1 - r["scale"][2]
+        assert ahead >= trail["every"], (t, ahead)
+        ignitions = shot(item["ignite"], data) * len(item["nozzles"]) if not wooden else 0
+        assert ignitions <= 60
+        burst = {p["mesh"] for p in item.get("ignite", {}).get("pieces", [])}
+        assert set(data) == set(parts) | set(tracks) | burst
+        totals[t][0] += (
+            sum(len(data[k][1]) for k in tracks)
+            + live * triangles(parts)
+            + sum(len(data[k][1]) for k in burst) * len(item.get("nozzles", []))
+        )
+        totals[t][1] += moving(tracks) + live * len(parts) + ignitions
+        if not wooden:
+            for slot, records in [("Engine", item["engine"]), ("Boost", item["burn"])]:
+                group = {r["mesh"] for r in records["tracks"]}
+                geoms = parts if slot == "Engine" else {k: data[k] for k in burst}
+                copies = live if slot == "Engine" else len(item["nozzles"])
+                costs[slot][t] += np.array(
+                    [
+                        sum(len(data[k][1]) for k in group) + triangles(geoms) * copies,
+                        len(group) + len(geoms) * copies,
+                    ]
+                )
+        print(
+            "PASS",
+            t,
+            "segment",
+            triangles(parts),
+            "tri | 450 studs/s live",
+            live,
+            "| peak tri/moving",
+            *totals[t],
+            flush=True,
+        )
+
+    maximum = sum(np.max(list(items.values()), axis=0) for items in costs.values())
+    # If a mixed loadout exceeds 80, keep the 32-cell light chase but
+    # omit its shared 0.13-stud bob, preserving all other motion.
+    wings = costs["Wings"]
+    alternate = max(m - (32 if t == "Infinite" else 0) for t, (_, m) in wings.items())
+    capped = maximum[1] - max(v[1] for v in wings.values()) + alternate
+    from forge import save
+
+    assert sum(k.startswith("Wings_LoopInfinite") for k in planes["Infinite"]) == 32
+    assert any(r.get("chain") == "Wings_LoopInfinite" and r["type"] == "bob" for r in TRACKS["Infinite"])
+    budget = {
+        "limit": 80,
+        "onOverflow": {"omit": {"type": "bob", "chain": "Wings_LoopInfinite"}},
+        "moving": {slot: {t: int(v[1]) for t, v in values.items()} for slot, values in costs.items()},
+    }
+    if "--write-costs" in sys.argv:
+        save(VFX / "flightBudget.json", budget)
+    assert read(VFX / "flightBudget.json") == budget
+    print(
+        "PASS mixed upper bound",
+        maximum[0],
+        "tri | unfiltered",
+        maximum[1],
+        "motions | overflow profile",
+        capped,
+        "| hard cap 80",
+        flush=True,
+    )
+    assert maximum[0] <= 30000 and capped <= 80
+
+
+costs = {}
 if __name__ == "__main__":
     landmarks_cache = {t: landmarks(imported(plane(t))) for t in TIERS}
     check()

@@ -73,7 +73,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 43 | EVERYTHING IN 3D, master spec (#66): no sprites or flat meshes, built in Blender around each plane, budgets, previews, check script | Astra | — | — | review | — |
 | 44 | Boost parts (#67): a sixth slot, 13 tiers on paired underwing mounts, nozzle points in boosts.json | Astra | `assets/models/` | 43 | review | `astra/task-44-boost` |
 | 45 | 3D auras v2 (#68): wrapped around and threaded through each plane, anchored on 4+ Ref points, connected pieces, layered motion | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 44 | review | `astra/task-45-wrapped-auras` |
-| 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | open | — |
+| 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | review | `astra/task-46-3d-exhaust` |
 | 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | open | — |
 | 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | open | — |
 | 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | open | — |
@@ -86,6 +86,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 46 (#69) — [Bind flames and trail stations](assets/vfx/3d/README.md) to the measured rear outlet and both wing pods. Include flightBudget.json in the player.
+
+  Next: Claude checks ignition, donor budgets and interpolated spawning at 450 studs/s in task 49.
 
 - Astra, task 45 (#68) — Import the [13 wrapped kits](assets/vfx/3d/README.md) at the hull origin. Bind auras.json tracks from the best tier.
 
