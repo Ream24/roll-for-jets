@@ -52,14 +52,18 @@ local function sideX(rng: Random, margin: number, maxX: number): number
 	return if rng:NextNumber() < 0.5 then -x else x
 end
 
-local function buildGround(parent: Instance)
+-- hasWorld: biomes drawn by Astra's worlds, whose own ground (water, shores, islands) replaces the
+-- slabs. The stretch behind the launch point and the one past the end keep their slabs.
+local function buildGround(parent: Instance, hasWorld: { [string]: boolean })
 	local ranges: { { z0: number, z1: number, biome: TrackConfig.Biome } } = {}
 	local first = TrackConfig.Biomes[1]
 	local last = TrackConfig.Biomes[#TrackConfig.Biomes]
 	-- A stretch of the first biome behind the launch point, so spawn sits in the meadow.
 	table.insert(ranges, { z0 = zAt(0) + 1200, z1 = zAt(0), biome = first })
 	for _, b in TrackConfig.Biomes do
-		table.insert(ranges, { z0 = zAt(b.StartMeters), z1 = zAt(b.EndMeters), biome = b })
+		if not hasWorld[b.Id] then
+			table.insert(ranges, { z0 = zAt(b.StartMeters), z1 = zAt(b.EndMeters), biome = b })
+		end
 	end
 	table.insert(ranges, { z0 = zAt(last.EndMeters), z1 = zAt(last.EndMeters) - 2000, biome = last })
 
@@ -275,9 +279,20 @@ function Track.build()
 	markers.Parent = root
 
 	local rng = Random.new(TrackConfig.Seed)
-	buildGround(ground)
+	-- Astra's worlds (#88) replace the old scenery and the flat ground of their biomes. A biome whose
+	-- world fails to load falls back to its old builder and ground.
+	local Worlds = require(script.Worlds)
+	local hasWorld: { [string]: boolean } = {}
 	for _, b in TrackConfig.Biomes do
-		if b.Id == "Meadow" then
+		if Worlds.build(b, decor, scen) > 0 then
+			hasWorld[b.Id] = true
+		end
+	end
+	buildGround(ground, hasWorld)
+	for _, b in TrackConfig.Biomes do
+		if hasWorld[b.Id] then
+			continue
+		elseif b.Id == "Meadow" then
 			require(script.Meadow).build(rng, b, scen, decor)
 		elseif b.Id == "Canyon" then
 			require(script.Canyon).build(rng, b, scen, decor)

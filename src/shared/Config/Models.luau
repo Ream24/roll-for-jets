@@ -55,6 +55,17 @@ return {
 		Infinite = 105252509348302,
 	},
 
+	-- Biome worlds (#88): one kit library per world, split by colour and size before upload
+	-- (tools/upload/split_kits.py). Placement: assets/scenery/worlds/<World>/layout.json.
+	Worlds = {
+		Meadow = 82392757901357,
+		Canyon = 76912136107412,
+		Glacier = 85680361079324,
+		Lagoon = 81826196554043,
+		Caldera = 128005735362390,
+		Celestia = 108998791688086,
+	},
+
 	-- Boost parts (task 44, #67): a pair of pods per tier. Placement per hull/wings mix: assets/models/boostMounts.json.
 	Boosts = {
 		Common = 81495946371862,
