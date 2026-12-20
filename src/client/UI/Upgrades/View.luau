@@ -1,223 +1,393 @@
 --!strict
-local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local Config = require(Shared:WaitForChild("Config"):WaitForChild("Upgrades"))
+-- The skill tree screen (task 52): a dark full-screen canvas of glowing nodes joined by lines,
+-- currency counts top left, close top right, zoom buttons bottom right. Only builds instances;
+-- UI/Upgrades decides states, panning and buying.
 local View = {}
 
-local navy = Color3.fromHex("#09162B")
-local slate = Color3.fromHex("#1B3150")
-local muted = Color3.fromHex("#B2C4DE")
+local ink = Color3.fromHex("#05070D")
 local white = Color3.fromHex("#F5FAFF")
-local cyan = Color3.fromHex("#46E1FA")
-local green = Color3.fromHex("#73EAB0")
-local gold = Color3.fromHex("#FFD260")
-local disabled = Color3.fromHex("#465574")
-local rowHeight = 112
+local muted = Color3.fromHex("#9FB3CF")
 
-local function round(obj: GuiObject, radius: number)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius)
-	corner.Parent = obj
+View.Colors = {
+	normal = Color3.fromHex("#5CD6FF"), -- gem nodes
+	special = Color3.fromHex("#9B6BFF"), -- sapphire nodes
+	maxed = Color3.fromHex("#FFD84D"),
+	locked = Color3.fromHex("#33405A"),
+	gem = Color3.fromHex("#6FE3FF"),
+	sapphire = Color3.fromHex("#5A4BFF"),
+}
+
+local function corner(parent: Instance, radius: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = parent
 end
 
-local function button(parent: Instance, name: string, size: UDim2, position: UDim2): TextButton
-	local b = Instance.new("TextButton")
-	b.Name = name
-	b.Text = ""
-	b.Size = size
-	b.Position = position
-	b.BackgroundColor3 = slate
-	b.BorderSizePixel = 0
-	round(b, 12)
-	b.Parent = parent
-	return b
+local function stroke(parent: Instance, color: Color3, thickness: number, border: boolean?): UIStroke
+	local s = Instance.new("UIStroke")
+	s.Color = color
+	s.Thickness = thickness
+	s.ApplyStrokeMode = if border then Enum.ApplyStrokeMode.Border else Enum.ApplyStrokeMode.Contextual
+	s.Parent = parent
+	return s
 end
 
-local function label(parent: Instance, name: string, text: string, size: number, color: Color3, y: number)
+local function text(parent: Instance, name: string, value: string, size: number): TextLabel
 	local t = Instance.new("TextLabel")
 	t.Name = name
-	t.Text = text
-	t.Size = UDim2.new(1, -8, 0, size + 5)
-	t.AnchorPoint = Vector2.new(0.5, 0.5)
-	t.Position = UDim2.new(0.5, 0, 0.5, y)
+	t.Text = value
 	t.BackgroundTransparency = 1
-	t.TextColor3 = color
-	t.Font = Enum.Font.GothamBold
-	t.TextScaled = true
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = size
-	limit.Parent = t
+	t.TextColor3 = white
+	t.Font = Enum.Font.FredokaOne
+	t.TextSize = size
+	stroke(t, ink, 1.5)
 	t.Parent = parent
 	return t
 end
 
-local function launcher(gui: ScreenGui, dock: Frame)
-	local open = button(gui, "Upgrades", UDim2.fromOffset(136, 64), UDim2.new())
-	open.AnchorPoint = Vector2.new(0.5, 0.5)
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = cyan
-	edge.Thickness = 2
-	edge.Parent = open
-	label(open, "Title", "Upgrades", 21, white, 0).Font = Enum.Font.FredokaOne
-	local function layout()
-		-- Inventory sits left of Roll on desktop and above Lucky Roll on phones.
-		local width = gui.AbsoluteSize.X
-		if width >= 960 then
-			open.Size = UDim2.fromOffset(136, 64)
-			open.Position = dock.Position + UDim2.fromOffset(-332, 0)
-		elseif width >= 700 then
-			open.Size = UDim2.fromOffset(120, 60)
-			open.Position = dock.Position + UDim2.fromOffset(210, -72)
-		else
-			-- Stack above Inventory when the jump button needs the side lane.
-			open.Size = UDim2.fromOffset(122, 60)
-			open.Position = dock.Position + UDim2.fromOffset(77, -122)
-		end
-	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-	dock:GetPropertyChangedSignal("Position"):Connect(layout)
-	layout()
-	return open
+-- A faceted diamond (gems light blue, sapphires deep blue), `size` px across.
+function View.gemIcon(parent: Instance, kind: string, size: number): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = kind .. "Icon"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+	local d = Instance.new("Frame")
+	d.AnchorPoint = Vector2.new(0.5, 0.5)
+	d.Position = UDim2.fromScale(0.5, 0.5)
+	d.Size = UDim2.fromScale(0.68, 0.68)
+	d.Rotation = 45
+	d.BackgroundColor3 = white
+	d.BorderSizePixel = 0
+	local g = Instance.new("UIGradient")
+	g.Color = if kind == "Sapphires"
+		then ColorSequence.new(Color3.fromHex("#8F86FF"), Color3.fromHex("#1E148F"))
+		else ColorSequence.new(Color3.fromHex("#D8F8FF"), Color3.fromHex("#2F8BFF"))
+	g.Rotation = 45
+	g.Parent = d
+	stroke(d, if kind == "Sapphires" then Color3.fromHex("#C9B8FF") else Color3.fromHex("#E8FBFF"), 1.2, true)
+	d.Parent = holder
+	holder.Parent = parent
+	return holder
 end
 
-local function row(list: ScrollingFrame, index: number, upgrade: Config.Upgrade, request: (string) -> ())
-	local card = Instance.new("Frame")
-	card.Name = upgrade.Id
-	card.BackgroundColor3 = slate
-	card.BorderSizePixel = 0
-	card.Position = UDim2.fromOffset(0, (index - 1) * rowHeight)
-	card.Size = UDim2.new(1, -8, 0, rowHeight - 8)
-	round(card, 12)
-	card.Parent = list
-
-	local details = Instance.new("Frame")
-	details.Name = "Details"
-	details.BackgroundTransparency = 1
-	details.Size = UDim2.new(1, -146, 1, 0)
-	details.Position = UDim2.fromOffset(10, 0)
-	details.Parent = card
-	local title = label(details, "Title", upgrade.Name, 19, white, -31)
-	local description = label(details, "Description", upgrade.Description, 14, muted, -8)
-	local current = label(details, "Current", "", 15, green, 14)
-	for _, text in { title, description, current } do
-		text.TextXAlignment = Enum.TextXAlignment.Left
-	end
-	local bars = {}
-	for i = 1, upgrade.MaxLevel do
-		local bar = Instance.new("Frame")
-		bar.Name = "Step" .. i
-		bar.BorderSizePixel = 0
-		bar.Size = UDim2.new(1 / upgrade.MaxLevel, -4, 0, 5)
-		bar.Position = UDim2.new((i - 1) / upgrade.MaxLevel, 4, 1, -16)
-		round(bar, 3)
-		bar.Parent = details
-		bars[i] = bar
-	end
-
-	local buy = button(card, "Buy", UDim2.fromOffset(112, 68), UDim2.new(1, -124, 0.5, -34))
-	local action = label(buy, "Action", "", 20, navy, -11)
-	action.Font = Enum.Font.FredokaOne
-	local cost = label(buy, "Price", "", 14, navy, 12)
-	buy.Activated:Connect(function()
-		if buy.Interactable then
-			request(upgrade.Id)
-		end
-	end)
-
-	return function(level: number, coins: number)
-		local price = Config.price(upgrade.Id, level)
-		local effect = math.round((Config.multiplier(upgrade.Id, level) - 1) * 100)
-		current.Text = ("Level %d/%d   •   +%d%% %s"):format(level, upgrade.MaxLevel, effect, upgrade.Effect)
-		for i, bar in bars do
-			bar.BackgroundColor3 = if i <= level then cyan else navy
-		end
-		local available = price ~= nil and coins >= price
-		buy.Interactable = available
-		buy.Selectable = available
-		buy.BackgroundColor3 = if available then cyan else disabled
-		action.Text = if price then ("Buy +%d%%"):format(math.round(upgrade.PerLevel * 100)) else "Max"
-		action.Position = UDim2.new(0.5, 0, 0.5, if price then -11 else 0)
-		action.TextColor3 = if available then navy elseif price then muted else green
-		cost.Text = if price then ("%d coins"):format(price) else ""
-		cost.TextColor3 = if available then navy else muted
-	end
-end
-
-function View.create(parent: Instance, dock: Frame, request: (string) -> ())
+function View.create(parent: Instance)
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "UpgradesUI"
+	gui.Name = "SkillTreeUI"
 	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 7
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+
+	local screen = Instance.new("Frame")
+	screen.Name = "Screen"
+	screen.Size = UDim2.fromScale(1, 1)
+	screen.BackgroundColor3 = Color3.new(1, 1, 1)
+	screen.BorderSizePixel = 0
+	screen.Active = true
+	screen.Visible = false
+	screen.ClipsDescendants = true
+	local bg = Instance.new("UIGradient")
+	bg.Rotation = 90
+	bg.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromHex("#03050A")),
+		ColorSequenceKeypoint.new(0.55, Color3.fromHex("#050B18")),
+		ColorSequenceKeypoint.new(1, Color3.fromHex("#2A0E0A")),
+	})
+	bg.Parent = screen
+	screen.Parent = gui
+
+	-- Pan target: the root node sits at the canvas origin. UIScale zooms everything inside.
+	local canvas = Instance.new("Frame")
+	canvas.Name = "Canvas"
+	canvas.BackgroundTransparency = 1
+	canvas.Size = UDim2.fromOffset(0, 0)
+	canvas.Position = UDim2.fromScale(0.5, 0.5)
+	canvas.Parent = screen
+	local zoom = Instance.new("UIScale")
+	zoom.Parent = canvas
+	local lines = Instance.new("Folder")
+	lines.Name = "Lines"
+	lines.Parent = canvas
+	local nodes = Instance.new("Folder")
+	nodes.Name = "Nodes"
+	nodes.Parent = canvas
+
+	-- Currencies, top left.
+	local wallet = Instance.new("Frame")
+	wallet.Name = "Wallet"
+	wallet.BackgroundTransparency = 1
+	wallet.Position = UDim2.fromOffset(16, 116) -- below the admin button
+	wallet.Size = UDim2.fromOffset(220, 72)
+	wallet.Parent = screen
+	local counts: { [string]: TextLabel } = {}
+	for i, kind in { "Gems", "Sapphires" } do
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Position = UDim2.fromOffset(0, (i - 1) * 34)
+		row.Size = UDim2.fromOffset(220, 32)
+		row.Parent = wallet
+		View.gemIcon(row, kind, 30)
+		local count = text(row, "Count", "0", 24)
+		count.Position = UDim2.fromOffset(38, 0)
+		count.Size = UDim2.new(1, -38, 1, 0)
+		count.TextXAlignment = Enum.TextXAlignment.Left
+		counts[kind] = count
+	end
+
+	local title = text(screen, "Title", "SKILL TREE", 30)
+	title.AnchorPoint = Vector2.new(0.5, 0)
+	title.Position = UDim2.new(0.5, 0, 0, 14)
+	title.Size = UDim2.fromOffset(300, 36)
+	title.TextTransparency = 0.25
+
+	local function squareButton(name: string, label: string, pos: UDim2, anchor: Vector2): TextButton
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.Text = ""
+		b.AnchorPoint = anchor
+		b.Position = pos
+		b.Size = UDim2.fromOffset(52, 52)
+		b.BackgroundColor3 = Color3.fromHex("#0B1222")
+		b.BackgroundTransparency = 0.1
+		b.BorderSizePixel = 0
+		corner(b, 6)
+		stroke(b, Color3.fromHex("#3A4A66"), 2, true)
+		local t = text(b, "Label", label, 26)
+		t.Size = UDim2.fromScale(1, 1)
+		b.Parent = screen
+		return b
+	end
+	local close = squareButton("Close", "X", UDim2.new(1, -16, 0, 14), Vector2.new(1, 0))
+	close.BackgroundColor3 = Color3.fromHex("#B32630")
+	local zoomIn = squareButton("ZoomIn", "+", UDim2.new(1, -16, 1, -76), Vector2.new(1, 1))
+	local zoomOut = squareButton("ZoomOut", "-", UDim2.new(1, -16, 1, -16), Vector2.new(1, 1))
+	local center = squareButton("Center", "o", UDim2.new(0, 16, 1, -16), Vector2.new(0, 1))
+
+	local hint = text(screen, "Hint", "Drag to move  ·  scroll to zoom  ·  click a node to upgrade", 16)
+	hint.AnchorPoint = Vector2.new(0.5, 1)
+	hint.Position = UDim2.new(0.5, 0, 1, -18)
+	hint.Size = UDim2.fromOffset(520, 20)
+	hint.TextColor3 = muted
+
+	-- Tooltip, like the reference: name and level on top, effect, before -> after, price.
+	local tip = Instance.new("Frame")
+	tip.Name = "Tooltip"
+	tip.AutomaticSize = Enum.AutomaticSize.Y
+	tip.Size = UDim2.fromOffset(290, 0)
+	tip.BackgroundColor3 = Color3.fromHex("#07090F")
+	tip.BackgroundTransparency = 0.05
+	tip.BorderSizePixel = 0
+	tip.Visible = false
+	tip.ZIndex = 20
+	corner(tip, 4)
+	local tipEdge = stroke(tip, white, 1.5, true)
+	tip.Parent = screen
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 10)
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = tip
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, 3)
+	list.Parent = tip
+	local head = Instance.new("Frame")
+	head.Name = "Head"
+	head.BackgroundTransparency = 1
+	head.Size = UDim2.new(1, 0, 0, 24)
+	head.LayoutOrder = 1
+	head.ZIndex = 20
+	head.Parent = tip
+	local tipName = text(head, "Name", "", 20)
+	tipName.Size = UDim2.new(0.78, 0, 1, 0)
+	tipName.TextXAlignment = Enum.TextXAlignment.Left
+	tipName.ZIndex = 21
+	local tipLevel = text(head, "Level", "", 18)
+	tipLevel.AnchorPoint = Vector2.new(1, 0)
+	tipLevel.Position = UDim2.fromScale(1, 0)
+	tipLevel.Size = UDim2.new(0.22, 0, 1, 0)
+	tipLevel.TextXAlignment = Enum.TextXAlignment.Right
+	tipLevel.ZIndex = 21
+	local rule = Instance.new("Frame")
+	rule.Name = "Rule"
+	rule.LayoutOrder = 2
+	rule.Size = UDim2.new(1, 0, 0, 2)
+	rule.BackgroundColor3 = white
+	rule.BorderSizePixel = 0
+	rule.ZIndex = 20
+	rule.Parent = tip
+	local function tipLine(name: string, order: number, size: number): TextLabel
+		local t = text(tip, name, "", size)
+		t.LayoutOrder = order
+		t.Size = UDim2.new(1, 0, 0, 0)
+		t.AutomaticSize = Enum.AutomaticSize.Y
+		t.TextWrapped = true
+		t.RichText = true
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		t.ZIndex = 21
+		return t
+	end
+	local tipEffect = tipLine("Effect", 3, 16)
+	local tipChange = tipLine("Change", 4, 15)
+	tipChange.TextColor3 = muted
+	local priceRow = Instance.new("Frame")
+	priceRow.Name = "Price"
+	priceRow.LayoutOrder = 5
+	priceRow.BackgroundTransparency = 1
+	priceRow.Size = UDim2.new(1, 0, 0, 30)
+	priceRow.ZIndex = 20
+	priceRow.Parent = tip
+	local priceText = text(priceRow, "Amount", "", 20)
+	priceText.AnchorPoint = Vector2.new(1, 0.5)
+	priceText.Position = UDim2.new(0.5, 6, 0.5, 0)
+	priceText.Size = UDim2.fromOffset(120, 26)
+	priceText.TextXAlignment = Enum.TextXAlignment.Right
+	priceText.ZIndex = 21
+	local priceIcons: { [string]: Frame } = {}
+	for _, kind in { "Gems", "Sapphires" } do
+		local icon = View.gemIcon(priceRow, kind, 24)
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		icon.Position = UDim2.new(0.5, 10, 0.5, 0)
+		for _, d in icon:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 21
+			end
+		end
+		priceIcons[kind] = icon
+	end
+	local tipNote = tipLine("Note", 6, 15)
+	tipNote.TextXAlignment = Enum.TextXAlignment.Center
+
+	-- Small toast when a sapphire node is bought, or a buy is refused.
 	gui.Parent = parent
-	local open = launcher(gui, dock)
+	return {
+		gui = gui,
+		screen = screen,
+		canvas = canvas,
+		zoom = zoom,
+		lines = lines,
+		nodes = nodes,
+		counts = counts,
+		close = close,
+		zoomIn = zoomIn,
+		zoomOut = zoomOut,
+		center = center,
+		hint = hint,
+		tip = {
+			frame = tip,
+			edge = tipEdge,
+			name = tipName,
+			level = tipLevel,
+			rule = rule,
+			effect = tipEffect,
+			change = tipChange,
+			priceRow = priceRow,
+			price = priceText,
+			icons = priceIcons,
+			note = tipNote,
+		},
+	}
+end
 
-	local shade = Instance.new("Frame")
-	shade.Name = "Backdrop"
-	shade.Size = UDim2.fromScale(1, 1)
-	shade.Active = true
-	shade.BackgroundColor3 = navy
-	shade.BackgroundTransparency = 0.2
-	shade.BorderSizePixel = 0
-	shade.Parent = gui
+export type Node = {
+	button: TextButton,
+	glow: UIStroke,
+	fill: UIGradient,
+	icon: ViewportFrame?,
+	label: TextLabel,
+	level: TextLabel,
+	lock: TextLabel,
+}
 
-	local panel = Instance.new("Frame")
-	panel.Name = "Shop"
-	panel.Size = UDim2.new(1, -16, 1, -12)
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.BackgroundColor3 = navy
-	panel.BorderSizePixel = 0
-	round(panel, 18)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(700, 84 + #Config.List * rowHeight)
-	limit.Parent = panel
-	panel.Parent = shade
+local NODE = 46
 
-	local heading = label(panel, "Title", "Upgrades", 25, white, 0)
-	heading.Font = Enum.Font.FredokaOne
-	heading.TextXAlignment = Enum.TextXAlignment.Left
-	heading.Position = UDim2.fromOffset(16, 37)
-	heading.AnchorPoint = Vector2.new(0, 0.5)
-	heading.Size = UDim2.new(0.45, -18, 0, 34)
-	local balance = label(panel, "Balance", "Loading…", 17, gold, 0)
-	balance.TextXAlignment = Enum.TextXAlignment.Right
-	balance.AnchorPoint = Vector2.new(1, 0.5)
-	balance.Position = UDim2.new(1, -84, 0, 37)
-	balance.Size = UDim2.new(0.55, -86, 0, 24)
-	local close = button(panel, "Close", UDim2.fromOffset(60, 60), UDim2.new(1, -68, 0, 7))
-	label(close, "X", "X", 22, white, 0)
+function View.node(folder: Instance, id: string, at: Vector2, iconText: string?): Node
+	local b = Instance.new("TextButton")
+	b.Name = id
+	b.Text = ""
+	b.AutoButtonColor = false
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Position = UDim2.fromOffset(at.X, at.Y)
+	b.Size = UDim2.fromOffset(NODE, NODE)
+	b.BackgroundColor3 = Color3.new(1, 1, 1)
+	b.BorderSizePixel = 0
+	b.ZIndex = 5
+	corner(b, 7)
+	local fill = Instance.new("UIGradient")
+	fill.Rotation = 90
+	fill.Parent = b
+	local glow = stroke(b, white, 3, true)
 
-	local list = Instance.new("ScrollingFrame")
-	list.Name = "Upgrades"
-	list.Position = UDim2.fromOffset(12, 76)
-	list.Size = UDim2.new(1, -16, 1, -84)
-	list.ScrollingDirection = Enum.ScrollingDirection.Y
-	list.ScrollBarThickness = 5
-	list.ScrollBarImageColor3 = cyan
-	list.BackgroundTransparency = 1
-	list.BorderSizePixel = 0
-	list.CanvasSize = UDim2.fromOffset(0, #Config.List * rowHeight)
-	list.Parent = panel
-	local rows = {}
-	for index, upgrade in Config.List do
-		rows[upgrade.Id] = row(list, index, upgrade, request)
+	local label = text(b, "Icon", iconText or "", 16)
+	label.Size = UDim2.fromScale(1, 1)
+	label.ZIndex = 6
+	local level = text(b, "Level", "", 14)
+	level.AnchorPoint = Vector2.new(0.5, 0)
+	level.Position = UDim2.new(0.5, 0, 1, 3)
+	level.Size = UDim2.fromOffset(60, 16)
+	level.ZIndex = 6
+	local lock = text(b, "Lock", "?", 22)
+	lock.Size = UDim2.fromScale(1, 1)
+	lock.TextColor3 = muted
+	lock.ZIndex = 7
+	lock.Visible = false
+	b.Parent = folder
+	return { button = b, glow = glow, fill = fill, icon = nil, label = label, level = level, lock = lock }
+end
+
+-- A 3D part icon inside a node (from ReplicatedStorage.PartPreviews).
+function View.nodeIcon(node: Node, model: Model)
+	local v = Instance.new("ViewportFrame")
+	v.Name = "Part"
+	v.BackgroundTransparency = 1
+	v.Size = UDim2.fromScale(0.9, 0.9)
+	v.AnchorPoint = Vector2.new(0.5, 0.5)
+	v.Position = UDim2.fromScale(0.5, 0.5)
+	v.Ambient = Color3.fromRGB(200, 205, 220)
+	v.LightColor = Color3.new(1, 1, 1)
+	v.LightDirection = Vector3.new(-1, -2, -1.5)
+	v.ZIndex = 6
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 30
+	cam.Parent = v
+	v.CurrentCamera = cam
+	local copy = model:Clone()
+	local center = copy:GetBoundingBox()
+	copy:PivotTo(center:ToObjectSpace(copy:GetPivot()))
+	copy.Parent = v
+	local _, size = copy:GetBoundingBox()
+	local dist = size.Magnitude / 2 / math.sin(math.rad(15)) * 0.9
+	cam.CFrame = CFrame.lookAt(Vector3.new(-0.75, 1.05, -1).Unit * dist, Vector3.zero)
+	v.Parent = node.button
+	node.icon = v
+	node.label.Visible = false
+end
+
+export type Line = { core: Frame, glow: Frame }
+
+-- A glowing line from a to b (canvas units).
+function View.line(folder: Instance, a: Vector2, b: Vector2): Line
+	local mid = (a + b) / 2
+	local delta = b - a
+	local angle = math.deg(math.atan2(delta.Y, delta.X))
+	local function bar(name: string, thickness: number, transparency: number, z: number): Frame
+		local f = Instance.new("Frame")
+		f.Name = name
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromOffset(mid.X, mid.Y)
+		f.Size = UDim2.fromOffset(delta.Magnitude, thickness)
+		f.Rotation = angle
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = white
+		f.BackgroundTransparency = transparency
+		f.ZIndex = z
+		corner(f, thickness // 2)
+		f.Parent = folder
+		return f
 	end
-
-	local function show(visible: boolean)
-		-- Keep the launcher below Inventory and reveals, but the open shop above both.
-		gui.DisplayOrder = if visible then 6 else 2
-		open.Visible = not visible
-		shade.Visible = visible
-	end
-	open.Activated:Connect(function()
-		show(true)
-	end)
-	close.Activated:Connect(function()
-		show(false)
-	end)
-	show(false)
-	return { gui = gui, show = show, balance = balance, rows = rows }
+	return { glow = bar("Glow", 10, 0.8, 2), core = bar("Core", 3, 0, 3) }
 end
 
 return View

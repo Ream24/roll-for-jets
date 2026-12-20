@@ -150,6 +150,41 @@ function Data.claimPlane(player: Player, rarityId: string): PlaneSets.Reward?
 	return reward
 end
 
+-- Skill tree currencies (task 52): "Gems" or "Sapphires".
+local CURRENCIES = { Gems = true, Sapphires = true }
+
+function Data.addCurrency(player: Player, currency: string, amount: number)
+	local p = Data.get(player) :: any
+	if
+		p
+		and CURRENCIES[currency]
+		and Profiles.count(amount)
+		and amount > 0
+		and Profiles.count(p[currency] + amount)
+	then
+		p[currency] += amount
+		publish(player, p)
+	end
+end
+
+-- Buys one skill node level: takes the price and sets the level in one step, or does nothing.
+function Data.buySkill(player: Player, nodeId: string, currency: string, price: number, level: number): boolean
+	local p = Data.get(player) :: any
+	if
+		not p
+		or not CURRENCIES[currency]
+		or not Profiles.count(price)
+		or p[currency] < price
+		or not Profiles.validUpgrade(nodeId, level)
+	then
+		return false
+	end
+	p[currency] -= price
+	p.Upgrades[nodeId] = level
+	publish(player, p)
+	return true
+end
+
 function Data.incrementRolls(player: Player)
 	local p = Data.get(player)
 	if p and Profiles.count(p.Rolls + 1) then

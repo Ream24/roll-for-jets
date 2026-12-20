@@ -346,9 +346,11 @@ function FlightController.start()
 		local shownFor = flightId
 		hud.Enabled = true
 		distLabel.Text = tostring(summary.DistanceMeters) .. " m"
-		note.Text = ("%s · +%d coins%s%s"):format(
+		note.Text = ("%s · +%d coins%s%s%s%s"):format(
 			tostring(summary.Reason),
 			summary.Coins or 0,
+			if (summary.Gems or 0) > 0 then (" · +%d gems"):format(summary.Gems) else "",
+			if (summary.Sapphires or 0) > 0 then (" · +%d SAPPHIRE!"):format(summary.Sapphires) else "",
 			if (summary.Kills or 0) > 0 then (" · %d shot down"):format(summary.Kills) else "",
 			if summary.NewBest then " · new best!" else ""
 		)

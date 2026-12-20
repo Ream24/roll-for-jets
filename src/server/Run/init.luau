@@ -19,6 +19,8 @@ local Flight = require(Config:WaitForChild("Flight"))
 local Game = require(Config:WaitForChild("Game"))
 local BoostConfig = require(Config:WaitForChild("Boost"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
+local Tree = require(Config:WaitForChild("SkillTree"))
+local sapphireRng = Random.new()
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
@@ -120,15 +122,38 @@ local function finish(run: Active, reason: string)
 	local meters = math.floor(run.progress / Flight.StudsPerMeter)
 	run.enemies:stop()
 	-- Whole percentages keep 45 coins at +40% from flooring to 62 instead of 63.
-	local percent = math.round(require(script.Parent.Upgrades).multiplier(run.player, "CoinBonus") * 100)
-	local coins = math.floor(meters * Game.Economy.CoinsPerDistance * percent / 100) + run.bounty
+	local Upgrades = require(script.Parent.Upgrades) :: any
+	local percent = math.round(Upgrades.multiplier(run.player, "CoinBonus") * 100)
+	local bounty = math.floor(run.bounty * Upgrades.multiplier(run.player, "BountyBonus"))
+	local coins = math.floor(meters * Game.Economy.CoinsPerDistance * percent / 100) + bounty
+	-- Skill tree currencies (task 52, Config/SkillTree Economy): gems every run; sapphires are rare,
+	-- a small chance per kill plus one per new distance milestone.
+	local economy = Tree.Economy
+	local gems = math.floor(
+		(math.floor(meters / economy.GemsPerMeters) + run.kills * economy.GemsPerKill)
+			* Upgrades.multiplier(run.player, "GemBonus")
+	)
+	local sapphires = 0
+	local chance = economy.SapphireKillChance * Upgrades.multiplier(run.player, "SapphireChance")
+	for _ = 1, run.kills do
+		if sapphireRng:NextNumber() < chance then
+			sapphires += 1
+		end
+	end
 	local newBest = false
 	local Data = data()
 	if Data and run.player.Parent then
 		Data.addCoins(run.player, coins)
 		if not run.assisted then
+			local before = (Data.get(run.player) or {}).BestDistance or 0
 			newBest = Data.setBestDistance(run.player, meters)
+			if newBest then
+				local every = economy.SapphireEveryMeters
+				sapphires += math.max(0, math.floor(meters / every) - math.floor(before / every))
+			end
 		end
+		Data.addCurrency(run.player, "Gems", gems)
+		Data.addCurrency(run.player, "Sapphires", sapphires)
 	end
 	if run.player.Parent then
 		Remotes.RunEnded:FireClient(run.player, {
@@ -137,7 +162,9 @@ local function finish(run: Active, reason: string)
 			Reason = reason,
 			NewBest = newBest,
 			Kills = run.kills,
-			Bounty = run.bounty,
+			Bounty = bounty,
+			Gems = gems,
+			Sapphires = sapphires,
 		})
 	end
 
@@ -184,6 +211,13 @@ function Run.launch(player: Player): boolean
 	local stats = PlaneStats.compute(equipped)
 	local model = Plane.build(equipped)
 	model.Name = player.Name .. "_Plane"
+	-- Skill tree stat bonuses (task 52): each stat times 1 + its nodes' bonus.
+	local Upgrades = require(script.Parent.Upgrades) :: any
+	for _, stat in { "Thrust", "Handling", "Fuel", "Health", "Firepower" } do
+		local value = (stats :: any)[stat] * Upgrades.multiplier(player, stat);
+		(stats :: any)[stat] = value
+		model:SetAttribute(stat, value)
+	end
 	local seat = addFlightRig(model)
 	local fuelMax =
 		Flight.soften(Flight.BaseFuelSeconds + stats.Fuel * Flight.FuelSecondsPerPoint, Flight.FuelSoft, Flight.FuelMax)
@@ -239,6 +273,8 @@ function Run.launch(player: Player): boolean
 		boostSlack = 0,
 	}
 	if run.boost then
+		-- Skill tree: faster boost recharge (task 52).
+		run.boost.cooldown /= Upgrades.multiplier(player, "BoostCooldown")
 		-- The client reads these to fly the burst and draw the cooldown; the server keeps the clock.
 		model:SetAttribute("BoostBonus", run.boost.bonus)
 		model:SetAttribute("BoostSeconds", run.boost.seconds)

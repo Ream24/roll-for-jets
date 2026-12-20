@@ -8,6 +8,8 @@ local Slots = require(Config:WaitForChild("Slots"))
 export type Profile = {
 	Version: number,
 	Coins: number,
+	Gems: number, -- skill tree currency (task 52)
+	Sapphires: number, -- rare skill tree currency (task 52)
 	BestDistance: number,
 	Rolls: number,
 	Inventory: { [string]: number },
@@ -35,6 +37,8 @@ function Profiles.read(raw: any): Profile?
 	local profile: Profile = {
 		Version = 1,
 		Coins = Game.Economy.StartingCoins,
+		Gems = 0,
+		Sapphires = 0,
 		BestDistance = 0,
 		Rolls = 0,
 		Inventory = {},
@@ -48,6 +52,8 @@ function Profiles.read(raw: any): Profile?
 			or raw.Version ~= 1
 			or not Profiles.count(raw.Coins)
 			or not Profiles.count(raw.Rolls)
+			or (raw.Gems ~= nil and not Profiles.count(raw.Gems))
+			or (raw.Sapphires ~= nil and not Profiles.count(raw.Sapphires))
 			or not Profiles.validNumber(raw.BestDistance)
 			or type(raw.Inventory) ~= "table"
 			or type(raw.Equipped) ~= "table"
@@ -58,6 +64,8 @@ function Profiles.read(raw: any): Profile?
 		end
 		profile.Coins = raw.Coins
 		profile.Rolls = raw.Rolls
+		profile.Gems = raw.Gems or 0
+		profile.Sapphires = raw.Sapphires or 0
 		profile.BestDistance = raw.BestDistance
 		for id, level in raw.Upgrades or {} do
 			if not Profiles.validUpgrade(id, level) then
