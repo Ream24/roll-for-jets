@@ -187,6 +187,11 @@ COLORS.update(AURA_COLORS)
 NEON.update(AURA_COLORS.keys() - AURA_GLASS.keys() - {"NightEdge", "Singularity"})
 
 
+from premium_palette import register
+
+register(COLORS, METAL, NEON, AURA_GLASS)
+
+
 def base_key(name):
     return name.rstrip("0123456789")
 
@@ -203,7 +208,7 @@ def material(name):
     node.inputs["Base Color"].default_value = rgb
     node.inputs["Roughness"].default_value = 0.23 if name in ("Glass", "Sky") else 0.43
     node.inputs["Metallic"].default_value = 0.4 if name in ("Trim", "Steel", "Brass") else 0.08
-    if key in {"Chrome", "FloatChrome", "Gold"} or key.startswith("Vane"):
+    if key in {"Chrome", "FloatChrome", "Gold"} or key.startswith("Vane") or (key.startswith("Jet") and key in METAL):
         node.inputs["Metallic"].default_value = 0.92
         node.inputs["Roughness"].default_value = 0.16
     if key == "Crystal" or key.startswith("Spire"):

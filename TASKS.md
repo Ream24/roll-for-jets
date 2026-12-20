@@ -78,6 +78,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | review | `claude/boost-3d` |
 | 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | in progress | `claude/boost-3d` (flames, boost burn, trail segments, auras v2 fade done; one-shots next) |
 | 50 | Hangar QoL: Play button (replaces the doorway Fly prompt), auto roll, the lever waits for each reveal, no coins on rolls, shift lock, two one-way speed rails, floor numbers fixed, banners off | Claude | `src/server/Hangars/`, `src/client/UI/Roll/` | 42 | review | `claude/hangar-qol` |
+| 43b | Approved premium fleet (#66 follow-up), Rare through Infinite, sharp wings, wrapped fields and tier-specific crystal formations | Astra | `assets/premium/`, palette additions | 43–47 | review | `astra/premium-crystal-fleet` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -86,6 +87,8 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, 43b — [Premium fleet import notes and clips](assets/premium/README.md). Switch the eleven aircraft, auras and manifest rows together. Keep the approved underwing Boost transforms for these Wings donors on the server and client. Next: Claude imports them and tests mixed builds in Studio.
 
 - Astra, task 47 (#70) — [Import the effect banks](assets/vfx/3d/README.md) and use the Weapon donor for muzzle points. The existing client still reads the archived manifest.
 
