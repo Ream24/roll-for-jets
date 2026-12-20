@@ -158,9 +158,11 @@ local function buildAirfield(parent: Instance)
 			end
 		end
 	end
-	-- Runway from the apron to the launch point
-	local runwayLen = taxiZ + 120
-	local mid = taxiZ - runwayLen / 2
+	-- Runway from just past the speed rails (Ream: it ran under them) to the launch point. Its far
+	-- end stays at z = -120.
+	local runwayNear = front - R.FromDoor - 2 * R.Width - R.Gap - 3 -- 3 studs clear of the outer rail
+	local runwayLen = runwayNear + 120
+	local mid = runwayNear - runwayLen / 2
 	part({
 		Name = "Runway",
 		Size = Vector3.new(50, 1, runwayLen),
@@ -177,7 +179,7 @@ local function buildAirfield(parent: Instance)
 			CanQuery = false,
 		}, m)
 	end
-	for z = taxiZ - 20, taxiZ - runwayLen + 10, -24 do
+	for z = runwayNear - 12, runwayNear - runwayLen + 10, -24 do
 		part({
 			Name = "Dash",
 			Size = Vector3.new(2, 0.12, 12),
@@ -186,8 +188,8 @@ local function buildAirfield(parent: Instance)
 			CanQuery = false,
 		}, m)
 	end
-	-- Windsock by the runway
-	local base = Vector3.new(40, 0, taxiZ - 30)
+	-- Windsock by the runway, past the taxi curves so launching planes (task 22) clear it
+	local base = Vector3.new(40, 0, taxiZ - 120)
 	part({
 		Name = "SockPole",
 		Size = Vector3.new(0.8, 16, 0.8),

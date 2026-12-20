@@ -182,6 +182,13 @@ end
 
 local function fly(seat: VehicleSeat)
 	local model = seat.Parent :: Model
+	-- The launch (task 22): no controls or HUD until the plane has taxied out and taken off.
+	while model:HasTag("Taxiing") and model.Parent and seat.Occupant do
+		task.wait()
+	end
+	if not model.Parent or not seat.Occupant then
+		return
+	end
 	local hull = model.PrimaryPart :: BasePart
 	local velocity = hull:WaitForChild("FlightVelocity") :: LinearVelocity
 	local align = hull:WaitForChild("FlightAlign") :: AlignOrientation
@@ -346,9 +353,11 @@ function FlightController.start()
 		local shownFor = flightId
 		hud.Enabled = true
 		distLabel.Text = tostring(summary.DistanceMeters) .. " m"
-		note.Text = ("%s · +%d coins%s%s"):format(
+		note.Text = ("%s · +%d coins%s%s%s%s"):format(
 			tostring(summary.Reason),
 			summary.Coins or 0,
+			if (summary.Gems or 0) > 0 then (" · +%d gems"):format(summary.Gems) else "",
+			if (summary.Sapphires or 0) > 0 then (" · +%d SAPPHIRE!"):format(summary.Sapphires) else "",
 			if (summary.Kills or 0) > 0 then (" · %d shot down"):format(summary.Kills) else "",
 			if summary.NewBest then " · new best!" else ""
 		)

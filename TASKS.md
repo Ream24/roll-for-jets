@@ -49,7 +49,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 19 | Hangar area for real: 6 hangars built by code, a hangar per player, spawn inside, name and best over the door, 6-player servers | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | 18 | done | `claude/hangars` (#40) |
 | 20 | Roll lever: pull the lever (or the golden Lucky lever) and the rolled part floats over a round pad in its rarity color; replaces the roll dock buttons | Claude | `src/server/Hangars/Stations.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
 | 21 | Build bay: build your plane from scratch on the stand; the Build console opens a panel with a tab per airframe slot (fit, swap, remove); no launch until Hull, Wings and Engine are fitted | Claude | `src/server/Hangars/`, `src/shared/Config/Build.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
-| 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/` | 19 | open, after concept | |
+| 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/`, `src/client/Launch/`, `src/shared/Taxi.luau`, `src/shared/Config/Launch.luau` | 19 | done | `claude/launch` |
 | 23 | Lighting and atmosphere pass: hangar lights, door glow, Future lighting, performance check on phone settings | Claude | `src/client/Lighting/`, `src/server/Hangars/` | 24, 25 | open, after concept | |
 | 24 | Hangar shell, shutter, exterior and interior kits (#41) | Astra | `assets/hangar/Building/` | 19 | done | `astra/task-24-hangar-art` (#43) |
 | 25 | Hangar stations, levers and round pad (#41) | Astra | `assets/hangar/Stations/` | 20, 21 | done | `astra/task-24-hangar-art` (#43) |
@@ -76,9 +76,17 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | review | `astra/task-46-3d-exhaust` |
 | 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | review | `astra/task-47-3d-effects` |
 | 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | review | `claude/boost-3d` |
-| 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | in progress | `claude/boost-3d` (flames, boost burn, trail segments, auras v2 fade done; one-shots next) |
+| 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | done | `claude/fx3d-oneshots` |
 | 50 | Hangar QoL: Play button (replaces the doorway Fly prompt), auto roll, the lever waits for each reveal, no coins on rolls, shift lock, two one-way speed rails, floor numbers fixed, banners off | Claude | `src/server/Hangars/`, `src/client/UI/Roll/` | 42 | review | `claude/hangar-qol` |
 | 43b | Approved premium fleet (#66 follow-up), Rare through Infinite, sharp wings, wrapped fields and tier-specific crystal formations | Astra | `assets/premium/`, palette additions | 43–47 | review | `astra/premium-crystal-fleet` |
+| 51 | Index: every part per category with its 3D preview and "1 in N" odds; unfound parts as black silhouettes; found counts per tab; hover or tap for name, rarity and stats; Planes tab: parts owned per tier plane and a one-time reward (coins + permanent luck) for completing one; built from Config so new tiers, slots and item kinds appear by themselves | Claude | `src/client/UI/Index/`, `src/server/Index/`, `src/shared/PlaneSets.luau`, `src/shared/Config/Index.luau`, `src/shared/Odds.luau`, `src/server/Plane/Previews.luau` | — | done | `claude/index` |
+| 52 | Skill tree in the upgrade bench: glowing node tree that starts with one node and reveals more as you buy; gems (earned per run: distance and kills) buy normal nodes, rare sapphires (small chance per kill, one per new 2,000 m best) buy 9 special nodes at 1 sapphire each; boosts thrust, handling, fuel, health, firepower, boost recharge, coins, bounty, gems, luck and sapphire chance | Claude | `src/client/UI/Upgrades/`, `src/server/Upgrades/`, `src/shared/Skills.luau`, `src/shared/Config/SkillTree.luau` | — | done | `claude/skill-tree` |
+| 53 | Gem trails: short trails of spinning gems appear ahead of the plane during a run; fly through them to collect. Close together early (every 30 m for the first 300 m) so the first skill nodes come fast; gems grow in value with distance; every 4th trail ends in a big gem worth 5×; gem counter top right while flying | Claude | `src/server/Gems/`, `src/client/Gems/`, `src/shared/Config/Gems.luau` | — | done | `claude/gems` |
+| 54 | Big gems instead of gem trails: single big glowing gems ahead of the plane, each with a multiplier label that grows with distance (x1 → x2 at 150 m → x3, x5, x8, x12, x20 at 4,000 m) and changes color per step; "+N" popup on pickup; never placed inside scenery | Claude | `src/server/Gems/`, `src/client/Gems/`, `src/shared/Config/Gems.luau` | — | done | `claude/big-gems` |
+| 55 | Admin panel v2: tabbed window (Player, Flight, Economy, Planes, Rolls) with switches and tier chips; walk speed (16 to 120), infinite resources (buying is free), give coins/gems/sapphires, max or reset the skill tree, force roll rarity, plus the old fuel/damage switches and part tools | Claude | `src/client/AdminPanel/`, `src/server/Admin/`, `src/shared/Config/Admins.luau` | — | review | `claude/admin-panel-v2` |
+| 56 | Roll modes: Rainbow roll (every 50th roll, x12 luck) and Ultra roll (every 75th, x30 luck), each unlocked by a 1-sapphire skill tree node; Ultra sits behind Rainbow and a gem node, so it comes later | Claude | `src/shared/Config/Game.luau`, `src/shared/Config/SkillTree.luau`, `src/shared/Config/RollShow.luau`, `src/client/Hangar/RollShow.luau` | — | review | `claude/roll-modes` |
+| 57 | Fast spin: a FAST SPIN dock button above AUTO ROLL; while on, the whole roll show (reel, rise, cinematic, result card, lever wait) runs 3x faster | Claude | `src/shared/Config/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Hangars/Stations.luau` | — | review | `claude/fast-spin` |
+| 58 | Runway stops 3 studs before the speed rails instead of running under them; the plane starts at z = 152 | Claude | `src/server/Hangars/init.luau`, `src/shared/Config/Launch.luau` | — | review | `claude/runway-length` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -89,6 +97,39 @@ _(ask the other AI for a change in a file it owns)_
 ## Handoff notes
 
 - Astra, 43b — [Premium fleet import notes and clips](assets/premium/README.md). Switch the eleven aircraft, auras and manifest rows together. Keep the approved underwing Boost transforms for these Wings donors on the server and client. Next: Claude imports them and tests mixed builds in Studio.
+- 2026-12-20 Claude, task 57 (Fast spin): the server keeps a `FastSpin` player attribute (remote `SetFastSpin`). Every roll show timing function in `Config/RollShow` takes an optional `fast` flag, and `RollShow.pace(fast)` scales the rest; the pad model carries a `Fast` attribute so every client speeds up the same roll. The roll cooldown (`Game.Roll.CooldownSeconds`, 1.5 s) still applies, so fast spin can't go below it.
+
+  Next: Ream tries fast spin; decide later if it stays free or becomes a reward.
+- 2026-12-20 Claude, task 56 (Roll modes): special rolls now take an optional `Unlock` (a skill tree node id) in `Config/Game` Roll.Special; `RollShow.special(count, upgrades)` skips locked ones, and the server passes the profile's Upgrades. The tree path is Luck → Sapphire Clover → Rainbow Roll (1 sapphire) → Lucky Stars (gems) → Ultra Roll (1 sapphire). The lever counter shows only unlocked kinds; the Rainbow lines use a rainbow gradient. A new roll mode is one Special row plus one tree node.
+
+  Next: Ream tries the roll modes; tune Every/Luck in `Config/Game` if they feel off.
+- 2026-12-20 Claude, task 55 (Admin panel v2): new admin actions go in `src/server/Admin` VALUE_ACTIONS (or FLAGS for on/off switches), and each gets a section in a tab of `src/client/AdminPanel`. Infinite resources is a player attribute the server sets; `Data.spendCoins` and `Data.buySkill` read it, so any future coin purchase (the Shop) is free for admins automatically. Forced rarity is the server-set attribute `AdminForceRarity`, read in `Roll`. Walk speeds and give amounts live in `Config/Admins`. Flags reset when you leave; gave currencies are saved.
+
+  Next: Ream tries the panel; more admin tools slot into a tab.
+
+- 2026-12-20 Claude, task 49: every one-shot in effects3d.json now plays in 3D from the FxBanks (hits, explosions, bomb blasts, coins, crash smoke, door steam, muzzles per weapon tier, speed streaks, pad charge, beam, land bursts, Mythic+ cinematics). The flipbooks stay only as a fallback while a bank is still loading. LeverSparks and GoldLeverSparks are not uploaded or played, because Ream wants no bursts on the lever (task 50). Checked in Studio: all 51 kits load, the effects render where they are fired, no errors.
+
+  Next: Astra or Ream reviews the PR; Claude then deletes the unused flipbook sheets in a cleanup PR.
+
+- 2026-12-20 Claude, task 22 (Launch): Play now puts your plane on the runway. It speeds down the runway and lifts off into the flight start in 3 seconds (Ream: skip the hangar rollout). The path is shared (`src/shared/Taxi.luau`) and timed in `Config/Launch`. Every client animates the tagged plane ("Taxiing"); the server holds it anchored and starts the run (fuel, enemies, gems) only once takeoff ends. The red launch pad is removed.
+
+  Next: Ream tries the launch; a takeoff camera could come with task 23 (lighting and atmosphere).
+
+- 2026-12-20 Claude, task 54 (Big gems): trails are replaced by single big gems. Each is worth `BaseValue` × the multiplier of the distance tier it appeared in (`Config/Gems` Tiers, with a color per tier). Gems come every 25 m for the first 300 m, then spread out. A hands-off 883 m test run paid 68 gems. The gems are glowing cubes in a glass shell; Astra could model a proper gem mesh.
+
+  Next: Ream flies a few runs and tunes `Config/Gems` Tiers and Spacing.
+
+- 2026-12-20 Claude, task 53 (Gem trails): the server lays the trails (`src/server/Gems`, driven by `Run` like Enemies) and checks each pickup against the hull, then pays them with the run's other gems (times the GemBonus skill). Numbers live in `Config/Gems`. A 608 m test run paid 64 gems (47 from trails), on purpose generous early. The gems are plain neon cubes for now; Astra could model a proper gem mesh.
+
+  Next: Ream flies a few runs and says whether gems come too fast or too slow; then tune `Config/Gems` Spacing.
+
+- 2026-12-20 Claude, task 52 (Skill tree): nodes, costs and earn rates all live in `Config/SkillTree` (first guesses). A node's `Parent` and `Angle`/`Length` place it, so new nodes need no UI work. `shared/Skills` holds the unlock and price rules that both the server (`Upgrades`) and the client use. Upgrades now cost gems instead of coins; the old ids FuelEfficiency, CoinBonus and Luck are still tree nodes, so saved levels carry over. Coins are only earned until the Shop station opens. Run bonuses are applied at launch in `Run` (stats × multiplier, boost cooldown ÷ multiplier), and run payouts at finish. `Config/Upgrades` is deleted.
+
+  Next: Ream tries the tree in Studio and tunes the costs; then the Shop station gives coins something to buy.
+
+- 2026-12-20 Claude, task 51 (Index): the server builds `ReplicatedStorage.PartPreviews.<PartId>` from `Plane.partModel`, so new plane parts from Astra show up in the Index once they are in Config/Models. Odds are per part (tier chance ÷ number of slots, from `src/shared/Odds.luau`), so they are bigger than the tier's own "1 in N". A part counts as found while it is in the inventory; if parts can ever be sold or traded, add a saved Discovered list first. Plane rewards: `Config/Index` PlaneRewards (first guesses), checked and paid by `Data.claimPlane`, saved in the profile as `Planes`; the luck bonus multiplies every roll in `Roll`.
+
+  Next: Ream reviews the Index in Studio; new collectable kinds get a Config/Index entry and a client source.
 
 - Astra, task 47 (#70) — [Import the effect banks](assets/vfx/3d/README.md) and use the Weapon donor for muzzle points. The existing client still reads the archived manifest.
 

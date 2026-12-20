@@ -145,7 +145,13 @@ local function tracers(t: number)
 	end
 	nextTracer = t + 1 / EnemiesConfig.FireRate
 	local start = hull.CFrame * CFrame.new(0, -0.6, -5)
-	VFX.burst("MuzzleFlash", start.Position)
+	-- Astra's 3D muzzle flash for your weapon's tier, at both muzzles (task 49); flipbook fallback.
+	local weapon = (plane :: Model):FindFirstChild("Weapon", true)
+	local partId = weapon and weapon:GetAttribute("PartId")
+	local tier = if type(partId) == "string" then string.match(partId, "^Weapon_(.+)$") else nil
+	if not (tier and VFX.muzzle(hull, tier)) then
+		VFX.burst("MuzzleFlash", start.Position)
+	end
 	local bolt = effectPart(Vector3.new(0.35, 0.35, 6), Color3.fromRGB(255, 230, 90))
 	bolt.CFrame = start
 	local travel = EnemiesConfig.FireRange

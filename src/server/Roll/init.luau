@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
 local Game = require(Config:WaitForChild("Game"))
 local HangarsConfig = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
@@ -49,19 +50,22 @@ function Roll.request(player: Player): { [string]: any }?
 	if not profile then
 		return nil
 	end
-	local special = RollShow.special(profile.Rolls + 1)
+	local special = RollShow.special(profile.Rolls + 1, profile.Upgrades)
 	local luck = if special then special.Luck else 1
 	-- The Luck upgrade (task 15) applies to every roll.
 	local upgrades = script.Parent:FindFirstChild("Upgrades")
 	if upgrades then
 		luck *= (require(upgrades) :: any).multiplier(player, "Luck")
 	end
+	-- Completed planes claimed in the Index add permanent luck (task 51).
+	luck *= 1 + PlaneSets.luckBonus(profile.Planes)
 	lastRoll[player] = now
 
 	local part = Picker.pickPart(luck, rng)
-	-- Studio only: a tester can force the next rolls' rarity (player attribute DevForceRarity) to
-	-- check the roll show for each tier.
-	local forced = RunService:IsStudio() and player:GetAttribute("DevForceRarity")
+	-- Admins can force the next rolls' rarity (AdminForceRarity, set by the server from the admin
+	-- panel), and in Studio tests can too (DevForceRarity), to check the roll show for each tier.
+	local forced = player:GetAttribute("AdminForceRarity")
+		or (RunService:IsStudio() and player:GetAttribute("DevForceRarity"))
 	if type(forced) == "string" and Rarities.ById[forced] then
 		part = Parts.BySlotAndRarity[part.SlotId][forced] or part
 	end
@@ -86,7 +90,8 @@ function Roll.request(player: Player): { [string]: any }?
 	-- Mythic and up: tell the whole server once the roller's own show has landed, so the shout
 	-- never spoils the reveal for them.
 	if part.RarityId and RollShow.is(part.RarityId, RollShow.ShoutFrom) then
-		local delay = RollShow.landSeconds(part.RarityId) + RollShow.cinematicSeconds(part.RarityId) * 0.5
+		local fast = player:GetAttribute("FastSpin") == true
+		local delay = RollShow.landSeconds(part.RarityId, fast) + RollShow.cinematicSeconds(part.RarityId, fast) * 0.5
 		task.delay(delay, function()
 			Remotes.RollShout:FireAllClients({ UserId = player.UserId, Name = player.DisplayName, PartId = part.Id })
 		end)
@@ -116,6 +121,12 @@ function Roll.start()
 	Remotes.SetAutoRoll.OnServerEvent:Connect(function(player: Player, on: unknown)
 		if type(on) == "boolean" then
 			player:SetAttribute("AutoRoll", on)
+		end
+	end)
+	-- The FAST button (task 57): the roll show plays RollShow.FastSpin.Speed times faster.
+	Remotes.SetFastSpin.OnServerEvent:Connect(function(player: Player, on: unknown)
+		if type(on) == "boolean" then
+			player:SetAttribute("FastSpin", on or nil)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

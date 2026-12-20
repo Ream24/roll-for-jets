@@ -18,6 +18,7 @@ local Slots = require(Config:WaitForChild("Slots"))
 local Game = require(Config:WaitForChild("Game"))
 local Show = require(Config:WaitForChild("RollShow"))
 local H = require(Config:WaitForChild("Hangars"))
+local Fx3d = require(script.Parent.Parent:WaitForChild("VFX"):WaitForChild("Fx3d"))
 
 local player = Players.LocalPlayer
 local RollShow = {}
@@ -43,6 +44,13 @@ local function padTop(): Vector3?
 	local s = station()
 	local pad = s and s:FindFirstChild("Pad") :: BasePart?
 	return pad and pad.Position + Vector3.new(0, 0.6, 0)
+end
+
+-- The origin of Astra's 3D pad effects: the top centre of the pad (assets/vfx/3d/README.md).
+local function padOrigin(): Vector3?
+	local s = station()
+	local pad = s and s:FindFirstChild("Pad") :: BasePart?
+	return pad and pad.Position + Vector3.new(0, pad.Size.Y / 2, 0)
 end
 
 local function effectPart(name: string, color: Color3): Part
@@ -99,10 +107,17 @@ function RollShow.charge(rarityId: string, seconds: number)
 	end
 	local color = Rarities.ById[rarityId].Color
 	local r = H.RollPad.Radius
+	local origin = padOrigin()
 	task.spawn(function()
 		local t0 = os.clock()
 		local gap = 0.35
 		while os.clock() - t0 < seconds do
+			-- Astra's 3D charge rings (task 49) when loaded; the neon rings below are the fallback.
+			if origin and Fx3d.play("PadCharge", origin) then
+				task.wait(gap)
+				gap = math.max(0.12, gap * 0.8)
+				continue
+			end
 			local ring = effectPart("PadCharge", color)
 			ring.Shape = Enum.PartType.Cylinder
 			ring.Size = Vector3.new(0.15, r * 2, r * 2)
@@ -136,22 +151,30 @@ function RollShow.cinematic(rarityId: string, seconds: number)
 	end
 	local color = Rarities.ById[rarityId].Color
 	local c = Show.Cinematic
-	local beam = effectPart("RollBeam", color)
-	beam.Shape = Enum.PartType.Cylinder
-	beam.Transparency = 0.25
-	beam.Size = Vector3.new(60, 0.2, 0.2)
-	beam.CFrame = CFrame.new(at + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-	tween(beam, 0.5, { Size = Vector3.new(60, 5, 5) }, Enum.EasingStyle.Back)
-	local light = Instance.new("PointLight")
-	light.Color = color
-	light.Range = 30
-	light.Brightness = 4
-	light.Parent = beam
-	task.delay(seconds - 0.4, function()
-		if beam.Parent then
-			tween(beam, 0.4, { Size = Vector3.new(60, 0.2, 0.2), Transparency = 1 })
-		end
-	end)
+	-- Astra's 3D beam and the tier's 3-second cinematic around the pad (task 49). Only the neon beam
+	-- below is skipped when they play; the camera move stays.
+	local origin = padOrigin()
+	local played3d = origin ~= nil
+		and Fx3d.play("RollBeam", origin)
+		and (Fx3d.play("Cinematic" .. rarityId, origin) or true)
+	if not played3d then
+		local beam = effectPart("RollBeam", color)
+		beam.Shape = Enum.PartType.Cylinder
+		beam.Transparency = 0.25
+		beam.Size = Vector3.new(60, 0.2, 0.2)
+		beam.CFrame = CFrame.new(at + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		tween(beam, 0.5, { Size = Vector3.new(60, 5, 5) }, Enum.EasingStyle.Back)
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 30
+		light.Brightness = 4
+		light.Parent = beam
+		task.delay(seconds - 0.4, function()
+			if beam.Parent then
+				tween(beam, 0.4, { Size = Vector3.new(60, 0.2, 0.2), Transparency = 1 })
+			end
+		end)
+	end
 
 	local camera = workspace.CurrentCamera
 	if GuiService.ReducedMotionEnabled or (root.Position - at).Magnitude > c.MaxCameraRange then
@@ -234,6 +257,17 @@ local function pickShadow(): Model
 	return pool[#pool]
 end
 
+-- Rainbow text for the Rainbow roll (task 56).
+local function rainbow(label: TextLabel)
+	local g = Instance.new("UIGradient")
+	local keys = {}
+	for i = 0, 6 do
+		table.insert(keys, ColorSequenceKeypoint.new(i / 6, Color3.fromHSV(i / 6, 0.75, 1)))
+	end
+	g.Color = ColorSequence.new(keys)
+	g.Parent = label
+end
+
 local function specialOf(kind: any): any
 	for _, s in Game.Roll.Special do
 		if s.Id == kind then
@@ -281,7 +315,11 @@ local function makeLabel(model: Model, base: CFrame): Instance
 		return t
 	end
 	if special then
-		line(special.Name, 22, special.Color, 1)
+		local name = line(special.Name, 22, special.Color, 1)
+		if special.Rainbow then
+			name.TextColor3 = Color3.new(1, 1, 1)
+			rainbow(name)
+		end
 	end
 	if tier and part then
 		local title = line(string.upper(tier.Name), 40, tier.Color:Lerp(Color3.new(1, 1, 1), 0.2), 2)
@@ -311,7 +349,8 @@ end
 local function stepReel(model: Model, r: Reel, base: CFrame, now: number, from: number, to: number, t: number)
 	if now >= r.nextAt and not r.last and loadPool() then
 		local u = math.clamp((now - from) / math.max(to - from, 0.1), 0, 1)
-		local gap = Show.Shadow.FirstGap + (Show.Shadow.LastGap - Show.Shadow.FirstGap) * u * u
+		local gap = (Show.Shadow.FirstGap + (Show.Shadow.LastGap - Show.Shadow.FirstGap) * u * u)
+			* Show.pace(model:GetAttribute("Fast") == true)
 		local source: Model? = nil
 		if to - now <= gap * 1.2 then
 			-- The last shadow is the real part's shape.
@@ -347,6 +386,15 @@ end
 local function counter()
 	local gui: BillboardGui? = nil
 	local lines: { [string]: TextLabel } = {}
+	-- Rainbow and Ultra only show once unlocked in the skill tree (task 56).
+	local upgrades: { [string]: number } = {}
+	local updated =
+		game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
+	updated.OnClientEvent:Connect(function(snapshot: any)
+		if type(snapshot) == "table" and type(snapshot.Upgrades) == "table" then
+			upgrades = snapshot.Upgrades
+		end
+	end)
 	local function build(): BillboardGui?
 		local s = station()
 		local lever = s and s:FindFirstChild("RollLever")
@@ -357,19 +405,26 @@ local function counter()
 		local g = Instance.new("BillboardGui")
 		g.Name = "SpecialCounter"
 		g.Size = UDim2.fromOffset(280, 30 * #Game.Roll.Special)
-		g.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+		-- Grows upward with each kind so the bottom line stays clear of the wall screen.
+		g.StudsOffsetWorldSpace = Vector3.new(0, 4 + 1.6 * #Game.Roll.Special, 0)
 		g.MaxDistance = 60
 		g.LightInfluence = 0
 		g.Adornee = knob
 		local list = Instance.new("UIListLayout")
+		list.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		list.SortOrder = Enum.SortOrder.LayoutOrder
 		list.Parent = g
-		for _, sp in Game.Roll.Special do
+		for i, sp in Game.Roll.Special do
 			local t = Instance.new("TextLabel")
+			t.LayoutOrder = i
+			if sp.Rainbow then
+				rainbow(t)
+			end
 			t.BackgroundTransparency = 1
 			t.Size = UDim2.new(1, 0, 0, 28)
 			t.Font = Enum.Font.FredokaOne
 			t.TextScaled = true
-			t.TextColor3 = sp.Color
+			t.TextColor3 = if sp.Rainbow then Color3.new(1, 1, 1) else sp.Color
 			local stroke = Instance.new("UIStroke")
 			stroke.Thickness = 2
 			stroke.Parent = t
@@ -392,6 +447,7 @@ local function counter()
 			for _, sp in Game.Roll.Special do
 				local t = lines[sp.Id]
 				if t then
+					t.Visible = Show.unlocked(sp, upgrades)
 					local left = Show.untilSpecial(count, sp)
 					t.Text = if left == 1 then ("NEXT: %s!"):format(sp.Name) else ("%s IN %d"):format(sp.Name, left)
 				end
@@ -454,7 +510,8 @@ function RollShow.start()
 			end
 			local rarityId = model:GetAttribute("RarityId")
 			local cinematic = type(rarityId) == "string" and Show.is(rarityId, Show.CinematicFrom)
-			local rise = if cinematic then Show.Rise.Cinematic else Show.Rise.Normal
+			local rise = (if cinematic then Show.Rise.Cinematic else Show.Rise.Normal)
+				* Show.pace(model:GetAttribute("Fast") == true)
 			local k = math.clamp((now - at) / rise, 0, 1)
 			local eased = 1 - (1 - k) ^ 3
 			local lift = -H.RollPad.FloatHeight * (1 - eased) + math.sin(t * 2) * 0.6 * eased

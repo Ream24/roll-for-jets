@@ -53,41 +53,61 @@ local RollShow = {
 	},
 	-- The label over the pad when the part lands, seen by everyone near the hangar.
 	Label = { MaxDistance = 110, Height = 6 },
+	-- Fast spin (task 57): the FAST button. While on, every step of your roll show (reel, rise,
+	-- cinematic, result card, the wait before the lever works again) runs this many times faster.
+	FastSpin = { Speed = 3 },
 }
 
 local function order(id: string): number
 	return Rarities.ById[id].Order
 end
 
-function RollShow.reelSeconds(rarityId: string): number
+-- How much to stretch a roll show's times: 1 normally, 1 / FastSpin.Speed with fast spin on.
+function RollShow.pace(fast: boolean?): number
+	return if fast then 1 / RollShow.FastSpin.Speed else 1
+end
+
+function RollShow.reelSeconds(rarityId: string, fast: boolean?): number
 	local o = order(rarityId)
 	local r = RollShow.Reel
-	return r.Base + r.PerOrder * (o - 1) + (if o >= order(RollShow.TeaseFrom) then r.Tease else 0)
+	return (r.Base + r.PerOrder * (o - 1) + (if o >= order(RollShow.TeaseFrom) then r.Tease else 0))
+		* RollShow.pace(fast)
 end
 
 -- Seconds from the lever pull until the part lands (appears on the pad).
-function RollShow.landSeconds(rarityId: string): number
-	return RollShow.Lever.Seconds + RollShow.reelSeconds(rarityId)
+function RollShow.landSeconds(rarityId: string, fast: boolean?): number
+	return RollShow.Lever.Seconds + RollShow.reelSeconds(rarityId, fast)
 end
 
-function RollShow.cinematicSeconds(rarityId: string): number
+function RollShow.cinematicSeconds(rarityId: string, fast: boolean?): number
 	local o, from = order(rarityId), order(RollShow.CinematicFrom)
 	if o < from then
 		return 0
 	end
-	return RollShow.Cinematic.Base + RollShow.Cinematic.PerOrder * (o - from)
+	return (RollShow.Cinematic.Base + RollShow.Cinematic.PerOrder * (o - from)) * RollShow.pace(fast)
 end
 
 function RollShow.is(rarityId: string, from: string): boolean
 	return order(rarityId) >= order(from)
 end
 
+-- Whether special roll `s` is on for a player with these skill tree levels: rows with an Unlock
+-- (Rainbow, Ultra; task 56) need that node bought.
+function RollShow.unlocked(s: any, upgrades: { [string]: number }?): boolean
+	return s.Unlock == nil or (upgrades ~= nil and (upgrades[s.Unlock] or 0) > 0)
+end
+
 -- The special roll (Config/Game Roll.Special) that a player's `count`th roll is, or nil. The rarest
--- (largest Every) wins when two line up.
-function RollShow.special(count: number): any
+-- (largest Every) wins when two line up. Locked kinds are skipped.
+function RollShow.special(count: number, upgrades: { [string]: number }?): any
 	local best = nil
 	for _, s in Game.Roll.Special do
-		if count > 0 and count % s.Every == 0 and (best == nil or s.Every > best.Every) then
+		if
+			count > 0
+			and count % s.Every == 0
+			and RollShow.unlocked(s, upgrades)
+			and (best == nil or s.Every > best.Every)
+		then
 			best = s
 		end
 	end

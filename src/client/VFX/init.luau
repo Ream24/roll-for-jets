@@ -409,8 +409,20 @@ function VFX.size(name: string): number
 	return if sheet then sheet.Studs * (spec.Scale or 1) else 1
 end
 
--- Plays a burst from Config/Vfx.Bursts at `at`. `scale` multiplies its size.
+-- The 3D muzzle flash of a weapon tier on your plane's two muzzles. False when not loaded.
+function VFX.muzzle(hull: BasePart, weaponTier: string): boolean
+	return Fx3d.muzzle(hull, weaponTier)
+end
+
+-- Banks for 3D programs that live in a per-tier bank (enemies fire with the Common weapon's flash).
+local BURST_BANK: { [string]: string } = { MuzzleFlash = "Weapon_Common" }
+
+-- Plays a burst at `at`: Astra's 3D version (effects3d.json, task 47/49) when its bank is loaded,
+-- else the flipbook from Config/Vfx.Bursts. `scale` multiplies its size.
 function VFX.burst(name: string, at: Vector3, scale: number?)
+	if Fx3d.play(name, at, { scale = scale }, BURST_BANK[name]) then
+		return
+	end
 	local spec = Vfx.Bursts[name]
 	local sheetId = spec and (spec.Sheet or name)
 	local sheet = sheetId and Vfx.Sheets[sheetId]
@@ -456,6 +468,7 @@ local function speedLines()
 	label.Parent = gui
 
 	local started = os.clock()
+	local nextStreak = 0
 	RunService.RenderStepped:Connect(function()
 		local plane = workspace:FindFirstChild(Players.LocalPlayer.Name .. "_Plane")
 		local hull = plane and (plane :: Model).PrimaryPart
@@ -463,6 +476,17 @@ local function speedLines()
 		local k = math.clamp((speed - cfg.From) / (cfg.Full - cfg.From), 0, 1)
 		if GuiService.ReducedMotionEnabled then
 			k = 0
+		end
+		-- Astra's 3D streaks (task 49): rings of streaks run past the plane, from 15 studs ahead,
+		-- more often the faster you fly. The flat overlay below only shows if they aren't loaded.
+		if hull and Fx3d.has("SpeedStreaks") then
+			label.ImageTransparency = 1
+			local now = os.clock()
+			if k > 0 and now >= nextStreak then
+				nextStreak = now + (cfg.StreakEvery or 0.12) / k
+				Fx3d.play("SpeedStreaks", CFrame.new(0, 0, -15), { follow = hull })
+			end
+			return
 		end
 		label.ImageTransparency = 1 - k * (1 - cfg.Transparency)
 		if k > 0 then
@@ -504,6 +528,10 @@ local function doorSteam()
 			end
 			local door = hangar:GetAttribute("DoorAt")
 			if typeof(door) ~= "Vector3" then
+				return
+			end
+			-- The 3D steam bank already spans the doorway (7 sources, 8 studs apart): play it once.
+			if Fx3d.play("DoorSteam", door + Vector3.new(0, 1, 0)) then
 				return
 			end
 			for _, dx in { -1, 0, 1 } do

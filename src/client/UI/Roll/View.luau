@@ -132,10 +132,11 @@ local function playControl(parent: Frame)
 	return b
 end
 
--- AUTO: the hangar lever rolls by itself while it's on (server Hangars/Stations).
-local function autoControl(parent: Frame)
+-- An on/off dock button: AUTO ROLL (the hangar lever rolls by itself, server Hangars/Stations) and
+-- FAST SPIN (the roll show plays faster, task 57).
+local function toggleControl(parent: Frame, name: string, label: string)
 	local b = Instance.new("TextButton")
-	b.Name = "AutoRoll"
+	b.Name = name
 	b.AnchorPoint = Vector2.new(0.5, 0.5)
 	b.Text = ""
 	b.BorderSizePixel = 0
@@ -149,7 +150,7 @@ local function autoControl(parent: Frame)
 	local function set(on: boolean)
 		b.BackgroundColor3 = if on then gold else ink
 		stroke.Color = if on then white else cyan
-		title.Text = "AUTO ROLL"
+		title.Text = label
 		title.TextColor3 = if on then ink else white
 		sub.Text = if on then "ON" else "OFF"
 		sub.TextColor3 = if on then ink else muted
@@ -167,7 +168,8 @@ function View.create(parent: Instance)
 	local dock = View.frame(gui, "Dock", UDim2.fromOffset(1, 1), UDim2.fromScale(0.5, 1), nil)
 	local roll = control(dock)
 	local play = playControl(dock)
-	local auto = autoControl(dock)
+	local auto = toggleControl(dock, "AutoRoll", "AUTO ROLL")
+	local fast = toggleControl(dock, "FastSpin", "FAST SPIN")
 	local wallet = View.frame(dock, "Wallet", UDim2.fromOffset(124, 29), UDim2.fromOffset(0, -62), ink)
 	View.round(wallet, 14)
 	local coin = View.frame(wallet, "Coin", UDim2.fromOffset(16, 16), UDim2.new(0, 18, 0.5, 0), gold)
@@ -194,13 +196,15 @@ function View.create(parent: Instance)
 		play.Position = UDim2.fromOffset(if roll.button.Visible then a + 14 else 0, 0)
 		auto.button.Size = if compact then UDim2.fromOffset(122, 44) else UDim2.fromOffset(136, 64)
 		auto.button.Position = if compact then UDim2.fromOffset(-77, -60) else UDim2.fromOffset(180, 0)
+		fast.button.Size = if compact then UDim2.fromOffset(122, 44) else UDim2.fromOffset(136, 46)
+		fast.button.Position = if compact then UDim2.fromOffset(-77, -112) else UDim2.fromOffset(180, -62)
 		wallet.Position = UDim2.fromOffset(0, -60)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	gui.Parent = parent
 	layout()
 	roll.button:GetPropertyChangedSignal("Visible"):Connect(layout)
-	return { gui = gui, roll = roll, play = play, auto = auto, balance = balance, dock = dock }
+	return { gui = gui, roll = roll, play = play, auto = auto, fast = fast, balance = balance, dock = dock }
 end
 
 return View
