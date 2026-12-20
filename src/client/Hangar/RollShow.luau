@@ -405,8 +405,12 @@ local function counter()
 		local g = Instance.new("BillboardGui")
 		g.Name = "SpecialCounter"
 		g.Size = UDim2.fromOffset(280, 30 * #Game.Roll.Special)
-		-- Grows upward with each kind so the bottom line stays clear of the wall screen.
-		g.StudsOffsetWorldSpace = Vector3.new(0, 4 + 1.6 * #Game.Roll.Special, 0)
+		-- Grows upward with each kind so the bottom line stays clear of the wall screen, and sits
+		-- a few studs out from the wall (the lever faces the room) so the wall panels don't cut it.
+		local facing = if lever:IsA("PVInstance") then lever:GetPivot().LookVector else Vector3.zero
+		local inward = Vector3.new(facing.X, 0, facing.Z)
+		inward = if inward.Magnitude > 0.5 then inward.Unit * 5 else Vector3.zero
+		g.StudsOffsetWorldSpace = Vector3.new(0, 4 + 1.6 * #Game.Roll.Special, 0) + inward
 		g.MaxDistance = 60
 		g.LightInfluence = 0
 		g.Adornee = knob

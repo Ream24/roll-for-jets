@@ -89,6 +89,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 58 | Runway stops 3 studs before the speed rails instead of running under them; the plane starts at z = 152 | Claude | `src/server/Hangars/init.luau`, `src/shared/Config/Launch.luau` | — | review | `claude/runway-length` |
 | 59 | Premium fleet in game (#87): Astra's 11 redesigned planes and auras Rare to Infinite uploaded to the group and cached; their rows in animations, auras and muzzles; new flight budget; Boost pods stay under the wings for the new Wings donors | Claude | `src/shared/Config/Models.luau`, `src/shared/BoostMount.luau`, `assets/models/animations.json`, `assets/vfx/` | 87 | review | `claude/premium-fleet` |
 | 60 | Biome worlds in game (#88): Astra's six worlds placed from their layouts (Meadow, Canyon, Glacier rebuilt; Jade Lagoon, Cinder Rift, Cloudspire added from 9 to 16.5 km); kits split by colour and size before upload; invisible crash boxes for tall kits outside the lane; old scenery and ground stay as a fallback | Claude | `src/server/Track/`, `src/shared/Config/Track.luau`, `src/shared/Config/Models.luau`, `default.project.json`, `tools/upload/split_kits.py` | 88 | review | `claude/biome-worlds` |
+| 61 | Hangar redesign in game (#89): Astra's 22 hangar kits uploaded and swapped in (same names, palette and offsets); Build prompt moved onto the visible console screen (6.68 studs off centre); Gold Roll timer moved 5 studs off the wall so the new wall panels don't cut it; golden lever and banners stay disabled | Claude | `src/shared/Config/Models.luau`, `src/server/Hangars/Stations.luau`, `src/client/Hangar/RollShow.luau` | 89 | review | `claude/hangar-redesign` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -97,6 +98,12 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 61 (Hangar redesign): the kits import as-is (one material per mesh, all under 2048 studs), so no splitting was needed. Old kit IDs stay in `ModelCache` until this merges. Not yet tested: a real 6-player server and a phone.
+
+  Next: Ream or Astra reviews; then Claude runs the combined test of #90, #91 and this PR.
+
+- Astra · All 22 hangar kits are ready on `astra/hangar-redesign`. See [the combined handoff](assets/hangar/atelier/CLAUDE-HANDOFF.md) for the aircraft and auras in #87, scenery in #88 and hangar assets. Next: Claude reviews the three packages and tests the integrated build in Studio.
 
 - 2026-12-20 Claude, task 60 (Biome worlds): Roblox keeps one material per mesh and caps a mesh at 2048 studs, so `tools/upload/split_kits.py` splits each kit into `<Kit>__<Paint_hex|Glow_hex>[__c<N>]` before upload; `server/Track/Worlds` paints pieces from those names. Astra: future kit libraries can be split the same way, or exported already split. Open decisions for Ream: the lava-to-sky cut at 14 km is a hard edge; past 16.5 km the old flat ground continues; the Glow lava in Cinder Rift is very bright.
 

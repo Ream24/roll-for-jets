@@ -486,6 +486,8 @@ local function buildBay(ctx: Context, parent: Instance)
 	}, holder)
 	local Building = require(script.Parent:WaitForChild("Building")) :: any
 	local screenText = Building.text(screen, Enum.NormalId.Front, "BUILD", Color3.fromRGB(12, 18, 36), 60)
+	-- The prompt sits on whichever screen is visible: Astra's console screen is 6.68 studs off centre.
+	local promptHost: BasePart = screen
 	if useArt then
 		local stand = station(ctx, "BuildStand", holder)
 		local gantry = station(ctx, "Gantry", holder)
@@ -498,13 +500,14 @@ local function buildBay(ctx: Context, parent: Instance)
 			-- The console's label moves onto the kit's screen.
 			local kitScreen = kitConsole:FindFirstChild("ConsoleScreen")
 			local gui = screenText.Parent :: SurfaceGui
-			if kitScreen then
+			if kitScreen and kitScreen:IsA("BasePart") then
 				gui.Parent = kitScreen
 				gui.Face = Enum.NormalId.Front
+				promptHost = kitScreen
 			end
 		end
 	end
-	local console = prompt(screen, "Build", "Your plane", "Build")
+	local console = prompt(promptHost, "Build", "Your plane", "Build")
 	console.Triggered:Connect(function(player)
 		if ctx.owner() ~= player then
 			return
