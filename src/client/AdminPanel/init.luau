@@ -1,17 +1,20 @@
 --!strict
--- Admin panel (client side). Shown only when the server says you're an admin (AdminState).
--- An "Admin" button at the top left opens the panel:
---   switches (infinite fuel, no damage),
---   "Whole plane": equip every slot at one tier (Wooden, Common ... Mythic),
---   "Parts": pick any single part per slot,
---   "Give all parts": one of every part into your inventory.
--- The server checks every action, so this panel grants nothing by itself.
+-- Admin panel (client side, task 55). Shown only when the server says you're an admin
+-- (AdminState). The "Admin" button at the top left opens a window with tabs:
+--   Player:  walk speed
+--   Flight:  infinite fuel, no damage
+--   Economy: infinite resources, give coins / gems / sapphires, max or reset the skill tree
+--   Planes:  equip a whole plane of one tier, any single part, or get one of every part
+--   Rolls:   force every roll to one rarity
+-- The server checks every action (src/server/Admin), so this panel grants nothing by itself.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local Admins = require(Config:WaitForChild("Admins"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
@@ -23,30 +26,37 @@ local player = Players.LocalPlayer
 
 local AdminPanel = {}
 
--- Switches shown in the panel: { flag name, label }.
-local SWITCHES = {
-	{ "InfiniteFuel", "Infinite fuel" },
-	{ "NoDamage", "No damage" },
-}
+local BG = Color3.fromRGB(16, 20, 32)
+local CARD = Color3.fromRGB(28, 34, 52)
+local CARD_HOVER = Color3.fromRGB(38, 46, 70)
+local ACCENT = Color3.fromRGB(255, 170, 40)
+local ON = Color3.fromRGB(56, 200, 96)
+local TEXT = Color3.fromRGB(235, 240, 250)
+local MUTED = Color3.fromRGB(150, 160, 185)
 
--- Tiers in order, with their button color and letter.
-type Tier = { Id: string, Letter: string, Color: Color3 }
-local TIERS: { Tier } = { { Id = "Wooden", Letter = "W", Color = Color3.fromRGB(150, 105, 60) } }
+local WIDTH, HEIGHT = 560, 520
+
+type Tier = { Id: string, Name: string, Color: Color3 }
+local TIERS: { Tier } = { { Id = "Wooden", Name = "Wooden", Color = Color3.fromRGB(150, 105, 60) } }
 for _, r in Rarities.List do
-	table.insert(TIERS, { Id = r.Id, Letter = string.sub(r.Name, 1, 1), Color = r.Color })
+	table.insert(TIERS, { Id = r.Id, Name = r.Name, Color = r.Color })
 end
 
-local WIDTH = 380
-local DARK = Color3.fromRGB(40, 44, 58)
-
-local state: { [string]: boolean } = {}
-local buttons: { [string]: TextButton } = {}
+-- Live UI pieces the state updates.
+local state: { [string]: any } = {}
+local switches: { [string]: (boolean) -> () } = {}
+local speedButtons: { [number]: TextButton } = {}
+local rarityButtons: { [string]: TextButton } = {}
 local partButtons: { [string]: TextButton } = {} -- by part id
 local equipped: { [string]: string } = {} -- slot id -> part id
-local hint: TextLabel? = nil
+local status: TextLabel? = nil
+local built = false
 
-local function style(b: TextButton, on: boolean?)
-	b.BackgroundColor3 = if on then Color3.fromRGB(46, 160, 67) else DARK
+-- 100000 -> "100,000"
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	local out = string.reverse((string.gsub(string.reverse(s), "(%d%d%d)", "%1,")))
+	return (string.gsub(out, "^,", ""))
 end
 
 local function corner(parent: Instance, radius: number?)
@@ -55,51 +65,164 @@ local function corner(parent: Instance, radius: number?)
 	c.Parent = parent
 end
 
-local function button(parent: Instance, text: string, size: UDim2, color: Color3?): TextButton
-	local b = Instance.new("TextButton")
-	b.Size = size
-	b.Font = Enum.Font.GothamBold
-	b.TextSize = 15
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.TextStrokeTransparency = 0.6
-	b.Text = text
-	b.BackgroundColor3 = color or DARK
-	b.AutoButtonColor = true
-	corner(b, 6)
-	b.Parent = parent
-	return b
+local function stroke(parent: Instance, color: Color3, thickness: number): UIStroke
+	local s = Instance.new("UIStroke")
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Color = color
+	s.Thickness = thickness
+	s.Parent = parent
+	return s
 end
 
-local function label(parent: Instance, text: string, height: number): TextLabel
+local function text(parent: Instance, value: string, size: number, font: Enum.Font?): TextLabel
 	local l = Instance.new("TextLabel")
-	l.Size = UDim2.new(1, 0, 0, height)
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.GothamBold
-	l.TextSize = 14
-	l.TextColor3 = Color3.fromRGB(200, 205, 220)
+	l.Font = font or Enum.Font.GothamBold
+	l.TextSize = size
+	l.TextColor3 = TEXT
 	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.Text = text
+	l.Text = value
 	l.Parent = parent
 	return l
 end
 
-local function row(parent: Instance, height: number): Frame
+local function say(message: string)
+	if status then
+		status.Text = message
+		status.TextTransparency = 0
+	end
+end
+
+local function button(parent: Instance, label: string, size: UDim2, color: Color3?): TextButton
+	local b = Instance.new("TextButton")
+	b.Size = size
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 14
+	b.TextColor3 = TEXT
+	b.Text = label
+	b.AutoButtonColor = false
+	b.BackgroundColor3 = color or CARD
+	corner(b, 6)
+	b.Parent = parent
+	-- Hover lightens; leaving restores, unless the state changed the color meanwhile.
+	local base, lit = b.BackgroundColor3, b.BackgroundColor3
+	b.MouseEnter:Connect(function()
+		base = b.BackgroundColor3
+		lit = base:Lerp(Color3.new(1, 1, 1), 0.12)
+		b.BackgroundColor3 = lit
+	end)
+	b.MouseLeave:Connect(function()
+		if b.BackgroundColor3 == lit then
+			b.BackgroundColor3 = base
+		end
+	end)
+	return b
+end
+
+local function list(parent: Instance, padding: number, horizontal: boolean?): UIListLayout
+	local l = Instance.new("UIListLayout")
+	l.Padding = UDim.new(0, padding)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	if horizontal then
+		l.FillDirection = Enum.FillDirection.Horizontal
+		l.VerticalAlignment = Enum.VerticalAlignment.Center
+	end
+	l.Parent = parent
+	return l
+end
+
+-- A titled card that stacks its children.
+local function section(page: Instance, title: string, subtitle: string?): Frame
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -8, 0, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.BackgroundColor3 = CARD
+	corner(card, 10)
+	card.Parent = page
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 10)
+	pad.PaddingBottom = UDim.new(0, 12)
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.PaddingRight = UDim.new(0, 12)
+	pad.Parent = card
+	list(card, 8)
+	local head = text(card, title, 16, Enum.Font.FredokaOne)
+	head.Size = UDim2.new(1, 0, 0, 20)
+	head.TextColor3 = ACCENT
+	head.LayoutOrder = -2
+	if subtitle then
+		local sub = text(card, subtitle, 12, Enum.Font.Gotham)
+		sub.Size = UDim2.new(1, 0, 0, 0)
+		sub.AutomaticSize = Enum.AutomaticSize.Y
+		sub.TextWrapped = true
+		sub.TextColor3 = MUTED
+		sub.LayoutOrder = -1
+	end
+	return card
+end
+
+-- A row of buttons that wraps.
+local function flow(parent: Instance, cell: Vector2): Frame
 	local f = Instance.new("Frame")
-	f.Size = UDim2.new(1, 0, 0, height)
+	f.Size = UDim2.new(1, 0, 0, 0)
+	f.AutomaticSize = Enum.AutomaticSize.Y
 	f.BackgroundTransparency = 1
 	f.Parent = parent
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.Padding = UDim.new(0, 4)
-	layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = f
+	local g = Instance.new("UIGridLayout")
+	g.CellSize = UDim2.fromOffset(cell.X, cell.Y)
+	g.CellPadding = UDim2.fromOffset(6, 6)
+	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.Parent = f
 	return f
+end
+
+-- An on/off switch with a sliding knob; the server's state decides what it shows.
+local function switch(parent: Instance, flag: string, label: string, detail: string)
+	local row = Instance.new("TextButton")
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.Size = UDim2.new(1, 0, 0, 44)
+	row.BackgroundColor3 = BG
+	corner(row, 8)
+	row.Parent = parent
+	local name = text(row, label, 15)
+	name.Position = UDim2.fromOffset(12, 5)
+	name.Size = UDim2.new(1, -90, 0, 18)
+	local sub = text(row, detail, 11, Enum.Font.Gotham)
+	sub.TextColor3 = MUTED
+	sub.Position = UDim2.fromOffset(12, 24)
+	sub.Size = UDim2.new(1, -90, 0, 14)
+	local track = Instance.new("Frame")
+	track.AnchorPoint = Vector2.new(1, 0.5)
+	track.Position = UDim2.new(1, -12, 0.5, 0)
+	track.Size = UDim2.fromOffset(52, 26)
+	track.BackgroundColor3 = Color3.fromRGB(70, 76, 96)
+	corner(track, 13)
+	track.Parent = row
+	local knob = Instance.new("Frame")
+	knob.AnchorPoint = Vector2.new(0, 0.5)
+	knob.Position = UDim2.new(0, 3, 0.5, 0)
+	knob.Size = UDim2.fromOffset(20, 20)
+	knob.BackgroundColor3 = Color3.new(1, 1, 1)
+	corner(knob, 10)
+	knob.Parent = track
+	switches[flag] = function(on: boolean)
+		local info = TweenInfo.new(0.15)
+		TweenService:Create(track, info, { BackgroundColor3 = if on then ON else Color3.fromRGB(70, 76, 96) }):Play()
+		TweenService
+			:Create(knob, info, { Position = if on then UDim2.new(1, -23, 0.5, 0) else UDim2.new(0, 3, 0.5, 0) })
+			:Play()
+	end
+	row.Activated:Connect(function()
+		local on = state[flag] ~= true
+		Remotes.AdminAction:FireServer(flag, on)
+		say(label .. (if on then " on" else " off"))
+	end)
 end
 
 local function partText(part: Parts.Part): string
 	local slot = Slots.ById[part.SlotId]
-	return ("%s · %s %s · %s +%d"):format(
+	return ("%s %s · %s · %s +%d"):format(
 		part.RarityId or "Wooden",
 		slot.Name,
 		part.Name,
@@ -108,102 +231,119 @@ local function partText(part: Parts.Part): string
 	)
 end
 
-local function showHint(text: string)
-	if hint then
-		hint.Text = text
-	end
-end
-
--- Outlines the equipped part in each slot row.
 local function refreshEquipped()
 	for id, b in partButtons do
 		local part = Parts.ById[id]
-		local stroke = b:FindFirstChildOfClass("UIStroke")
-		if stroke and part then
-			stroke.Enabled = equipped[part.SlotId] == id
+		local s = b:FindFirstChildOfClass("UIStroke")
+		if s and part then
+			s.Enabled = equipped[part.SlotId] == id
 		end
 	end
 end
 
-local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "AdminPanel"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 10
-
-	local toggle = button(gui, "Admin", UDim2.fromOffset(84, 34))
-	toggle.Name = "Open"
-	toggle.Position = UDim2.fromOffset(12, 12)
-	toggle.TextSize = 16
-
-	local panel = Instance.new("Frame")
-	panel.Name = "Panel"
-	panel.Position = UDim2.fromOffset(12, 52)
-	panel.Size = UDim2.fromOffset(WIDTH, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.Y
-	panel.BackgroundColor3 = Color3.fromRGB(22, 24, 34)
-	panel.BackgroundTransparency = 0.1
-	panel.Visible = false
-	corner(panel)
-	panel.Parent = gui
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 6)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = panel
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0, 8)
-	pad.PaddingBottom = UDim.new(0, 8)
-	pad.PaddingLeft = UDim.new(0, 8)
-	pad.PaddingRight = UDim.new(0, 8)
-	pad.Parent = panel
-
-	local order = 0
-	local function nextOrder(g: GuiObject)
-		order += 1
-		g.LayoutOrder = order
+local function refresh()
+	for flag, set in switches do
+		set(state[flag] == true)
 	end
-
-	-- Switches.
-	for _, s in SWITCHES do
-		local name, text = s[1], s[2]
-		local b = button(panel, text .. ": off", UDim2.new(1, 0, 0, 36))
-		b.Name = name
-		b.Font = Enum.Font.GothamMedium
-		style(b, false)
-		nextOrder(b)
-		b.Activated:Connect(function()
-			Remotes.AdminAction:FireServer(name, not state[name])
-		end)
-		buttons[name] = b
+	for speed, b in speedButtons do
+		local on = state.WalkSpeed == speed
+		b.BackgroundColor3 = if on then ACCENT else BG
+		b.TextColor3 = if on then BG else TEXT
 	end
+	for id, b in rarityButtons do
+		local s = b:FindFirstChildOfClass("UIStroke")
+		if s then
+			s.Enabled = state.ForceRarity == id
+		end
+	end
+end
 
-	-- Whole plane: one tier in every slot.
-	nextOrder(label(panel, "Whole plane", 18))
-	local sets = row(panel, 34)
-	nextOrder(sets)
-	local setWidth = math.floor((WIDTH - 16 - 4 * (#TIERS - 1)) / #TIERS)
-	for i, tier in TIERS do
-		local b = button(sets, tier.Letter, UDim2.fromOffset(setWidth, 34), tier.Color)
-		b.Name = "Set_" .. tier.Id
+-- Pages ------------------------------------------------------------------------------------
+
+local function playerPage(page: Frame)
+	local walk = section(page, "Walk speed", "How fast you walk around the hangars. 16 is normal.")
+	local row = flow(walk, Vector2.new(88, 34))
+	for i, speed in Admins.WalkSpeeds do
+		local b = button(row, if speed == 16 then "16 normal" else tostring(speed), UDim2.new(), BG)
 		b.LayoutOrder = i
-		b.MouseEnter:Connect(function()
-			showHint(tier.Id .. " plane: every slot " .. tier.Id)
+		b.Activated:Connect(function()
+			Remotes.AdminAction:FireServer("WalkSpeed", speed)
+			say("Walk speed " .. speed)
 		end)
+		speedButtons[speed] = b
+	end
+end
+
+local function flightPage(page: Frame)
+	local card = section(page, "Flight")
+	switch(card, "InfiniteFuel", "Infinite fuel", "Fuel never runs out. These runs never set a best distance.")
+	switch(card, "NoDamage", "No damage", "Enemies can't hurt you. Crashing into scenery still ends the run.")
+end
+
+local function economyPage(page: Frame)
+	local card = section(page, "Resources")
+	switch(
+		card,
+		"InfiniteResources",
+		"Infinite resources",
+		"Buying costs nothing: skill tree nodes and anything bought with coins."
+	)
+	local give = section(page, "Give", "Added to your saved balance.")
+	local row = flow(give, Vector2.new(160, 36))
+	local labels = {
+		{ "Coins", ("+%s coins"):format(commas(Admins.Give.Coins)) },
+		{ "Gems", ("+%s gems"):format(commas(Admins.Give.Gems)) },
+		{ "Sapphires", ("+%s sapphires"):format(commas(Admins.Give.Sapphires)) },
+	}
+	for i, entry in labels do
+		local b = button(row, entry[2], UDim2.new(), BG)
+		b.LayoutOrder = i
+		b.Activated:Connect(function()
+			Remotes.AdminAction:FireServer("Give", entry[1])
+			say("Gave " .. string.sub(entry[2], 2))
+		end)
+	end
+	local tree = section(page, "Skill tree")
+	local trow = flow(tree, Vector2.new(160, 36))
+	local max = button(trow, "Max every node", UDim2.new(), ON)
+	max.LayoutOrder = 1
+	max.Activated:Connect(function()
+		Remotes.AdminAction:FireServer("Skills", "Max")
+		say("Skill tree maxed")
+	end)
+	local reset = button(trow, "Reset tree", UDim2.new(), Color3.fromRGB(170, 50, 60))
+	reset.LayoutOrder = 2
+	reset.Activated:Connect(function()
+		Remotes.AdminAction:FireServer("Skills", "Reset")
+		say("Skill tree reset (no refund)")
+	end)
+end
+
+local function planesPage(page: Frame)
+	local whole = section(page, "Whole plane", "Equips every slot at one tier. Shows on your next flight.")
+	local row = flow(whole, Vector2.new(98, 30))
+	for i, tier in TIERS do
+		local b = button(row, tier.Name, UDim2.new(), tier.Color)
+		b.LayoutOrder = i
+		b.TextSize = 12
+		b.TextStrokeTransparency = 0.4
 		b.Activated:Connect(function()
 			Remotes.AdminAction:FireServer("EquipSet", tier.Id)
+			say(tier.Name .. " plane equipped")
 		end)
 	end
 
-	-- Parts: one row per slot, one button per tier.
-	nextOrder(label(panel, "Parts", 18))
-	local nameWidth = 74
-	local partWidth = math.floor((WIDTH - 16 - nameWidth - 4 * #TIERS) / #TIERS)
+	local single =
+		section(page, "Single parts", "Hover to see the part, click to equip. The outline marks what's fitted.")
 	for _, slot in Slots.List do
-		local r = row(panel, 30)
+		local r = Instance.new("Frame")
 		r.Name = "Row_" .. slot.Id
-		nextOrder(r)
-		local name = label(r, slot.Name, 30)
-		name.Size = UDim2.fromOffset(nameWidth, 30)
+		r.Size = UDim2.new(1, 0, 0, 26)
+		r.BackgroundTransparency = 1
+		r.Parent = single
+		list(r, 3, true)
+		local name = text(r, slot.Name, 12)
+		name.Size = UDim2.fromOffset(70, 26)
 		name.LayoutOrder = 0
 		for i, tier in TIERS do
 			local id = slot.Id .. "_" .. tier.Id
@@ -211,44 +351,188 @@ local function build()
 			if not part then
 				continue
 			end
-			local b = button(r, tier.Letter, UDim2.fromOffset(partWidth, 30), tier.Color)
+			local b = button(r, string.sub(tier.Name, 1, 1), UDim2.fromOffset(29, 26), tier.Color)
 			b.Name = id
 			b.LayoutOrder = i
-			b.TextSize = 13
-			local stroke = Instance.new("UIStroke")
-			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			stroke.Color = Color3.new(1, 1, 1)
-			stroke.Thickness = 3
-			stroke.Enabled = false
-			stroke.Parent = b
+			b.TextSize = 12
+			b.TextStrokeTransparency = 0.4
+			local s = stroke(b, Color3.new(1, 1, 1), 2)
+			s.Enabled = false
 			b.MouseEnter:Connect(function()
-				showHint(partText(part))
+				say(partText(part))
 			end)
 			b.Activated:Connect(function()
 				Remotes.AdminAction:FireServer("EquipPart", id)
+				say("Equipped " .. part.Name)
 			end)
 			partButtons[id] = b
 		end
 	end
 
-	local giveAll = button(panel, "Give all parts", UDim2.new(1, 0, 0, 34))
-	giveAll.Name = "GiveAll"
-	nextOrder(giveAll)
+	local all = section(page, "Collection")
+	local giveAll = button(all, "Give one of every part", UDim2.new(1, 0, 0, 36), BG)
 	giveAll.Activated:Connect(function()
 		Remotes.AdminAction:FireServer("GiveAll", "all")
-		showHint("Gave one of every part")
+		say("Gave one of every part")
 	end)
+end
 
-	local h = label(panel, "Hover a part to see it. Changes show on your next flight.", 32)
-	h.Name = "Hint"
-	h.Font = Enum.Font.Gotham
-	h.TextSize = 13
-	h.TextWrapped = true
-	nextOrder(h)
-	hint = h
+local function rollsPage(page: Frame)
+	local card =
+		section(page, "Force rarity", "Every roll lands on this tier until you pick Off. Useful to see each roll show.")
+	local row = flow(card, Vector2.new(98, 30))
+	local off = button(row, "Off", UDim2.new(), BG)
+	off.LayoutOrder = 0
+	local offStroke = stroke(off, ACCENT, 2)
+	offStroke.Enabled = false
+	rarityButtons.None = off
+	off.Activated:Connect(function()
+		Remotes.AdminAction:FireServer("ForceRarity", "None")
+		say("Rolls are random again")
+	end)
+	for i, r in Rarities.List do
+		local b = button(row, r.Name, UDim2.new(), r.Color)
+		b.LayoutOrder = i
+		b.TextSize = 12
+		b.TextStrokeTransparency = 0.4
+		local s = stroke(b, Color3.new(1, 1, 1), 3)
+		s.Enabled = false
+		rarityButtons[r.Id] = b
+		b.Activated:Connect(function()
+			Remotes.AdminAction:FireServer("ForceRarity", r.Id)
+			say("Every roll is " .. r.Name)
+		end)
+	end
+end
 
-	toggle.Activated:Connect(function()
-		panel.Visible = not panel.Visible
+local TABS = {
+	{ "Player", playerPage },
+	{ "Flight", flightPage },
+	{ "Economy", economyPage },
+	{ "Planes", planesPage },
+	{ "Rolls", rollsPage },
+}
+
+local function build()
+	built = true
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "AdminPanel"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 10
+
+	local open = button(gui, "ADMIN", UDim2.fromOffset(84, 32), BG)
+	open.Name = "Open"
+	open.Position = UDim2.fromOffset(12, 12)
+	open.Font = Enum.Font.FredokaOne
+	open.TextSize = 16
+	open.TextColor3 = ACCENT
+	stroke(open, ACCENT, 1.5)
+
+	local window = Instance.new("Frame")
+	window.Name = "Panel"
+	window.Position = UDim2.fromOffset(12, 52)
+	window.Size = UDim2.fromOffset(WIDTH, HEIGHT)
+	window.BackgroundColor3 = BG
+	window.Visible = false
+	window.Active = true
+	corner(window, 12)
+	stroke(window, Color3.fromRGB(60, 70, 100), 1.5)
+	window.Parent = gui
+	local fit = Instance.new("UISizeConstraint")
+	fit.MaxSize = Vector2.new(WIDTH, HEIGHT)
+	fit.Parent = window
+	-- Smaller screens: never taller than the screen.
+	local function size()
+		local cam = workspace.CurrentCamera
+		local h = if cam then cam.ViewportSize.Y - 80 else HEIGHT
+		local w = if cam then cam.ViewportSize.X - 24 else WIDTH
+		window.Size = UDim2.fromOffset(math.min(WIDTH, w), math.clamp(h, 240, HEIGHT))
+	end
+	size()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(size)
+	end
+
+	-- Header.
+	local header = Instance.new("Frame")
+	header.Size = UDim2.new(1, 0, 0, 46)
+	header.BackgroundColor3 = Color3.fromRGB(24, 30, 48)
+	corner(header, 12)
+	header.Parent = window
+	local title = text(header, "ADMIN PANEL", 20, Enum.Font.FredokaOne)
+	title.TextColor3 = ACCENT
+	title.Position = UDim2.fromOffset(16, 0)
+	title.Size = UDim2.new(1, -60, 1, 0)
+	local close = button(header, "X", UDim2.fromOffset(32, 32), Color3.fromRGB(170, 50, 60))
+	close.AnchorPoint = Vector2.new(1, 0.5)
+	close.Position = UDim2.new(1, -8, 0.5, 0)
+	close.Font = Enum.Font.FredokaOne
+	close.TextSize = 18
+
+	-- Tabs.
+	local tabs = Instance.new("Frame")
+	tabs.Position = UDim2.fromOffset(10, 54)
+	tabs.Size = UDim2.new(1, -20, 0, 32)
+	tabs.BackgroundTransparency = 1
+	tabs.Parent = window
+	list(tabs, 6, true)
+
+	local pages: { [string]: ScrollingFrame } = {}
+	local tabButtons: { [string]: TextButton } = {}
+	local function select(name: string)
+		for n, p in pages do
+			p.Visible = n == name
+			local b = tabButtons[n]
+			b.BackgroundColor3 = if n == name then ACCENT else CARD
+			b.TextColor3 = if n == name then BG else TEXT
+		end
+	end
+	for i, tab in TABS do
+		local name, fill = tab[1], tab[2]
+		local b = button(tabs, name, UDim2.fromOffset(98, 32))
+		b.LayoutOrder = i
+		b.Font = Enum.Font.FredokaOne
+		b.TextSize = 15
+		tabButtons[name] = b
+		local page = Instance.new("ScrollingFrame")
+		page.Name = name
+		page.Position = UDim2.fromOffset(10, 94)
+		page.Size = UDim2.new(1, -20, 1, -128)
+		page.BackgroundTransparency = 1
+		page.BorderSizePixel = 0
+		page.ScrollBarThickness = 5
+		page.ScrollBarImageColor3 = ACCENT
+		page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		page.CanvasSize = UDim2.new()
+		page.Visible = false
+		page.Parent = window
+		list(page, 10)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingBottom = UDim.new(0, 6)
+		pad.Parent = page
+		fill(page)
+		pages[name] = page
+		b.Activated:Connect(function()
+			select(name)
+		end)
+	end
+	select("Player")
+
+	-- Status line: hover info and confirmations.
+	local s = text(window, "Pick a tab. Changes to your plane show on your next flight.", 12, Enum.Font.Gotham)
+	s.Name = "Status"
+	s.TextColor3 = MUTED
+	s.AnchorPoint = Vector2.new(0, 1)
+	s.Position = UDim2.new(0, 16, 1, -8)
+	s.Size = UDim2.new(1, -32, 0, 20)
+	s.TextTruncate = Enum.TextTruncate.AtEnd
+	status = s
+
+	open.Activated:Connect(function()
+		window.Visible = not window.Visible
+	end)
+	close.Activated:Connect(function()
+		window.Visible = false
 	end)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	refreshEquipped()
@@ -263,16 +547,11 @@ function AdminPanel.start()
 		end
 	end)
 	Remotes.AdminState.OnClientEvent:Connect(function(newState: any)
-		if next(buttons) == nil then
+		if not built then
 			build()
 		end
 		state = if type(newState) == "table" then newState else {}
-		for _, s in SWITCHES do
-			local name, text = s[1], s[2]
-			local on = state[name] == true
-			buttons[name].Text = text .. (if on then ": on" else ": off")
-			style(buttons[name], on)
-		end
+		refresh()
 	end)
 	Remotes.AdminAction:FireServer("Refresh", true) -- the server answers only if we are an admin
 end

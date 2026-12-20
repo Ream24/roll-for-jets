@@ -29,6 +29,11 @@ local function percent(x: number): string
 	return (if p % 1 == 0 then ("%d"):format(p) else ("%.1f"):format(p)) .. "%"
 end
 
+-- Admin "Infinite resources" (task 55): the server sets this attribute; buying is free.
+local function infinite(): boolean
+	return Players.LocalPlayer:GetAttribute("InfiniteResources") == true
+end
+
 local function compact(n: number): string
 	if n >= 1e6 then
 		return (string.gsub(("%.1fM"):format(n / 1e6), "%.0M", "M"))
@@ -107,7 +112,7 @@ function Upgrades.start()
 		tip.priceRow.Visible = price ~= nil and state ~= "locked"
 		if price then
 			tip.price.Text = compact(price)
-			tip.price.TextColor3 = if (wallet :: any)[currency] >= price
+			tip.price.TextColor3 = if infinite() or (wallet :: any)[currency] >= price
 				then Color3.new(1, 1, 1)
 				else Color3.fromHex(BAD)
 			for kind, icon in tip.icons do
@@ -119,7 +124,7 @@ function Upgrades.start()
 		elseif state == "locked" then
 			local parentNode = node.Parent and Tree.ById[node.Parent]
 			tip.note.Text = ('<font color="%s">Buy %s first</font>'):format(BAD, parentNode and parentNode.Name or "")
-		elseif price and (wallet :: any)[currency] < price then
+		elseif price and not infinite() and (wallet :: any)[currency] < price then
 			local short = price - (wallet :: any)[currency]
 			local word = if currency == "Sapphires"
 				then (if short == 1 then "sapphire" else "sapphires")
@@ -206,7 +211,7 @@ function Upgrades.start()
 	local lastLevels: { [string]: number } = {}
 	local function render()
 		for kind, label in ui.counts do
-			label.Text = if loaded then compact((wallet :: any)[kind]) else "…"
+			label.Text = if infinite() then "∞" elseif loaded then compact((wallet :: any)[kind]) else "…"
 		end
 		for _, node in Tree.Nodes do
 			-- Only replay the pop for a real level change, not on the first snapshot.
@@ -405,6 +410,7 @@ function Upgrades.start()
 	followFlight()
 
 	render()
+	player:GetAttributeChangedSignal("InfiniteResources"):Connect(render)
 	updated.OnClientEvent:Connect(function(snapshot: Snapshot)
 		levels = snapshot.Upgrades or {}
 		wallet.Gems = snapshot.Gems or 0
