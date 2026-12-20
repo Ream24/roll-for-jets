@@ -26,6 +26,7 @@ local Plane = require(script.Parent:WaitForChild("Plane"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Enemies = require(script.Parent:WaitForChild("Enemies"))
+local GemTrails = require(script.Parent:WaitForChild("Gems"))
 
 type Active = {
 	player: Player,
@@ -43,6 +44,8 @@ type Active = {
 	healthMax: number,
 	firepower: number,
 	enemies: Enemies.Handle,
+	gems: GemTrails.Handle, -- gem trails along the route (task 53)
+	gemsPicked: number,
 	bounty: number,
 	kills: number,
 	-- Boost (task 48): nil when no Boost part is fitted.
@@ -121,6 +124,7 @@ local function finish(run: Active, reason: string)
 
 	local meters = math.floor(run.progress / Flight.StudsPerMeter)
 	run.enemies:stop()
+	run.gems:stop()
 	-- Whole percentages keep 45 coins at +40% from flooring to 62 instead of 63.
 	local Upgrades = require(script.Parent.Upgrades) :: any
 	local percent = math.round(Upgrades.multiplier(run.player, "CoinBonus") * 100)
@@ -130,7 +134,7 @@ local function finish(run: Active, reason: string)
 	-- a small chance per kill plus one per new distance milestone.
 	local economy = Tree.Economy
 	local gems = math.floor(
-		(math.floor(meters / economy.GemsPerMeters) + run.kills * economy.GemsPerKill)
+		(math.floor(meters / economy.GemsPerMeters) + run.kills * economy.GemsPerKill + run.gemsPicked)
 			* Upgrades.multiplier(run.player, "GemBonus")
 	)
 	local sapphires = 0
@@ -265,6 +269,8 @@ function Run.launch(player: Player): boolean
 		healthMax = stats.Health,
 		firepower = stats.Firepower,
 		enemies = Enemies.begin(player),
+		gems = GemTrails.begin(player),
+		gemsPicked = 0,
 		bounty = 0,
 		kills = 0,
 		boost = if stats.Boost > 0 then BoostConfig.burst(stats.Boost) else nil,
@@ -322,6 +328,12 @@ local function step(dt: number)
 		local meters = run.progress / Flight.StudsPerMeter
 		local velocity = hull.CFrame.LookVector * run.speed
 		local damage, bounty, kills = run.enemies:step(hull.CFrame, velocity, meters, run.firepower)
+		-- Gem trails (task 53): the server checks each pickup against the hull.
+		local picked = run.gems:step(hull.CFrame, meters)
+		if picked > 0 then
+			run.gemsPicked += picked
+			run.model:SetAttribute("GemsPicked", run.gemsPicked)
+		end
 		if Admin.flag(run.player, "NoDamage") then
 			run.assisted = true
 		elseif damage > 0 then
