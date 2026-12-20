@@ -6,6 +6,9 @@
 -- assets/models/boostMounts.json: "<Hull>|<Wings>|<Boost>" -> { kind, x, y, z, scale }.
 --   kind 0: on the sides of the tail, pylons pointing into the hull.
 --   kind 1: on top of the tail, pylons pointing down.
+--   kind 2: under the wings, exactly where Astra built them (no move, turn or scale). Used for the
+--   premium Wings donors (#87, Config/Models UnderwingBoostWings), which have a pylon under each wing
+--   at the kit's own pylon top.
 --   (x, y, z): where the right pod's pylon top goes; the left pod mirrors x. scale shrinks a pod
 --   that only fits smaller (a few low hulls with big wings).
 -- Shared: the server places the pieces, the client moves their animations and flames the same way.
@@ -13,6 +16,13 @@
 local Art = script.Parent:WaitForChild("Art")
 local Table = require(Art:WaitForChild("BoostMounts")) :: any
 local Kits = require(Art:WaitForChild("Boosts")) :: any
+local Models = require(script.Parent:WaitForChild("Config"):WaitForChild("Models")) :: any
+
+local UNDERWING = 2
+local underwingWings: { [string]: boolean } = {}
+for _, tier in Models.UnderwingBoostWings or {} do
+	underwingWings[tier] = true
+end
 
 local BoostMount = {}
 
@@ -22,6 +32,9 @@ local DEFAULT = { 0, 1, 0.2, 2.5, 1 }
 
 -- The mount for a plane: hull and wings tiers ("Wooden" for the starters) and the boost's tier.
 function BoostMount.find(hullTier: string, wingsTier: string, boostTier: string): Mount
+	if underwingWings[wingsTier] then
+		return { kind = UNDERWING, at = Vector3.zero, scale = 1, tier = boostTier }
+	end
 	local row = Table[hullTier .. "|" .. wingsTier .. "|" .. boostTier] or DEFAULT
 	return { kind = row[1], at = Vector3.new(row[2], row[3], row[4]), scale = row[5] or 1, tier = boostTier }
 end
@@ -40,6 +53,9 @@ end
 
 -- Moves a CFrame from Astra's under-wing layout (hull space) to its place on the tail.
 function BoostMount.apply(mount: Mount, cf: CFrame, side: number): CFrame
+	if mount.kind == UNDERWING then
+		return cf
+	end
 	local local_ = CFrame.new(-pylon(mount.tier, side)) * cf
 	local scaled = local_ - local_.Position + local_.Position * mount.scale
 	local turn = if mount.kind == 0 then side * math.pi / 2 else math.pi
@@ -53,6 +69,9 @@ end
 
 -- The direction a nozzle fires after the move (rotation only).
 function BoostMount.direction(mount: Mount, d: Vector3, side: number): Vector3
+	if mount.kind == UNDERWING then
+		return d
+	end
 	local turn = if mount.kind == 0 then side * math.pi / 2 else math.pi
 	return CFrame.Angles(0, 0, turn):VectorToWorldSpace(d)
 end
