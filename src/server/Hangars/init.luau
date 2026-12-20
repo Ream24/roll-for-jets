@@ -186,8 +186,8 @@ local function buildAirfield(parent: Instance)
 			CanQuery = false,
 		}, m)
 	end
-	-- Windsock by the runway
-	local base = Vector3.new(40, 0, taxiZ - 30)
+	-- Windsock by the runway, past the taxi curves so launching planes (task 22) clear it
+	local base = Vector3.new(40, 0, taxiZ - 120)
 	part({
 		Name = "SockPole",
 		Size = Vector3.new(0.8, 16, 0.8),

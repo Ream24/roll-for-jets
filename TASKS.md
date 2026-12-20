@@ -49,7 +49,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 19 | Hangar area for real: 6 hangars built by code, a hangar per player, spawn inside, name and best over the door, 6-player servers | Claude | `src/server/Hangars/`, `src/shared/Config/Hangars.luau` | 18 | done | `claude/hangars` (#40) |
 | 20 | Roll lever: pull the lever (or the golden Lucky lever) and the rolled part floats over a round pad in its rarity color; replaces the roll dock buttons | Claude | `src/server/Hangars/Stations.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
 | 21 | Build bay: build your plane from scratch on the stand; the Build console opens a panel with a tab per airframe slot (fit, swap, remove); no launch until Hull, Wings and Engine are fitted | Claude | `src/server/Hangars/`, `src/shared/Config/Build.luau`, `src/client/Hangar/` | 19 | done | `claude/hangars` (#40) |
-| 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/` | 19 | open, after concept | |
+| 22 | Launch: hangar doors open, the plane rolls out onto the runway and takes off down the track; replaces the launch pad | Claude | `src/server/Run/`, `src/client/Flight/`, `src/client/Launch/`, `src/shared/Taxi.luau`, `src/shared/Config/Launch.luau` | 19 | review | `claude/launch` |
 | 23 | Lighting and atmosphere pass: hangar lights, door glow, Future lighting, performance check on phone settings | Claude | `src/client/Lighting/`, `src/server/Hangars/` | 24, 25 | open, after concept | |
 | 24 | Hangar shell, shutter, exterior and interior kits (#41) | Astra | `assets/hangar/Building/` | 19 | done | `astra/task-24-hangar-art` (#43) |
 | 25 | Hangar stations, levers and round pad (#41) | Astra | `assets/hangar/Stations/` | 20, 21 | done | `astra/task-24-hangar-art` (#43) |
@@ -89,6 +89,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 22 (Launch): Play now rolls your plane out of your hangar, along a curve to the runway, down the runway and up into the flight start: about 5 to 7 seconds, longer from the end hangars. The path is shared (`src/shared/Taxi.luau`) and timed in `Config/Launch`. Every client animates the tagged plane ("Taxiing"); the server holds it anchored and starts the run (fuel, enemies, gems) only once takeoff ends. The red launch pad is removed, and the windsock moved off the taxi route. A player without a hangar still starts in the air as before.
+
+  Next: Ream tries the launch; a follow-camera for the taxi could come with task 23 (lighting and atmosphere).
 
 - 2026-12-20 Claude, task 53 (Gem trails): the server lays the trails (`src/server/Gems`, driven by `Run` like Enemies) and checks each pickup against the hull, then pays them with the run's other gems (times the GemBonus skill). Numbers live in `Config/Gems`. A 608 m test run paid 64 gems (47 from trails), on purpose generous early. The gems are plain neon cubes for now; Astra could model a proper gem mesh.
 

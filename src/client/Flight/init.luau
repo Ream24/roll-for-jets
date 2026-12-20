@@ -182,6 +182,13 @@ end
 
 local function fly(seat: VehicleSeat)
 	local model = seat.Parent :: Model
+	-- The launch (task 22): no controls or HUD until the plane has taxied out and taken off.
+	while model:HasTag("Taxiing") and model.Parent and seat.Occupant do
+		task.wait()
+	end
+	if not model.Parent or not seat.Occupant then
+		return
+	end
 	local hull = model.PrimaryPart :: BasePart
 	local velocity = hull:WaitForChild("FlightVelocity") :: LinearVelocity
 	local align = hull:WaitForChild("FlightAlign") :: AlignOrientation

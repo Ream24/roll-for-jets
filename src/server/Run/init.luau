@@ -19,6 +19,8 @@ local Flight = require(Config:WaitForChild("Flight"))
 local Game = require(Config:WaitForChild("Game"))
 local BoostConfig = require(Config:WaitForChild("Boost"))
 local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
+local Taxi = require(Shared:WaitForChild("Taxi"))
+local Launch = require(Config:WaitForChild("Launch"))
 local Tree = require(Config:WaitForChild("SkillTree"))
 local sapphireRng = Random.new()
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -60,6 +62,8 @@ local CRASH_BOX = Vector3.new(6, 2.5, 9)
 
 local Run = {}
 local active: { [Player]: Active } = {}
+local launching: { [Player]: boolean } = {} -- taxiing out to the runway (task 22)
+local GROUND_Y = 0.35 -- top of the hangar slab and apron
 
 local function data(): any?
 	local m = script.Parent:FindFirstChild("Data")
@@ -189,7 +193,7 @@ local function finish(run: Active, reason: string)
 end
 
 function Run.launch(player: Player): boolean
-	if active[player] then
+	if active[player] or launching[player] then
 		return false
 	end
 	local character = player.Character
@@ -242,14 +246,50 @@ function Run.launch(player: Player): boolean
 	model:SetAttribute("Health", stats.Health)
 	model:SetAttribute("Kills", 0)
 	model:SetAttribute("Pilot", player.UserId)
-	model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	local hull = model.PrimaryPart :: BasePart
+	-- Launch (task 22): from your hangar the plane rolls out, taxis to the runway and takes off.
+	-- Every client animates it from the shared path (src/shared/Taxi); the server holds it anchored
+	-- at the start and only places it at the flight start, and starts the run, once takeoff ends.
+	local hangar = player:GetAttribute("Hangar")
+	local taxiing = type(hangar) == "number" and hangar > 0
+	local fromX, groundY = 0, 0
+	if taxiing then
+		model:PivotTo(CFrame.new())
+		local box, size = model:GetBoundingBox()
+		groundY = GROUND_Y + Launch.Clearance + (0 - (box.Position.Y - size.Y / 2))
+		fromX = Taxi.hangarX(hangar :: number)
+		hull.Anchored = true
+		model:SetAttribute("TaxiFromX", fromX)
+		model:SetAttribute("TaxiGroundY", groundY)
+		model:SetAttribute("TaxiStart", workspace:GetServerTimeNow())
+		model:AddTag("Taxiing")
+		model:PivotTo(Taxi.cframe(fromX, groundY, 0))
+	else
+		model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	end
 	model.Parent = workspace
 	-- Bring the pilot to the plane before sitting: the seat weld otherwise drags the plane to the
 	-- character, which in a hangar is on the ground far from the launch point (an instant "Crashed").
 	local pilot = character :: Model
 	pilot:PivotTo(seat.CFrame * CFrame.new(0, 2, 0))
 	seat:Sit(humanoid)
-	local hull = model.PrimaryPart :: BasePart
+	if taxiing then
+		launching[player] = true
+		player:SetAttribute("Flying", true) -- hides the Play button during the takeoff too
+		task.wait(Taxi.seconds(fromX))
+		launching[player] = nil
+		if not model.Parent or seat.Occupant ~= humanoid or not player.Parent then
+			-- Got out (or left) before takeoff: no run.
+			model:Destroy()
+			if player.Parent then
+				player:SetAttribute("Flying", false)
+			end
+			return false
+		end
+		model:RemoveTag("Taxiing")
+		model:PivotTo(CFrame.new(Flight.LaunchPosition))
+		hull.Anchored = false
+	end
 	hull:SetNetworkOwner(player)
 	player.ReplicationFocus = hull
 
@@ -358,33 +398,7 @@ local function step(dt: number)
 	end
 end
 
-local function makePad()
-	local pad = workspace:FindFirstChild("LaunchPad") :: BasePart?
-	if not pad then
-		local p = Instance.new("Part")
-		p.Name = "LaunchPad"
-		p.Anchored = true
-		p.Size = Vector3.new(14, 1, 14)
-		p.Position = Flight.LaunchPadPosition
-		p.Color = Color3.fromRGB(232, 52, 28)
-		p.Material = Enum.Material.SmoothPlastic
-		p.Parent = workspace
-		pad = p
-	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Fly"
-	prompt.ObjectText = "Launch pad"
-	prompt.HoldDuration = 0.3
-	prompt.MaxActivationDistance = 14
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = pad
-	prompt.Triggered:Connect(function(player)
-		Run.launch(player)
-	end)
-end
-
 function Run.start()
-	makePad()
 	RunService.Heartbeat:Connect(step)
 	-- The Play button (bottom middle of the screen) launches your run from anywhere.
 	Remotes.RequestPlay.OnServerEvent:Connect(function(player: Player)
@@ -411,7 +425,7 @@ function Run.start()
 		run.model:SetAttribute("BoostUntil", t + burst.seconds)
 		run.model:SetAttribute("BoostReadyAt", t + burst.cooldown)
 	end)
-	-- Studio only: lets tests launch a player without walking to the pad.
+	-- Studio only: lets tests launch a player without the Play button.
 	if RunService:IsStudio() then
 		local hook = Instance.new("BindableEvent")
 		hook.Name = "DevLaunch"
