@@ -86,6 +86,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 56 | Roll modes: Rainbow roll (every 50th roll, x12 luck) and Ultra roll (every 75th, x30 luck), each unlocked by a 1-sapphire skill tree node; Ultra sits behind Rainbow and a gem node, so it comes later | Claude | `src/shared/Config/Game.luau`, `src/shared/Config/SkillTree.luau`, `src/shared/Config/RollShow.luau`, `src/client/Hangar/RollShow.luau` | — | review | `claude/roll-modes` |
 | 57 | Fast spin: a FAST SPIN dock button above AUTO ROLL; while on, the whole roll show (reel, rise, cinematic, result card, lever wait) runs 3x faster | Claude | `src/shared/Config/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Hangars/Stations.luau` | — | review | `claude/fast-spin` |
 | 58 | Runway stops 3 studs before the speed rails instead of running under them; the plane starts at z = 152 | Claude | `src/server/Hangars/init.luau`, `src/shared/Config/Launch.luau` | — | review | `claude/runway-length` |
+| 61 | Hangar redesign in game (#89): Astra's 22 hangar kits uploaded and swapped in (same names, palette and offsets); Build prompt moved onto the visible console screen (6.68 studs off centre); Gold Roll timer moved 5 studs off the wall so the new wall panels don't cut it; golden lever and banners stay disabled | Claude | `src/shared/Config/Models.luau`, `src/server/Hangars/Stations.luau`, `src/client/Hangar/RollShow.luau` | 89 | review | `claude/hangar-redesign` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -94,6 +95,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 61 (Hangar redesign): the kits import as-is (one material per mesh, all under 2048 studs), so no splitting was needed. Old kit IDs stay in `ModelCache` until this merges. Not yet tested: a real 6-player server and a phone.
+
+  Next: Ream or Astra reviews; then Claude runs the combined test of #90, #91 and this PR.
 
 - Astra · All 22 hangar kits are ready on `astra/hangar-redesign`. See [the combined handoff](assets/hangar/atelier/CLAUDE-HANDOFF.md) for the aircraft and auras in #87, scenery in #88 and hangar assets. Next: Claude reviews the three packages and tests the integrated build in Studio.
 
