@@ -13,6 +13,7 @@ export type Profile = {
 	Inventory: { [string]: number },
 	Equipped: { [string]: string },
 	Upgrades: { [string]: number },
+	Planes: { [string]: boolean }, -- plane rewards claimed in the Index, by tier id (task 51)
 }
 
 local Profiles = {}
@@ -39,6 +40,7 @@ function Profiles.read(raw: any): Profile?
 		Inventory = {},
 		Equipped = {},
 		Upgrades = {},
+		Planes = {},
 	}
 	if raw ~= nil then
 		if
@@ -50,6 +52,7 @@ function Profiles.read(raw: any): Profile?
 			or type(raw.Inventory) ~= "table"
 			or type(raw.Equipped) ~= "table"
 			or (raw.Upgrades ~= nil and type(raw.Upgrades) ~= "table")
+			or (raw.Planes ~= nil and type(raw.Planes) ~= "table")
 		then
 			return nil
 		end
@@ -61,6 +64,12 @@ function Profiles.read(raw: any): Profile?
 				return nil
 			end
 			profile.Upgrades[id] = level
+		end
+		for tier, claimed in raw.Planes or {} do
+			if type(tier) ~= "string" or type(claimed) ~= "boolean" then
+				return nil
+			end
+			profile.Planes[tier] = claimed or nil
 		end
 		for id, count in raw.Inventory do
 			if type(id) ~= "string" or not Profiles.count(count) then
@@ -94,6 +103,7 @@ function Profiles.snapshot(profile: Profile): Profile
 	copy.Inventory = table.freeze(table.clone(profile.Inventory))
 	copy.Equipped = table.freeze(table.clone(profile.Equipped))
 	copy.Upgrades = table.freeze(table.clone(profile.Upgrades))
+	copy.Planes = table.freeze(table.clone(profile.Planes))
 	return table.freeze(copy)
 end
 

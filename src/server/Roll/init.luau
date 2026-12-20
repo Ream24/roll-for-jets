@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
 local Game = require(Config:WaitForChild("Game"))
 local HangarsConfig = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
@@ -56,6 +57,8 @@ function Roll.request(player: Player): { [string]: any }?
 	if upgrades then
 		luck *= (require(upgrades) :: any).multiplier(player, "Luck")
 	end
+	-- Completed planes claimed in the Index add permanent luck (task 51).
+	luck *= 1 + PlaneSets.luckBonus(profile.Planes)
 	lastRoll[player] = now
 
 	local part = Picker.pickPart(luck, rng)
