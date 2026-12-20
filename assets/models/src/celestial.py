@@ -61,7 +61,7 @@ def shard(m, s, a, b, width, color):
     m.loft(rings, color)
 
 
-def hull(m, k):
+def hull(m, k, *, ornaments=True):
     skin, edge = SKIN[k], RIM[k]
     w = [1.67, 1.58, 1.84, 1.61, 1.85, 1.47, 1.89][k]
     end = [6.5, 6.1, 5.73, 6.87, 7.17, 7.78, 8.35][k]
@@ -112,6 +112,8 @@ def hull(m, k):
         )
         strip(m, s, (w - 0.18, -2.87, 0.83), (w + 0.06, -0.17, 0.85), 0.084, "Glow")
         strip(m, s, (w + 0.06, -0.17, 0.85), (w * 0.66, 2.87, 0.66), 0.078, "Glow")
+        if not ornaments:
+            continue
         if k == 0:
             for j in range(4):
                 shard(
@@ -178,7 +180,7 @@ def hull(m, k):
                 strip(m, s, a, b, 0.104, "Glow")
             shard(m, s, (0.74, 0.61, 0.41), (0.68, 8.32, 1.52), 0.49, "Cloud")
             shard(m, s, (0.81, 1.12, 0.37), (2.12, 7.48, 1.69), 0.59, "Void")
-    if k in (3, 4, 6):
+    if ornaments and k in (3, 4, 6):
         shard(m, 1, (0, 0.27, 0.54), (0, end, 0.95 if k == 6 else 2.62), 0.56, "Gold" if k == 3 else "Glow")
 
 

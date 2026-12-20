@@ -1,0 +1,60 @@
+PASS Common boost 1168 tri | aircraft total 2752 0
+PASS Uncommon boost 1272 tri | aircraft total 3168 0
+PASS Rare boost 2232 tri | aircraft total 3928 0
+PASS Epic boost 2360 tri | aircraft total 4876 0
+PASS Legendary boost 1456 tri | aircraft total 4944 0
+PASS Mythic boost 2360 tri | aircraft total 4768 4
+PASS Exotic boost 2056 tri | aircraft total 7112 21
+PASS Chromatic boost 3616 tri | aircraft total 7640 26
+PASS DarkMatter boost 2128 tri | aircraft total 6818 14
+PASS Godly boost 2328 tri | aircraft total 7232 21
+PASS Astral boost 3056 tri | aircraft total 9256 6
+PASS Ethereal boost 3192 tri | aircraft total 8292 22
+PASS Infinite boost 3448 tri | aircraft total 10272 50
+PASS 338/338 underwing contacts across 169 builds | hull, tanks, weapons and engine clear | per-pod JetEngine x1.5
+PASS Common aura 4026 tri | combined tri/moving 6778 6
+PASS Uncommon aura 4130 tri | combined tri/moving 7298 6
+PASS Rare aura 4170 tri | combined tri/moving 8098 6
+PASS Epic aura 4338 tri | combined tri/moving 9214 6
+PASS Legendary aura 4546 tri | combined tri/moving 9490 6
+PASS Mythic aura 4410 tri | combined tri/moving 9178 10
+PASS Exotic aura 5326 tri | combined tri/moving 12438 27
+PASS Chromatic aura 6518 tri | combined tri/moving 14158 32
+PASS DarkMatter aura 4954 tri | combined tri/moving 11772 20
+PASS Godly aura 5938 tri | combined tri/moving 13170 27
+PASS Astral aura 5902 tri | combined tri/moving 15158 12
+PASS Ethereal aura 6906 tri | combined tri/moving 15198 28
+PASS Infinite aura 11510 tri | combined tri/moving 21782 56
+PASS 169 aura × hull and 169 aura × wing contacts / six anchors each / corridor and cockpit clear / zero emitters
+PASS Wooden segment 94 tri | 450 studs/s live 7 | peak tri/moving 5232 8
+PASS Common segment 94 tri | 450 studs/s live 7 | peak tri/moving 9294 24
+PASS Uncommon segment 94 tri | 450 studs/s live 7 | peak tri/moving 9814 24
+PASS Rare segment 94 tri | 450 studs/s live 7 | peak tri/moving 12254 30
+PASS Epic segment 94 tri | 450 studs/s live 7 | peak tri/moving 13370 30
+PASS Legendary segment 94 tri | 450 studs/s live 7 | peak tri/moving 12106 24
+PASS Mythic segment 228 tri | 450 studs/s live 7 | peak tri/moving 14402 34
+PASS Exotic segment 228 tri | 450 studs/s live 7 | peak tri/moving 16070 45
+PASS Chromatic segment 32 tri | 450 studs/s live 7 | peak tri/moving 16418 50
+PASS DarkMatter segment 176 tri | 450 studs/s live 7 | peak tri/moving 15040 45
+PASS Godly segment 284 tri | 450 studs/s live 7 | peak tri/moving 17194 45
+PASS Astral segment 268 tri | 450 studs/s live 7 | peak tri/moving 19070 30
+PASS Ethereal segment 124 tri | 450 studs/s live 7 | peak tri/moving 19694 52
+PASS Infinite segment 236 tri | 450 studs/s live 7 | peak tri/moving 27062 80
+PASS mixed upper bound 27930 tri | unfiltered 90 motions | overflow profile 76 | hard cap 80
+PASS 35 effects | 26 muzzle contacts | 13 tier bursts | 8 pad cinematics | peak live 49
+PASS 798 meshes × source + FBX | min side 0.170 | peak 3956 tri | 0 non-manifold, flat, texture/image, palette or track errors
+PASS Rare plane 6592 aura 7080 flight tri/moving 20060 48
+PASS Epic plane 6868 aura 7120 flight tri/moving 20504 48
+PASS Legendary plane 6996 aura 7304 flight tri/moving 18372 46
+PASS Mythic plane 6756 aura 7264 flight tri/moving 21604 56
+PASS Exotic plane 7036 aura 7304 flight tri/moving 20028 50
+PASS Chromatic plane 7032 aura 7488 flight tri/moving 20396 66
+PASS DarkMatter plane 6948 aura 7408 flight tri/moving 19752 59
+PASS Godly plane 7184 aura 7488 flight tri/moving 21024 52
+PASS Astral plane 7328 aura 7448 flight tri/moving 21744 54
+PASS Ethereal plane 7040 aura 7488 flight tri/moving 22216 60
+PASS Infinite plane 7244 aura 7408 flight tri/moving 23380 72
+PASS 286 underwing contacts | 11 unique formations | 64 poses per lead/flank/accent | clean source and FBX
+PASS 169 aura x wing and 169 aura x hull contacts | cockpit and forward corridor clear
+PASS 522 premium effect meshes x source + FBX | 0 non-manifold, flat, texture, palette or track errors
+PASS premium mixed upper bound 24412 79 tri/moving | all six slots, aura and maximum live flame costs
