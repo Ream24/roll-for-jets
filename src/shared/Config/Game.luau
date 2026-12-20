@@ -11,6 +11,24 @@ return {
 		-- client reads Name and Color for the pad and the lever counter.
 		Special = {
 			{ Id = "Gold", Name = "GOLD ROLL", Every = 35, Luck = 5, Color = Color3.fromHex("#FFC83D") },
+			-- Unlock: the skill tree node that turns this roll on (task 56); without it the roll is normal.
+			{
+				Id = "Rainbow",
+				Name = "RAINBOW ROLL",
+				Every = 50,
+				Luck = 12,
+				Color = Color3.fromHex("#FF6AD5"),
+				Rainbow = true,
+				Unlock = "RainbowRoll",
+			},
+			{
+				Id = "Ultra",
+				Name = "ULTRA ROLL",
+				Every = 75,
+				Luck = 30,
+				Color = Color3.fromHex("#FF3B3B"),
+				Unlock = "UltraRoll",
+			},
 		},
 	},
 	Economy = {

@@ -83,6 +83,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 53 | Gem trails: short trails of spinning gems appear ahead of the plane during a run; fly through them to collect. Close together early (every 30 m for the first 300 m) so the first skill nodes come fast; gems grow in value with distance; every 4th trail ends in a big gem worth 5×; gem counter top right while flying | Claude | `src/server/Gems/`, `src/client/Gems/`, `src/shared/Config/Gems.luau` | — | done | `claude/gems` |
 | 54 | Big gems instead of gem trails: single big glowing gems ahead of the plane, each with a multiplier label that grows with distance (x1 → x2 at 150 m → x3, x5, x8, x12, x20 at 4,000 m) and changes color per step; "+N" popup on pickup; never placed inside scenery | Claude | `src/server/Gems/`, `src/client/Gems/`, `src/shared/Config/Gems.luau` | — | done | `claude/big-gems` |
 | 55 | Admin panel v2: tabbed window (Player, Flight, Economy, Planes, Rolls) with switches and tier chips; walk speed (16 to 120), infinite resources (buying is free), give coins/gems/sapphires, max or reset the skill tree, force roll rarity, plus the old fuel/damage switches and part tools | Claude | `src/client/AdminPanel/`, `src/server/Admin/`, `src/shared/Config/Admins.luau` | — | review | `claude/admin-panel-v2` |
+| 56 | Roll modes: Rainbow roll (every 50th roll, x12 luck) and Ultra roll (every 75th, x30 luck), each unlocked by a 1-sapphire skill tree node; Ultra sits behind Rainbow and a gem node, so it comes later | Claude | `src/shared/Config/Game.luau`, `src/shared/Config/SkillTree.luau`, `src/shared/Config/RollShow.luau`, `src/client/Hangar/RollShow.luau` | — | review | `claude/roll-modes` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -92,6 +93,9 @@ _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
 
+- 2026-12-20 Claude, task 56 (Roll modes): special rolls now take an optional `Unlock` (a skill tree node id) in `Config/Game` Roll.Special; `RollShow.special(count, upgrades)` skips locked ones, and the server passes the profile's Upgrades. The tree path is Luck → Sapphire Clover → Rainbow Roll (1 sapphire) → Lucky Stars (gems) → Ultra Roll (1 sapphire). The lever counter shows only unlocked kinds; the Rainbow lines use a rainbow gradient. A new roll mode is one Special row plus one tree node.
+
+  Next: Ream tries the roll modes; tune Every/Luck in `Config/Game` if they feel off.
 - 2026-12-20 Claude, task 55 (Admin panel v2): new admin actions go in `src/server/Admin` VALUE_ACTIONS (or FLAGS for on/off switches), and each gets a section in a tab of `src/client/AdminPanel`. Infinite resources is a player attribute the server sets; `Data.spendCoins` and `Data.buySkill` read it, so any future coin purchase (the Shop) is free for admins automatically. Forced rarity is the server-set attribute `AdminForceRarity`, read in `Roll`. Walk speeds and give amounts live in `Config/Admins`. Flags reset when you leave; gave currencies are saved.
 
   Next: Ream tries the panel; more admin tools slot into a tab.

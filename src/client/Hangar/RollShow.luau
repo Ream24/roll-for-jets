@@ -257,6 +257,17 @@ local function pickShadow(): Model
 	return pool[#pool]
 end
 
+-- Rainbow text for the Rainbow roll (task 56).
+local function rainbow(label: TextLabel)
+	local g = Instance.new("UIGradient")
+	local keys = {}
+	for i = 0, 6 do
+		table.insert(keys, ColorSequenceKeypoint.new(i / 6, Color3.fromHSV(i / 6, 0.75, 1)))
+	end
+	g.Color = ColorSequence.new(keys)
+	g.Parent = label
+end
+
 local function specialOf(kind: any): any
 	for _, s in Game.Roll.Special do
 		if s.Id == kind then
@@ -304,7 +315,11 @@ local function makeLabel(model: Model, base: CFrame): Instance
 		return t
 	end
 	if special then
-		line(special.Name, 22, special.Color, 1)
+		local name = line(special.Name, 22, special.Color, 1)
+		if special.Rainbow then
+			name.TextColor3 = Color3.new(1, 1, 1)
+			rainbow(name)
+		end
 	end
 	if tier and part then
 		local title = line(string.upper(tier.Name), 40, tier.Color:Lerp(Color3.new(1, 1, 1), 0.2), 2)
@@ -370,6 +385,15 @@ end
 local function counter()
 	local gui: BillboardGui? = nil
 	local lines: { [string]: TextLabel } = {}
+	-- Rainbow and Ultra only show once unlocked in the skill tree (task 56).
+	local upgrades: { [string]: number } = {}
+	local updated =
+		game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
+	updated.OnClientEvent:Connect(function(snapshot: any)
+		if type(snapshot) == "table" and type(snapshot.Upgrades) == "table" then
+			upgrades = snapshot.Upgrades
+		end
+	end)
 	local function build(): BillboardGui?
 		local s = station()
 		local lever = s and s:FindFirstChild("RollLever")
@@ -380,19 +404,26 @@ local function counter()
 		local g = Instance.new("BillboardGui")
 		g.Name = "SpecialCounter"
 		g.Size = UDim2.fromOffset(280, 30 * #Game.Roll.Special)
-		g.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+		-- Grows upward with each kind so the bottom line stays clear of the wall screen.
+		g.StudsOffsetWorldSpace = Vector3.new(0, 4 + 1.6 * #Game.Roll.Special, 0)
 		g.MaxDistance = 60
 		g.LightInfluence = 0
 		g.Adornee = knob
 		local list = Instance.new("UIListLayout")
+		list.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		list.SortOrder = Enum.SortOrder.LayoutOrder
 		list.Parent = g
-		for _, sp in Game.Roll.Special do
+		for i, sp in Game.Roll.Special do
 			local t = Instance.new("TextLabel")
+			t.LayoutOrder = i
+			if sp.Rainbow then
+				rainbow(t)
+			end
 			t.BackgroundTransparency = 1
 			t.Size = UDim2.new(1, 0, 0, 28)
 			t.Font = Enum.Font.FredokaOne
 			t.TextScaled = true
-			t.TextColor3 = sp.Color
+			t.TextColor3 = if sp.Rainbow then Color3.new(1, 1, 1) else sp.Color
 			local stroke = Instance.new("UIStroke")
 			stroke.Thickness = 2
 			stroke.Parent = t
@@ -415,6 +446,7 @@ local function counter()
 			for _, sp in Game.Roll.Special do
 				local t = lines[sp.Id]
 				if t then
+					t.Visible = Show.unlocked(sp, upgrades)
 					local left = Show.untilSpecial(count, sp)
 					t.Text = if left == 1 then ("NEXT: %s!"):format(sp.Name) else ("%s IN %d"):format(sp.Name, left)
 				end

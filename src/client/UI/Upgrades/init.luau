@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Tree = require(Shared:WaitForChild("Config"):WaitForChild("SkillTree"))
 local Skills = require(Shared:WaitForChild("Skills"))
+local Game = require(Shared:WaitForChild("Config"):WaitForChild("Game"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local View = require(script.View)
@@ -108,6 +109,17 @@ function Upgrades.start()
 		tip.change.Text = if state == "maxed"
 			then ("(+%s)"):format(percent(now))
 			else ("(+%s → +%s)"):format(percent(now), percent(nextLevel))
+		-- Unlock nodes (roll modes, task 56) describe themselves instead of a percentage.
+		local unlocks = nil
+		for _, s in Game.Roll.Special do
+			if s.Unlock == id then
+				unlocks = ("Unlocks the %s: every %dth roll, x%d luck"):format(s.Name, s.Every, s.Luck)
+			end
+		end
+		if unlocks or node.Text then
+			tip.effect.Text = unlocks or node.Text :: string
+			tip.change.Text = if level > 0 then "(unlocked)" else "(locked)"
+		end
 		local price, currency = Skills.cost(levels, id)
 		tip.priceRow.Visible = price ~= nil and state ~= "locked"
 		if price then
