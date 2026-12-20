@@ -18,6 +18,7 @@ local Slots = require(Config:WaitForChild("Slots"))
 local Game = require(Config:WaitForChild("Game"))
 local Show = require(Config:WaitForChild("RollShow"))
 local H = require(Config:WaitForChild("Hangars"))
+local Fx3d = require(script.Parent.Parent:WaitForChild("VFX"):WaitForChild("Fx3d"))
 
 local player = Players.LocalPlayer
 local RollShow = {}
@@ -43,6 +44,13 @@ local function padTop(): Vector3?
 	local s = station()
 	local pad = s and s:FindFirstChild("Pad") :: BasePart?
 	return pad and pad.Position + Vector3.new(0, 0.6, 0)
+end
+
+-- The origin of Astra's 3D pad effects: the top centre of the pad (assets/vfx/3d/README.md).
+local function padOrigin(): Vector3?
+	local s = station()
+	local pad = s and s:FindFirstChild("Pad") :: BasePart?
+	return pad and pad.Position + Vector3.new(0, pad.Size.Y / 2, 0)
 end
 
 local function effectPart(name: string, color: Color3): Part
@@ -99,10 +107,17 @@ function RollShow.charge(rarityId: string, seconds: number)
 	end
 	local color = Rarities.ById[rarityId].Color
 	local r = H.RollPad.Radius
+	local origin = padOrigin()
 	task.spawn(function()
 		local t0 = os.clock()
 		local gap = 0.35
 		while os.clock() - t0 < seconds do
+			-- Astra's 3D charge rings (task 49) when loaded; the neon rings below are the fallback.
+			if origin and Fx3d.play("PadCharge", origin) then
+				task.wait(gap)
+				gap = math.max(0.12, gap * 0.8)
+				continue
+			end
 			local ring = effectPart("PadCharge", color)
 			ring.Shape = Enum.PartType.Cylinder
 			ring.Size = Vector3.new(0.15, r * 2, r * 2)
@@ -136,22 +151,30 @@ function RollShow.cinematic(rarityId: string, seconds: number)
 	end
 	local color = Rarities.ById[rarityId].Color
 	local c = Show.Cinematic
-	local beam = effectPart("RollBeam", color)
-	beam.Shape = Enum.PartType.Cylinder
-	beam.Transparency = 0.25
-	beam.Size = Vector3.new(60, 0.2, 0.2)
-	beam.CFrame = CFrame.new(at + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-	tween(beam, 0.5, { Size = Vector3.new(60, 5, 5) }, Enum.EasingStyle.Back)
-	local light = Instance.new("PointLight")
-	light.Color = color
-	light.Range = 30
-	light.Brightness = 4
-	light.Parent = beam
-	task.delay(seconds - 0.4, function()
-		if beam.Parent then
-			tween(beam, 0.4, { Size = Vector3.new(60, 0.2, 0.2), Transparency = 1 })
-		end
-	end)
+	-- Astra's 3D beam and the tier's 3-second cinematic around the pad (task 49). Only the neon beam
+	-- below is skipped when they play; the camera move stays.
+	local origin = padOrigin()
+	local played3d = origin ~= nil
+		and Fx3d.play("RollBeam", origin)
+		and (Fx3d.play("Cinematic" .. rarityId, origin) or true)
+	if not played3d then
+		local beam = effectPart("RollBeam", color)
+		beam.Shape = Enum.PartType.Cylinder
+		beam.Transparency = 0.25
+		beam.Size = Vector3.new(60, 0.2, 0.2)
+		beam.CFrame = CFrame.new(at + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		tween(beam, 0.5, { Size = Vector3.new(60, 5, 5) }, Enum.EasingStyle.Back)
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 30
+		light.Brightness = 4
+		light.Parent = beam
+		task.delay(seconds - 0.4, function()
+			if beam.Parent then
+				tween(beam, 0.4, { Size = Vector3.new(60, 0.2, 0.2), Transparency = 1 })
+			end
+		end)
+	end
 
 	local camera = workspace.CurrentCamera
 	if GuiService.ReducedMotionEnabled or (root.Position - at).Magnitude > c.MaxCameraRange then
