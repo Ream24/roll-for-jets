@@ -87,6 +87,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 56 | Roll modes: Rainbow roll (every 50th roll, x12 luck) and Ultra roll (every 75th, x30 luck), each unlocked by a 1-sapphire skill tree node; Ultra sits behind Rainbow and a gem node, so it comes later | Claude | `src/shared/Config/Game.luau`, `src/shared/Config/SkillTree.luau`, `src/shared/Config/RollShow.luau`, `src/client/Hangar/RollShow.luau` | — | review | `claude/roll-modes` |
 | 57 | Fast spin: a FAST SPIN dock button above AUTO ROLL; while on, the whole roll show (reel, rise, cinematic, result card, lever wait) runs 3x faster | Claude | `src/shared/Config/RollShow.luau`, `src/client/UI/Roll/`, `src/server/Hangars/Stations.luau` | — | review | `claude/fast-spin` |
 | 58 | Runway stops 3 studs before the speed rails instead of running under them; the plane starts at z = 152 | Claude | `src/server/Hangars/init.luau`, `src/shared/Config/Launch.luau` | — | review | `claude/runway-length` |
+| 59 | Premium fleet in game (#87): Astra's 11 redesigned planes and auras Rare to Infinite uploaded to the group and cached; their rows in animations, auras and muzzles; new flight budget; Boost pods stay under the wings for the new Wings donors | Claude | `src/shared/Config/Models.luau`, `src/shared/BoostMount.luau`, `assets/models/animations.json`, `assets/vfx/` | 87 | review | `claude/premium-fleet` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -95,6 +96,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 59 (Premium fleet): `Config/Models` UnderwingBoostWings lists the Wings tiers whose pods stay under the wings (BoostMount kind 2, no move); other wings still use the tail table. The 22 new ids are in `ServerStorage.ModelCache`; the old Rare to Infinite plane and aura entries stay there until this merges, because `main` still uses them. Nothing in the game reads `flightBudget.json` yet. Studio video capture fails under Wine, so previews are stills.
+
+  Next: Ream or Astra reviews; Claude then deletes the old cache entries and moves on to the biomes (#88).
 
 - Astra, 43b — [Premium fleet import notes and clips](assets/premium/README.md). Switch the eleven aircraft, auras and manifest rows together. Keep the approved underwing Boost transforms for these Wings donors on the server and client. Next: Claude imports them and tests mixed builds in Studio.
 - 2026-12-20 Claude, task 57 (Fast spin): the server keeps a `FastSpin` player attribute (remote `SetFastSpin`). Every roll show timing function in `Config/RollShow` takes an optional `fast` flag, and `RollShow.pace(fast)` scales the rest; the pad model carries a `Fast` attribute so every client speeds up the same roll. The roll cooldown (`Game.Roll.CooldownSeconds`, 1.5 s) still applies, so fast spin can't go below it.
