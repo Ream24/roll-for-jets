@@ -23,7 +23,9 @@ local Rarities = require(Config:WaitForChild("Rarities"))
 local Vfx = require(Config:WaitForChild("Vfx"))
 local Models = require(Config:WaitForChild("Models")) :: any
 local PlaneMotion = require(Shared:WaitForChild("PlaneMotion"))
+local BoostMount = require(Shared:WaitForChild("BoostMount"))
 local Flipbook = require(script:WaitForChild("Flipbook"))
+local Fx3d = require(script:WaitForChild("Fx3d"))
 
 local VFX = {}
 
@@ -292,35 +294,51 @@ local function decorate(model: Model)
 		})
 	end
 
-	-- Exhaust: a flame locked to the outlet, and a ribbon streaming from it. A plane with no engine
-	-- hull mesh (the wooden starter) uses the back of its box.
+	-- Exhaust: Astra's 3D flames (task 47/49) when their kits are loaded: the engine flame at the hull's
+	-- nozzle, the boost burn at the boost pods on the tail (Shared/BoostMount), and trail segments.
 	local tierId = if engineTier then engineTier.Id else "Wooden"
-	local flameId = byTier.nozzle and byTier.nozzle[tierId] or "EngineTrail"
-	local streamId = byTier.engineRibbon and byTier.engineRibbon[tierId] or "StreamProp"
-	local out = outlet(hull, hullHolder) or Vector3.new(0, center.Y, center.Z + size.Z / 2)
-	local flameSheet = Vfx.Sheets[flameId]
-	local tail = Instance.new("Attachment")
-	tail.Name = "VfxNozzle"
-	-- The flame's root is the left edge of its sprite: put the sprite's middle half a flame aft.
-	tail.Position = out + Vector3.new(0, 0, flameSheet.Studs / 2)
-	tail.Parent = hull
-	local flame = emitter(tail, flameId)
-	flame.LockedToPart = true
-	flame.Orientation = Enum.ParticleOrientation.VelocityParallel
-	flame.EmissionDirection = Enum.NormalId.Back
-	flame.Speed = NumberRange.new(0.01)
-	flame.Rotation = NumberRange.new(0) -- with VelocityParallel the sprite already lies along the plane
-	flame.RotSpeed = NumberRange.new(0)
-	flame.Lifetime = NumberRange.new(settings.FlameLifetime)
-	flame.Rate = 2 * (flameSheet.MaxLive or 1) / settings.FlameLifetime
-	flame.FlipbookStartRandom = true
-	flame.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.15, 0),
-		NumberSequenceKeypoint.new(0.85, 0),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	table.insert(trails, ribbon(hull, out, streamId))
+	local hullPartId = hullHolder and hullHolder:GetAttribute("PartId")
+	local hullTier = if type(hullPartId) == "string" then tierOf(hullPartId) else nil
+	local boostTier = model:GetAttribute("BoostTier")
+	local mount: BoostMount.Mount? = if type(boostTier) == "string"
+		then {
+			kind = (model:GetAttribute("BoostKind") :: number?) or 0,
+			at = (model:GetAttribute("BoostAt") :: Vector3?) or Vector3.zero,
+			scale = (model:GetAttribute("BoostScale") :: number?) or 1,
+			tier = boostTier,
+		}
+		else nil
+	local has3d = Fx3d.flames(model, hull, tierId, if hullTier then hullTier.Id else "Wooden", mount)
+	-- Fallback (kits not loaded yet): the flipbook flame locked to the outlet, and a ribbon streaming
+	-- from it. A plane with no engine hull mesh (the wooden starter) uses the back of its box.
+	if not has3d then
+		local flameId = byTier.nozzle and byTier.nozzle[tierId] or "EngineTrail"
+		local streamId = byTier.engineRibbon and byTier.engineRibbon[tierId] or "StreamProp"
+		local out = outlet(hull, hullHolder) or Vector3.new(0, center.Y, center.Z + size.Z / 2)
+		local flameSheet = Vfx.Sheets[flameId]
+		local tail = Instance.new("Attachment")
+		tail.Name = "VfxNozzle"
+		-- The flame's root is the left edge of its sprite: put the sprite's middle half a flame aft.
+		tail.Position = out + Vector3.new(0, 0, flameSheet.Studs / 2)
+		tail.Parent = hull
+		local flame = emitter(tail, flameId)
+		flame.LockedToPart = true
+		flame.Orientation = Enum.ParticleOrientation.VelocityParallel
+		flame.EmissionDirection = Enum.NormalId.Back
+		flame.Speed = NumberRange.new(0.01)
+		flame.Rotation = NumberRange.new(0) -- with VelocityParallel the sprite already lies along the plane
+		flame.RotSpeed = NumberRange.new(0)
+		flame.Lifetime = NumberRange.new(settings.FlameLifetime)
+		flame.Rate = 2 * (flameSheet.MaxLive or 1) / settings.FlameLifetime
+		flame.FlipbookStartRandom = true
+		flame.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.15, 0),
+			NumberSequenceKeypoint.new(0.85, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		table.insert(trails, ribbon(hull, out, streamId))
+	end
 
 	-- Wingtips: Rare wings and up. On wings that move, the ribbon rides the moving piece: the one of
 	-- the anchor's Right/Left pair nearest the tip (in game the import mirrors X, so the names swap
@@ -509,7 +527,17 @@ end
 -- Also Chromatic's rainbow paint on pieces without their own color track.
 local ANIM_RANGE = 400 -- studs from the camera
 
-type Bound = { mesh: MeshPart, weld: Weld?, rest: CFrame, size: Vector3, entries: { PlaneMotion.Entry } }
+type Bound = {
+	mesh: MeshPart,
+	weld: Weld?,
+	rest: CFrame,
+	size: Vector3,
+	entries: { PlaneMotion.Entry },
+	-- Boost pods (task 48): animated in Astra's under-wing layout, then moved to the tail.
+	mount: BoostMount.Mount?,
+	boostRest: CFrame?,
+	side: number,
+}
 
 local function animatePieces()
 	local bound: { [MeshPart]: Bound } = {}
@@ -546,12 +574,26 @@ local function animatePieces()
 				local mesh = d :: MeshPart
 				local old = bound[mesh]
 				local w = mesh:FindFirstChild("AnimWeld") :: Weld?
+				local boostRest = mesh:GetAttribute("BoostRest")
+				local plane = slotModel.Parent
+				local mount: BoostMount.Mount? = nil
+				if typeof(boostRest) == "CFrame" and plane then
+					mount = {
+						kind = (plane:GetAttribute("BoostKind") :: number?) or 0,
+						at = (plane:GetAttribute("BoostAt") :: Vector3?) or Vector3.zero,
+						scale = (plane:GetAttribute("BoostScale") :: number?) or 1,
+						tier = (plane:GetAttribute("BoostTier") :: string?) or tier,
+					}
+				end
 				bound[mesh] = {
 					mesh = mesh,
 					weld = w,
 					rest = if old then old.rest elseif w then w.C0 else CFrame.identity,
 					size = if old then old.size else mesh.Size,
 					entries = entries,
+					mount = mount,
+					boostRest = if typeof(boostRest) == "CFrame" then boostRest else nil,
+					side = (mesh:GetAttribute("BoostSide") :: number?) or 1,
 				}
 			end
 		end
@@ -593,8 +635,13 @@ local function animatePieces()
 				if pose.color then
 					mesh.Color = pose.color
 				end
+				if pose.transparency then
+					mesh.Transparency = pose.transparency
+				end
 				if not still then
-					if b.weld then
+					if b.weld and b.mount and b.boostRest then
+						b.weld.C0 = BoostMount.apply(b.mount, pose.cframe * b.boostRest, b.side)
+					elseif b.weld then
 						b.weld.C0 = pose.cframe * b.rest
 					end
 					if pose.scale ~= 1 then
@@ -621,6 +668,7 @@ local function watch(child: Instance)
 end
 
 function VFX.start()
+	Fx3d.start()
 	workspace.ChildAdded:Connect(watch)
 	RunService.Heartbeat:Connect(updateRibbons)
 	task.spawn(speedLines)

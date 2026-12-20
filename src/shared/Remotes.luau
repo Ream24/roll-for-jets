@@ -22,6 +22,7 @@ table.insert(NAMES, "HangarEvent")
 table.insert(NAMES, "RollShout")
 table.insert(NAMES, "RequestPlay")
 table.insert(NAMES, "SetAutoRoll")
+table.insert(NAMES, "RequestBoost")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -55,4 +56,5 @@ return {
 	RollShout = get("RollShout"), -- server -> all clients: { UserId, Name, PartId } when someone lands Mythic or up
 	RequestPlay = get("RequestPlay"), -- client -> server: the Play button; launches your run
 	SetAutoRoll = get("SetAutoRoll"), -- client -> server: boolean, auto roll at your hangar lever
+	RequestBoost = get("RequestBoost"), -- client -> server: fire your Boost while flying (task 48; cooldown on the server)
 }

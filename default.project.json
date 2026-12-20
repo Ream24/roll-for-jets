@@ -18,6 +18,24 @@
           },
           "Vfx": {
             "$path": "assets/vfx/vfx.json"
+          },
+          "BoostMounts": {
+            "$path": "assets/models/boostMounts.json"
+          },
+          "Boosts": {
+            "$path": "assets/models/boosts.json"
+          },
+          "Flames": {
+            "$path": "assets/vfx/flames.json"
+          },
+          "Effects3d": {
+            "$path": "assets/vfx/effects3d.json"
+          },
+          "Muzzles": {
+            "$path": "assets/vfx/muzzles.json"
+          },
+          "FlightBudget": {
+            "$path": "assets/vfx/flightBudget.json"
           }
         }
       }

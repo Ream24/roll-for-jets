@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Flight = require(Shared:WaitForChild("Config"):WaitForChild("Flight"))
+local BoostConfig = require(Shared:WaitForChild("Config"):WaitForChild("Boost"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local player = Players.LocalPlayer
@@ -26,6 +27,10 @@ local healthFill: Frame? = nil
 local flash: Frame? = nil
 local fuelValue: TextLabel? = nil
 local healthValue: TextLabel? = nil
+local boostButton: TextButton? = nil
+local boostFill: Frame? = nil
+local boostLabel: TextLabel? = nil
+local flyingModel: Model? = nil -- the plane the local player is flying, for the Boost input
 -- Bumped by every flight, so the results screen's delayed hide can't close a newer flight's HUD.
 local flightId = 0
 
@@ -116,6 +121,50 @@ local function makeHud()
 	n.Text = ""
 	n.Parent = gui
 
+	-- Boost (task 48): a round button bottom right. It is the touch control and, on every device, the
+	-- cooldown readout (fills up as it recharges). Hidden when no Boost part is fitted.
+	local b = Instance.new("TextButton")
+	b.Name = "BoostButton"
+	b.AnchorPoint = Vector2.new(1, 1)
+	b.Position = UDim2.new(1, -28, 1, -150)
+	b.Size = UDim2.fromOffset(96, 96)
+	b.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	b.BackgroundTransparency = 0.3
+	b.AutoButtonColor = false
+	b.Text = ""
+	b.Visible = false
+	b.Parent = gui
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(1, 0)
+	round.Parent = b
+	local ring = Instance.new("UIStroke")
+	ring.Color = Color3.fromRGB(90, 200, 255)
+	ring.Thickness = 3
+	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ring.Parent = b
+	local bf = Instance.new("Frame")
+	bf.Name = "Charge"
+	bf.AnchorPoint = Vector2.new(0.5, 1)
+	bf.Position = UDim2.fromScale(0.5, 1)
+	bf.Size = UDim2.fromScale(1, 1)
+	bf.BackgroundColor3 = Color3.fromRGB(90, 200, 255)
+	bf.BackgroundTransparency = 0.45
+	bf.BorderSizePixel = 0
+	bf.Parent = b
+	round:Clone().Parent = bf
+	local bl = Instance.new("TextLabel")
+	bl.Name = "Label"
+	bl.BackgroundTransparency = 1
+	bl.Size = UDim2.fromScale(1, 1)
+	bl.Font = Enum.Font.FredokaOne
+	bl.TextSize = 20
+	bl.TextColor3 = Color3.new(1, 1, 1)
+	bl.TextStrokeTransparency = 0.3
+	bl.Text = "BOOST"
+	bl.ZIndex = 3
+	bl.Parent = b
+	boostButton, boostFill, boostLabel = b, bf, bl
+
 	-- A red edge flash when the plane takes damage.
 	local f = Instance.new("Frame")
 	f.Name = "DamageFlash"
@@ -144,15 +193,27 @@ local function fly(seat: VehicleSeat)
 	local lastHealth = (model:GetAttribute("Health") :: number?) or 0
 	flightId += 1
 
+	local hasBoost = model:GetAttribute("BoostBonus") ~= nil
+	local boostMult = 1 -- eases toward 1 + bonus while a burst runs
+	flyingModel = model
 	if hud and note then
 		hud.Enabled = true
-		note.Text = "W/S climb and dive · A/D turn"
+		note.Text = if hasBoost then "W/S climb and dive · A/D turn · E boost" else "W/S climb and dive · A/D turn"
+	end
+	if boostButton then
+		boostButton.Visible = hasBoost
 	end
 
 	local conn: RBXScriptConnection
 	conn = RunService.Heartbeat:Connect(function(dt)
 		if seat.Occupant == nil or not model.Parent then
 			conn:Disconnect()
+			if flyingModel == model then
+				flyingModel = nil
+			end
+			if boostButton then
+				boostButton.Visible = false
+			end
 			return
 		end
 		local fuelLeft = (model:GetAttribute("FuelLeft") :: number?) or 0
@@ -176,7 +237,23 @@ local function fly(seat: VehicleSeat)
 
 		local look = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 		align.CFrame = look * CFrame.Angles(0, 0, roll)
-		velocity.VectorVelocity = look.LookVector * speed
+		-- Boost: the server starts the burst (BoostUntil, server time); fuel or gliding doesn't matter.
+		local now = workspace:GetServerTimeNow()
+		local boostUntil = (model:GetAttribute("BoostUntil") :: number?) or 0
+		local target = if now < boostUntil then 1 + ((model:GetAttribute("BoostBonus") :: number?) or 0) else 1
+		boostMult += (target - boostMult) * math.min(1, dt * (if target > boostMult then 6 else 2))
+		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, speed * boostMult) else speed
+		velocity.VectorVelocity = look.LookVector * flySpeed
+		if hasBoost and boostFill and boostLabel then
+			local readyAt = (model:GetAttribute("BoostReadyAt") :: number?) or 0
+			local cooldown = (model:GetAttribute("BoostCooldown") :: number?) or 1
+			local charge = if now >= readyAt then 1 else math.clamp(1 - (readyAt - now) / cooldown, 0, 1)
+			boostFill.Size = UDim2.fromScale(1, charge)
+			boostLabel.Text = if now < boostUntil
+				then "BOOST!"
+				elseif charge >= 1 then "BOOST"
+				else ("%d"):format(math.ceil(readyAt - now))
+		end
 
 		if distLabel and fuelFill and note then
 			-- Shown from this client's own position (the server's number lags a little); the server
@@ -220,8 +297,43 @@ local function watch(character: Model)
 	end)
 end
 
+-- The Boost input (Input Action System): E, gamepad X, or the on-screen button. Only asks; the server
+-- checks the cooldown and starts the burst.
+local function bindBoost()
+	local context = Instance.new("InputContext")
+	context.Name = "FlightContext"
+	local action = Instance.new("InputAction")
+	action.Name = "Boost"
+	action.Type = Enum.InputActionType.Bool
+	local key = Instance.new("InputBinding")
+	key.Name = "KeyboardBinding"
+	key.KeyCode = BoostConfig.Key
+	key.Parent = action
+	local pad = Instance.new("InputBinding")
+	pad.Name = "GamepadBinding"
+	pad.KeyCode = BoostConfig.GamepadButton
+	pad.Parent = action
+	local touch = Instance.new("InputBinding")
+	touch.Name = "TouchBinding"
+	touch.UIButton = boostButton
+	touch.Parent = action
+	action.Parent = context
+	context.Parent = player:WaitForChild("PlayerScripts")
+	action.Pressed:Connect(function()
+		local model = flyingModel
+		if not model or model:GetAttribute("BoostBonus") == nil then
+			return
+		end
+		if workspace:GetServerTimeNow() < ((model:GetAttribute("BoostReadyAt") :: number?) or 0) then
+			return
+		end
+		Remotes.RequestBoost:FireServer()
+	end)
+end
+
 function FlightController.start()
 	makeHud()
+	bindBoost()
 	if player.Character then
 		watch(player.Character)
 	end

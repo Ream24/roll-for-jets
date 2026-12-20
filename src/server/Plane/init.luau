@@ -18,6 +18,7 @@ local PlaneStats = require(Shared:WaitForChild("PlaneStats"))
 local Meshes = require(script:WaitForChild("Meshes"))
 local Materials = require(Config:WaitForChild("Materials"))
 local PlaneMotion = require(Shared:WaitForChild("PlaneMotion"))
+local BoostMount = require(Shared:WaitForChild("BoostMount"))
 local CollectionService = game:GetService("CollectionService")
 
 local Plane = {}
@@ -178,6 +179,23 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 	root.Parent = model
 	model.PrimaryPart = root
 
+	-- Boost pods sit on the tail, placed for this hull and wings (Shared/BoostMount). The mount goes
+	-- on the model too, so clients can move the pods' animations and flames the same way.
+	local function tierIn(slotId: string): string
+		local p = PlaneStats.fitted(equipped, slotId)
+		return if p and p.RarityId then p.RarityId else "Wooden"
+	end
+	local boostPart = PlaneStats.fitted(equipped, "Boost")
+	local mount = if boostPart and boostPart.RarityId
+		then BoostMount.find(tierIn("Hull"), tierIn("Wings"), boostPart.RarityId)
+		else nil
+	if mount then
+		model:SetAttribute("BoostTier", mount.tier)
+		model:SetAttribute("BoostKind", mount.kind)
+		model:SetAttribute("BoostAt", mount.at)
+		model:SetAttribute("BoostScale", mount.scale)
+	end
+
 	for _, slot in Slots.List do
 		local fitted = PlaneStats.fitted(equipped, slot.Id) -- nil: an empty slot (building from scratch)
 		local part = fitted or PlaneStats.partIn(equipped, slot.Id)
@@ -187,6 +205,19 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 		attach.Parent = root
 
 		local pieces = if fitted then Meshes.get(part.RarityId, slot.Id) else nil
+		if pieces and slot.Id == "Boost" then
+			if not mount then
+				pieces = nil
+			else
+				for _, piece in pieces do
+					local side = BoostMount.side(piece.offset.Position.X)
+					piece.part:SetAttribute("BoostSide", side)
+					piece.part:SetAttribute("BoostRest", piece.offset) -- Astra's layout, for animations
+					piece.part.Size *= mount.scale
+					piece.offset = BoostMount.apply(mount, piece.offset, side)
+				end
+			end
+		end
 		if pieces then
 			local holder = Instance.new("Model")
 			holder.Name = slot.Id
