@@ -192,3 +192,5 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-18 Astra, task 3: ProfileUpdated sends full snapshots through ReplicatedStorage.Remotes. Studio with API access off uses memory. Next: Claude checks rejoin and shutdown in an isolated Studio test place.
 - 2026-12-18 Astra, task 8: RollUI reads coins from ProfileUpdated and shows base rarity odds on both reveal types. Next: Claude reviews the controls and reveals in Studio.
 - 2026-12-19 Astra, task 9: Inventory requests one startup snapshot on ProfileUpdated and routes part choices through Data.equip. Next: Claude checks DevGive, mobile controls and the next launch in Studio.
+
+- 2026-12-19 Astra · Blender scenery preview ready for review in assets/scenery/worlds. Three reworks, three proposed additions, 102 FBX kits and six checked layouts. See [the import notes](assets/scenery/worlds/README.md) on `astra/biome-worlds`. Next: Claude reviews the layouts, imports the kits and tests the biome transitions in Studio.

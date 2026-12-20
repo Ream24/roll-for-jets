@@ -1,0 +1,9 @@
+Blender FBX round trip and layout validation (studs)
+Closed edges, consistent winding, positive face area, fewer than 10000 triangles per kit.
+The full 240 stud lane is clear from altitude 25 to 400.
+Meadow   19 kits   284 objects   1736 sections   277032 tris   max bounds error 0.0004   highest low decor 17.86
+Canyon   16 kits   265 objects   1083 sections   252890 tris   max bounds error 0.0007   highest low decor 17.86
+Glacier   21 kits   611 objects   1943 sections   485992 tris   max bounds error 0.0017   highest low decor 17.68
+Lagoon   17 kits   271 objects   1852 sections   305398 tris   max bounds error 0.0006   highest low decor 0.44
+Caldera   19 kits   239 objects   882 sections   136568 tris   max bounds error 0.0005   highest low decor 17.86
+Celestia   10 kits   235 objects   1910 sections   207470 tris   max bounds error 0.0008   highest low decor 0.00
