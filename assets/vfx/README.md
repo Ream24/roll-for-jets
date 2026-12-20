@@ -1,4 +1,11 @@
-# Flight effects • pack 3
+# 3D effects
+
+Use the [current 3D import guide](3d/README.md) and [review clips](3d/review/). The new kits use solid FBX geometry and palette colors. Their manifests are [auras](auras.json), [flames](flames.json), [one-shots](effects3d.json), [weapon sockets](muzzles.json) and [flight limits](flightBudget.json).
+
+## Archived pack 3
+
+The following lists the previous uploads for comparison and for the client that still loads vfx.json. Task 49 owns the Studio switch and retirement of those runtime references. Do not upload these previous sheets for the 3D player.
+
 
 [![All 13 aircraft and their auras](preview.png)](previews/Flight.gif)
 
@@ -6,7 +13,7 @@
 
 ## Upload map
 
-Use the 51 entries in [vfx.json](vfx.json) as the upload list. Each key matches a packed Blender scene in [source](source/). The 30 [flipbooks](flipbooks/) contain 16 frames each. The 21 [strips](trails/) tile horizontally. The earlier roll assets are unchanged and outside this flight pack.
+The archived upload list has 51 entries in [vfx.json](vfx.json). Each key matches a packed Blender scene in [source](source/). The 30 [flipbooks](flipbooks/) contain 16 frames each. The 21 [strips](trails/) tile horizontally. The earlier roll assets are unchanged and outside this flight pack.
 
 | Kind | Count | Placement | Contrast proof |
 | --- | ---: | --- | --- |

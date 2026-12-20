@@ -74,7 +74,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 44 | Boost parts (#67): a sixth slot, 13 tiers on paired underwing mounts, nozzle points in boosts.json | Astra | `assets/models/` | 43 | review | `astra/task-44-boost` |
 | 45 | 3D auras v2 (#68): wrapped around and threaded through each plane, anchored on 4+ Ref points, connected pieces, layered motion | Astra | `assets/vfx/auras/`, `assets/vfx/auras.json` | 44 | review | `astra/task-45-wrapped-auras` |
 | 46 | 3D engine and boost flames and 3D exhaust trail segments per tier (#69), flames.json | Astra | `assets/vfx/flames/`, `assets/vfx/flames.json` | 45 | review | `astra/task-46-3d-exhaust` |
-| 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | open | — |
+| 47 | Every other effect in 3D (#70): combat, world, speed streaks, the roll set and the Mythic+ pad cinematics, effects3d.json | Astra | `assets/vfx/3d/`, `assets/vfx/effects3d.json` | 46 | review | `astra/task-47-3d-effects` |
 | 48 | Boost slot in the game: a burst with no limit, only a cooldown (separate from fuel and engine); Parts, Slots, stats, inventory and build bay, rolling | Claude | `src/shared/Config/`, `src/server/Plane/` | 44 | open | — |
 | 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | open | — |
 | 50 | Hangar QoL: Play button (replaces the doorway Fly prompt), auto roll, the lever waits for each reveal, no coins on rolls, shift lock, two one-way speed rails, floor numbers fixed, banners off | Claude | `src/server/Hangars/`, `src/client/UI/Roll/` | 42 | review | `claude/hangar-qol` |
@@ -86,6 +86,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- Astra, task 47 (#70) — [Import the effect banks](assets/vfx/3d/README.md) and use the Weapon donor for muzzle points. The existing client still reads the archived manifest.
+
+  Next: Claude tests the 3D player and retires the legacy flipbook bindings with task 49.
 
 - Astra, task 46 (#69) — [Bind flames and trail stations](assets/vfx/3d/README.md) to the measured rear outlet and both wing pods. Include flightBudget.json in the player.
 

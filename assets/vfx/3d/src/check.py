@@ -209,6 +209,7 @@ def check():
     )
     check_auras(planes, totals)
     check_flames(planes, totals)
+    check_effects(planes)
     assert all(n <= 30000 and m <= 80 for n, m in totals.values())
     print(
         f"PASS {count} meshes × source + FBX | min side {minimum:.3f} | peak {max_mesh} tri | 0 non-manifold, flat, texture/image, palette or track errors",
@@ -404,6 +405,50 @@ def check_flames(planes, totals):
         flush=True,
     )
     assert maximum[0] <= 30000 and capped <= 80
+
+
+def check_effects(planes):
+    from effects import DEST
+
+    effects = read(VFX / "effects3d.json")
+    sockets = read(VFX / "muzzles.json")
+    clean(effects)
+    clean(sockets)
+    assert sockets.keys() == planes.keys()
+    required = set(
+        "HitSpark MuzzleFlash Explosion BombBlast CrashSmoke CoinBurst DoorSteam SpeedStreaks WingtipStream LeverSparks GoldLeverSparks PadCharge RollBeam LandBurst".split()
+    )
+    required.update("LandBurst" + t for t in planes)
+    required.update("Cinematic" + t for t in list(planes)[5:])
+    assert effects.keys() == required
+    catalog = {}
+    for t, refs in sockets.items():
+        data = asset(DEST / ("Weapon_" + t), {k[4:]: v for k, v in refs.items()})
+        for side in ("Left", "Right"):
+            p = refs["Ref_Muzzle" + side]
+            weapon = tree({k: v for k, v in planes[t].items() if k.startswith("Weapon_")})
+            assert weapon.find_nearest(p)[3] < 0.0002, (t, p)
+        assert tree(data).find_nearest(refs["Ref_Muzzle"])[3] < 0.12
+        for k in ("MuzzleFlash", "WingtipStream"):
+            assert shot(effects[k], data) * 2 <= 60
+        catalog.update(data)
+    for path in sorted(DEST.glob("*.fbx")):
+        if path.stem.startswith("Weapon_"):
+            continue
+        refs = {"Pad": [0, 0, 0], "Rise": [0, 4.4, 0]} if path.stem.startswith(("Pad", "Cinematic")) else {}
+        data = asset(path, refs)
+        assert not catalog.keys() & data.keys(), path
+        catalog.update(data)
+    counts = {k: shot(v, catalog) for k, v in effects.items()}
+    assert counts["DoorSteam"] * 7 <= 60
+    assert catalog.keys() == {p["mesh"] for e in effects.values() for p in e["pieces"]}
+    print(
+        "PASS",
+        len(effects),
+        "effects | 26 muzzle contacts | 13 tier bursts | 8 pad cinematics | peak live",
+        max(max(counts.values()), 7 * counts["DoorSteam"]),
+        flush=True,
+    )
 
 
 costs = {}
