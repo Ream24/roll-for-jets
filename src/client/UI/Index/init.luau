@@ -1,13 +1,18 @@
 --!strict
 -- The Index (task 51): every collectable, one tab per category (Config/Index). Found items show
 -- in color with their odds; the rest are black silhouettes named "???", so players see what is
--- still out there. A part counts as found once it is in your inventory (parts are never removed).
+-- still out there. Hovering (or tapping) any card, found or not, shows its name, rarity and
+-- stats. A part counts as found once it is in your inventory (parts are never removed).
+--
+-- The Planes tab shows every tier's whole plane, how many of its parts you own, and a reward for
+-- completing it (shared/PlaneSets; the server checks and pays the claim).
 --
 -- To add a new kind of collectable: give it a Kind in Config/Index and an entry in Sources below
--- that returns its items. The window, tabs, counts and cards need no change.
+-- that returns its items. The window, tabs, counts, cards and tooltip need no change.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
@@ -16,25 +21,49 @@ local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
 local Odds = require(Shared:WaitForChild("Odds"))
+local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
 local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local View = require(script.View)
 
-type Snapshot = { Inventory: { [string]: number } }
+type Snapshot = { Inventory: { [string]: number }, Planes: { [string]: boolean }? }
 
--- One card. Chance nil = not rolled (a starter); Tag then says why.
+-- One card. Chance nil = not rolled; Tag (top right) then says what it is instead.
 export type Item = {
 	Id: string,
 	Name: string,
+	RarityName: string,
 	Color: Color3,
 	Rainbow: boolean,
 	Chance: number?,
 	Tag: string?,
-	Found: boolean,
+	Found: boolean, -- drawn in color (else a black "???" silhouette)
 	Count: number,
 	Preview: string, -- a model name in ReplicatedStorage.PartPreviews
+	Details: { string }, -- tooltip lines (RichText)
+	Done: boolean?, -- counts toward the tab's found total (defaults to Found)
+	Progress: { got: number, total: number }?, -- Planes: parts owned of the set
+	Claim: string?, -- Planes: "ready" or "claimed"
+	RarityId: string?,
 }
 
 local WOOD = Color3.fromHex("#BE8955")
+local GOOD = "#7DFF8A"
+local BAD = "#FF8A8A"
+
+local function commas(n: number): string
+	local s = tostring(math.floor(n)):reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (s:gsub("^,", ""))
+end
+
+local function rewardText(rarityId: string): string
+	local r = PlaneSets.reward(rarityId)
+	local text = commas(r.Coins) .. " coins"
+	if r.Luck > 0 then
+		text ..= (" + %d%% luck"):format(math.round(r.Luck * 100))
+	end
+	return text
+end
 
 -- Item sources by Kind. Each returns the category's items in display order.
 local Sources: { [string]: (IndexConfig.Category, Snapshot) -> { Item } } = {}
@@ -45,38 +74,94 @@ Sources.Part = function(category, profile)
 	if not slot then
 		return items
 	end
-	if IndexConfig.ShowStarters and not slot.NoStarter then
-		local id = Parts.WoodenId(slot.Id)
-		local part = Parts.ById[id]
-		local count = profile.Inventory[id] or 0
+	local function add(part: Parts.Part, tier: Rarities.Rarity?)
+		local count = profile.Inventory[part.Id] or 0
+		local chance = if tier then Odds.part(tier.Id) else nil
+		local details = {
+			('%s <font color="#FFFFFF">%d</font>'):format(slot.Stat, part.Value),
+			("Slot: %s"):format(slot.Name),
+		}
+		if chance then
+			table.insert(details, ("Odds: %s"):format(Odds.label(chance)))
+		end
+		table.insert(
+			details,
+			if count > 0
+				then ('<font color="%s">Owned ×%d</font>'):format(GOOD, count)
+				else ('<font color="%s">Not found yet</font>'):format(BAD)
+		)
 		table.insert(items, {
-			Id = id,
+			Id = part.Id,
 			Name = part.Name,
-			Color = WOOD,
-			Rainbow = false,
-			Chance = nil,
-			Tag = "Starter",
-			Found = true,
+			RarityName = if tier then tier.Name else "Starter",
+			Color = if tier then tier.Color else WOOD,
+			Rainbow = tier ~= nil and tier.Rainbow == true,
+			Chance = chance,
+			Tag = if tier then nil else "Starter",
+			Found = count > 0 or tier == nil,
 			Count = count,
-			Preview = id,
+			Preview = part.Id,
+			Details = details,
+			RarityId = if tier then tier.Id else nil,
 		})
+	end
+	if IndexConfig.ShowStarters and not slot.NoStarter then
+		add(Parts.ById[Parts.WoodenId(slot.Id)], nil)
 	end
 	for _, tier in Rarities.List do
 		local part = Parts.BySlotAndRarity[slot.Id][tier.Id]
 		if part then
-			local count = profile.Inventory[part.Id] or 0
-			table.insert(items, {
-				Id = part.Id,
-				Name = part.Name,
-				Color = tier.Color,
-				Rainbow = tier.Rainbow == true,
-				Chance = Odds.part(tier.Id),
-				Tag = nil,
-				Found = count > 0,
-				Count = count,
-				Preview = part.Id,
-			})
+			add(part, tier)
 		end
+	end
+	return items
+end
+
+Sources.Plane = function(_category, profile)
+	local items: { Item } = {}
+	local claimed = profile.Planes or {}
+	for _, tier in Rarities.List do
+		local got, total = PlaneSets.progress(profile.Inventory, tier.Id)
+		local details = {}
+		for _, slot in Slots.List do
+			local part = Parts.BySlotAndRarity[slot.Id][tier.Id]
+			local have = (profile.Inventory[part.Id] or 0) > 0
+			table.insert(
+				details,
+				-- Owned in green, missing in red (the font has no check-mark glyphs).
+				('<font color="%s">%s: %s%s</font>'):format(
+					if have then GOOD else BAD,
+					slot.Name,
+					part.Name,
+					if have then "" else "  (missing)"
+				)
+			)
+		end
+		local done = claimed[tier.Id] == true
+		table.insert(
+			details,
+			('<font color="#FFD84D">Reward: %s</font>%s'):format(
+				rewardText(tier.Id),
+				if done then '  <font color="' .. GOOD .. '">(claimed)</font>' else ""
+			)
+		)
+		table.insert(items, {
+			Id = "Plane_" .. tier.Id,
+			Name = tier.Name .. " Plane",
+			RarityName = tier.Name,
+			Color = tier.Color,
+			Rainbow = tier.Rainbow == true,
+			Chance = nil,
+			Tag = ("%d/%d"):format(got, total),
+			Found = got > 0,
+			Count = 0,
+			Preview = "Plane_" .. tier.Id,
+			Details = details,
+			Done = got == total,
+			Progress = { got = got, total = total },
+			Claim = if done then "claimed" elseif got == total then "ready" else nil,
+			RarityId = tier.Id,
+		})
 	end
 	return items
 end
@@ -98,6 +183,7 @@ function Index.start()
 	local roll = parent:WaitForChild("RollUI") :: ScreenGui
 	local inventory = parent:WaitForChild("InventoryUI") :: ScreenGui
 	local ui = View.create(parent, inventory:WaitForChild("Inventory") :: GuiObject)
+	local tip = View.tooltip(parent)
 
 	local previews: Folder? = nil
 	local function preview(name: string): Model?
@@ -111,8 +197,11 @@ function Index.start()
 	local tabs: { [string]: View.Tab } = {}
 	local tabIcons: { [string]: boolean } = {}
 	local cards: { [string]: View.Card } = {}
-	local shown: { [string]: string } = {} -- card id -> "found"/"hidden" preview currently in it
+	local itemOf: { [string]: Item } = {} -- card id -> what it shows now (for the tooltip)
+	local shown: { [string]: boolean } = {}
 	local spinning: { Model } = {}
+	local hovered: string? = nil
+	local tipUntil = 0 -- touch: hide the tooltip after this time
 	local render: () -> ()
 
 	for order, category in IndexConfig.Categories do
@@ -120,12 +209,65 @@ function Index.start()
 		tabs[category.Id] = tab
 		tab.button.Activated:Connect(function()
 			selected = category
+			hovered = nil
 			ui.grid.CanvasPosition = Vector2.zero
 			render()
 		end)
 	end
 
+	-- Tooltip ------------------------------------------------------------------------------
+	local function fillTip(item: Item)
+		tip.title.Text = item.Name
+		tip.title.TextColor3 = Color3.new(1, 1, 1)
+		tip.rarity.Text = item.RarityName
+		tip.rarity.TextColor3 = item.Color
+		tip.edge.Color = item.Color
+		tip.details.Text = table.concat(item.Details, "\n")
+	end
+	local function placeTip()
+		local m = UserInputService:GetMouseLocation()
+		local screen = tip.gui.AbsoluteSize
+		local size = tip.box.AbsoluteSize
+		local x = if m.X + 18 + size.X > screen.X then m.X - 18 - size.X else m.X + 18
+		local y = math.clamp(m.Y + 14, 4, math.max(4, screen.Y - size.Y - 4))
+		tip.box.Position = UDim2.fromOffset(x, y)
+	end
+	local function hover(id: string?)
+		hovered = id
+		local item = id and itemOf[id]
+		tip.box.Visible = item ~= nil and ui.shade.Visible
+		if item then
+			fillTip(item)
+			placeTip()
+		end
+	end
+
+	local function hookCard(card: View.Card, id: string)
+		card.frame.MouseEnter:Connect(function()
+			hover(id)
+		end)
+		card.frame.MouseLeave:Connect(function()
+			if hovered == id then
+				hover(nil)
+			end
+		end)
+		card.frame.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch then
+				hover(id)
+				tipUntil = os.clock() + 3
+			end
+		end)
+		card.claim.Activated:Connect(function()
+			local item = itemOf[id]
+			if item and item.Claim == "ready" and item.RarityId then
+				Remotes.ClaimPlane:FireServer(item.RarityId)
+			end
+		end)
+	end
+
+	-- Cards --------------------------------------------------------------------------------
 	local function paintCard(card: View.Card, item: Item, order: number)
+		itemOf[item.Id] = item
 		card.frame.LayoutOrder = order
 		card.frame.Visible = true
 		-- Unfound cards keep a dimmed tier color, so you can still tell how rare they are.
@@ -139,17 +281,31 @@ function Index.start()
 		)
 		card.odds.Text = if item.Chance then Odds.label(item.Chance, IndexConfig.ShortenFrom) else (item.Tag or "")
 		card.odds.TextColor3 = item.Color
-		card.name.Text = if item.Found then item.Name else "???"
 		card.count.Text = if item.Found and item.Count > 1 then "×" .. item.Count else ""
 		-- Not found: the same model, drawn as a black silhouette.
 		card.viewport.ImageColor3 = if item.Found then Color3.new(1, 1, 1) else Color3.new(0, 0, 0)
 		card.viewport.ImageTransparency = if item.Found then 0 else 0.15
+
+		local p = item.Progress
+		card.bar.Visible = p ~= nil
+		if p then
+			card.barFill.Size = UDim2.fromScale(p.got / math.max(p.total, 1), 1)
+			card.barFill.BackgroundColor3 = if p.got == p.total then Color3.fromHex(GOOD) else item.Color
+		end
+		card.claim.Visible = item.Claim == "ready"
+		card.name.Visible = item.Claim ~= "ready"
+		card.name.Text = if item.Claim == "claimed" then "CLAIMED" elseif item.Found then item.Name else "???"
+		card.name.TextColor3 = if item.Claim == "claimed" then Color3.fromHex(GOOD) else Color3.new(1, 1, 1)
+
 		if not shown[item.Id] then
 			local model = preview(item.Preview)
 			if model then
 				table.insert(spinning, View.show(card.viewport, model))
-				shown[item.Id] = "yes"
+				shown[item.Id] = true
 			end
+		end
+		if hovered == item.Id then
+			fillTip(item)
 		end
 	end
 
@@ -167,12 +323,11 @@ function Index.start()
 			local items = if source then source(category, data) else {}
 			local got = 0
 			for _, item in items do
-				if item.Found then
+				local done = if item.Done ~= nil then item.Done else item.Found
+				if done then
 					got += 1
 				end
 			end
-			totalFound += got
-			total += #items
 			local tab = tabs[category.Id]
 			tab.count.Text = ("%d/%d"):format(got, #items)
 			View.selectTab(tab, category == selected)
@@ -183,6 +338,10 @@ function Index.start()
 					tabIcons[category.Id] = true
 				end
 			end
+			if category.Kind == "Part" then -- "in all" counts collectables, not plane sets
+				totalFound += got
+				total += #items
+			end
 			if category == selected then
 				selectedItems, selectedFound = items, got
 			end
@@ -191,11 +350,22 @@ function Index.start()
 			return
 		end
 		ui.heading.Text = selected.Name
-		ui.found.Text = ("%d / %d found  ·  %d / %d in all"):format(selectedFound, #selectedItems, totalFound, total)
+		local word = if selected.Kind == "Plane" then "complete" else "found"
+		ui.found.Text = ("%d / %d %s  ·  %d / %d parts in all"):format(
+			selectedFound,
+			#selectedItems,
+			word,
+			totalFound,
+			total
+		)
 		local keep: { [string]: boolean } = {}
 		for order, item in selectedItems do
-			local card = cards[item.Id] or View.card(ui.grid, item.Id)
-			cards[item.Id] = card
+			local card = cards[item.Id]
+			if not card then
+				card = View.card(ui.grid, item.Id)
+				cards[item.Id] = card
+				hookCard(card, item.Id)
+			end
 			paintCard(card, item, order)
 			keep[item.Id] = true
 		end
@@ -209,6 +379,9 @@ function Index.start()
 	local function show(visible: boolean)
 		ui.open.Visible = not visible
 		ui.shade.Visible = visible
+		if not visible then
+			hover(nil)
+		end
 		if visible then
 			ui.arrange(IndexConfig.Columns)
 			render()
@@ -225,8 +398,45 @@ function Index.start()
 			ui.arrange(IndexConfig.Columns)
 		end
 	end)
+	ui.grid:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		if UserInputService.MouseEnabled then
+			return -- MouseEnter/Leave keep up with scrolling
+		end
+		hover(nil)
+	end)
 
-	-- Slow turn on the visible previews; rainbow edges drift. Only while open.
+	-- A short banner when a plane reward is paid.
+	local toast = Instance.new("TextLabel")
+	toast.Name = "Reward"
+	toast.AnchorPoint = Vector2.new(0.5, 0)
+	toast.Position = UDim2.new(0.5, 0, 0, -46) -- just above the window
+	toast.Size = UDim2.new(0.8, 0, 0, 34)
+	toast.BackgroundTransparency = 1
+	toast.Font = Enum.Font.FredokaOne
+	toast.TextScaled = true
+	toast.TextColor3 = Color3.fromHex("#FFD84D")
+	toast.Visible = false
+	toast.ZIndex = 10
+	local toastEdge = Instance.new("UIStroke")
+	toastEdge.Thickness = 2.5
+	toastEdge.Color = Color3.fromHex("#0B1630")
+	toastEdge.Parent = toast
+	toast.Parent = ui.holder
+	local toastToken = 0
+	Remotes.ClaimPlane.OnClientEvent:Connect(function(rarityId: string, _reward: any)
+		local tier = Rarities.ById[rarityId]
+		toast.Text = ("%s Plane complete! +%s"):format(if tier then tier.Name else rarityId, rewardText(rarityId))
+		toast.Visible = true
+		toastToken += 1
+		local mine = toastToken
+		task.delay(3.5, function()
+			if toastToken == mine then
+				toast.Visible = false
+			end
+		end)
+	end)
+
+	-- Slow turn on the visible previews, rainbow edges drift, the tooltip follows the mouse.
 	RunService.RenderStepped:Connect(function(dt)
 		if not ui.shade.Visible then
 			return
@@ -237,7 +447,7 @@ function Index.start()
 			if m.Parent == nil then
 				table.remove(spinning, i)
 			elseif (m.Parent :: GuiObject).Parent and ((m.Parent :: GuiObject).Parent :: GuiObject).Visible then
-				m:PivotTo(m:GetPivot() * turn)
+				m:PivotTo(turn * m:GetPivot())
 			end
 		end
 		local t = os.clock()
@@ -246,11 +456,20 @@ function Index.start()
 				card.edgeGradient.Rotation = (t * 90) % 360
 			end
 		end
+		if tip.box.Visible then
+			if tipUntil > 0 and t > tipUntil then
+				tipUntil = 0
+				hover(nil)
+			elseif UserInputService.MouseEnabled then
+				placeTip()
+			end
+		end
 	end)
 
 	-- Hidden during runs, like the Inventory.
 	local function followFlight()
 		ui.gui.Enabled = roll.Enabled
+		tip.gui.Enabled = roll.Enabled
 		if not roll.Enabled then
 			show(false)
 		end

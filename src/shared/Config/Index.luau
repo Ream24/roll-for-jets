@@ -25,7 +25,10 @@ local PLURAL: { [string]: string } = {
 	Boost = "Boosts",
 }
 
-local Categories: { Category } = {}
+local Categories: { Category } = {
+	-- Every tier's whole plane: parts owned, and the reward for completing it (shared/PlaneSets).
+	{ Id = "Planes", Name = "Planes", Kind = "Plane", Icon = "Plane_Legendary" },
+}
 for _, slot in Slots.List do
 	table.insert(Categories, {
 		Id = slot.Id,
@@ -43,4 +46,24 @@ return {
 	ShowStarters = true,
 	-- Odds above this many are shortened ("1 in 15K", "1 in 50M").
 	ShortenFrom = 100000,
+
+	-- One-time reward for owning every part of a tier (Planes tab). Coins, plus Luck: a permanent
+	-- roll-luck bonus that adds up across claimed planes (0.05 = +5%). First guesses; tune freely.
+	PlaneRewards = {
+		Common = { Coins = 100, Luck = 0 },
+		Uncommon = { Coins = 250, Luck = 0 },
+		Rare = { Coins = 600, Luck = 0.02 },
+		Epic = { Coins = 1500, Luck = 0.03 },
+		Legendary = { Coins = 4000, Luck = 0.05 },
+		Mythic = { Coins = 10000, Luck = 0.08 },
+		Exotic = { Coins = 25000, Luck = 0.12 },
+		Chromatic = { Coins = 60000, Luck = 0.16 },
+		DarkMatter = { Coins = 150000, Luck = 0.22 },
+		Godly = { Coins = 400000, Luck = 0.3 },
+		Astral = { Coins = 1000000, Luck = 0.4 },
+		Ethereal = { Coins = 2500000, Luck = 0.55 },
+		Infinite = { Coins = 10000000, Luck = 0.75 },
+	} :: { [string]: { Coins: number, Luck: number? } },
+	-- For a tier added later without a row above.
+	PlaneRewardFormula = { Coins = 100, CoinsGrowth = 2.6, LuckPerOrder = 0.05, LuckFromOrder = 2 },
 }

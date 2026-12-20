@@ -30,6 +30,9 @@ export type Card = {
 	edge: UIStroke,
 	edgeGradient: UIGradient,
 	back: UIGradient,
+	bar: Frame,
+	barFill: Frame,
+	claim: TextButton,
 }
 
 local function corner(parent: Instance, radius: number)
@@ -342,6 +345,7 @@ end
 function View.card(grid: ScrollingFrame, id: string): Card
 	local f = Instance.new("Frame")
 	f.Name = id
+	f.Active = true -- hover and tap for the tooltip
 	f.BackgroundColor3 = white
 	f.BorderSizePixel = 0
 	corner(f, 6)
@@ -375,6 +379,48 @@ function View.card(grid: ScrollingFrame, id: string): Card
 	count.TextXAlignment = Enum.TextXAlignment.Left
 	count.ZIndex = 3
 
+	-- Planes tab: how many of the plane's parts you own, as a bar over the name.
+	local bar = Instance.new("Frame")
+	bar.Name = "Progress"
+	bar.AnchorPoint = Vector2.new(0.5, 1)
+	bar.Position = UDim2.new(0.5, 0, 0.78, 0)
+	bar.Size = UDim2.new(0.84, 0, 0, 8)
+	bar.BackgroundColor3 = ink
+	bar.BorderSizePixel = 0
+	bar.Visible = false
+	bar.ZIndex = 3
+	corner(bar, 4)
+	local barFill = Instance.new("Frame")
+	barFill.Name = "Fill"
+	barFill.Size = UDim2.fromScale(0, 1)
+	barFill.BackgroundColor3 = white
+	barFill.BorderSizePixel = 0
+	barFill.ZIndex = 4
+	corner(barFill, 4)
+	barFill.Parent = bar
+	bar.Parent = f
+
+	-- Planes tab: claim the reward once the plane is complete.
+	local claim = Instance.new("TextButton")
+	claim.Name = "Claim"
+	claim.Text = ""
+	claim.AnchorPoint = Vector2.new(0.5, 1)
+	claim.Position = UDim2.new(0.5, 0, 1, -4)
+	claim.Size = UDim2.new(0.86, 0, 0.22, 0)
+	claim.BackgroundColor3 = white
+	claim.BorderSizePixel = 0
+	claim.Visible = false
+	claim.ZIndex = 5
+	corner(claim, 6)
+	gradient(claim, Color3.fromHex("#7DFF8A"), Color3.fromHex("#1FAE3C"))
+	stroke(claim, ink, 2.5, true)
+	local claimLabel = text(claim, "Label", "CLAIM!", 22)
+	claimLabel.Size = UDim2.fromScale(0.9, 0.8)
+	claimLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	claimLabel.Position = UDim2.fromScale(0.5, 0.5)
+	claimLabel.ZIndex = 6
+	claim.Parent = f
+
 	f.Parent = grid
 	return {
 		frame = f,
@@ -385,10 +431,73 @@ function View.card(grid: ScrollingFrame, id: string): Card
 		edge = edge,
 		edgeGradient = edgeGradient,
 		back = back,
+		bar = bar,
+		barFill = barFill,
+		claim = claim,
 	}
 end
 
--- Puts a copy of `model` in a viewport, framed to fit. Returns the copy (to spin it).
+-- The hover card: name, rarity and any number of detail lines. Lives in its own ScreenGui with no
+-- insets, so it can sit right at the mouse.
+function View.tooltip(parent: Instance)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "IndexTooltip"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 8
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+
+	local box = Instance.new("Frame")
+	box.Name = "Box"
+	box.AutomaticSize = Enum.AutomaticSize.Y
+	box.Size = UDim2.fromOffset(250, 0)
+	box.BackgroundColor3 = Color3.fromHex("#0E1C33")
+	box.BackgroundTransparency = 0.04
+	box.BorderSizePixel = 0
+	box.Visible = false
+	corner(box, 8)
+	local edge = stroke(box, white, 3, true)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 10)
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.PaddingRight = UDim.new(0, 12)
+	pad.Parent = box
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, 2)
+	list.Parent = box
+	box.Parent = gui
+
+	local function line(name: string, order: number, size: number): TextLabel
+		local t = Instance.new("TextLabel")
+		t.Name = name
+		t.LayoutOrder = order
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.new(1, 0, 0, 0)
+		t.AutomaticSize = Enum.AutomaticSize.Y
+		t.TextWrapped = true
+		t.RichText = true
+		t.Font = Enum.Font.FredokaOne
+		t.TextSize = size
+		t.TextColor3 = white
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		stroke(t, ink, 1.5)
+		t.Parent = box
+		return t
+	end
+	local title = line("Title", 1, 24)
+	local rarity = line("Rarity", 2, 19)
+	local details = line("Details", 3, 17)
+	details.TextColor3 = muted
+	details.LineHeight = 1.1
+
+	gui.Parent = parent
+	return { gui = gui, box = box, edge = edge, title = title, rarity = rarity, details = details }
+end
+
+-- Puts a copy of `model` in a viewport, centered on the origin and framed to fit.
+-- Returns the copy (to spin it about the origin).
 function View.show(v: ViewportFrame, model: Model): Model
 	for _, c in v:GetChildren() do
 		if c:IsA("Model") or c:IsA("WorldModel") then
@@ -396,7 +505,8 @@ function View.show(v: ViewportFrame, model: Model): Model
 		end
 	end
 	local copy = model:Clone()
-	copy:PivotTo(CFrame.new())
+	local center = copy:GetBoundingBox()
+	copy:PivotTo(center:ToObjectSpace(copy:GetPivot()))
 	copy.Parent = v
 	local _, size = copy:GetBoundingBox()
 	local radius = size.Magnitude / 2

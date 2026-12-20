@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Parts = require(Config:WaitForChild("Parts")) :: any
+local Rarities = require(Config:WaitForChild("Rarities"))
+local Slots = require(Config:WaitForChild("Slots"))
 
 local Previews = {}
 
@@ -27,6 +29,27 @@ function Previews.start(Plane: any)
 		if i % 6 == 0 then
 			task.wait() -- spread the work over frames
 		end
+	end
+	-- Whole planes for the Planes tab: "Plane_<Tier>", every slot fitted with that tier's part.
+	for _, tier in Rarities.List do
+		local equipped = {}
+		for _, slot in Slots.List do
+			equipped[slot.Id] = slot.Id .. "_" .. tier.Id
+		end
+		local ok, model = pcall(Plane.build, equipped)
+		if ok and model then
+			for _, d in model:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CastShadow = false
+				elseif d:IsA("LuaSourceContainer") or d:IsA("Seat") or d:IsA("VehicleSeat") then
+					d:Destroy()
+				end
+			end
+			model.Name = "Plane_" .. tier.Id
+			model.Parent = folder
+		end
+		task.wait()
 	end
 end
 

@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Parts = require(Shared:WaitForChild("Config"):WaitForChild("Parts"))
+local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
+local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
 require(Shared:WaitForChild("Remotes"))
 local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local Profiles = require(script.Profiles)
@@ -126,6 +128,26 @@ function Data.setUpgradeLevel(player: Player, upgradeId: string, level: number)
 		p.Upgrades[upgradeId] = level
 		publish(player, p)
 	end
+end
+
+-- The Index's plane reward (task 51): once per tier, only when every part of that tier is owned.
+-- Returns the reward paid, or nil.
+function Data.claimPlane(player: Player, rarityId: string): PlaneSets.Reward?
+	local p = Data.get(player)
+	if not p or type(rarityId) ~= "string" or not Rarities.ById[rarityId] or p.Planes[rarityId] then
+		return nil
+	end
+	if not PlaneSets.complete(p.Inventory, rarityId) then
+		return nil
+	end
+	local reward = PlaneSets.reward(rarityId)
+	if not Profiles.count(p.Coins + reward.Coins) then
+		return nil
+	end
+	p.Planes[rarityId] = true
+	p.Coins += reward.Coins
+	publish(player, p)
+	return reward
 end
 
 function Data.incrementRolls(player: Player)
