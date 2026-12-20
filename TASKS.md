@@ -79,6 +79,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 49 | 3D effect player: flicker, fade and speedStretch tracks, effects3d one-shots, trail segments; retire the flipbooks | Claude | `src/client/VFX/`, `src/shared/PlaneMotion.luau` | 45 to 47 | in progress | `claude/boost-3d` (flames, boost burn, trail segments, auras v2 fade done; one-shots next) |
 | 50 | Hangar QoL: Play button (replaces the doorway Fly prompt), auto roll, the lever waits for each reveal, no coins on rolls, shift lock, two one-way speed rails, floor numbers fixed, banners off | Claude | `src/server/Hangars/`, `src/client/UI/Roll/` | 42 | review | `claude/hangar-qol` |
 | 51 | Index: every part per category with its 3D preview and "1 in N" odds; unfound parts as black silhouettes; found counts per tab; hover or tap for name, rarity and stats; Planes tab: parts owned per tier plane and a one-time reward (coins + permanent luck) for completing one; built from Config so new tiers, slots and item kinds appear by themselves | Claude | `src/client/UI/Index/`, `src/server/Index/`, `src/shared/PlaneSets.luau`, `src/shared/Config/Index.luau`, `src/shared/Odds.luau`, `src/server/Plane/Previews.luau` | — | review | `claude/index` |
+| 52 | Skill tree in the upgrade bench: glowing node tree that starts with one node and reveals more as you buy; gems (earned per run: distance and kills) buy normal nodes, rare sapphires (small chance per kill, one per new 2,000 m best) buy 9 special nodes at 1 sapphire each; boosts thrust, handling, fuel, health, firepower, boost recharge, coins, bounty, gems, luck and sapphire chance | Claude | `src/client/UI/Upgrades/`, `src/server/Upgrades/`, `src/shared/Skills.luau`, `src/shared/Config/SkillTree.luau` | — | review | `claude/skill-tree` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -87,6 +88,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-20 Claude, task 52 (Skill tree): nodes, costs and earn rates all live in `Config/SkillTree` (first guesses). A node's `Parent` and `Angle`/`Length` place it, so new nodes need no UI work. `shared/Skills` holds the unlock and price rules that both the server (`Upgrades`) and the client use. Upgrades now cost gems instead of coins; the old ids FuelEfficiency, CoinBonus and Luck are still tree nodes, so saved levels carry over. Coins are only earned until the Shop station opens. Run bonuses are applied at launch in `Run` (stats × multiplier, boost cooldown ÷ multiplier), and run payouts at finish. `Config/Upgrades` is deleted.
+
+  Next: Ream tries the tree in Studio and tunes the costs; then the Shop station gives coins something to buy.
 
 - 2026-12-20 Claude, task 51 (Index): the server builds `ReplicatedStorage.PartPreviews.<PartId>` from `Plane.partModel`, so new plane parts from Astra show up in the Index once they are in Config/Models. Odds are per part (tier chance ÷ number of slots, from `src/shared/Odds.luau`), so they are bigger than the tier's own "1 in N". A part counts as found while it is in the inventory; if parts can ever be sold or traded, add a saved Discovered list first. Plane rewards: `Config/Index` PlaneRewards (first guesses), checked and paid by `Data.claimPlane`, saved in the profile as `Planes`; the luck bonus multiplies every roll in `Roll`.
 
