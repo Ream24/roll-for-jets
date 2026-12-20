@@ -36,6 +36,15 @@
           },
           "FlightBudget": {
             "$path": "assets/vfx/flightBudget.json"
+          },
+          "Worlds": {
+            "$className": "Folder",
+            "Meadow": { "$path": "assets/scenery/worlds/Meadow/layout.json" },
+            "Canyon": { "$path": "assets/scenery/worlds/Canyon/layout.json" },
+            "Glacier": { "$path": "assets/scenery/worlds/Glacier/layout.json" },
+            "Lagoon": { "$path": "assets/scenery/worlds/Lagoon/layout.json" },
+            "Caldera": { "$path": "assets/scenery/worlds/Caldera/layout.json" },
+            "Celestia": { "$path": "assets/scenery/worlds/Celestia/layout.json" }
           }
         }
       }

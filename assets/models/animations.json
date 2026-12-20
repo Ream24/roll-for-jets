@@ -1,234 +1,1532 @@
 {
   "Exotic": [
-    {"type":"pulse","mesh":"Hull_Fuchsia","colors":[[158,7,70],[255,82,159]],"speed":3.141593,"phase":0.94},
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[30,255,189],[255,255,255]],"speed":3.141593,"phase":3.2},
-    {"type":"pulse","mesh":"Engine_Fuchsia","colors":[[158,7,70],[255,82,159]],"speed":3.141593,"phase":11.75},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[30,255,189],[255,255,255]],"speed":3.141593,"phase":10.4},
-    {"type":"pulse","mesh":"Wings_Fuchsia","colors":[[158,7,70],[255,82,159]],"speed":3.141593,"phase":14.1},
-    {"type":"pulse","mesh":"FuelTank_Fuchsia","colors":[[158,7,70],[255,82,159]],"speed":3.141593,"phase":29.139999999999997},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[30,255,189],[255,255,255]],"speed":3.141593,"phase":25.6},
-    {"type":"pulse","mesh":"Weapon_Fuchsia","colors":[[158,7,70],[255,82,159]],"speed":3.141593,"phase":31.02},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[30,255,189],[255,255,255]],"speed":3.141593,"phase":26.8},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[30,255,189],[255,255,255]],"speed":3.141593,"phase":27.6},
-    {"type":"wave","chain":"Wings_SpineLeft","pivot":[[-3.82,0.94,-0.21],[-5.29,1.09,-0.21],[-6.76,1.24,-0.21],[-8.23,1.39,-0.21]],"axis":[1,0,0],"amplitude":0.147,"speed":3.141593,"phaseStep":0.68},
-    {"type":"wave","chain":"Wings_ThornLeft","pivot":[[-3.82,0.94,-0.21],[-5.29,1.09,-0.21],[-6.76,1.24,-0.21],[-8.23,1.39,-0.21]],"axis":[1,0,0],"amplitude":0.147,"speed":3.141593,"phaseStep":0.68},
-    {"type":"pulse","chain":"Wings_ThornLeft","colors":[[208,0,81],[255,129,200]],"speed":6.283185,"phase":0},
-    {"type":"chase","chain":"Hull_VeinLeft","colors":[[2,103,67],[142,255,235]],"tail":4,"speed":5.25,"phase":0},
-    {"type":"chase","chain":"Wings_FinJadeLeft","colors":[[2,103,67],[142,255,235]],"tail":4,"speed":5.25,"phase":0},
-    {"type":"wave","chain":"Wings_SpineRight","pivot":[[3.82,0.94,-0.21],[5.29,1.09,-0.21],[6.76,1.24,-0.21],[8.23,1.39,-0.21]],"axis":[1,0,0],"amplitude":0.147,"speed":3.141593,"phaseStep":0.68},
-    {"type":"wave","chain":"Wings_ThornRight","pivot":[[3.82,0.94,-0.21],[5.29,1.09,-0.21],[6.76,1.24,-0.21],[8.23,1.39,-0.21]],"axis":[1,0,0],"amplitude":0.147,"speed":3.141593,"phaseStep":0.68},
-    {"type":"pulse","chain":"Wings_ThornRight","colors":[[208,0,81],[255,129,200]],"speed":6.283185,"phase":0},
-    {"type":"chase","chain":"Hull_VeinRight","colors":[[2,103,67],[142,255,235]],"tail":4,"speed":5.25,"phase":0},
-    {"type":"chase","chain":"Wings_FinJadeRight","colors":[[2,103,67],[142,255,235]],"tail":4,"speed":5.25,"phase":0},
-    {"type":"spin","mesh":"Engine_FloatJade","pivot":[0,0,-8.88],"axis":[0,0,1],"speed":3.141593},
-    {"type":"breathe","mesh":"Engine_FloatJade","scale":0.069,"speed":3.141593,"phase":0},
-    {"type":"pulse","mesh":"Engine_FloatJade","colors":[[8,119,94],[43,255,181]],"speed":3.141593,"phase":0},
-    {"type":"pulse","mesh":"Boost_FloatJade01","colors":[[0,235,186],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Mint01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_Fuchsia01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"pulse","mesh":"Boost_FloatJade02","colors":[[0,235,186],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Mint02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_Fuchsia02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Fuchsia",
+      "colors": [
+        [
+          158,
+          7,
+          70
+        ],
+        [
+          255,
+          82,
+          159
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 29.139999999999997
+    },
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          30,
+          255,
+          189
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 25.6
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Fuchsia",
+      "colors": [
+        [
+          158,
+          7,
+          70
+        ],
+        [
+          255,
+          82,
+          159
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 31.02
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          30,
+          255,
+          189
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 26.8
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatJade01",
+      "colors": [
+        [
+          0,
+          235,
+          186
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Mint01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Fuchsia01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatJade02",
+      "colors": [
+        [
+          0,
+          235,
+          186
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Mint02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Fuchsia02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetExoticPower",
+      "colors": [
+        [
+          21,
+          255,
+          191
+        ],
+        [
+          155,
+          255,
+          207
+        ]
+      ],
+      "speed": 4.71238898038469,
+      "phase": 1.5707963267948966
+    }
   ],
   "Chromatic": [
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.15},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[255,41,136],[255,255,255]],"speed":3.141593,"phase":2.4000000000000004},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[255,41,136],[255,255,255]],"speed":3.141593,"phase":4.800000000000001},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[255,41,136],[255,255,255]],"speed":3.141593,"phase":6.800000000000001},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[255,41,136],[255,255,255]],"speed":3.141593,"phase":21.6},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[255,41,136],[255,255,255]],"speed":3.141593,"phase":22.400000000000002},
-    {"type":"rock","mesh":"Wings_VaneLeft01","pivot":[-3.81,1.953,-0.59392],"axis":[1,0,0],"speed":1.570796,"amplitude":0.147,"phase":0.44},
-    {"type":"rock","mesh":"Wings_VaneLeft02","pivot":[-6.33,2.119,0.64592],"axis":[1,0,0],"speed":1.570796,"amplitude":0.147,"phase":1.32},
-    {"type":"rock","mesh":"Wings_VaneLeft03","pivot":[-8.85,2.285,1.88576],"axis":[1,0,0],"speed":1.570796,"amplitude":0.147,"phase":2.2},
-    {"type":"rock","mesh":"Wings_VaneRight01","pivot":[3.81,1.953,-0.59392],"axis":[1,0,0],"speed":1.570796,"amplitude":0.147,"phase":0.44},
-    {"type":"rock","mesh":"Wings_VaneRight02","pivot":[6.33,2.119,0.64592],"axis":[1,0,0],"speed":1.570796,"amplitude":0.147,"phase":1.32},
-    {"type":"rock","mesh":"Wings_VaneRight03","pivot":[8.85,2.285,1.88576],"axis":[1,0,0],"speed":1.570796,"amplitude":0.147,"phase":2.2},
-    {"type":"rock","mesh":"Engine_FloatChrome","pivot":[0,0,-8.93],"axis":[0,0,1],"amplitude":0.71,"speed":3.141593},
-    {"type":"chase","chain":"Wings_BandScarlet","colors":[[94,7,18],[255,21,49]],"tail":2,"speed":4,"phase":0},
-    {"type":"chase","chain":"Wings_BandSignal","colors":[[94,42,5],[255,115,16]],"tail":2,"speed":4,"phase":-0.54},
-    {"type":"chase","chain":"Wings_BandLemon","colors":[[94,80,8],[255,217,22]],"tail":2,"speed":4,"phase":-1.08},
-    {"type":"chase","chain":"Wings_BandMint","colors":[[0,92,47],[0,250,128]],"tail":2,"speed":4,"phase":-1.62},
-    {"type":"chase","chain":"Wings_BandSky","colors":[[0,63,94],[0,172,255]],"tail":2,"speed":4,"phase":-2.16},
-    {"type":"chase","chain":"Wings_BandViolet","colors":[[42,12,94],[114,35,255]],"tail":2,"speed":4,"phase":-2.7},
-    {"type":"chase","chain":"Wings_BandFuchsia","colors":[[94,7,54],[255,20,148]],"tail":2,"speed":4,"phase":-3.24},
-    {"type":"orbit","mesh":"Hull_PrismA","pivot":[0,3.35,0],"axis":[0,1,0],"speed":1.570796,"phase":0},
-    {"type":"pulse","mesh":"Hull_PrismA","colors":[[250,16,100],[255,255,255]],"speed":6.283185,"phase":0},
-    {"type":"orbit","mesh":"Hull_PrismB","pivot":[0,3.35,0],"axis":[0,1,0],"speed":-3.141593,"phase":2},
-    {"type":"pulse","mesh":"Hull_PrismB","colors":[[29,234,255],[255,255,255]],"speed":6.283185,"phase":2},
-    {"type":"orbit","mesh":"Hull_PrismC","pivot":[0,3.35,0],"axis":[0,1,0],"speed":4.712389,"phase":4},
-    {"type":"pulse","mesh":"Hull_PrismC","colors":[[255,173,42],[255,255,255]],"speed":6.283185,"phase":4},
-    {"type":"pulse","mesh":"Boost_Ice01","colors":[[255,78,170],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_BandScarlet01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandSignal01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandLemon01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandMint01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandSky01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandViolet01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandFuchsia01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_FloatChrome01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"pulse","mesh":"Boost_Ice02","colors":[[255,78,170],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_BandScarlet02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandSignal02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandLemon02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandMint02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandSky02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandViolet02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_BandFuchsia02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_FloatChrome02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          255,
+          41,
+          136
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 21.6
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          255,
+          41,
+          136
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 22.400000000000002
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_Ice01",
+      "colors": [
+        [
+          255,
+          78,
+          170
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandScarlet01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandSignal01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandLemon01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandMint01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandSky01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandViolet01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandFuchsia01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_FloatChrome01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_Ice02",
+      "colors": [
+        [
+          255,
+          78,
+          170
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandScarlet02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandSignal02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandLemon02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandMint02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandSky02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandViolet02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_BandFuchsia02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_FloatChrome02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetChromaticPower",
+      "colors": [
+        [
+          255,
+          106,
+          237
+        ],
+        [
+          255,
+          97,
+          194
+        ]
+      ],
+      "speed": 5.497787143782138,
+      "phase": 1.5707963267948966
+    }
   ],
   "DarkMatter": [
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[174,38,255],[255,255,255]],"speed":3.141593,"phase":3.2},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[174,38,255],[255,255,255]],"speed":3.141593,"phase":8.8},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[174,38,255],[255,255,255]],"speed":3.141593,"phase":11.200000000000001},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[174,38,255],[255,255,255]],"speed":3.141593,"phase":21.200000000000003},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[174,38,255],[255,255,255]],"speed":3.141593,"phase":22.400000000000002},
-    {"type":"twinkle","chain":"Wings_RiftLeft","colors":[[78,1,136],[255,154,255]],"rate":2.5},
-    {"type":"twinkle","chain":"Hull_CrackLeft","colors":[[67,0,86],[252,50,254]],"rate":3},
-    {"type":"rock","mesh":"Wings_ClawLeft01","pivot":[-4.34,1.24,-1.65],"axis":[0,-1,0],"speed":3.141593,"amplitude":0.153,"phase":0},
-    {"type":"rock","mesh":"Wings_ClawLeft02","pivot":[-5.81,1.47,-2.12],"axis":[0,-1,0],"speed":3.141593,"amplitude":0.153,"phase":0.35},
-    {"type":"rock","mesh":"Wings_ClawLeft03","pivot":[-7.28,1.7,-2.59],"axis":[0,-1,0],"speed":3.141593,"amplitude":0.153,"phase":0.7},
-    {"type":"rock","mesh":"Wings_ClawLeft04","pivot":[-8.75,1.93,-3.06],"axis":[0,-1,0],"speed":3.141593,"amplitude":0.153,"phase":1.0499999999999998},
-    {"type":"rock","mesh":"Wings_ClawLeft05","pivot":[-10.22,2.16,-3.53],"axis":[0,-1,0],"speed":3.141593,"amplitude":0.153,"phase":1.4},
-    {"type":"twinkle","chain":"Wings_RiftRight","colors":[[78,1,136],[255,154,255]],"rate":2.5},
-    {"type":"twinkle","chain":"Hull_CrackRight","colors":[[67,0,86],[252,50,254]],"rate":3},
-    {"type":"rock","mesh":"Wings_ClawRight01","pivot":[4.34,1.24,-1.65],"axis":[0,1,0],"speed":3.141593,"amplitude":0.153,"phase":0},
-    {"type":"rock","mesh":"Wings_ClawRight02","pivot":[5.81,1.47,-2.12],"axis":[0,1,0],"speed":3.141593,"amplitude":0.153,"phase":0.35},
-    {"type":"rock","mesh":"Wings_ClawRight03","pivot":[7.28,1.7,-2.59],"axis":[0,1,0],"speed":3.141593,"amplitude":0.153,"phase":0.7},
-    {"type":"rock","mesh":"Wings_ClawRight04","pivot":[8.75,1.93,-3.06],"axis":[0,1,0],"speed":3.141593,"amplitude":0.153,"phase":1.0499999999999998},
-    {"type":"rock","mesh":"Wings_ClawRight05","pivot":[10.22,2.16,-3.53],"axis":[0,1,0],"speed":3.141593,"amplitude":0.153,"phase":1.4},
-    {"type":"breathe","mesh":"Engine_FloatCore","scale":0.13,"speed":6.283185,"phase":0,"beats":[0,0.24]},
-    {"type":"pulse","mesh":"Engine_FloatCore","colors":[[58,5,125],[255,206,250]],"speed":6.283185,"phase":0,"beats":[0,0.24]},
-    {"type":"spin","mesh":"Engine_FloatDisk","pivot":[0,0,-7.26],"axis":[0,0,1],"speed":6.283185},
-    {"type":"pulse","mesh":"Engine_FloatDisk","colors":[[132,10,255],[255,72,255]],"speed":6.283185,"phase":0},
-    {"type":"pulse","mesh":"Boost_FloatCore01","colors":[[160,47,255],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Violet01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":-2.8},
-    {"type":"pulse","mesh":"Boost_FloatCore02","colors":[[160,47,255],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Violet02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":-2.8}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          174,
+          38,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 21.200000000000003
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          174,
+          38,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 22.400000000000002
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatCore01",
+      "colors": [
+        [
+          160,
+          47,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Violet01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": -2.8
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatCore02",
+      "colors": [
+        [
+          160,
+          47,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Violet02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": -2.8
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetDarkMatterPower",
+      "colors": [
+        [
+          182,
+          72,
+          255
+        ],
+        [
+          240,
+          120,
+          255
+        ]
+      ],
+      "speed": 3.9269908169872414,
+      "phase": 1.5707963267948966
+    }
   ],
   "Godly": [
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[255,178,22],[255,255,255]],"speed":3.141593,"phase":3.2},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[255,178,22],[255,255,255]],"speed":3.141593,"phase":5.2},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[255,178,22],[255,255,255]],"speed":3.141593,"phase":9.600000000000001},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[255,178,22],[255,255,255]],"speed":3.141593,"phase":26.400000000000002},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[255,178,22],[255,255,255]],"speed":3.141593,"phase":27.6},
-    {"type":"wave","chain":"Wings_FeatherLeft","pivot":[[-4.18,1.48,2.8],[-5.04,1.563,2.3],[-5.9,1.646,1.8],[-6.76,1.729,1.3],[-7.62,1.812,0.8],[-8.48,1.895,0.3],[-9.34,1.978,-0.2],[-10.2,2.061,-0.7],[-11.06,2.144,-1.2]],"axis":[1,0,0],"amplitude":0.176,"speed":3.141593,"phaseStep":0.68},
-    {"type":"chase","chain":"Wings_EdgeLeft","colors":[[200,112,5],[255,255,230]],"tail":4,"speed":5,"phase":0},
-    {"type":"wave","chain":"Wings_FeatherRight","pivot":[[4.18,1.48,2.8],[5.04,1.563,2.3],[5.9,1.646,1.8],[6.76,1.729,1.3],[7.62,1.812,0.8],[8.48,1.895,0.3],[9.34,1.978,-0.2],[10.2,2.061,-0.7],[11.06,2.144,-1.2]],"axis":[1,0,0],"amplitude":0.176,"speed":3.141593,"phaseStep":0.68},
-    {"type":"chase","chain":"Wings_EdgeRight","colors":[[200,112,5],[255,255,230]],"tail":4,"speed":5,"phase":0},
-    {"type":"spin","mesh":"Engine_FloatGold","pivot":[0,0,-8.94],"axis":[0,0,1],"speed":1.570796},
-    {"type":"breathe","mesh":"Engine_FloatGold","scale":0.068,"speed":3.141593,"phase":0},
-    {"type":"pulse","mesh":"Engine_FloatGold","colors":[[216,117,10],[255,251,180]],"speed":3.141593,"phase":16},
-    {"type":"pulse","chain":"Engine_Ray","colors":[[216,117,10],[255,251,180]],"speed":3.141593,"phase":10},
-    {"type":"pulse","mesh":"Hull_Sun","colors":[[216,117,10],[255,251,180]],"speed":3.141593,"phase":8},
-    {"type":"pulse","mesh":"Boost_Sun01","colors":[[255,210,73],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Ray01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":1.72},
-    {"type":"pulse","mesh":"Boost_Sun02","colors":[[255,210,73],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Ray02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":1.72}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          255,
+          178,
+          22
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 26.400000000000002
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          255,
+          178,
+          22
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 27.6
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_Sun01",
+      "colors": [
+        [
+          255,
+          210,
+          73
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Ray01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 1.72
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_Sun02",
+      "colors": [
+        [
+          255,
+          210,
+          73
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Ray02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 1.72
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetGodlyPower",
+      "colors": [
+        [
+          255,
+          173,
+          41
+        ],
+        [
+          255,
+          247,
+          152
+        ]
+      ],
+      "speed": 4.71238898038469,
+      "phase": 1.5707963267948966
+    }
   ],
   "Astral": [
-    {"type":"pulse","mesh":"Hull_StarPanel","colors":[[8,25,71],[103,26,169]],"speed":1.570796,"phase":0.32},
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":0.86},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[53,122,255],[255,255,255]],"speed":3.141593,"phase":2.8000000000000003},
-    {"type":"pulse","mesh":"Engine_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":4.3},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[53,122,255],[255,255,255]],"speed":3.141593,"phase":4.4},
-    {"type":"pulse","mesh":"Engine_StarPanel","colors":[[8,25,71],[103,26,169]],"speed":1.570796,"phase":3.84},
-    {"type":"pulse","mesh":"Wings_StarPanel","colors":[[8,25,71],[103,26,169]],"speed":1.570796,"phase":5.12},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[53,122,255],[255,255,255]],"speed":3.141593,"phase":6.800000000000001},
-    {"type":"pulse","mesh":"Wings_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":7.74},
-    {"type":"pulse","mesh":"FuelTank_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":24.08},
-    {"type":"pulse","mesh":"FuelTank_StarPanel","colors":[[8,25,71],[103,26,169]],"speed":1.570796,"phase":18.240000000000002},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[53,122,255],[255,255,255]],"speed":3.141593,"phase":23.200000000000003},
-    {"type":"pulse","mesh":"Weapon_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":25.8},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[53,122,255],[255,255,255]],"speed":3.141593,"phase":24.400000000000002},
-    {"type":"pulse","mesh":"Weapon_StarPanel","colors":[[8,25,71],[103,26,169]],"speed":1.570796,"phase":19.84},
-    {"type":"twinkle","chain":"Wings_StarLeft","colors":[[84,88,152],[255,255,255]],"rate":2.25},
-    {"type":"chase","chain":"Wings_TraceLeft","colors":[[17,24,84],[101,255,255]],"tail":5,"speed":3,"phase":0},
-    {"type":"twinkle","chain":"Wings_StarRight","colors":[[84,88,152],[255,255,255]],"rate":2.25},
-    {"type":"chase","chain":"Wings_TraceRight","colors":[[17,24,84],[101,255,255]],"tail":5,"speed":3,"phase":0},
-    {"type":"spin","mesh":"Engine_FloatOrbit","pivot":[0,0,-9.18],"axis":[0,0,1],"speed":1.570796},
-    {"type":"pulse","mesh":"Engine_FloatOrbit","colors":[[73,66,187],[130,244,255]],"speed":3.141593,"phase":0},
-    {"type":"orbit","mesh":"Engine_Moon","pivot":[0,0,-9.18],"axis":[0,0,1],"speed":1.570796},
-    {"type":"pulse","mesh":"Engine_Moon","colors":[[255,132,255],[255,255,255]],"speed":6.283185,"phase":0},
-    {"type":"pulse","mesh":"Boost_FloatOrbit01","colors":[[88,152,255],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Moon01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_FloatOrbit01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"pulse","mesh":"Boost_FloatOrbit02","colors":[[88,152,255],[255,255,255]],"speed":5},
-    {"type":"spin","mesh":"Boost_Moon02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2},
-    {"type":"spin","mesh":"Boost_FloatOrbit02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":2}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Ice",
+      "colors": [
+        [
+          40,
+          154,
+          186
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 6.283185,
+      "phase": 24.08
+    },
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_StarPanel",
+      "colors": [
+        [
+          8,
+          25,
+          71
+        ],
+        [
+          103,
+          26,
+          169
+        ]
+      ],
+      "speed": 1.570796,
+      "phase": 18.240000000000002
+    },
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          53,
+          122,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 23.200000000000003
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Ice",
+      "colors": [
+        [
+          40,
+          154,
+          186
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 6.283185,
+      "phase": 25.8
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          53,
+          122,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 24.400000000000002
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_StarPanel",
+      "colors": [
+        [
+          8,
+          25,
+          71
+        ],
+        [
+          103,
+          26,
+          169
+        ]
+      ],
+      "speed": 1.570796,
+      "phase": 19.84
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatOrbit01",
+      "colors": [
+        [
+          88,
+          152,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Moon01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_FloatOrbit01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatOrbit02",
+      "colors": [
+        [
+          88,
+          152,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_Moon02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "spin",
+      "mesh": "Boost_FloatOrbit02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetAstralPower",
+      "colors": [
+        [
+          64,
+          170,
+          255
+        ],
+        [
+          85,
+          250,
+          255
+        ]
+      ],
+      "speed": 5.497787143782138,
+      "phase": 1.5707963267948966
+    }
   ],
   "Ethereal": [
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[59,248,255],[255,255,255]],"speed":3.141593,"phase":3.2},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[59,248,255],[255,255,255]],"speed":3.141593,"phase":4.800000000000001},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[59,248,255],[255,255,255]],"speed":3.141593,"phase":7.2},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[59,248,255],[255,255,255]],"speed":3.141593,"phase":25.200000000000003},
-    {"type":"pulse","mesh":"FuelTank_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":27.52},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[59,248,255],[255,255,255]],"speed":3.141593,"phase":26.8},
-    {"type":"wave","chain":"Wings_WispLeft","pivot":[[-14.75,2.05,-4.83],[-14.33,2.05,-3.59],[-13.91,2.05,-2.35]],"axis":[1,0,0],"amplitude":0.119,"speed":3.141593,"phaseStep":0.68},
-    {"type":"pulse","chain":"Wings_WispLeft","colors":[[42,115,255],[155,255,255]],"speed":3.141593,"phase":0},
-    {"type":"breathe","mesh":"Wings_SpireLeftA","scale":0.048,"speed":3.141593,"phase":0},
-    {"type":"breathe","mesh":"Wings_SpireLeftB","scale":0.048,"speed":3.141593,"phase":0.58},
-    {"type":"breathe","mesh":"Wings_SpireLeftC","scale":0.048,"speed":3.141593,"phase":1.16},
-    {"type":"breathe","mesh":"Wings_SpireLeftD","scale":0.048,"speed":3.141593,"phase":1.7399999999999998},
-    {"type":"breathe","mesh":"Wings_SpireLeftE","scale":0.048,"speed":3.141593,"phase":2.32},
-    {"type":"wave","chain":"Wings_WispRight","pivot":[[14.75,2.05,-4.83],[14.33,2.05,-3.59],[13.91,2.05,-2.35]],"axis":[1,0,0],"amplitude":0.119,"speed":3.141593,"phaseStep":0.68},
-    {"type":"pulse","chain":"Wings_WispRight","colors":[[42,115,255],[155,255,255]],"speed":3.141593,"phase":0},
-    {"type":"breathe","mesh":"Wings_SpireRightA","scale":0.048,"speed":3.141593,"phase":0},
-    {"type":"breathe","mesh":"Wings_SpireRightB","scale":0.048,"speed":3.141593,"phase":0.58},
-    {"type":"breathe","mesh":"Wings_SpireRightC","scale":0.048,"speed":3.141593,"phase":1.16},
-    {"type":"breathe","mesh":"Wings_SpireRightD","scale":0.048,"speed":3.141593,"phase":1.7399999999999998},
-    {"type":"breathe","mesh":"Wings_SpireRightE","scale":0.048,"speed":3.141593,"phase":2.32},
-    {"type":"spin","mesh":"Engine_FloatPrism","pivot":[0,0,-9.17],"axis":[0,0,1],"speed":3.141593},
-    {"type":"spin","mesh":"Engine_FloatFrost","pivot":[0,0,-9.17],"axis":[0,0,1],"speed":-4.712389},
-    {"type":"pulse","mesh":"Engine_FloatPrism","colors":[[52,137,255],[255,255,255]],"speed":3.141593,"phase":17},
-    {"type":"pulse","mesh":"Engine_FloatFrost","colors":[[52,137,255],[255,255,255]],"speed":3.141593,"phase":17},
-    {"type":"chase","chain":"Wings_BeamA","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":0},
-    {"type":"chase","chain":"Wings_BeamB","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-0.74},
-    {"type":"chase","chain":"Wings_BeamC","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-1.48},
-    {"type":"chase","chain":"Wings_BeamD","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-2.2199999999999998},
-    {"type":"chase","chain":"Wings_BeamE","colors":[[19,81,121],[175,255,255]],"tail":3,"speed":5,"phase":-2.96},
-    {"type":"pulse","mesh":"Boost_FloatFrost01","colors":[[142,255,255],[255,255,255]],"speed":5},
-    {"type":"rock","mesh":"Boost_Crystal01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"rock","mesh":"Boost_Ice01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"pulse","mesh":"Boost_FloatFrost02","colors":[[142,255,255],[255,255,255]],"speed":5},
-    {"type":"rock","mesh":"Boost_Crystal02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"rock","mesh":"Boost_Ice02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          59,
+          248,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 25.200000000000003
+    },
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Ice",
+      "colors": [
+        [
+          40,
+          154,
+          186
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 6.283185,
+      "phase": 27.52
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          59,
+          248,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 26.8
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatFrost01",
+      "colors": [
+        [
+          142,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Crystal01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Ice01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatFrost02",
+      "colors": [
+        [
+          142,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Crystal02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Ice02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetEtherealPower",
+      "colors": [
+        [
+          131,
+          250,
+          255
+        ],
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.9269908169872414,
+      "phase": 1.5707963267948966
+    }
   ],
   "Infinite": [
-    {"type":"pulse","mesh":"Hull_Ice","colors":[[40,154,186],[255,255,255]],"speed":6.283185,"phase":2.58},
-    {"type":"pulse","mesh":"Hull_Glow","colors":[[157,207,255],[255,255,255]],"speed":3.141593,"phase":3.2},
-    {"type":"pulse","mesh":"Engine_Glow","colors":[[157,207,255],[255,255,255]],"speed":3.141593,"phase":4.800000000000001},
-    {"type":"pulse","mesh":"Wings_Glow","colors":[[157,207,255],[255,255,255]],"speed":3.141593,"phase":7.2},
-    {"type":"pulse","mesh":"FuelTank_Glow","colors":[[157,207,255],[255,255,255]],"speed":3.141593,"phase":26.8},
-    {"type":"pulse","mesh":"Weapon_Glow","colors":[[157,207,255],[255,255,255]],"speed":3.141593,"phase":28},
-    {"type":"spin","mesh":"Engine_FloatEclipse","pivot":[0,0,-9.16],"axis":[0,0,1],"speed":4.712389},
-    {"type":"spin","mesh":"Engine_FloatDawn","pivot":[0,0,-9.39],"axis":[0,0,1],"speed":-6.283185},
-    {"type":"pulse","mesh":"Engine_FloatEclipse","colors":[[89,135,206],[255,255,255]],"speed":6.283185,"phase":0},
-    {"type":"pulse","mesh":"Engine_FloatDawn","colors":[[51,37,174],[130,244,255]],"speed":3.141593,"phase":0},
-    {"type":"bob","chain":"Wings_LoopInfinite","offset":[0,0.13,0],"speed":3.141593},
-    {"type":"chase","chain":"Wings_LoopInfinite","colors":[[20,43,82],[255,255,255]],"tail":8,"speed":16,"phase":0},
-    {"type":"pulse","chain":"Wings_SeamA","colors":[[25,32,65],[67,141,236]],"speed":3.141593,"phase":0},
-    {"type":"chase","chain":"Wings_SeamA","colors":[[16,23,56],[255,255,255]],"tail":2,"speed":1.5,"phase":0},
-    {"type":"pulse","chain":"Wings_SeamB","colors":[[25,32,65],[67,141,236]],"speed":3.141593,"phase":0.67},
-    {"type":"chase","chain":"Wings_SeamB","colors":[[16,23,56],[255,255,255]],"tail":2,"speed":1.5,"phase":-0.32},
-    {"type":"pulse","chain":"Wings_SeamC","colors":[[25,32,65],[67,141,236]],"speed":3.141593,"phase":1.34},
-    {"type":"chase","chain":"Wings_SeamC","colors":[[16,23,56],[255,255,255]],"tail":2,"speed":1.5,"phase":-0.64},
-    {"type":"pulse","chain":"Wings_SeamD","colors":[[25,32,65],[67,141,236]],"speed":3.141593,"phase":2.0100000000000002},
-    {"type":"chase","chain":"Wings_SeamD","colors":[[16,23,56],[255,255,255]],"tail":2,"speed":1.5,"phase":-0.96},
-    {"type":"pulse","mesh":"Boost_FloatDawn01","colors":[[250,252,255],[255,255,255]],"speed":5},
-    {"type":"chase","chain":"Boost_LoopInfinite","colors":[[34,91,224],[255,255,255]],"speed":10,"tail":5},
-    {"type":"wave","chain":"Boost_LoopInfinite","pivot":[[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[-4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001],[4.6,-2.16,1.9100000000000001]],"axis":[0,0,1],"speed":2.2,"amplitude":0.14,"phaseStep":0},
-    {"type":"pulse","mesh":"Boost_FloatDawn02","colors":[[250,252,255],[255,255,255]],"speed":5}
+    {
+      "type": "pulse",
+      "mesh": "FuelTank_Glow",
+      "colors": [
+        [
+          157,
+          207,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 26.8
+    },
+    {
+      "type": "pulse",
+      "mesh": "Weapon_Glow",
+      "colors": [
+        [
+          157,
+          207,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 3.141593,
+      "phase": 28
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatDawn01",
+      "colors": [
+        [
+          250,
+          252,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "chase",
+      "chain": "Boost_LoopInfinite",
+      "colors": [
+        [
+          34,
+          91,
+          224
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 10,
+      "tail": 5
+    },
+    {
+      "type": "wave",
+      "chain": "Boost_LoopInfinite",
+      "pivot": [
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          -4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ],
+        [
+          4.6,
+          -2.16,
+          1.9100000000000001
+        ]
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 2.2,
+      "amplitude": 0.14,
+      "phaseStep": 0
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_FloatDawn02",
+      "colors": [
+        [
+          250,
+          252,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetInfinitePower",
+      "colors": [
+        [
+          35,
+          244,
+          255
+        ],
+        [
+          62,
+          250,
+          255
+        ]
+      ],
+      "speed": 4.71238898038469,
+      "phase": 1.5707963267948966
+    }
   ],
   "Mythic": [
-    {"type":"pulse","mesh":"Boost_Fuchsia01","colors":[[255,61,139],[255,255,255]],"speed":5},
-    {"type":"rock","mesh":"Boost_Chrome01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"rock","mesh":"Boost_Fuchsia01","pivot":[-4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"pulse","mesh":"Boost_Fuchsia02","colors":[[255,61,139],[255,255,255]],"speed":5},
-    {"type":"rock","mesh":"Boost_Chrome02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13},
-    {"type":"rock","mesh":"Boost_Fuchsia02","pivot":[4.6,-2.16,1.9100000000000001],"axis":[0,0,1],"speed":3,"amplitude":0.13}
+    {
+      "type": "pulse",
+      "mesh": "Boost_Fuchsia01",
+      "colors": [
+        [
+          255,
+          61,
+          139
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Chrome01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Fuchsia01",
+      "pivot": [
+        -4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "pulse",
+      "mesh": "Boost_Fuchsia02",
+      "colors": [
+        [
+          255,
+          61,
+          139
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "speed": 5
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Chrome02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "rock",
+      "mesh": "Boost_Fuchsia02",
+      "pivot": [
+        4.6,
+        -2.16,
+        1.9100000000000001
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "speed": 3,
+      "amplitude": 0.13
+    },
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetMythicPower",
+      "colors": [
+        [
+          255,
+          50,
+          102
+        ],
+        [
+          255,
+          200,
+          111
+        ]
+      ],
+      "speed": 3.9269908169872414,
+      "phase": 1.5707963267948966
+    }
+  ],
+  "Rare": [
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetRarePower",
+      "colors": [
+        [
+          115,
+          216,
+          255
+        ],
+        [
+          86,
+          234,
+          255
+        ]
+      ],
+      "speed": 3.9269908169872414,
+      "phase": 1.5707963267948966
+    }
+  ],
+  "Epic": [
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetEpicPower",
+      "colors": [
+        [
+          220,
+          117,
+          255
+        ],
+        [
+          255,
+          191,
+          250
+        ]
+      ],
+      "speed": 4.71238898038469,
+      "phase": 1.5707963267948966
+    }
+  ],
+  "Legendary": [
+    {
+      "type": "pulse",
+      "mesh": "Wings_JetLegendaryPower",
+      "colors": [
+        [
+          255,
+          180,
+          53
+        ],
+        [
+          255,
+          234,
+          101
+        ]
+      ],
+      "speed": 5.497787143782138,
+      "phase": 1.5707963267948966
+    }
   ]
 }

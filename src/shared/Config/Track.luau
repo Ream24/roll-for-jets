@@ -15,6 +15,7 @@ export type Biome = {
 	HazeDensity: number,
 	Ambient: Color3,
 	Snow: boolean?, -- snowfall around the camera while inside this biome
+	World: string?, -- Astra's scenery world (#88): assets/scenery/worlds/<World>, kits in Config/Models Worlds
 }
 
 local Track = {}
@@ -30,10 +31,15 @@ Track.CorridorHalfWidth = 120
 Track.MarkerEveryMeters = 100
 Track.GateEveryMeters = 500
 
+-- Astra's worlds are looks only; kits at least MinHeight studs tall also get an invisible crash box,
+-- Shrink times their size, outside the corridor (server/Track/Worlds).
+Track.WorldProxy = { MinHeight = 30, Shrink = 0.75 }
+
 Track.Biomes = {
 	{
 		Id = "Meadow",
 		Name = "Meadow",
+		World = "Meadow",
 		StartMeters = 0,
 		EndMeters = 1500,
 		Ground = Color3.fromRGB(106, 168, 79),
@@ -45,6 +51,7 @@ Track.Biomes = {
 	{
 		Id = "Canyon",
 		Name = "Canyon",
+		World = "Canyon",
 		StartMeters = 1500,
 		EndMeters = 4000,
 		Ground = Color3.fromRGB(204, 142, 86),
@@ -56,6 +63,7 @@ Track.Biomes = {
 	{
 		Id = "Glacier",
 		Name = "Glacier",
+		World = "Glacier",
 		StartMeters = 4000,
 		EndMeters = 9000,
 		Ground = Color3.fromRGB(232, 240, 248),
@@ -64,6 +72,42 @@ Track.Biomes = {
 		HazeDensity = 0.32,
 		Ambient = Color3.fromRGB(120, 135, 160),
 		Snow = true,
+	},
+	{
+		Id = "Lagoon",
+		Name = "Jade Lagoon",
+		World = "Lagoon",
+		StartMeters = 9000,
+		EndMeters = 11500,
+		Ground = Color3.fromRGB(235, 220, 170),
+		GroundMaterial = Enum.Material.Sand,
+		Haze = Color3.fromRGB(198, 255, 255),
+		HazeDensity = 0.24,
+		Ambient = Color3.fromRGB(110, 135, 135),
+	},
+	{
+		Id = "Caldera",
+		Name = "Cinder Rift",
+		World = "Caldera",
+		StartMeters = 11500,
+		EndMeters = 14000,
+		Ground = Color3.fromRGB(52, 40, 46),
+		GroundMaterial = Enum.Material.Basalt,
+		Haze = Color3.fromRGB(255, 117, 83),
+		HazeDensity = 0.34,
+		Ambient = Color3.fromRGB(150, 90, 80),
+	},
+	{
+		Id = "Celestia",
+		Name = "Cloudspire",
+		World = "Celestia",
+		StartMeters = 14000,
+		EndMeters = 16500,
+		Ground = Color3.fromRGB(255, 236, 240),
+		GroundMaterial = Enum.Material.SmoothPlastic,
+		Haze = Color3.fromRGB(255, 204, 206),
+		HazeDensity = 0.26,
+		Ambient = Color3.fromRGB(140, 120, 160),
 	},
 } :: { Biome }
 
