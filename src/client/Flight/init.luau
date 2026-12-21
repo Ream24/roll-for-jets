@@ -21,10 +21,11 @@ local player = Players.LocalPlayer
 
 local Track = require(Shared:WaitForChild("Config"):WaitForChild("Track"))
 local Units = require(Shared:WaitForChild("Units"))
+local Speedometer = require(script:WaitForChild("Speedometer"))
 local FlightController = {}
 local routeFill: Frame? = nil
 local nextGate: TextLabel? = nil
-local speedLabel: TextLabel? = nil
+local speedDial: Speedometer.Dial? = nil
 
 -- Distance on the odometer: studs flown (shared/Units), the unit word smaller than the number.
 local function distanceText(meters: number): string
@@ -146,19 +147,13 @@ local function makeHud()
 	local gate = dist:Clone()
 	gate.Name = "NextGate"
 	gate.TextXAlignment = Enum.TextXAlignment.Right
-	gate.Position = UDim2.fromOffset(152, 3)
-	gate.Size = UDim2.fromOffset(136, 17)
+	gate.Position = UDim2.fromOffset(152, 2)
+	gate.Size = UDim2.fromOffset(136, 36)
 	gate.TextSize = 13
 	gate.Parent = instrument
 	nextGate = gate
-	-- Speed (studs per second, shared/Units) under the next gate.
-	local pace = gate:Clone()
-	pace.Name = "Speed"
-	pace.Position = UDim2.fromOffset(152, 19)
-	pace.TextColor3 = Color3.fromRGB(200, 220, 245)
-	pace.Text = Units.speed(0)
-	pace.Parent = instrument
-	speedLabel = pace
+	-- Round speedometer in studs per second, left of the odometer (Flight/Speedometer).
+	speedDial = Speedometer.create(gui, instrument)
 	local strip = Instance.new("Frame")
 	strip.Size = UDim2.fromOffset(276, 5)
 	strip.Position = UDim2.fromOffset(12, 38)
@@ -364,8 +359,8 @@ local function fly(seat: VehicleSeat)
 		boostMult += (target - boostMult) * math.min(1, dt * (if target > boostMult then 6 else 2))
 		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, speed * boostMult) else speed
 		velocity.VectorVelocity = look.LookVector * flySpeed
-		if speedLabel then
-			speedLabel.Text = Units.speed(flySpeed)
+		if speedDial then
+			speedDial.set(flySpeed, dt)
 		end
 		if hasBoost and boostFill and boostLabel then
 			local readyAt = (model:GetAttribute("BoostReadyAt") :: number?) or 0
