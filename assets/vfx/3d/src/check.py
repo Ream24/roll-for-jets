@@ -506,7 +506,9 @@ def check_flames(planes, totals):
 
 
 def check_effects(planes):
-    from effects import DEST
+    from effects import DEST, enemy_sockets
+
+    assert read(VFX / "enemyBlast.json") == enemy_sockets(), "enemy blast sockets drifted"
 
     effects = read(VFX / "effects3d.json")
     sockets = read(VFX / "muzzles.json")
@@ -564,6 +566,9 @@ def check_effects(planes):
         assert not catalog.keys() & data.keys(), path
         catalog.update(data)
     counts = {k: shot(v, catalog) for k, v in effects.items()}
+    # JetBlast adds two wing skins and a turbine, each with a hot face and tail.
+    counts["Explosion"] += 3 * 3
+    assert counts["Explosion"] <= 60
     assert counts["DoorSteam"] * 7 <= 60
     assert catalog.keys() == {p["mesh"] for e in effects.values() for p in e["pieces"]}
     print(

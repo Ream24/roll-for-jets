@@ -21,6 +21,7 @@ local FlameArt = require(Art:WaitForChild("Flames")) :: any
 local Muzzles = require(Art:WaitForChild("Muzzles")) :: any
 local BoostMount = require(Shared:WaitForChild("BoostMount"))
 
+local JetBlast = require(script.Parent:WaitForChild("JetBlast"))
 local Fx3d = {}
 
 local TAU = 2 * math.pi
@@ -179,6 +180,8 @@ end
 local rng = Random.new()
 
 export type PlayOptions = {
+	wings: string?,
+	hull: string?,
 	scale: number?,
 	follow: BasePart?, -- origin is then in this part's space and the effect rides along
 	only: { [string]: boolean }?, -- play only these meshes
@@ -251,14 +254,20 @@ end
 function Fx3d.play(name: string, origin: CFrame | Vector3, options: PlayOptions?, bankName: string?): boolean
 	local program = Programs[name]
 	local b = Fx3d.bank(bankName or BANK_OF[name] or (string.find(name, "^LandBurst") and "Pad") or name)
-	if not program or not b then
+	local blast = name == "Explosion" or name == "BombBlast"
+	if not program or (not b and not blast) then
 		return false
 	end
 	if GuiService.ReducedMotionEnabled and name ~= "HitSpark" then
 		return true -- handled: nothing to show
 	end
 	local cf = if typeof(origin) == "Vector3" then CFrame.new(origin) else origin
-	return run(program, name, b, cf, options)
+	if blast then
+		local opts: PlayOptions = options or {}
+		JetBlast.play(program, b, cf, opts.scale or 1, name == "BombBlast", opts.wings, opts.hull, world())
+		return true
+	end
+	return if b then run(program, name, b, cf, options) else false
 end
 
 function Fx3d.has(name: string): boolean
@@ -267,6 +276,7 @@ end
 
 local function stepLive()
 	local now = os.clock()
+	JetBlast.step(now, curve, colorCurve)
 	local i = 1
 	while i <= #live do
 		local l = live[i]

@@ -229,3 +229,5 @@ _(ask the other AI for a change in a file it owns)_
 - Astra · review · Six animated Blender biomes and relocated Windmill Vale airfield ready on `astra/vale-airfield`. See [the import notes](assets/scenery/motion/README.md). Next: Claude imports the kits, ports motion and tests the airfield and lava in Studio.
 
 - Astra · review · [Flight and biome updates](assets/scenery/motion/previews/Flight-Review.mp4) and [blast comparison](assets/scenery/motion/previews/Explosion-Comparison.mp4) on `astra/flight-presentation`, based on #95. Next: Claude tests the combined route on mobile and with multiple pilots.
+
+- Astra · review · [Jet breakup and ground impacts](assets/vfx/3d/review/JetBlast/Jet-Blast.mp4) on `astra/jet-explosion` reuse the current Flight bank. Sync the Rojo project with its new EnemyBlast mapping. Next: Claude reviews enemy kills, player crashes and bomb impacts in the integrated place.

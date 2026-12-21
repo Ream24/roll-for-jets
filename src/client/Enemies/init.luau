@@ -2,7 +2,7 @@
 -- Enemy planes (task 14), client side: draws this player's enemies, their bullets and bombs, your
 -- own tracers, hit flashes and explosions. Nothing here decides anything: the server sends what
 -- happens (EnemyEvent) and positions come from the shared path math (src/shared/EnemyPath).
--- Explosions, hit sparks, muzzle flashes and bounty coins are Astra's flipbooks (VFX.burst, task 32).
+-- Preserve the enemy's last orientation for the client-only breakup.
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -47,18 +47,6 @@ local function effectPart(size: Vector3, color: Color3, shape: Enum.PartType?): 
 	return p
 end
 
-local function explode(at: Vector3, size: number, sheet: string?)
-	VFX.burst(sheet or "Explosion", at, size / VFX.size(sheet or "Explosion"))
-	-- A quick bright flash under the sprite, so the blast also lights up at a distance.
-	local ball = effectPart(Vector3.one * 2, Color3.fromRGB(255, 200, 120), Enum.PartType.Ball)
-	ball.Position = at
-	TweenService:Create(ball, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.one * size * 0.5,
-		Transparency = 1,
-	}):Play()
-	Debris:AddItem(ball, 0.25)
-end
-
 local function remove(id: number, boom: boolean, coins: boolean?)
 	local e = enemies[id]
 	if not e then
@@ -67,10 +55,10 @@ local function remove(id: number, boom: boolean, coins: boolean?)
 	enemies[id] = nil
 	if boom then
 		local kind = EnemiesConfig.Kinds[e.spawn.Kind]
-		local at = e.model:GetPivot().Position
-		explode(at, (if kind then kind.Radius else 8) * 3)
+		local at = e.model:GetPivot()
+		VFX.jetExplosion(at, if kind then kind.Radius else 8, nil, e.spawn.Kind)
 		if coins then
-			task.delay(0.15, VFX.burst, "CoinBurst", at)
+			task.delay(0.15, VFX.burst, "CoinBurst", at.Position)
 		end
 	end
 	e.model:Destroy()
@@ -203,7 +191,7 @@ function ClientEnemies.start()
 				else EnemyPath.bomb(s.from, s.vec, s.t0, t)
 			if age > EnemiesConfig.ShotLifetime or p.Y < 0.5 then
 				if s.kind == "Bomb" then
-					explode(Vector3.new(p.X, 1, p.Z), 22, "BombBlast")
+					VFX.burst("BombBlast", Vector3.new(p.X, 1, p.Z), 22 / VFX.size("BombBlast"))
 				end
 				s.part:Destroy()
 				table.remove(shots, i)
