@@ -1,0 +1,45 @@
+PASS Common boost 1176 tri | aircraft total 2760 0
+PASS Uncommon boost 1280 tri | aircraft total 3176 0
+PASS Rare boost 2024 tri | aircraft total 8616 0
+PASS Epic boost 2152 tri | aircraft total 9020 0
+PASS Legendary boost 1464 tri | aircraft total 8460 0
+PASS Mythic boost 2152 tri | aircraft total 8908 4
+PASS Exotic boost 2064 tri | aircraft total 9100 4
+PASS Chromatic boost 3624 tri | aircraft total 10656 16
+PASS DarkMatter boost 2136 tri | aircraft total 9084 2
+PASS Godly boost 2336 tri | aircraft total 9520 2
+PASS Astral boost 3064 tri | aircraft total 10392 4
+PASS Ethereal boost 2984 tri | aircraft total 10024 4
+PASS Infinite boost 3240 tri | aircraft total 10484 16
+PASS 13 scaled FBXs | 26 starter contacts | 338/338 underwing contacts across 169 builds | hull, tanks, weapons and engine clear | per-pod JetEngine x1.5
+PASS Common aura 4026 tri | combined tri/moving 6786 6
+PASS Uncommon aura 4130 tri | combined tri/moving 7306 6
+PASS Rare aura 7080 tri | combined tri/moving 15696 24
+PASS Epic aura 7120 tri | combined tri/moving 16140 24
+PASS Legendary aura 7304 tri | combined tri/moving 15764 28
+PASS Mythic aura 7264 tri | combined tri/moving 16172 32
+PASS Exotic aura 7304 tri | combined tri/moving 16404 32
+PASS Chromatic aura 7488 tri | combined tri/moving 18144 48
+PASS DarkMatter aura 7408 tri | combined tri/moving 16492 34
+PASS Godly aura 7488 tri | combined tri/moving 17008 34
+PASS Astral aura 7448 tri | combined tri/moving 17840 36
+PASS Ethereal aura 7488 tri | combined tri/moving 17512 36
+PASS Infinite aura 7408 tri | combined tri/moving 17892 48
+PASS 169 aura × hull and 169 aura × wing contacts / active anchors / corridor and cockpit clear / zero emitters
+PASS Wooden segment 94 tri | 450 studs/s live 7 | peak tri/moving 5232 8
+PASS Common segment 94 tri | 450 studs/s live 7 | peak tri/moving 9302 24
+PASS Uncommon segment 94 tri | 450 studs/s live 7 | peak tri/moving 9822 24
+PASS Rare segment 94 tri | 450 studs/s live 7 | peak tri/moving 19852 48
+PASS Epic segment 94 tri | 450 studs/s live 7 | peak tri/moving 20296 48
+PASS Legendary segment 94 tri | 450 studs/s live 7 | peak tri/moving 18380 46
+PASS Mythic segment 228 tri | 450 studs/s live 7 | peak tri/moving 21396 56
+PASS Exotic segment 228 tri | 450 studs/s live 7 | peak tri/moving 20036 50
+PASS Chromatic segment 32 tri | 450 studs/s live 7 | peak tri/moving 20404 66
+PASS DarkMatter segment 176 tri | 450 studs/s live 7 | peak tri/moving 19760 59
+PASS Godly segment 284 tri | 450 studs/s live 7 | peak tri/moving 21032 52
+PASS Astral segment 268 tri | 450 studs/s live 7 | peak tri/moving 21752 54
+PASS Ethereal segment 124 tri | 450 studs/s live 7 | peak tri/moving 22008 60
+PASS Infinite segment 236 tri | 450 studs/s live 7 | peak tri/moving 23172 72
+PASS mixed upper bound 24204 tri | unfiltered 79 motions | hard cap 80
+PASS 35 effects | 26 muzzle contacts | 13 tier bursts | 8 pad cinematics | peak live 50
+PASS 1149 meshes × source + FBX | min side 0.180 | peak 1872 tri | 0 non-manifold, flat, texture/image, palette or track errors

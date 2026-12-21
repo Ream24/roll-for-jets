@@ -13,6 +13,7 @@ local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Flight = require(Config:WaitForChild("Flight"))
 local Track = require(Config:WaitForChild("Track"))
 
+local Route = require(script:WaitForChild("Route"))
 local Biomes = {}
 
 local BLEND_SECONDS = 2.5
@@ -62,81 +63,108 @@ local function announce(label: TextLabel, name: string)
 	end)
 end
 
--- Snowfall: an invisible emitter slab that rides ahead of and above the camera. The flakes stay
--- in the world, so flying through them reads as speed. Rate 0 outside snowy biomes.
-local SNOW_RATE = 260
-local function snowfall(): ParticleEmitter
-	local slab = Instance.new("Part")
-	slab.Name = "Snowfall"
-	slab.Anchored = true
-	slab.CanCollide = false
-	slab.CanQuery = false
-	slab.CanTouch = false
-	slab.Transparency = 1
-	slab.Size = Vector3.new(360, 1, 360)
-	local e = Instance.new("ParticleEmitter")
-	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	e.EmissionDirection = Enum.NormalId.Bottom
-	e.Speed = NumberRange.new(18, 30)
-	e.Acceleration = Vector3.new(4, -6, 0)
-	e.Lifetime = NumberRange.new(4, 6)
-	e.Size = NumberSequence.new(0.5)
-	e.Transparency = NumberSequence.new(0.15)
-	e.LightEmission = 0.3
-	e.Rotation = NumberRange.new(0, 360)
-	e.RotSpeed = NumberRange.new(-60, 60)
-	e.Rate = 0
-	e.Parent = slab
-	slab.Parent = workspace.CurrentCamera
-	RunService.RenderStepped:Connect(function()
-		local camera = workspace.CurrentCamera
-		if camera then
-			local look = camera.CFrame.LookVector
-			slab.CFrame =
-				CFrame.new(camera.CFrame.Position + Vector3.new(look.X, 0, look.Z) * 150 + Vector3.new(0, 70, 0))
-		end
-	end)
-	return e
-end
+-- The authored weather volumes cover individual landmarks. This layer follows
+-- the flight corridor so weather continues between them and at low graphics.
+local Cfg = require(Config:WaitForChild("WorldMotion"))
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 
-local snow: ParticleEmitter? = nil
-
-local function apply(biome: Track.Biome)
-	local info = TweenInfo.new(BLEND_SECONDS)
-	TweenService:Create(atmosphere(), info, { Color = biome.Haze, Density = biome.HazeDensity }):Play()
-	TweenService:Create(Lighting, info, { OutdoorAmbient = biome.Ambient }):Play()
-	if biome.Snow and not snow then
-		snow = snowfall()
+local function skyLayer()
+	local layer = Instance.new("Folder")
+	layer.Name = "LocalClimate"
+	layer.Parent = workspace
+	local count = if UserInputService.TouchEnabled then 40 else 88
+	local motes: { Part } = {}
+	for i = 1, count do
+		local p = Instance.new("Part")
+		p.Name = "Drift"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Transparency = 1
+		p.Shape = Enum.PartType.Ball
+		p.Parent = layer
+		motes[i] = p
 	end
-	if snow then
-		snow.Rate = if biome.Snow then SNOW_RATE else 0
-	end
+	return motes
 end
 
 function Biomes.start()
+	Route.start()
 	local label = banner()
 	local current: Track.Biome? = nil
-	local elapsed = 0
-	RunService.Heartbeat:Connect(function(dt)
-		elapsed += dt
-		if elapsed < 0.25 then
-			return
+	local air = atmosphere()
+	local motes = skyLayer()
+	local clock = 0
+	local lastLight = -1
+	local gust = 0
+	local frames: { CFrame } = {}
+	local function change(biome: Track.Biome)
+		local profile = Cfg.Weather[biome.Id]
+		if current then
+			announce(label, string.upper(biome.Name))
 		end
-		elapsed = 0
+		current = biome
+		local info = TweenInfo.new(BLEND_SECONDS)
+		TweenService:Create(
+			air,
+			info,
+			{ Color = biome.Haze, Decay = profile.Decay, Offset = profile.Offset, Glare = profile.Glare }
+		):Play()
+		TweenService:Create(Lighting, info, { OutdoorAmbient = biome.Ambient }):Play()
+		for i, p in motes do
+			local size = 0.75 + 0.5 * ((i * 0.3721) % 1)
+			p.Shape = if biome.Id == "Canyon" then Enum.PartType.Block else Enum.PartType.Ball
+			p.Color = if i % 4 == 0 then profile.Decay else profile.Tint
+			p.Size = profile.Size * size
+			p.Material = if profile.Glow then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		end
+	end
+	RunService.PreRender:Connect(function(dt)
 		local camera = workspace.CurrentCamera
 		if not camera then
 			return
 		end
-		local meters = math.max(0, (Flight.LaunchPosition.Z - camera.CFrame.Position.Z) / Flight.StudsPerMeter)
+		clock += dt
+		local eye = camera.CFrame.Position
+		local meters = math.max(0, (Flight.LaunchPosition.Z - eye.Z) / Flight.StudsPerMeter)
 		local biome = Track.biomeAt(meters)
-		if biome ~= current then
-			local first = current == nil
-			current = biome
-			apply(biome)
-			if not first then
-				announce(label, string.upper(biome.Name))
-			end
+		if current ~= biome then
+			change(biome)
 		end
+		local profile = Cfg.Weather[biome.Id]
+		-- Wind fronts recur by course distance, even when crossing a long biome.
+		local wave = math.sin((meters - biome.StartMeters) * 0.012 + clock * 0.19)
+		local front = math.clamp(0.52 + wave * 0.61, 0, 1)
+		gust += (front - gust) * (1 - math.exp(-dt * 2))
+		if clock - lastLight >= 0.05 then
+			local k = 1 - math.exp(-math.min(clock - lastLight, 0.2) * 2)
+			lastLight = clock
+			air.Density += (biome.HazeDensity + profile.Fog * (0.32 + 0.68 * gust) - air.Density) * k
+			air.Haze += (profile.Haze * (0.7 + 0.3 * gust) - air.Haze) * k
+		end
+		-- Wrap an absolute 3D field around the eye. Translation is world wind,
+		-- independent of camera or plane rotation. Fade at the wrap boundaries.
+		local reduced = GuiService.ReducedMotionEnabled
+		local velocity = profile.Velocity
+		local span = Vector3.new(270, 165, 310)
+		local centre = eye - Vector3.zAxis * 109
+		for i, p in motes do
+			local d = clock * (0.73 + (i * 0.673) % 0.52)
+			local x = (i * 0.75487766 + (velocity.X * d - centre.X) / span.X) % 1 - 0.5
+			local y = (i * 0.56984029 + (velocity.Y * d - centre.Y) / span.Y) % 1 - 0.5
+			local z = (i * 0.437861 + (velocity.Z * d - centre.Z) / span.Z) % 1 - 0.5
+			local offset = Vector3.new(x, y, z) * span
+			local pos = centre + offset + Vector3.yAxis * (2 * math.sin(1.7 * d + i))
+			local alpha = math.clamp((0.5 - math.max(math.abs(x), math.abs(y), math.abs(z))) * 9, 0, 1)
+			alpha *= math.clamp(((pos - eye).Magnitude - 9) / 20, 0, 1)
+			local angle = if biome.Id == "Canyon" then -0.10 else d + i
+			frames[i] = CFrame.new(pos) * CFrame.Angles(0, 0, angle)
+			p.Transparency = if reduced then 1 else 1 - alpha * profile.Alpha * (0.46 + 0.54 * gust)
+		end
+		workspace:BulkMoveTo(motes, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end)
 end
 

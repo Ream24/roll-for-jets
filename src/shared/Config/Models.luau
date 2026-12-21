@@ -72,14 +72,14 @@ return {
 	},
 
 	-- Biome worlds (#88): one kit library per world, split by colour and size before upload
-	-- (tools/upload/split_kits.py). Placement: assets/scenery/worlds/<World>/layout.json.
+	-- (tools/upload/split_kits.py). Placement: assets/scenery/motion/<World>/layout.json (#94; first set #88).
 	Worlds = {
-		Meadow = 82392757901357,
-		Canyon = 76912136107412,
-		Glacier = 85680361079324,
-		Lagoon = 81826196554043,
-		Caldera = 128005735362390,
-		Celestia = 108998791688086,
+		Meadow = 118170881658818,
+		Canyon = 74997463192234,
+		Glacier = 78957893287718,
+		Lagoon = 83136724044365,
+		Caldera = 114368391677939,
+		Celestia = 121732976379559,
 	},
 
 	-- Fill with new group IDs by tier as the flush kits become available.

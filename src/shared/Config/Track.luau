@@ -28,6 +28,14 @@ Track.SegmentLength = 1000 -- studs per ground slab
 -- The flight corridor: scenery that can block you stays out of the middle of it.
 Track.CorridorHalfWidth = 120
 
+Track.BeaconColor = {
+	Meadow = Color3.fromRGB(32, 226, 190),
+	Canyon = Color3.fromRGB(255, 115, 55),
+	Glacier = Color3.fromRGB(72, 196, 255),
+	Lagoon = Color3.fromRGB(15, 236, 237),
+	Caldera = Color3.fromRGB(255, 82, 40),
+	Celestia = Color3.fromRGB(252, 144, 238),
+} :: { [string]: Color3 }
 Track.MarkerEveryMeters = 100
 Track.GateEveryMeters = 500
 
@@ -38,7 +46,7 @@ Track.WorldProxy = { MinHeight = 30, Shrink = 0.75 }
 Track.Biomes = {
 	{
 		Id = "Meadow",
-		Name = "Meadow",
+		Name = "Windmill Vale",
 		World = "Meadow",
 		StartMeters = 0,
 		EndMeters = 1500,
@@ -50,7 +58,7 @@ Track.Biomes = {
 	},
 	{
 		Id = "Canyon",
-		Name = "Canyon",
+		Name = "Redstone Narrows",
 		World = "Canyon",
 		StartMeters = 1500,
 		EndMeters = 4000,
@@ -62,7 +70,7 @@ Track.Biomes = {
 	},
 	{
 		Id = "Glacier",
-		Name = "Glacier",
+		Name = "Frostline Reach",
 		World = "Glacier",
 		StartMeters = 4000,
 		EndMeters = 9000,
