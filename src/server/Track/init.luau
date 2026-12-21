@@ -58,8 +58,11 @@ local function buildGround(parent: Instance, hasWorld: { [string]: boolean })
 	local ranges: { { z0: number, z1: number, biome: TrackConfig.Biome } } = {}
 	local first = TrackConfig.Biomes[1]
 	local last = TrackConfig.Biomes[#TrackConfig.Biomes]
-	-- A stretch of the first biome behind the launch point, so spawn sits in the meadow.
-	table.insert(ranges, { z0 = zAt(0) + 1200, z1 = zAt(0), biome = first })
+	-- A stretch of the first biome behind the launch point, so spawn sits in the meadow. Windmill
+	-- Vale (#94) draws its own valley floor there, river included, so it gets none.
+	if not hasWorld[first.Id] then
+		table.insert(ranges, { z0 = zAt(0) + 1200, z1 = zAt(0), biome = first })
+	end
 	for _, b in TrackConfig.Biomes do
 		if not hasWorld[b.Id] then
 			table.insert(ranges, { z0 = zAt(b.StartMeters), z1 = zAt(b.EndMeters), biome = b })
@@ -289,6 +292,17 @@ function Track.build()
 		end
 	end
 	buildGround(ground, hasWorld)
+	-- The place's grey Baseplate shows through Windmill Vale's lower river bed. It stays as the
+	-- invisible floor people walk on (world art has no collision).
+	local baseplate = workspace:FindFirstChild("Baseplate")
+	if baseplate and baseplate:IsA("BasePart") and hasWorld[TrackConfig.Biomes[1].Id] then
+		baseplate.Transparency = 1
+		for _, d in baseplate:GetChildren() do
+			if d:IsA("Texture") or d:IsA("Decal") then
+				d.Transparency = 1
+			end
+		end
+	end
 	for _, b in TrackConfig.Biomes do
 		if hasWorld[b.Id] then
 			continue

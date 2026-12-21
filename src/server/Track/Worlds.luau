@@ -30,7 +30,8 @@ local SECTION_STUDS = 1750 -- 500 m
 local layouts = Shared:WaitForChild("Art"):WaitForChild("Worlds")
 
 -- Rows that move (#94 motion.json): rigid and breach tracks name a layout row (one-based), flex
--- tracks a whole kit. Moving decor gets no crash box, because the box would stay behind.
+-- tracks a whole kit. Moving rows get no crash box, because the box would stay behind; swaying
+-- (flex) kits keep theirs, since they barely move.
 local function movingRows(worldId: string): ({ [number]: boolean }, { [string]: boolean })
 	local rows: { [number]: boolean } = {}
 	local kits: { [string]: boolean } = {}
@@ -134,7 +135,19 @@ function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instan
 		local kit = kits[kitName]
 		if kit then
 			local root = CFrame.new(x, y, z0 + z) * CFrame.Angles(0, yaw, 0)
-			local holder = section(decor, worldId, math.floor(-z / SECTION_STUDS))
+			local holder: Instance = section(decor, worldId, math.floor(-z / SECTION_STUDS))
+			-- Moving rows and swaying kits get their own model, so client/WorldMotion can find and
+			-- move them locally. Root is the row's rest pivot; the pieces keep their offsets from it.
+			if moving[i] or flexKits[kitName] then
+				local group = Instance.new("Model")
+				group.Name = kitName
+				group:SetAttribute("World", worldId)
+				group:SetAttribute("Row", i)
+				group:SetAttribute("Kit", kitName)
+				group:SetAttribute("Root", root)
+				group.Parent = holder
+				holder = group
+			end
 			for _, piece in kit.pieces do
 				local p = piece.part:Clone()
 				p.Size *= s
@@ -146,7 +159,7 @@ function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instan
 			local reach = math.max(size.X, size.Z) * shrink / 2
 			local cx = root:PointToWorldSpace((kit.hi + kit.lo) / 2 * s).X
 			local inLane = math.abs(cx) - reach < TrackConfig.CorridorHalfWidth
-			local still = not moving[i] and not flexKits[kitName]
+			local still = not moving[i]
 			if size.Y >= proxyHeight and row[2] ~= "Sky" and still and not inLane then
 				local center = (kit.hi + kit.lo) / 2 * s
 				local proxy = Instance.new("Part")
