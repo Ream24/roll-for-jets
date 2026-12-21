@@ -209,7 +209,7 @@ function Track.build()
 	local Worlds = require(script.Worlds)
 	local hasWorld: { [string]: boolean } = {}
 	for _, b in TrackConfig.Biomes do
-		if Worlds.build(b, decor, scen) > 0 then
+		if Worlds.build(b, scen) > 0 then
 			hasWorld[b.Id] = true
 		end
 	end

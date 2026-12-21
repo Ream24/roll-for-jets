@@ -1,6 +1,8 @@
 --!strict
 -- The chalet clusters are each one kit split by paint, with three distinct
 -- roof/wall pairs. Variant details use the same local centres as landmarks.py.
+-- Shared since #98: the client builds the parts; the server passes no parent and reads only the
+-- height stretch for crash boxes.
 local Architecture = {}
 local rgb = Color3.fromHex
 local cream = rgb("FFF1C9")
@@ -47,7 +49,7 @@ function Architecture.details(
 	serial: number,
 	root: CFrame,
 	scale: number,
-	parent: Instance
+	parent: Instance?
 ): ({ [string]: Color3 }?, number)
 	if not (fields[kit] or towers[kit]) then
 		return nil, 1
@@ -86,6 +88,9 @@ function Architecture.details(
 	palette.be3644 = accent
 	palette.eccba6 = if lagoon then cream else wall:Lerp(cream, 0.45)
 	local function add(name: string, pos: Vector3, size: Vector3, color: Color3, tilt: number?)
+		if not parent then
+			return
+		end
 		local p = Instance.new("Part")
 		p.Name = name
 		p.Anchored = true
