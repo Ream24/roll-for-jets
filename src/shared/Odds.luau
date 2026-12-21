@@ -31,6 +31,13 @@ function Odds.part(rarityId: string): number
 	return Odds.tier(rarityId) / #Slots.List
 end
 
+-- The chance one supports-lever roll gives this exact support (task 69): its tier, then its kind
+-- by weight (Config/Supports).
+function Odds.support(rarityId: string, kindId: string): number
+	local Supports = require(script.Parent:WaitForChild("Supports")) :: any
+	return Odds.tier(rarityId) * Supports.kindShare(kindId)
+end
+
 -- "1 in N" as N, rounded.
 function Odds.oneIn(chance: number): number
 	return if chance > 0 then math.max(1, math.round(1 / chance)) else math.huge

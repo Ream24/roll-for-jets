@@ -11,7 +11,15 @@ local Game = require(script.Parent:WaitForChild("Game"))
 
 local RollShow = {
 	Lever = {
-		Seconds = 0.4,
+		Seconds = 0.4, -- the reel starts this long after the pull
+		-- The arm's swing (task 69, client Hangar/Levers): ease down, a small bounce at the bottom,
+		-- then spring back past rest and settle. Down + Hold should match Seconds.
+		Down = 0.28,
+		Hold = 0.12,
+		Up = 0.6,
+		Angle = 100, -- degrees of travel
+		Bounce = 5, -- degrees past the bottom on the bounce
+		Overshoot = 1.2, -- how far past rest it springs on the way up (0 = none)
 		CameraKick = 0.35, -- studs the camera dips when you pull
 	},
 	-- Reel seconds: Common Base, plus PerOrder for each tier above Common.

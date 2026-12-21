@@ -134,6 +134,13 @@ local PART_ACTIONS: { [string]: (Player, string) -> () } = {
 				Data.addPart(player, part.Id)
 			end
 		end
+		-- Every support too (task 69).
+		local Supports = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Supports")) :: any
+		for _, s in Supports.List do
+			if s.Rollable and (profile.Supports[s.Id] or 0) < 1 then
+				Data.addSupport(player, s.Id)
+			end
+		end
 	end,
 }
 
@@ -208,10 +215,10 @@ function Admin.start()
 		-- Studio only: set a player's lifetime roll count, to test the special rolls (Gold every 35).
 		local setRolls = Instance.new("BindableEvent")
 		setRolls.Name = "DevSetRolls"
-		setRolls.Event:Connect(function(player: Player, count: number)
+		setRolls.Event:Connect(function(player: Player, count: number, lever: string?)
 			local dataModule = script.Parent:FindFirstChild("Data")
 			if dataModule then
-				(require(dataModule) :: any).setRolls(player, count)
+				(require(dataModule) :: any).setRolls(player, count, lever)
 			end
 		end)
 		setRolls.Parent = game:GetService("ServerStorage")

@@ -15,6 +15,9 @@ for _, p in Players:GetPlayers() do
 end
 
 require(script.Parent:WaitForChild("Admin")).start()
+task.spawn(function()
+	require(script.Parent:WaitForChild("Supports")).start() -- Astra's support kits, once they exist (task 69)
+end)
 require(script.Parent:WaitForChild("Roll")).start()
 require(script.Parent:WaitForChild("Inventory")).start()
 require(script.Parent:WaitForChild("Upgrades")).start()

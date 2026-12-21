@@ -1,11 +1,10 @@
 --!strict
 -- Enemy planes (task 14), client side: draws this player's enemies, their bullets and bombs, your
--- own tracers, hit flashes and explosions. Nothing here decides anything: the server sends what
+-- hit flashes and explosions (your supports' shots: client/Supports, task 69). Nothing here decides anything: the server sends what
 -- happens (EnemyEvent) and positions come from the shared path math (src/shared/EnemyPath).
 -- Explosions, hit sparks, muzzle flashes and bounty coins are Astra's flipbooks (VFX.burst, task 32).
 
 local Debris = game:GetService("Debris")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -16,11 +15,10 @@ local EnemiesConfig = require(Config:WaitForChild("Enemies"))
 local EnemyPath = require(Shared:WaitForChild("EnemyPath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local VFX = require(script.Parent:WaitForChild("VFX"))
-
-local player = Players.LocalPlayer
+local Supports = require(script.Parent:WaitForChild("Supports"))
 
 type Drawn = { spawn: EnemyPath.Spawn, model: Model, highlight: Highlight }
-type Shot = { part: BasePart, kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number }
+type Shot = { id: number?, part: BasePart, kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number }
 
 local ClientEnemies = {}
 
@@ -125,46 +123,36 @@ local function onHit(id: number)
 	end)
 end
 
-local function addShot(kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number)
+local function addShot(kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number, id: number?)
 	local part = if kind == "Bullet"
 		then effectPart(Vector3.new(0.6, 0.6, 4), Color3.fromRGB(255, 70, 50))
 		else effectPart(Vector3.one * 3, Color3.fromRGB(40, 40, 46), Enum.PartType.Ball)
 	if kind == "Bomb" then
 		part.Material = Enum.Material.SmoothPlastic
 	end
-	table.insert(shots, { part = part, kind = kind, from = from, vec = vec, t0 = t0 })
+	table.insert(shots, { id = id, part = part, kind = kind, from = from, vec = vec, t0 = t0 })
 end
 
--- Your weapon's tracers: cosmetic, fired at the weapon's rate while you fly.
-local nextTracer = 0
-local function tracers(t: number)
-	local plane = workspace:FindFirstChild(player.Name .. "_Plane")
-	local hull = plane and (plane :: Model).PrimaryPart
-	if not hull or t < nextTracer then
-		return
+-- Point defense shot one of the enemy's bullets or bombs down (task 69).
+local function dropShot(id: unknown)
+	for i, s in shots do
+		if s.id == id then
+			s.part:Destroy()
+			table.remove(shots, i)
+			return
+		end
 	end
-	nextTracer = t + 1 / EnemiesConfig.FireRate
-	local start = hull.CFrame * CFrame.new(0, -0.6, -5)
-	-- Astra's 3D muzzle flash for your weapon's tier, at both muzzles (task 49); flipbook fallback.
-	local weapon = (plane :: Model):FindFirstChild("Weapon", true)
-	local partId = weapon and weapon:GetAttribute("PartId")
-	local tier = if type(partId) == "string" then string.match(partId, "^Weapon_(.+)$") else nil
-	if not (tier and VFX.muzzle(hull, tier)) then
-		VFX.burst("MuzzleFlash", start.Position)
-	end
-	local bolt = effectPart(Vector3.new(0.35, 0.35, 6), Color3.fromRGB(255, 230, 90))
-	bolt.CFrame = start
-	local travel = EnemiesConfig.FireRange
-	TweenService:Create(bolt, TweenInfo.new(travel / 900, Enum.EasingStyle.Linear), {
-		CFrame = start * CFrame.new(0, 0, -travel),
-	}):Play()
-	Debris:AddItem(bolt, travel / 900)
 end
 
 function ClientEnemies.start()
 	folder = Instance.new("Folder")
 	folder.Name = "ClientEnemies"
 	folder.Parent = workspace
+	-- Your supports' effects (task 69) aim at the enemies as drawn here.
+	Supports.start(function(id: number): Vector3?
+		local e = enemies[id]
+		return if e and e.model.Parent then e.model:GetPivot().Position else nil
+	end)
 
 	Remotes.EnemyEvent.OnClientEvent:Connect(function(msg: any)
 		if type(msg) ~= "table" then
@@ -182,10 +170,16 @@ function ClientEnemies.start()
 		elseif kind == "Gone" then
 			remove(msg.Id, false)
 		elseif kind == "Bullet" then
-			addShot("Bullet", msg.From, msg.Dir, msg.T0)
+			addShot("Bullet", msg.From, msg.Dir, msg.T0, msg.Id)
 		elseif kind == "Bomb" then
-			addShot("Bomb", msg.From, msg.Drift, msg.T0)
+			addShot("Bomb", msg.From, msg.Drift, msg.T0, msg.Id)
+		elseif kind == "Intercept" then
+			dropShot(msg.Shot)
+			Supports.handle(msg)
+		elseif kind == "Missile" or kind == "Blast" or kind == "Beam" or kind == "Flak" or kind == "Zap" then
+			Supports.handle(msg)
 		elseif kind == "Clear" then
+			Supports.clear()
 			clearAll()
 		end
 	end)
@@ -213,7 +207,6 @@ function ClientEnemies.start()
 				s.part.Position = p
 			end
 		end
-		tracers(t)
 	end)
 end
 

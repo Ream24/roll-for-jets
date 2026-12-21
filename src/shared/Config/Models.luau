@@ -163,6 +163,10 @@ return {
 		Weapon_Infinite = 121895473516425,
 	},
 
+	-- Support kits (task 69): one asset per support kind, kind id -> asset id (e.g. Missiles = 123).
+	-- Empty until Astra's models are uploaded; the base models built by code are used meanwhile.
+	Supports = {},
+
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.
 	Enemies = {
 		Scout = 107836054563570,

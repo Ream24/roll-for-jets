@@ -34,7 +34,7 @@ local Effects: { [string]: { Text: string } } = {
 	Handling = { Text = "handling" }, -- Run.launch: turn rate
 	Fuel = { Text = "fuel tank size" }, -- Run.launch: fuel stat
 	Health = { Text = "plane health" }, -- Run.launch
-	Firepower = { Text = "firepower" }, -- Run.launch: damage to enemies
+	Firepower = { Text = "support damage" }, -- Run.launch: every support's damage (task 69)
 	FuelEfficiency = { Text = "fuel time" }, -- Run.launch: fuel seconds (old coin upgrade)
 	CoinBonus = { Text = "distance coins" }, -- Run.finish (old coin upgrade)
 	BountyBonus = { Text = "coins from kills" }, -- Run.finish
@@ -43,6 +43,7 @@ local Effects: { [string]: { Text: string } } = {
 	BoostCooldown = { Text = "boost recharge speed" }, -- Run.launch: shorter boost cooldown
 	SapphireChance = { Text = "sapphire drop chance" }, -- Run.finish
 	RollMode = { Text = "unlocks a roll mode" }, -- Roll.request: Config/Game Roll.Special rows with this Unlock
+	SupportMount = { Text = "opens a support mount" }, -- Data.mount: Config/Supports Mounts with this Unlock (task 69)
 }
 
 local Nodes: { Node } = {
@@ -236,7 +237,7 @@ local Nodes: { Node } = {
 		Icon = "part:Hull_DarkMatter",
 	},
 
-	-- Weapon branch (down left)
+	-- Supports branch (down left; weapons became supports, task 69)
 	{
 		Id = "GunOil",
 		Name = "Gun Oil",
@@ -247,7 +248,7 @@ local Nodes: { Node } = {
 		PerLevel = 0.04,
 		MaxLevel = 5,
 		Cost = 12,
-		Icon = "part:Weapon_Uncommon",
+		Icon = "part:Autocannon_Uncommon",
 	},
 	{
 		Id = "HotRounds",
@@ -259,7 +260,7 @@ local Nodes: { Node } = {
 		PerLevel = 0.05,
 		MaxLevel = 5,
 		Cost = 90,
-		Icon = "part:Weapon_Legendary",
+		Icon = "part:Missiles_Legendary",
 	},
 	{
 		Id = "SapphireRounds",
@@ -271,7 +272,7 @@ local Nodes: { Node } = {
 		PerLevel = 0.2,
 		MaxLevel = 1,
 		Sapphire = true,
-		Icon = "part:Weapon_Chromatic",
+		Icon = "part:Laser_Chromatic",
 	},
 	{
 		Id = "BountyHunter",
@@ -424,6 +425,20 @@ local Nodes: { Node } = {
 		Sapphire = true,
 		Icon = "ULT",
 		Text = "Unlocks the Ultra roll",
+	},
+	-- Supports (task 69): the third support mount, under the plane's belly.
+	{
+		Id = "BellyMount",
+		Name = "Belly Mount",
+		Parent = "SapphireRounds",
+		Angle = 185,
+		Length = 95,
+		Effect = "SupportMount",
+		PerLevel = 0,
+		MaxLevel = 1,
+		Sapphire = true,
+		Icon = "part:Flak_Epic",
+		Text = "Opens a third support mount, under the belly",
 	},
 }
 

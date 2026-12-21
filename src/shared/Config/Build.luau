@@ -21,7 +21,7 @@ Build.Airframes = {
 	Starter = {
 		Id = "Starter",
 		Name = "Starter frame",
-		Slots = { "Hull", "Wings", "Engine", "FuelTank", "Weapon", "Boost" },
+		Slots = { "Hull", "Wings", "Engine", "FuelTank", "Boost" },
 		Required = { Hull = true, Wings = true, Engine = true },
 	},
 } :: { [string]: Airframe }

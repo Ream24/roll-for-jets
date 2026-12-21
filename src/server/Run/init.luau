@@ -31,6 +31,7 @@ local Admin = require(script.Parent:WaitForChild("Admin"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Enemies = require(script.Parent:WaitForChild("Enemies"))
 local GemTrails = require(script.Parent:WaitForChild("Gems"))
+local ServerSupports = require(script.Parent:WaitForChild("Supports"))
 
 type Active = {
 	player: Player,
@@ -46,7 +47,6 @@ type Active = {
 	assisted: boolean, -- an admin flag helped this run; it never sets a best distance
 	health: number,
 	healthMax: number,
-	firepower: number,
 	enemies: Enemies.Handle,
 	gems: GemTrails.Handle, -- gem trails along the route (task 53)
 	gemsPicked: number,
@@ -220,11 +220,15 @@ function Run.launch(player: Player): boolean
 		return false
 	end
 	local stats = PlaneStats.compute(equipped)
-	local model = Plane.build(equipped)
+	-- Supports on the open mounts (task 69): hung on the plane, and the combat loadout below.
+	local Data = data()
+	local profile = Data and Data.get(player)
+	local mounts = if profile then ServerSupports.fitted(profile) else {}
+	local model = Plane.build(equipped, mounts)
 	model.Name = player.Name .. "_Plane"
 	-- Skill tree stat bonuses (task 52): each stat times 1 + its nodes' bonus.
 	local Upgrades = require(script.Parent.Upgrades) :: any
-	for _, stat in { "Thrust", "Handling", "Fuel", "Health", "Firepower" } do
+	for _, stat in { "Thrust", "Handling", "Fuel", "Health" } do
 		local value = (stats :: any)[stat] * Upgrades.multiplier(player, stat);
 		(stats :: any)[stat] = value
 		model:SetAttribute(stat, value)
@@ -299,9 +303,11 @@ function Run.launch(player: Player): boolean
 		assisted = false,
 		health = stats.Health,
 		healthMax = stats.Health,
-		firepower = stats.Firepower,
 		lavaHits = {},
-		enemies = Enemies.begin(player),
+		enemies = Enemies.begin(
+			player,
+			if profile then ServerSupports.loadout(profile, Upgrades.multiplier(player, "Firepower")) else {}
+		),
 		gems = GemTrails.begin(player),
 		gemsPicked = 0,
 		bounty = 0,
@@ -357,10 +363,10 @@ local function step(dt: number)
 		run.model:SetAttribute("FuelLeft", run.fuelLeft)
 		run.model:SetAttribute("DistanceMeters", math.floor(run.progress / Flight.StudsPerMeter))
 
-		-- Enemies: your weapon fires, they move and shoot; damage and bounty come back.
+		-- Enemies: your supports fire, they move and shoot; damage and bounty come back.
 		local meters = run.progress / Flight.StudsPerMeter
 		local velocity = hull.CFrame.LookVector * run.speed
-		local damage, bounty, kills = run.enemies:step(hull.CFrame, velocity, meters, run.firepower)
+		local damage, bounty, kills = run.enemies:step(hull.CFrame, velocity, meters)
 		-- Cinder Rift lava (#94): each stream hurts at most once per eruption.
 		for _, hit in Lava.hits(hull.Position, LavaConfig.HitSlack, workspace:GetServerTimeNow()) do
 			local key = `{hit.stream.index}:{hit.cycle}`

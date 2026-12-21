@@ -1,7 +1,7 @@
 --!strict
 -- Every part in the game, built from Slots × Rarities plus the wooden starters.
 -- A part id is "<SlotId>_<RarityId>", for example "Engine_Rare", or "<SlotId>_Wooden".
--- One part per slot per tier (78 rollable parts). Each tier has its own plane model (Config/Models.Planes);
+-- One part per slot per tier (65 rollable parts; weapons became supports, Config/Supports). Each tier has its own plane model (Config/Models.Planes);
 -- parts from different tiers mix.
 
 local Rarities = require(script.Parent.Rarities)
@@ -77,21 +77,6 @@ local NAMES: { [string]: { string } } = {
 		"Celestial Frame",
 		"Phantom Shell",
 		"Infinity Hull",
-	},
-	Weapon = {
-		"Flare Gun",
-		"Machine Gun",
-		"Twin Cannons",
-		"Rotary Cannon",
-		"Rail Gun",
-		"Ion Lance",
-		"Thorn Spitter",
-		"Spectrum Ray",
-		"Graviton Lance",
-		"Judgement Bolt",
-		"Starfall Array",
-		"Phantom Beam",
-		"Omega Lance",
 	},
 	Boost = {
 		"Spark Pods",

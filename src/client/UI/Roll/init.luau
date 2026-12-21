@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Game = require(Config:WaitForChild("Game"))
-local Parts = require(Config:WaitForChild("Parts"))
+local Items = require(Shared:WaitForChild("Items"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local ProfileUpdated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local View = require(script.View)
@@ -42,9 +42,18 @@ function Roll.start()
 	ui.play.Activated:Connect(function()
 		Remotes.RequestPlay:FireServer()
 	end)
+	-- Auto roll pulls the lever you used last (task 69); the button says which.
+	local function autoLabel()
+		ui.auto.set(autoOn)
+		local state = ui.auto.button:FindFirstChild("State")
+		if autoOn and state and state:IsA("TextLabel") then
+			state.Text = if player:GetAttribute("AutoLever") == "Supports" then "ON · SUPPORTS" else "ON · PARTS"
+		end
+	end
+	player:GetAttributeChangedSignal("AutoLever"):Connect(autoLabel)
 	ui.auto.button.Activated:Connect(function()
 		autoOn = not autoOn
-		ui.auto.set(autoOn)
+		autoLabel()
 		Remotes.SetAutoRoll:FireServer(autoOn)
 	end)
 	-- FAST SPIN (task 57): the roll show plays faster. The server keeps the flag on you.
@@ -56,7 +65,8 @@ function Roll.start()
 	end)
 	local coins = 0
 	local readyAt = 0
-	local reveal: Frame? = nil
+	-- One reveal per lever (task 69): pulling both levers plays both shows side by side.
+	local reveals: { [string]: Frame } = {}
 	local seatConnection: RBXScriptConnection? = nil
 
 	local function refresh()
@@ -64,9 +74,9 @@ function Roll.start()
 		ui.roll.refresh(true, ready)
 	end
 	local function clear()
-		if reveal then
-			reveal:Destroy()
-			reveal = nil
+		for lever, frame in reveals do
+			frame:Destroy()
+			reveals[lever] = nil
 		end
 	end
 
@@ -97,20 +107,22 @@ function Roll.start()
 		refresh()
 	end)
 	Remotes.RollResult.OnClientEvent:Connect(function(result)
-		local part = Parts.ById[result.PartId]
-		if not ui.gui.Enabled or not part or not part.Rollable then
+		local item = Items.get(result.ItemId)
+		if not ui.gui.Enabled or not item or not item.Rollable then
 			return
 		end
-		clear()
-		reveal = Reveal.play(ui.gui, part.Id, result.Equipped, result.Kind)
+		local old = reveals[item.Lever]
+		if old then
+			old:Destroy()
+		end
+		reveals[item.Lever] = Reveal.play(ui.gui, item.Id, result.Equipped, result.Kind, item.Lever)
 	end)
 
 	-- Someone landed Mythic or better: a banner at the top and a line in chat. (Your own roll's
 	-- cinematic already said it, so yours only goes to chat.)
 	local Rarities = require(Config:WaitForChild("Rarities"))
-	local Slots = require(Config:WaitForChild("Slots"))
 	Remotes.RollShout.OnClientEvent:Connect(function(msg: any)
-		local part = type(msg) == "table" and Parts.ById[msg.PartId]
+		local part = type(msg) == "table" and Items.get(msg.ItemId)
 		local tier = part and part.RarityId and Rarities.ById[part.RarityId]
 		if not part or not tier or type(msg.Name) ~= "string" then
 			return
@@ -142,7 +154,7 @@ function Roll.start()
 		banner.Font = Enum.Font.FredokaOne
 		banner.TextScaled = true
 		banner.TextColor3 = tier.Color:Lerp(Color3.new(1, 1, 1), 0.3)
-		banner.Text = text .. "  (" .. Slots.ById[part.SlotId].Name .. ")"
+		banner.Text = text .. "  (" .. part.TypeName .. ")"
 		banner.ZIndex = 30
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 14)

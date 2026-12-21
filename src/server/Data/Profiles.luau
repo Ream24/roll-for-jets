@@ -1,9 +1,12 @@
 --!strict
-local Config = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
 local Game = require(Config:WaitForChild("Game"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Slots = require(Config:WaitForChild("Slots"))
+local SupportsConfig = require(Config:WaitForChild("Supports"))
+local Supports = require(Shared:WaitForChild("Supports"))
 
 export type Profile = {
 	Version: number,
@@ -11,9 +14,12 @@ export type Profile = {
 	Gems: number, -- skill tree currency (task 52)
 	Sapphires: number, -- rare skill tree currency (task 52)
 	BestDistance: number,
-	Rolls: number,
+	Rolls: number, -- lifetime pulls of the parts lever (its special-roll counter)
+	SupportRolls: number, -- lifetime pulls of the supports lever (task 69)
 	Inventory: { [string]: number },
 	Equipped: { [string]: string },
+	Supports: { [string]: number }, -- owned supports by id (task 69)
+	Mounts: { [string]: string }, -- support id per mount id, "" when empty (task 69)
 	Upgrades: { [string]: number },
 	Planes: { [string]: boolean }, -- plane rewards claimed in the Index, by tier id (task 51)
 }
@@ -32,6 +38,30 @@ function Profiles.validUpgrade(id: string, level: number): boolean
 	return type(id) == "string" and string.match(id, "^[%w_%-]+$") ~= nil and Profiles.count(level)
 end
 
+-- Weapons became supports (task 69). A profile saved before that still holds "Weapon_<Tier>"
+-- parts and maybe an equipped Weapon: each one turns into the Autocannon of the same tier, and
+-- the equipped one goes on the left mount.
+local function migrateWeapons(raw: any, profile: Profile)
+	for id, count in profile.Inventory do
+		local tier = string.match(id, "^Weapon_(.+)$")
+		if tier then
+			profile.Inventory[id] = nil
+			local support = Supports.ByKindAndRarity.Autocannon[tier]
+			if support then
+				profile.Supports[support.Id] = (profile.Supports[support.Id] or 0) + count
+			end
+		end
+	end
+	local equipped = raw.Equipped and raw.Equipped.Weapon
+	local tier = type(equipped) == "string" and string.match(equipped, "^Weapon_(.+)$")
+	local left = SupportsConfig.Mounts[1].Id
+	if tier and Supports.ByKindAndRarity.Autocannon[tier] then
+		profile.Mounts[left] = Supports.ByKindAndRarity.Autocannon[tier].Id
+	elseif equipped == "Weapon_Wooden" then
+		profile.Mounts[left] = Supports.StarterId
+	end
+end
+
 -- Reject malformed records and future versions instead of saving defaults over them.
 function Profiles.read(raw: any): Profile?
 	local profile: Profile = {
@@ -41,8 +71,11 @@ function Profiles.read(raw: any): Profile?
 		Sapphires = 0,
 		BestDistance = 0,
 		Rolls = 0,
+		SupportRolls = 0,
 		Inventory = {},
 		Equipped = {},
+		Supports = {},
+		Mounts = {},
 		Upgrades = {},
 		Planes = {},
 	}
@@ -52,11 +85,14 @@ function Profiles.read(raw: any): Profile?
 			or raw.Version ~= 1
 			or not Profiles.count(raw.Coins)
 			or not Profiles.count(raw.Rolls)
+			or (raw.SupportRolls ~= nil and not Profiles.count(raw.SupportRolls))
 			or (raw.Gems ~= nil and not Profiles.count(raw.Gems))
 			or (raw.Sapphires ~= nil and not Profiles.count(raw.Sapphires))
 			or not Profiles.validNumber(raw.BestDistance)
 			or type(raw.Inventory) ~= "table"
 			or type(raw.Equipped) ~= "table"
+			or (raw.Supports ~= nil and type(raw.Supports) ~= "table")
+			or (raw.Mounts ~= nil and type(raw.Mounts) ~= "table")
 			or (raw.Upgrades ~= nil and type(raw.Upgrades) ~= "table")
 			or (raw.Planes ~= nil and type(raw.Planes) ~= "table")
 		then
@@ -64,6 +100,7 @@ function Profiles.read(raw: any): Profile?
 		end
 		profile.Coins = raw.Coins
 		profile.Rolls = raw.Rolls
+		profile.SupportRolls = raw.SupportRolls or 0
 		profile.Gems = raw.Gems or 0
 		profile.Sapphires = raw.Sapphires or 0
 		profile.BestDistance = raw.BestDistance
@@ -85,6 +122,21 @@ function Profiles.read(raw: any): Profile?
 			end
 			profile.Inventory[id] = count
 		end
+		for id, count in raw.Supports or {} do
+			if type(id) ~= "string" or not Profiles.count(count) then
+				return nil
+			end
+			profile.Supports[id] = count
+		end
+		for mountId, id in raw.Mounts or {} do
+			if type(mountId) ~= "string" or type(id) ~= "string" then
+				return nil
+			end
+			profile.Mounts[mountId] = id
+		end
+		if raw.Supports == nil then
+			migrateWeapons(raw, profile)
+		end
 	end
 	-- Building from scratch (Config/Build): an empty slot is stored as Build.Empty. Brand-new
 	-- players start with an empty frame; their wooden parts wait in the inventory.
@@ -103,6 +155,24 @@ function Profiles.read(raw: any): Profile?
 		profile.Inventory[starter] = 1
 		profile.Equipped[slot.Id] = if startEmpty or id == Build.Empty then Build.Empty elseif owned then id else starter
 	end
+	-- Supports: everyone owns the starter. A mount holds an owned support or is empty; the same
+	-- support can sit on two mounts only if you own two.
+	profile.Supports[Supports.StarterId] = 1
+	local used: { [string]: number } = {}
+	for _, mount in SupportsConfig.Mounts do
+		local id = profile.Mounts[mount.Id]
+		local ok = type(id) == "string" and Supports.ById[id] ~= nil and (profile.Supports[id] or 0) > (used[id] or 0)
+		if ok then
+			used[id :: string] = (used[id :: string] or 0) + 1
+		else
+			profile.Mounts[mount.Id] = Build.Empty
+		end
+	end
+	for mountId in profile.Mounts do
+		if not Supports.mount(mountId) then
+			profile.Mounts[mountId] = nil
+		end
+	end
 	return profile
 end
 
@@ -110,6 +180,8 @@ function Profiles.snapshot(profile: Profile): Profile
 	local copy = table.clone(profile)
 	copy.Inventory = table.freeze(table.clone(profile.Inventory))
 	copy.Equipped = table.freeze(table.clone(profile.Equipped))
+	copy.Supports = table.freeze(table.clone(profile.Supports))
+	copy.Mounts = table.freeze(table.clone(profile.Mounts))
 	copy.Upgrades = table.freeze(table.clone(profile.Upgrades))
 	copy.Planes = table.freeze(table.clone(profile.Planes))
 	return table.freeze(copy)

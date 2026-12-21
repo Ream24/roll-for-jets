@@ -12,7 +12,7 @@ export type Category = {
 	Id: string,
 	Name: string, -- tab label and section heading
 	Kind: string, -- which item source fills it (client UI/Index Sources)
-	SlotId: string?, -- Kind "Part": the slot whose parts it lists
+	SlotId: string?, -- Kind "Part": the slot whose parts it lists; Kind "Support": every support (task 69)
 	Icon: string?, -- item id whose preview is the tab's icon
 }
 
@@ -21,7 +21,6 @@ local PLURAL: { [string]: string } = {
 	Engine = "Engines",
 	FuelTank = "Fuel Tanks",
 	Hull = "Hulls",
-	Weapon = "Weapons",
 	Boost = "Boosts",
 }
 
@@ -38,6 +37,8 @@ for _, slot in Slots.List do
 		Icon = slot.Id .. "_Legendary",
 	})
 end
+-- Supports (task 69): every support, grouped by kind, from the supports lever.
+table.insert(Categories, { Id = "Supports", Name = "Supports", Kind = "Support", Icon = "Missiles_Legendary" })
 
 return {
 	Categories = Categories,

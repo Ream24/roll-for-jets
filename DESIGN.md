@@ -20,10 +20,30 @@ Every part fits one slot and raises that slot's stat. The plane's stats are the 
 | Wings | Handling | How fast you can turn to dodge |
 | Fuel Tank | Fuel | How long you can fly: the main distance stat |
 | Hull | Health | How much damage you can take |
-| Weapon | Firepower | Damage per shot against enemy planes |
+| Boost | Boost | Extra speed when you fire the booster |
 
 The wooden starter parts can't be rolled or lost.
 
+
+## Supports (task 69)
+
+Weapons became **supports**: guns and gadgets hung on mount points under the wings, rolled on their own lever. The plane has five part slots (Engine, Wings, Fuel Tank, Hull, Boost); supports don't add to its stats, they fight. Numbers: `src/shared/Config/Supports.luau`.
+
+- **Two levers in the hangar.** The parts lever rolls parts only, from every slot or from one slot you pick on the category bar next to it. The supports lever rolls supports only. Both get the same upgrades: luck, Gold/Rainbow/Ultra special rolls (counted per lever), auto roll (it keeps pulling the lever you pulled last) and fast spin. Each lever has its own special-rolls panel beside it.
+- **Six kinds**, every kind in every rarity (13 tiers, rarer = stronger):
+
+| Kind | Fires | Good at |
+|---|---|---|
+| Autocannon | fast shots at the nearest enemy ahead | steady damage; the Slingshot starter is one |
+| Missiles | homing missiles with splash | big hits, groups |
+| Laser | a steady beam that pierces 3 enemies | lines of enemies |
+| Flak | shells that burst at the target | groups, wide cone |
+| Drone | a drone that orbits the plane and shoots any direction | enemies beside and behind you |
+| Point Defense | shoots down enemy bullets and bombs | survival |
+
+- **Mounts:** Left and Right wing from the start, Belly from the sapphire skill node *Belly Mount*. You fit supports in the build bay's Supports tab; a new roll fills an empty mount or replaces a weaker one of the same kind.
+- **Firepower** (skill tree) now raises every support's damage.
+- The server decides every hit (`src/server/Supports/Combat`); clients only draw it. Base models are built by code (`src/shared/SupportModels`); Astra's models replace them per kind through `Config/Models` Supports.
 ## Rarities
 
 Odds are shown as "1 in N". The roll checks the rarest tier first, and luck multiplies every chance except Common. Each tier multiplies a part's base stat. **(Q2)**
@@ -55,7 +75,7 @@ The main challenge is enemy planes, not static obstacles. You can fly past them 
 
 - **They get stronger the farther you fly:** enemy health, damage and numbers scale with distance. A better plane gets you deeper, where the harder enemies wait.
 - **Each player's enemies are their own.** They spawn for your run and only fight you, so players don't steal each other's kills.
-- **Your weapon fires forward on its own.** You aim by steering.
+- **Your supports fire on their own** (see Supports). Guns aim forward, so you aim by steering; drones and point defense cover every side.
 - **Kinds for phase 1** (more come later):
 
 | Kind | How it fights | Where |
