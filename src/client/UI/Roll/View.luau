@@ -1,6 +1,8 @@
 --!strict
 -- The controls stay at native pixel sizes. Only the reveal scales down on small screens.
 local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PHONE = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("PhoneLayout"))
 local View = {}
 
 local ink = Color3.fromHex("#09162B")
@@ -194,11 +196,25 @@ function View.create(parent: Instance)
 		play.Size = UDim2.fromOffset(a, 74)
 		-- Play sits in the middle; when the Roll button shows (no hangar) Play moves right of it.
 		play.Position = UDim2.fromOffset(if roll.button.Visible then a + 14 else 0, 0)
-		auto.button.Size = if compact then UDim2.fromOffset(122, 44) else UDim2.fromOffset(136, 64)
-		auto.button.Position = if compact then UDim2.fromOffset(-77, -60) else UDim2.fromOffset(180, 0)
-		fast.button.Size = if compact then UDim2.fromOffset(122, 44) else UDim2.fromOffset(136, 46)
-		fast.button.Position = if compact then UDim2.fromOffset(-77, -112) else UDim2.fromOffset(180, -62)
-		wallet.Position = UDim2.fromOffset(0, -60)
+		-- Phones: Fast Spin and Auto Roll beside Play on the left (Index and Inventory mirror them on
+		-- the right, UI/Inventory), the wallet alone above Play. Portrait has no room beside Play, so
+		-- both columns stack above it and the wallet goes on top. Desktop is unchanged.
+		local small = UDim2.fromOffset(PHONE.Width, PHONE.Height)
+		auto.button.Size = if compact then small else UDim2.fromOffset(136, 64)
+		fast.button.Size = if compact then small else UDim2.fromOffset(136, 46)
+		if narrow then
+			auto.button.Position = UDim2.fromOffset(-PHONE.StackX, PHONE.StackLowY)
+			fast.button.Position = UDim2.fromOffset(-PHONE.StackX, PHONE.StackHighY)
+			wallet.Position = UDim2.fromOffset(0, PHONE.StackWalletY)
+		elseif compact then
+			auto.button.Position = UDim2.fromOffset(-PHONE.SideX, PHONE.SideLowY)
+			fast.button.Position = UDim2.fromOffset(-PHONE.SideX, PHONE.SideHighY)
+			wallet.Position = UDim2.fromOffset(0, -60)
+		else
+			auto.button.Position = UDim2.fromOffset(180, 0)
+			fast.button.Position = UDim2.fromOffset(180, -62)
+			wallet.Position = UDim2.fromOffset(0, -60)
+		end
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	gui.Parent = parent

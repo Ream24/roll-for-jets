@@ -94,7 +94,7 @@ Up to Mythic the Blender sources keep five slot meshes. Each FBX splits by mater
 | [Boost Right](../vfx/3d/README.md) | −4.6, 0.54, −0.12 | 4.6, −0.12, 0.54 | optional | paired FBX |
 | **Total** | | | **38 / 4,494** | **32 / 2,836** |
 
-- Import one separate `Boost_<Tier>.fbx` at the hull origin. Its `Attach_BoostLeft` and `Attach_BoostRight` mark the two underwing pylons. Equip both together. The two totals above cover the original five slots. See [boosts.json](boosts.json) for the exit centers and +Z directions. Bind just the donor's `Boost_` tracks from animations.json.
+- Import one separate `Boost_<Tier>.fbx` at the hull origin. Its `Attach_BoostLeft` and `Attach_BoostRight` mark the two broad housing contacts on the underside of the wings. Equip both together. The two totals above cover the original five slots. See [boosts.json](boosts.json) for the exit centers and +Z directions. Bind just the donor's `Boost_` tracks from animations.json.
 - All mesh origins coincide at the hull center. The slot offset is already in the vertices. Align these origins once. If using attachment-relative coordinates, subtract the mount from the mesh position before attaching it.
 - Match the nose to Roblox −Z and the top to +Y. Blender uses −Y for the nose and +Z for the top. Check the conversion against the table and the [plane builder](../../src/server/Plane/init.luau).
 - Keep the centimeter export and apply the existing `0.01` scale once. Import separate meshes. Each `<Slot>_<Material>` or `<Enemy>_<Material>` suffix is a key in [materials.json](materials.json). Use RGB bytes, the Roblox material name and optional transparency (default 0).

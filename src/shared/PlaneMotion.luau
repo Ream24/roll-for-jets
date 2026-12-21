@@ -9,7 +9,36 @@
 -- Vectors are hull-local Roblox studs (+Y up, nose -Z). Colors are RGB bytes.
 
 local Art = script.Parent:WaitForChild("Art")
-local Tracks = require(Art:WaitForChild("Animations")) :: any
+local Tracks = table.clone(require(Art:WaitForChild("Animations")) :: any)
+-- The old banks still have the long struts. Use their actual outlet heights
+-- for rotating pod details until each replacement ID has been supplied.
+local Models = require(script.Parent:WaitForChild("Config"):WaitForChild("Models"))
+local flush = require(Art:WaitForChild("Boosts")) :: any
+local legacy = require(Art:WaitForChild("Flames")) :: any
+for tier, kit in flush do
+	if not Models.FlushBoosts[tier] and Tracks[tier] then
+		local delta = legacy[tier].nozzles[1].position[2] - kit.nozzles[1].position[2]
+		local function shift(p: { number }): { number }
+			return { p[1], p[2] + delta, p[3] }
+		end
+		local entries = table.clone(Tracks[tier])
+		for i, entry in entries do
+			if entry.pivot and string.sub(entry.mesh or entry.chain, 1, 6) == "Boost_" then
+				local item = table.clone(entry)
+				if type(entry.pivot[1]) == "table" then
+					item.pivot = {}
+					for j, point in entry.pivot do
+						item.pivot[j] = shift(point)
+					end
+				else
+					item.pivot = shift(entry.pivot)
+				end
+				entries[i] = item
+			end
+		end
+		Tracks[tier] = entries
+	end
+end
 -- The 3D flight auras (task 40, assets/vfx/auras.json): the same track format, one list per tier.
 local AuraArt = require(Art:WaitForChild("Auras")) :: any
 local AuraTracks: { [string]: any } = {}
