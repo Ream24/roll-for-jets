@@ -1,6 +1,7 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Units = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Units"))
 local Settings =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Game")).Leaderboard
 
@@ -25,9 +26,7 @@ local right = Enum.TextXAlignment.Right
 local center = Enum.TextXAlignment.Center
 
 local function distance(meters: number): string
-	local digits = tostring(meters)
-	local grouped = digits:reverse():gsub("(%d%d%d)", "%1 "):reverse()
-	return grouped:gsub("^ ", "") .. " m"
+	return Units.distance(meters)
 end
 
 local function block(parent: Instance, name: string, x: number, y: number, w: number, h: number, color: Color3)

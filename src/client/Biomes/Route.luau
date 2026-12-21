@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Track = require(Config:WaitForChild("Track"))
 local Flight = require(Config:WaitForChild("Flight"))
+local Units = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Units"))
 local Route = {}
 local navy = Color3.fromRGB(20, 37, 62)
 local pearl = Color3.fromRGB(230, 244, 251)
@@ -99,14 +100,14 @@ local function beacon(root: Instance, m: number)
 				true
 			)
 		else
-			plate(foot * CFrame.new(side * 6, high + 6, 9), 60, 20, `{m} m`)
+			plate(foot * CFrame.new(side * 6, high + 6, 9), 60, 20, Units.distance(m))
 		end
 	end
 	if gate then
 		local top = CFrame.new(0, high + 6, z)
 		block("Bridge", top, Vector3.new(width * 2 - 56, 11, 14), navy)
 		block("Guide", top * CFrame.new(0, -5, 7), Vector3.new(width * 2 - 56, 2, 2), palette, true)
-		plate(top * CFrame.new(0, 0, 10), 106, 30, `{m} m`)
+		plate(top * CFrame.new(0, 0, 10), 106, 30, Units.distance(m))
 		if m == biome.StartMeters then
 			plate(top * CFrame.new(0, 29, 10), 178, 21, string.upper(biome.Name))
 		end
