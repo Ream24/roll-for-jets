@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Game = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Game"))
+local Units = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Units"))
 local Data = require(script.Parent:WaitForChild("Data"))
 
 local Settings = Game.Leaderboard
@@ -134,7 +135,7 @@ local function onProfile(player: Player, snapshot: any)
 		return
 	end
 	addStats(player)
-	stats[player].Value = meters
+	stats[player].Value = Units.studs(meters) -- shown in studs; the saved score stays in meters
 	Leaderboard.submit(player, meters)
 end
 

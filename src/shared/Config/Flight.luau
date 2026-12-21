@@ -29,7 +29,7 @@ local Flight = {
 	MaxAltitude = 400,
 	LaunchPosition = Vector3.new(0, 60, 0),
 
-	StudsPerMeter = 3.5, -- distance shown to players in meters
+	StudsPerMeter = 3.5, -- the game counts distance in meters; players see studs (shared/Units)
 	MaxRunSeconds = 600, -- safety limit for one run
 
 	-- Soft caps (task 35): the super-rare tiers (×6.5 to ×65) would fly thousands of studs per second.

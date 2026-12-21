@@ -39,7 +39,7 @@ return {
 		-- The OrderedDataStore registered in Creator Hub for the player list's Friends and
 		-- Global tabs. Renaming it starts an empty board, so change it only on purpose.
 		StoreName = "BestDistance_v1",
-		StatName = "Best (m)", -- column in the player list (Here tab)
+		StatName = "Best (studs)", -- column in the player list (Here tab), in studs (shared/Units)
 		MaxMeters = 1000000, -- sanity cap; a score above this is ignored and warned about
 		BoardRows = 10,
 		BoardRefreshSeconds = 60,

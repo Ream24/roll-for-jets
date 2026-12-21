@@ -20,16 +20,15 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local player = Players.LocalPlayer
 
 local Track = require(Shared:WaitForChild("Config"):WaitForChild("Track"))
+local Units = require(Shared:WaitForChild("Units"))
 local FlightController = {}
 local routeFill: Frame? = nil
 local nextGate: TextLabel? = nil
+local speedLabel: TextLabel? = nil
 
+-- Distance on the odometer: studs flown (shared/Units), the unit word smaller than the number.
 local function distanceText(meters: number): string
-	local n = math.max(0, math.floor(meters))
-	if n < 1000 then
-		return tostring(n) .. " m"
-	end
-	return ("%d,%03d m"):format(math.floor(n / 1000), n % 1000)
+	return Units.group(Units.studs(meters)) .. ' <font size="14">studs</font>'
 end
 
 local function updateDistance(label: TextLabel, meters: number)
@@ -41,7 +40,7 @@ local function updateDistance(label: TextLabel, meters: number)
 	if nextGate and routeFill then
 		local biome = Track.biomeAt(m)
 		local accent = Track.BeaconColor[biome.Id]
-		nextGate.Text = if m >= endAt then "OPEN SKY" else "NEXT  " .. distanceText(nextAt)
+		nextGate.Text = if m >= endAt then "OPEN SKY" else "NEXT GATE " .. Units.group(Units.studs(nextAt))
 		nextGate.TextColor3 = accent
 		routeFill.BackgroundColor3 = accent
 		routeFill.Size = UDim2.fromScale(if m >= endAt then 1 else (m % step) / step, 1)
@@ -141,16 +140,25 @@ local function makeHud()
 	dist.TextSize = 25
 	dist.TextXAlignment = Enum.TextXAlignment.Left
 	dist.TextColor3 = Color3.new(1, 1, 1)
-	dist.Text = "0 m"
+	dist.RichText = true
+	dist.Text = distanceText(0)
 	dist.Parent = instrument
 	local gate = dist:Clone()
 	gate.Name = "NextGate"
 	gate.TextXAlignment = Enum.TextXAlignment.Right
-	gate.Position = UDim2.fromOffset(152, 2)
-	gate.Size = UDim2.fromOffset(136, 36)
+	gate.Position = UDim2.fromOffset(152, 3)
+	gate.Size = UDim2.fromOffset(136, 17)
 	gate.TextSize = 13
 	gate.Parent = instrument
 	nextGate = gate
+	-- Speed (studs per second, shared/Units) under the next gate.
+	local pace = gate:Clone()
+	pace.Name = "Speed"
+	pace.Position = UDim2.fromOffset(152, 19)
+	pace.TextColor3 = Color3.fromRGB(200, 220, 245)
+	pace.Text = Units.speed(0)
+	pace.Parent = instrument
+	speedLabel = pace
 	local strip = Instance.new("Frame")
 	strip.Size = UDim2.fromOffset(276, 5)
 	strip.Position = UDim2.fromOffset(12, 38)
@@ -241,9 +249,9 @@ local function makeHud()
 		if short and jump and jump.AbsoluteSize.X > 0 then
 			local size = PHONE.BoostSize
 			-- Both in screen pixels; this gui may sit below the top bar inset, so measure from its own edges.
-			local edge = gui.AbsolutePosition + gui.AbsoluteSize
-			local right = edge.X - jump.AbsolutePosition.X + PHONE.BoostGap
-			local bottom = edge.Y - (jump.AbsolutePosition.Y + jump.AbsoluteSize.Y)
+			local far = gui.AbsolutePosition + gui.AbsoluteSize
+			local right = far.X - jump.AbsolutePosition.X + PHONE.BoostGap
+			local bottom = far.Y - (jump.AbsolutePosition.Y + jump.AbsoluteSize.Y)
 			b.Size = UDim2.fromOffset(size, size)
 			b.Position = UDim2.new(1, -right, 1, -bottom)
 			bl.TextSize = 16
@@ -356,6 +364,9 @@ local function fly(seat: VehicleSeat)
 		boostMult += (target - boostMult) * math.min(1, dt * (if target > boostMult then 6 else 2))
 		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, speed * boostMult) else speed
 		velocity.VectorVelocity = look.LookVector * flySpeed
+		if speedLabel then
+			speedLabel.Text = Units.speed(flySpeed)
+		end
 		if hasBoost and boostFill and boostLabel then
 			local readyAt = (model:GetAttribute("BoostReadyAt") :: number?) or 0
 			local cooldown = (model:GetAttribute("BoostCooldown") :: number?) or 1
