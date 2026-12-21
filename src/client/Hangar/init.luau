@@ -282,7 +282,12 @@ function Hangar.start()
 	profileRemote:FireServer()
 
 	task.spawn(function()
-		local root = workspace:WaitForChild("Hangars")
+		-- The server parents Hangars only after building all six (kit loads take several seconds), so
+		-- wait without the infinite-yield warning; a timeout argument silences it.
+		local root = workspace:WaitForChild("Hangars", math.huge)
+		if not root then
+			return
+		end
 		local function refresh()
 			for _, d in root:GetDescendants() do
 				if d:IsA("ProximityPrompt") then
