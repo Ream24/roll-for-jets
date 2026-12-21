@@ -289,13 +289,11 @@ local function stepLive()
 		if l.follow then
 			here = l.follow.CFrame * l.origin
 		end
-		local cf = here * CFrame.new(pos * l.scale) * zturn * turn * restScaled
-		local scaledCF = cf - cf.Position + here.Position + (cf.Position - here.Position) * 1 -- positions already scaled
-		if l.scale ~= 1 then
-			local rel = here:ToObjectSpace(cf)
-			scaledCF = here * (rel - rel.Position + rel.Position * l.scale)
-		end
-		l.part.CFrame = scaledCF - Vector3.new(0, 0.5 * l.gravity * t * t * l.scale, 0)
+		-- Scale the displacement once. Scaling both the local translation and
+		-- the world displacement used to fling debris by scale squared.
+		local rel = CFrame.new(pos) * zturn * turn * restScaled
+		l.part.CFrame = here * (rel.Rotation + rel.Position * l.scale)
+			- Vector3.new(0, 0.5 * l.gravity * t * t * l.scale, 0)
 		l.part.Size = l.size * s * l.scale
 		local tr = curve(spec.transparency, u)
 		l.part.Transparency = 1 - (1 - l.base) * (1 - tr)
