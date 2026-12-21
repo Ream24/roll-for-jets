@@ -223,7 +223,7 @@ end
 -- flash over the pad, slowing down; rarer shapes are bigger and turn up more than real rolls do.
 -- The last one is the real part's own shape. Then the shadow goes, the real part rises out of the
 -- pad and a label names it for everyone nearby.
-type Reel = { shadow: Model?, nextAt: number, last: boolean, label: Instance? }
+type Reel = { shadow: Model?, rim: Highlight?, nextAt: number, last: boolean, label: Instance? }
 local reels: { [Model]: Reel } = {}
 local rng = Random.new()
 
@@ -347,6 +347,9 @@ local function clear(model: Model)
 		if r.shadow then
 			r.shadow:Destroy()
 		end
+		if r.rim then
+			r.rim:Destroy()
+		end
 		if r.label then
 			r.label:Destroy()
 		end
@@ -376,19 +379,39 @@ local function stepReel(model: Model, r: Reel, base: CFrame, now: number, from: 
 			r.shadow:Destroy()
 		end
 		local shadow = (source :: Model):Clone()
-		local rim = Instance.new("Highlight")
-		rim.FillTransparency = 1
-		local special = specialOf(model:GetAttribute("Kind"))
-		rim.OutlineColor = if special then special.Color else Show.Shadow.Outline
-		rim.OutlineTransparency = 0.1
-		rim.DepthMode = Enum.HighlightDepthMode.Occluded
-		rim.Parent = shadow
 		shadow.Parent = workspace
 		r.shadow = shadow
+		-- One rim light per pad, moved onto each new shadow: a fresh Highlight every swap blinked.
+		local rim = r.rim
+		if not rim or not rim.Parent then
+			local made = Instance.new("Highlight")
+			made.Name = "ReelRim"
+			made.FillTransparency = 1
+			made.OutlineTransparency = 0.1
+			made.DepthMode = Enum.HighlightDepthMode.Occluded
+			made.Parent = workspace
+			rim = made
+			r.rim = made
+		end
+		local special = specialOf(model:GetAttribute("Kind"))
+		local h = rim :: Highlight
+		h.OutlineColor = if special then special.Color else Show.Shadow.Outline
+		h.Adornee = shadow
 		r.nextAt = now + gap
 	end
 	if r.shadow then
-		r.shadow:PivotTo(base * CFrame.Angles(0, t * 2.4, 0))
+		-- Tipped toward the viewer as it turns, so flat items (wings, boosters) show their shape
+		-- instead of a thin edge.
+		r.shadow:PivotTo(base * CFrame.Angles(0, t * 2.4, 0) * CFrame.Angles(math.rad(Show.Shadow.Tilt), 0, 0))
+		-- The pad's glass light column sits in front of the shadow and hides an occluded rim, so
+		-- up close (inside the hangar) the rim draws on top; from farther away it stays occluded,
+		-- so it never shows through walls.
+		if r.rim then
+			local camera = workspace.CurrentCamera
+			local near = camera ~= nil
+				and (camera.CFrame.Position - base.Position).Magnitude <= Show.Shadow.RimOnTopWithin
+			r.rim.DepthMode = if near then Enum.HighlightDepthMode.AlwaysOnTop else Enum.HighlightDepthMode.Occluded
+		end
 	end
 end
 
@@ -425,7 +448,7 @@ function RollShow.start()
 			end
 			local r = reels[model]
 			if not r then
-				r = { shadow = nil, nextAt = 0, last = false, label = nil }
+				r = { shadow = nil, rim = nil, nextAt = 0, last = false, label = nil }
 				reels[model] = r
 			end
 			if now < at then
@@ -439,6 +462,10 @@ function RollShow.start()
 			if r.shadow then
 				r.shadow:Destroy()
 				r.shadow = nil
+				if r.rim then
+					r.rim:Destroy()
+					r.rim = nil
+				end
 			end
 			if not r.label then
 				r.label = makeLabel(model, base)

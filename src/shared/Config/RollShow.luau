@@ -12,14 +12,19 @@ local Game = require(script.Parent:WaitForChild("Game"))
 local RollShow = {
 	Lever = {
 		Seconds = 0.4, -- the reel starts this long after the pull
-		-- The arm's swing (task 69, client Hangar/Levers): ease down, a small bounce at the bottom,
-		-- then spring back past rest and settle. Down + Hold should match Seconds.
-		Down = 0.28,
-		Hold = 0.12,
-		Up = 0.6,
+		-- The arm's swing (task 69, client Hangar/Levers): a quick wind-up, an accelerating pull into
+		-- the bottom stop, a rebound off it, then a damped spring back up. WindUp + Down should stay
+		-- under Seconds, so the arm hits the bottom as the reel starts.
+		WindUp = 0.07, -- seconds lifting back before the pull
+		WindUpAngle = 6, -- degrees behind upright at the top of the wind-up
+		Down = 0.2, -- seconds from the wind-up to the bottom stop
 		Angle = 100, -- degrees of travel
-		Bounce = 5, -- degrees past the bottom on the bounce
-		Overshoot = 1.2, -- how far past rest it springs on the way up (0 = none)
+		Hold = 0.22, -- seconds bouncing off the stop
+		Bounce = 7, -- degrees of the first rebound
+		Settle = 1.2, -- longest the spring back up may take
+		Spring = 11, -- spring stiffness (radians per second): higher snaps back faster
+		Damping = 0.6, -- 0..1: lower overshoots upright more (0.6 is about 10%)
+		FastScale = 0.6, -- Fast Spin plays the swing in this share of the time
 		CameraKick = 0.35, -- studs the camera dips when you pull
 	},
 	-- Reel seconds: Common Base, plus PerOrder for each tier above Common.
@@ -58,6 +63,8 @@ local RollShow = {
 		FirstGap = 0.06, -- seconds between shadows at the start
 		LastGap = 0.42, -- and at the end
 		Outline = Color3.fromRGB(235, 240, 255), -- the rim light that makes the shape readable
+		Tilt = 30, -- degrees each shadow is tipped toward you as it turns, so flat items show their shape
+		RimOnTopWithin = 45, -- studs: closer than this, the rim draws over the pad's glass column
 	},
 	-- The label over the pad when the part lands, seen by everyone near the hangar.
 	Label = { MaxDistance = 110, Height = 6 },

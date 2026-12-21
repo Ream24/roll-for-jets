@@ -45,42 +45,76 @@ end
 
 ---------------------------------------------------------------------------------------------
 -- Smooth lever swing
+--
+-- One pull, in degrees down from upright (Config/RollShow Lever):
+--   wind-up  a quick lift back, the hand taking hold
+--   pull     accelerating down, like a yank, to the bottom stop
+--   rebound  bounces off the stop and settles
+--   return   a damped spring back up: past upright a little, then settles
+-- The curve runs on this client's own clock (os.clock): the server's PulledAt is turned into a
+-- local start time once, so the arm never stutters when the server clock resyncs. A pull that
+-- lands mid-swing (auto roll, fast spin) starts from wherever the arm is, so it never snaps.
 
-local function easeInOut(x: number): number
-	return if x < 0.5 then 4 * x * x * x else 1 - (-2 * x + 2) ^ 3 / 2
+local function smooth(x: number): number
+	return x * x * (3 - 2 * x)
 end
 
--- Back-out: passes the rest position a little and settles, like a spring-loaded handle.
-local function easeOutBack(x: number, s: number): number
-	local c = s + 1
-	return 1 + c * (x - 1) ^ 3 + s * (x - 1) ^ 2
-end
-
--- How far down the arm is (degrees) `e` seconds after the pull; nil once it is back at rest.
-local function angleAt(e: number): number?
+-- Degrees down `e` seconds into a pull that began at `from` degrees; nil once it is at rest.
+local function angleAt(e: number, from: number, fast: boolean): number?
 	local L = Show.Lever
+	local k = if fast then L.FastScale else 1
+	local windUp, down, hold, settle = L.WindUp * k, L.Down * k, L.Hold * k, L.Settle * k
 	if e < 0 then
-		return 0
-	elseif e < L.Down then
-		return L.Angle * easeInOut(e / L.Down)
-	elseif e < L.Down + L.Hold then
-		-- A small bounce at the bottom of the travel.
-		local u = (e - L.Down) / L.Hold
-		return L.Angle + L.Bounce * math.sin(u * math.pi)
-	elseif e < L.Down + L.Hold + L.Up then
-		local u = (e - L.Down - L.Hold) / L.Up
-		return L.Angle * (1 - easeOutBack(u, L.Overshoot))
+		return from
+	end
+	if e < windUp then
+		-- Ease from wherever the arm was to a few degrees behind upright.
+		return from + (-L.WindUpAngle - from) * smooth(e / windUp)
+	end
+	e -= windUp
+	if e < down then
+		-- Accelerate into the stop (ease-in), so the bottom is hit with speed.
+		local u = e / down
+		return -L.WindUpAngle + (L.Angle + L.WindUpAngle) * u * u * u
+	end
+	e -= down
+	if e < hold then
+		-- Off the stop: a few shrinking bounces back up, never past the stop.
+		local u = e / hold
+		return L.Angle - L.Bounce * math.exp(-4 * u) * math.abs(math.sin(u * math.pi * 2.5))
+	end
+	e -= hold
+	if e < settle then
+		-- Damped spring from the bottom back to upright (overshoots by about Overshoot %).
+		local zeta, w = L.Damping, L.Spring / k
+		local wd = w * math.sqrt(1 - zeta * zeta)
+		local a = L.Angle
+			* math.exp(-zeta * w * e)
+			* (math.cos(wd * e) + zeta / math.sqrt(1 - zeta * zeta) * math.sin(wd * e))
+		if e > settle * 0.5 and math.abs(a) < 0.15 then
+			return nil
+		end
+		return a
 	end
 	return nil
 end
 
-type Swing = { arm: BasePart, hinge: Vector3, start: number, localAt: number? }
+type Swing = {
+	arm: BasePart,
+	hinge: Vector3,
+	start: number,
+	from: number,
+	fast: boolean,
+	predicted: boolean,
+	current: number,
+}
 local swings: { [BasePart]: Swing } = {}
 
 local function restCFrame(hinge: Vector3, degrees: number): CFrame
 	return CFrame.new(hinge) * CFrame.Angles(0, 0, math.rad(-degrees)) * CFrame.new(0, 3, 0)
 end
 
+-- `at`: the pull's start on this client's clock (os.clock).
 local function swing(arm: BasePart, at: number, predicted: boolean)
 	local hinge = arm:GetAttribute("Hinge")
 	if typeof(hinge) ~= "Vector3" then
@@ -88,18 +122,27 @@ local function swing(arm: BasePart, at: number, predicted: boolean)
 	end
 	local s = swings[arm]
 	-- The server's stamp for a pull this client already started: keep the local swing.
-	if s and not predicted and s.localAt and math.abs(at - s.localAt) < 0.8 then
-		s.localAt = nil
+	if s and not predicted and s.predicted and math.abs(at - s.start) < 0.8 then
+		s.predicted = false
 		return
 	end
-	swings[arm] = { arm = arm, hinge = hinge, start = at, localAt = if predicted then at else nil }
+	swings[arm] = {
+		arm = arm,
+		hinge = hinge,
+		start = at,
+		from = if s then s.current else 0,
+		fast = arm:GetAttribute("Fast") == true,
+		predicted = predicted,
+		current = if s then s.current else 0,
+	}
 end
 
 local function watchArm(arm: BasePart)
 	arm:GetAttributeChangedSignal("PulledAt"):Connect(function()
 		local at = arm:GetAttribute("PulledAt")
 		if type(at) == "number" then
-			swing(arm, at, false)
+			-- Server time -> this client's clock, once per pull.
+			swing(arm, os.clock() - (workspace:GetServerTimeNow() - at), false)
 		end
 	end)
 end
@@ -138,18 +181,19 @@ local function startSwings()
 		end
 		local arm = armOf(prompt)
 		if arm then
-			swing(arm, workspace:GetServerTimeNow(), true)
+			swing(arm, os.clock(), true)
 		end
 	end)
 	RunService.RenderStepped:Connect(function()
-		local now = workspace:GetServerTimeNow()
+		local now = os.clock()
 		for arm, s in swings do
 			if not arm.Parent then
 				swings[arm] = nil
 				continue
 			end
-			local a = angleAt(now - s.start)
-			arm.CFrame = restCFrame(s.hinge, a or 0)
+			local a = angleAt(now - s.start, s.from, s.fast)
+			s.current = a or 0
+			arm.CFrame = restCFrame(s.hinge, s.current)
 			if a == nil then
 				swings[arm] = nil
 			end

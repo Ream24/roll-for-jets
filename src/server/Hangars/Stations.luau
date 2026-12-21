@@ -362,7 +362,8 @@ local function rollStation(ctx: Context, spec: LeverSpec, parent: Instance)
 	beam.CastShadow = false
 	if useArt then
 		local base = Art.Stations.RollPad
-		local kit = Kits.put({ Kit = base.Kit, At = spec.Pad + (base.At - H.Stations.RollPad) }, center, holder)
+		-- The kit is centered on its pad: only its height comes from the art table.
+		local kit = Kits.put({ Kit = base.Kit, At = spec.Pad + Vector3.new(0, base.At.Y, 0) }, center, holder)
 		local kitRing = kit and kit:FindFirstChild("Pad_Ring") :: BasePart?
 		if kit then
 			for _, p in { "PadBase", "PadRing", "Pad" } do

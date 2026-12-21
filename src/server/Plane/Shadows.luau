@@ -21,16 +21,39 @@ local Shadows = {}
 
 local function blacken(model: Model, tier: Rarities.Rarity, name: string, lever: string, folder: Folder)
 	model.Name = name
-	local _, size = model:GetBoundingBox()
+	-- Only what you can see makes the silhouette: invisible helpers (a support's mount Root) and
+	-- effects would throw off its size and center, so they go first.
+	for _, d in model:GetDescendants() do
+		if
+			(d:IsA("BasePart") and d.Transparency >= 0.95)
+			or d:IsA("ParticleEmitter")
+			or d:IsA("Beam")
+			or d:IsA("Trail")
+			or d:IsA("Light")
+			or d:IsA("Decal")
+			or d:IsA("SurfaceGui")
+			or d:IsA("BillboardGui")
+			or d:IsA("Highlight")
+		then
+			d:Destroy()
+		end
+	end
+	-- Center the pivot on what is left, then scale it to the tier's size.
+	local box, size = model:GetBoundingBox()
+	model.WorldPivot = box
 	local across = Show.Shadow.Size * (1 + Show.Shadow.GrowPerOrder * (tier.Order - 1))
 	model:ScaleTo(model:GetScale() * across / math.max(size.X, size.Y, size.Z, 0.1))
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Color = Show.Shadow.Color
 			d.Material = Enum.Material.SmoothPlastic
-			d.Transparency = if d.Name == "Root" then 1 else 0
+			d.Transparency = 0
 			d.Reflectance = 0
-			d.CastShadow = true
+			d.CastShadow = false -- a flicker of shadows on the pad under a fast reel reads as noise
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
 		end
 	end
 	model:SetAttribute("Order", tier.Order)

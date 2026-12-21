@@ -78,8 +78,8 @@ HangarArt.BannerX = 37
 HangarArt.BannerZ = { -44, -22, 0 }
 
 HangarArt.Stations = {
-	RollLever = { Kit = "RollLever", At = Vector3.new(-37, 0.45, -35), Yaw = FACE_X },
-	RollPad = { Kit = "RollPad", At = Vector3.new(-25, 0, -26) },
+	RollLever = { Kit = "RollLever", At = Vector3.new(-37, 0.45, -47), Yaw = FACE_X }, -- placed per lever (Stations)
+	RollPad = { Kit = "RollPad", At = Vector3.new(-25, 0, -42) }, -- placed per pad (Stations)
 	BuildStand = { Kit = "BuildStand", At = Vector3.new(0, 0, 14) },
 	Gantry = { Kit = "Gantry", At = Vector3.new(0, 0.45, 14) },
 	BuildConsole = { Kit = "BuildConsole", At = Vector3.new(0, 0.45, -2) },
