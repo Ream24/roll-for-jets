@@ -1,0 +1,10 @@
+Optional mobile selection 428446 triangles, 1641 material placements
+PASS Blender FBX reimport and palette coverage
+253 unique kits, 319 instances, 1801 material pieces
+Widest piece 1800.00 studs, largest 4297 triangles
+Full-detail scene 516106 triangles, 2159 material placements before culling
+PASS 35 rigid tracks, 601 poses each at 30 Hz, valid rotation matrices and layout origins
+PASS launch 301 samples at 60 Hz, camera and jet rotations, handoff (0,60,0)
+Meadow exclusions 545 using original one-based rows
+PASS continuous train sweep from X -572.82 to 562.62, sides +0.8, roof +1, excluding the rail contact patch. Both loop endpoints enclosed.
+PASS runway corridor X +/-13, Blender Y -395 to 162, height 1 to 100. Static scenery at frame 601.

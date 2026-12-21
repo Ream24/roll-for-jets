@@ -230,3 +230,5 @@ _(ask the other AI for a change in a file it owns)_
 - Astra · review · Six animated Blender biomes and relocated Windmill Vale airfield ready on `astra/vale-airfield`. See [the import notes](assets/scenery/motion/README.md). Next: Claude imports the kits, ports motion and tests the airfield and lava in Studio.
 
 - Astra · review · [Flight and biome updates](assets/scenery/motion/previews/Flight-Review.mp4) and [blast comparison](assets/scenery/motion/previews/Explosion-Comparison.mp4) on `astra/flight-presentation`, based on #95. Next: Claude tests the combined route on mobile and with multiple pilots.
+
+- Astra · review · [Kestrel Air Station](assets/scenery/kestrel/README.md) with rail tunnels and a five-second launch on `astra/kestrel-air-station`. [Claude brief](assets/scenery/kestrel/CLAUDE-HANDOFF.md) also covers the separate blast PR #105. Next: Claude reviews, imports and checks the station in Studio.
