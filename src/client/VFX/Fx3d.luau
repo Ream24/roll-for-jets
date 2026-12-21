@@ -463,8 +463,10 @@ function Fx3d.flames(
 	return true
 end
 
-local function stepFlame(plane: Plane, t: number, speed: number)
+-- `power`: the takeoff's engine ramp (client/Launch LaunchPower, 0..1), 1 in flight.
+local function stepFlame(plane: Plane, t: number, speed: number, power: number)
 	local stretchU = math.clamp(speed / CRUISE, 0, 1)
+	local grow = 0.35 + 0.65 * power
 	for _, p in plane.pieces do
 		if p.burn and not plane.boosting then
 			p.part.Transparency = 1
@@ -489,6 +491,7 @@ local function stepFlame(plane: Plane, t: number, speed: number)
 			end
 		end
 		local rest = p.rest
+		factor *= grow
 		local pos = rest.Position * factor * p.scale
 		p.weld.C0 = p.place * CFrame.Angles(0, 0, spin) * CFrame.new(pos) * (rest - rest.Position)
 		p.part.Size = p.size * factor * p.scale
@@ -602,7 +605,15 @@ local function stepPlanes()
 			continue
 		end
 		local speed = plane.hull.AssemblyLinearVelocity.Magnitude
-		stepFlame(plane, t, speed)
+		local power = plane.model:GetAttribute("LaunchPower")
+		if type(power) == "number" then
+			-- Taxiing planes are anchored and moved by PivotTo, so they have no velocity: stretch
+			-- the flame with the launch's engine power instead (#106).
+			speed = power * CRUISE
+		else
+			power = 1
+		end
+		stepFlame(plane, t, speed, power :: number)
 		stepTrail(plane, t)
 	end
 end

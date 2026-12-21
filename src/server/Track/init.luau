@@ -213,6 +213,10 @@ function Track.build()
 			hasWorld[b.Id] = true
 		end
 	end
+	-- Overlay worlds (#106, Kestrel Air Station): looks only, drawn over a biome's world.
+	for _, o in TrackConfig.Overlays do
+		Worlds.build(o, scen, true)
+	end
 	buildGround(ground, hasWorld)
 	-- The place's grey Baseplate shows through Windmill Vale's lower river bed. It stays as the
 	-- invisible floor people walk on (world art has no collision).
