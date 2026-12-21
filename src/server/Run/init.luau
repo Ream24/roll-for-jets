@@ -24,6 +24,8 @@ local Launch = require(Config:WaitForChild("Launch"))
 local Tree = require(Config:WaitForChild("SkillTree"))
 local sapphireRng = Random.new()
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Lava = require(Shared:WaitForChild("Lava"))
+local LavaConfig = require(Config:WaitForChild("Lava"))
 local Plane = require(script.Parent:WaitForChild("Plane"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -55,6 +57,7 @@ type Active = {
 	boostUntil: number, -- os.clock() when the current burst ends
 	boostReady: number, -- os.clock() when the next burst may start
 	boostSlack: number, -- extra studs the distance cap allows for bursts so far
+	lavaHits: { [string]: boolean }, -- "<stream>:<eruption>" already hit (#94), one hit each
 }
 
 -- The plane's body for crash checks against the track's scenery (a little smaller than it looks).
@@ -297,6 +300,7 @@ function Run.launch(player: Player): boolean
 		health = stats.Health,
 		healthMax = stats.Health,
 		firepower = stats.Firepower,
+		lavaHits = {},
 		enemies = Enemies.begin(player),
 		gems = GemTrails.begin(player),
 		gemsPicked = 0,
@@ -357,6 +361,14 @@ local function step(dt: number)
 		local meters = run.progress / Flight.StudsPerMeter
 		local velocity = hull.CFrame.LookVector * run.speed
 		local damage, bounty, kills = run.enemies:step(hull.CFrame, velocity, meters, run.firepower)
+		-- Cinder Rift lava (#94): each stream hurts at most once per eruption.
+		for _, hit in Lava.hits(hull.Position, LavaConfig.HitSlack, workspace:GetServerTimeNow()) do
+			local key = `{hit.stream.index}:{hit.cycle}`
+			if not run.lavaHits[key] then
+				run.lavaHits[key] = true
+				damage += LavaConfig.Damage
+			end
+		end
 		-- Gem trails (task 53): the server checks each pickup against the hull.
 		local picked = run.gems:step(hull.CFrame, meters)
 		if picked > 0 then
