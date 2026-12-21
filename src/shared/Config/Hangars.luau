@@ -7,7 +7,7 @@ local Hangars = {}
 
 Hangars.Count = 6
 Hangars.Spacing = 150 -- center to center; leaves a clear gap with both neighbours' doors open
-Hangars.RowZ = 270 -- hangar centers; doors at RowZ - Depth/2
+Hangars.RowZ = 620 -- hangar centers; doors at RowZ - Depth/2 (moved +350 into Windmill Vale, #94)
 Hangars.Width = 92
 Hangars.Depth = 116
 Hangars.Radius = 46 -- the arched roof

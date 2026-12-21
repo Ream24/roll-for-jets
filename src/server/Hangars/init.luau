@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local H = require(Config:WaitForChild("Hangars"))
 local Build = require(Config:WaitForChild("Build"))
+local Launch = require(Config:WaitForChild("Launch"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Building = require(script:WaitForChild("Building"))
 local Stations = require(script:WaitForChild("Stations"))
@@ -158,10 +159,9 @@ local function buildAirfield(parent: Instance)
 			end
 		end
 	end
-	-- Runway from just past the speed rails (Ream: it ran under them) to the launch point. Its far
-	-- end stays at z = -120.
+	-- Runway from just past the speed rails (Ream: it ran under them) to Config/Launch RunwayFarZ.
 	local runwayNear = front - R.FromDoor - 2 * R.Width - R.Gap - 3 -- 3 studs clear of the outer rail
-	local runwayLen = runwayNear + 120
+	local runwayLen = runwayNear - Launch.RunwayFarZ
 	local mid = runwayNear - runwayLen / 2
 	part({
 		Name = "Runway",
@@ -270,8 +270,11 @@ local function clearAirfield()
 	end
 	local width = H.Count * H.Spacing + 120
 	local zMin, zMax = H.RowZ - H.Depth / 2 - 190, H.RowZ + H.Depth / 2 + 40
+	-- Astra's world art (Track.Decor) is laid out around the airfield already (#94), and its ground
+	-- pieces reach under the hangars, so only the fallback scenery is cleared.
+	local decor = track:FindFirstChild("Decor")
 	for _, d in track:GetDescendants() do
-		if d:IsA("BasePart") and d.Parent and d.Parent.Name ~= "Ground" then
+		if d:IsA("BasePart") and d.Parent and d.Parent.Name ~= "Ground" and not (decor and d:IsDescendantOf(decor)) then
 			local p = d.Position
 			local r = math.max(d.Size.X, d.Size.Z) / 2
 			if math.abs(p.X) - r < width / 2 and p.Z + r > zMin and p.Z - r < zMax and p.Y + d.Size.Y / 2 > 0.3 then

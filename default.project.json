@@ -39,12 +39,21 @@
           },
           "Worlds": {
             "$className": "Folder",
-            "Meadow": { "$path": "assets/scenery/worlds/Meadow/layout.json" },
-            "Canyon": { "$path": "assets/scenery/worlds/Canyon/layout.json" },
-            "Glacier": { "$path": "assets/scenery/worlds/Glacier/layout.json" },
-            "Lagoon": { "$path": "assets/scenery/worlds/Lagoon/layout.json" },
-            "Caldera": { "$path": "assets/scenery/worlds/Caldera/layout.json" },
-            "Celestia": { "$path": "assets/scenery/worlds/Celestia/layout.json" }
+            "Meadow": { "$path": "assets/scenery/motion/Meadow/layout.json" },
+            "Canyon": { "$path": "assets/scenery/motion/Canyon/layout.json" },
+            "Glacier": { "$path": "assets/scenery/motion/Glacier/layout.json" },
+            "Lagoon": { "$path": "assets/scenery/motion/Lagoon/layout.json" },
+            "Caldera": { "$path": "assets/scenery/motion/Caldera/layout.json" },
+            "Celestia": { "$path": "assets/scenery/motion/Celestia/layout.json" }
+          },
+          "WorldMotion": {
+            "$className": "Folder",
+            "Meadow": { "$path": "assets/scenery/motion/Meadow/motion.json" },
+            "Canyon": { "$path": "assets/scenery/motion/Canyon/motion.json" },
+            "Glacier": { "$path": "assets/scenery/motion/Glacier/motion.json" },
+            "Lagoon": { "$path": "assets/scenery/motion/Lagoon/motion.json" },
+            "Caldera": { "$path": "assets/scenery/motion/Caldera/motion.json" },
+            "Celestia": { "$path": "assets/scenery/motion/Celestia/motion.json" }
           }
         }
       }
