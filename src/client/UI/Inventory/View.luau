@@ -1,6 +1,7 @@
 --!strict
 local Config = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config")
 local Slots = require(Config:WaitForChild("Slots"))
+local PHONE = require(Config:WaitForChild("PhoneLayout"))
 local View = { RowHeight = 82 }
 export type Card = {
 	button: TextButton,
@@ -78,12 +79,18 @@ function View.create(parent: Instance, dock: Frame)
 	border(open, cyan, 2)
 	local title = label(open, "Title", "Inventory", 21, white, 0, 0.5, 1)
 	title.Font = Enum.Font.FredokaOne
-	-- Follow the dock when it lifts for portrait. On phones use the empty
-	-- space above Lucky Roll, beside the wallet, clear of the thumbstick.
+	-- Follow the dock when it lifts for portrait. On phones Inventory sits right of Play (landscape)
+	-- or above it (portrait), mirroring Fast Spin and Auto Roll (Config/PhoneLayout).
 	local function layout()
-		local compact = gui.AbsoluteSize.X < 960
-		open.Size = if compact then UDim2.fromOffset(122, 44) else UDim2.fromOffset(136, 64)
-		open.Position = dock.Position + (if compact then UDim2.fromOffset(77, -60) else UDim2.fromOffset(-180, 0))
+		local width = gui.AbsoluteSize.X
+		local compact = width < 960
+		local narrow = width < 510
+		open.Size = if compact then UDim2.fromOffset(PHONE.Width, PHONE.Height) else UDim2.fromOffset(136, 64)
+		local offset = if narrow
+			then UDim2.fromOffset(PHONE.StackX, PHONE.StackLowY)
+			elseif compact then UDim2.fromOffset(PHONE.SideX, PHONE.SideLowY)
+			else UDim2.fromOffset(-180, 0)
+		open.Position = dock.Position + offset
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	dock:GetPropertyChangedSignal("Position"):Connect(layout)

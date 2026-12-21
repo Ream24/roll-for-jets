@@ -9,10 +9,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Flight = require(Shared:WaitForChild("Config"):WaitForChild("Flight"))
 local BoostConfig = require(Shared:WaitForChild("Config"):WaitForChild("Boost"))
+local PHONE = require(Shared:WaitForChild("Config"):WaitForChild("PhoneLayout"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local player = Players.LocalPlayer
@@ -164,6 +166,30 @@ local function makeHud()
 	bl.ZIndex = 3
 	bl.Parent = b
 	boostButton, boostFill, boostLabel = b, bf, bl
+	-- Phones: the default spot (above the jump button) covers the gem counter on short screens, so
+	-- sit left of the jump button instead, bottoms aligned (Config/PhoneLayout).
+	local function placeBoost()
+		local short = gui.AbsoluteSize.Y < PHONE.ShortScreen
+		local touchGui = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("TouchGui")
+		local jump = touchGui and touchGui:FindFirstChild("JumpButton", true) :: GuiObject?
+		if short and jump and jump.AbsoluteSize.X > 0 then
+			local size = PHONE.BoostSize
+			-- Both in screen pixels; this gui may sit below the top bar inset, so measure from its own edges.
+			local edge = gui.AbsolutePosition + gui.AbsoluteSize
+			local right = edge.X - jump.AbsolutePosition.X + PHONE.BoostGap
+			local bottom = edge.Y - (jump.AbsolutePosition.Y + jump.AbsoluteSize.Y)
+			b.Size = UDim2.fromOffset(size, size)
+			b.Position = UDim2.new(1, -right, 1, -bottom)
+			bl.TextSize = 16
+		else
+			b.Size = UDim2.fromOffset(96, 96)
+			b.Position = UDim2.new(1, -28, 1, -150)
+			bl.TextSize = 20
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeBoost)
+	b:GetPropertyChangedSignal("Visible"):Connect(placeBoost)
+	placeBoost()
 
 	-- A red edge flash when the plane takes damage.
 	local f = Instance.new("Frame")
@@ -178,6 +204,19 @@ local function makeHud()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	hud, distLabel, note, flash = gui, dist, n, f
 	fuelFill, fuelValue, healthFill, healthValue = fFill, fValue, hFill, hValue
+end
+
+-- The controls line under the bars, for the device in use (UserInputService.PreferredInput).
+local function hint(hasBoost: boolean): string
+	local input = UserInputService.PreferredInput
+	if input == Enum.PreferredInput.Touch then
+		return if hasBoost
+			then "Stick up/down climb · left/right turn · tap BOOST"
+			else "Stick up/down climb · left/right turn"
+	elseif input == Enum.PreferredInput.Gamepad then
+		return if hasBoost then "Left stick climb and turn · X boost" else "Left stick climb and turn"
+	end
+	return if hasBoost then "W/S climb and dive · A/D turn · E boost" else "W/S climb and dive · A/D turn"
 end
 
 local function fly(seat: VehicleSeat)
@@ -205,7 +244,7 @@ local function fly(seat: VehicleSeat)
 	flyingModel = model
 	if hud and note then
 		hud.Enabled = true
-		note.Text = if hasBoost then "W/S climb and dive · A/D turn · E boost" else "W/S climb and dive · A/D turn"
+		note.Text = hint(hasBoost)
 	end
 	if boostButton then
 		boostButton.Visible = hasBoost
