@@ -23,6 +23,7 @@ local MotionCfg = require(Config:WaitForChild("WorldMotion"))
 local Flight = require(Config:WaitForChild("Flight"))
 local TrackConfig = require(Config:WaitForChild("Track"))
 local Architecture = require(Shared:WaitForChild("Architecture"))
+local WorldMask = require(Shared:WaitForChild("WorldMask"))
 
 local WorldScenery = {}
 
@@ -76,10 +77,14 @@ local function index(worldId: string, library: Instance, startMeters: number)
 	local layout = require(layoutModule :: ModuleScript) :: any
 	local z0 = Flight.LaunchPosition.Z - startMeters * Flight.StudsPerMeter
 	local movingRows, flexKits = groupedRows(worldId)
+	-- Rows hidden under an overlay (#106), and the overlay's optional rows on phones.
+	local hidden = WorldMask.skipped(worldId, lowQuality())
 	local serial: { [string]: number } = {}
 	for i, row in layout.instances do
 		local kit = library:FindFirstChild(row[1])
-		if kit and kit:IsA("Model") then
+		if kit and kit:IsA("Model") and hidden[i] then
+			serial[row[1]] = (serial[row[1]] or 0) + 1
+		elseif kit and kit:IsA("Model") then
 			local root = CFrame.new(row[3], row[4], z0 + row[5]) * CFrame.Angles(0, row[7], 0)
 			serial[row[1]] = (serial[row[1]] or 0) + 1
 			local s = sectionOf(root.Z)
@@ -182,6 +187,15 @@ function WorldScenery.start()
 				local library = kitsRoot:WaitForChild(b.World, 60)
 				if library then
 					index(b.World, library, b.StartMeters)
+				end
+			end
+		end
+		-- Overlay worlds (#106): only once their kits are uploaded (Shared/WorldMask).
+		for _, o in TrackConfig.Overlays do
+			if WorldMask.ready(o.World) then
+				local library = kitsRoot:WaitForChild(o.World, 60)
+				if library then
+					index(o.World, library, o.StartMeters)
 				end
 			end
 		end

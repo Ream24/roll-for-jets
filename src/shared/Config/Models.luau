@@ -80,6 +80,9 @@ return {
 		Lagoon = 83136724044365,
 		Caldera = 114368391677939,
 		Celestia = 121732976379559,
+		-- Kestrel Air Station overlay (#106): upload assets/scenery/kestrel/Upload/kestrel/Kestrel_Kits.fbx
+		-- to the group and put its id here. Until then Windmill Vale keeps its old start (Shared/WorldMask).
+		-- Kestrel = 0,
 	},
 
 	-- Fill with new group IDs by tier as the flush kits become available.

@@ -119,6 +119,15 @@ Track.Biomes = {
 	},
 } :: { Biome }
 
+-- Overlay worlds (#106): drawn on top of a biome's world, hiding the rows listed in their
+-- replace mask (Shared/WorldMask). Looks only: no crash boxes, no ground, no sky change.
+export type Overlay = { World: string, StartMeters: number, Replaces: string }
+Track.Overlays = {
+	-- Kestrel Air Station: the starting area around the six hangars and the first 500 m of
+	-- Windmill Vale. Its layout rows are absolute (StartMeters 0 puts its z0 at the launch point).
+	{ World = "Kestrel", StartMeters = 0, Replaces = "Meadow" },
+} :: { Overlay }
+
 -- The biome at a distance in meters (the last one continues past its end).
 function Track.biomeAt(meters: number): Biome
 	for _, biome in Track.Biomes do

@@ -44,7 +44,19 @@
             "Glacier": { "$path": "assets/scenery/motion/Glacier/layout.json" },
             "Lagoon": { "$path": "assets/scenery/motion/Lagoon/layout.json" },
             "Caldera": { "$path": "assets/scenery/motion/Caldera/layout.json" },
-            "Celestia": { "$path": "assets/scenery/motion/Celestia/layout.json" }
+            "Celestia": { "$path": "assets/scenery/motion/Celestia/layout.json" },
+            "Kestrel": { "$path": "assets/scenery/kestrel/layout.json" }
+          },
+          "WorldMasks": {
+            "$className": "Folder",
+            "Kestrel": { "$path": "assets/scenery/kestrel/replace.json" }
+          },
+          "WorldMobile": {
+            "$className": "Folder",
+            "Kestrel": { "$path": "assets/scenery/kestrel/mobile.json" }
+          },
+          "Takeoff": {
+            "$path": "assets/scenery/kestrel/takeoff.json"
           },
           "WorldMotion": {
             "$className": "Folder",
@@ -53,7 +65,8 @@
             "Glacier": { "$path": "assets/scenery/motion/Glacier/motion.json" },
             "Lagoon": { "$path": "assets/scenery/motion/Lagoon/motion.json" },
             "Caldera": { "$path": "assets/scenery/motion/Caldera/motion.json" },
-            "Celestia": { "$path": "assets/scenery/motion/Celestia/motion.json" }
+            "Celestia": { "$path": "assets/scenery/motion/Celestia/motion.json" },
+            "Kestrel": { "$path": "assets/scenery/kestrel/motion.json" }
           }
         }
       }
