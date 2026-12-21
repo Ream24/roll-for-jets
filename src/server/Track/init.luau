@@ -5,7 +5,7 @@
 -- workspace.Track
 --   Ground   flat slabs, one color per biome (top at y = 0.2, just above the baseplate)
 --   Scenery  trees, hills, canyon walls, arches: solid, flying into them crashes the run
---   Markers  distance signs and gates: fly-through, never crash
+--   Distance beacons are non-colliding client scenery in client/Biomes/Route.
 --
 -- The track runs along -Z from the launch point: z = -meters * StudsPerMeter.
 
@@ -186,81 +186,6 @@ local function buildGlacier(rng: Random, b: TrackConfig.Biome, parent: Instance)
 	}, parent)
 end
 
-local function sign(text: string, color: Color3, size: UDim2, adornee: BasePart)
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Label"
-	gui.Size = size
-	gui.LightInfluence = 0
-	gui.MaxDistance = 1500
-	gui.AlwaysOnTop = false
-	gui.Adornee = adornee
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.TextColor3 = color
-	label.TextStrokeTransparency = 0.2
-	label.Text = text
-	label.Parent = gui
-	gui.Parent = adornee
-end
-
-local function buildMarkers(parent: Instance)
-	local lastMeters = TrackConfig.Biomes[#TrackConfig.Biomes].EndMeters
-	local poleX = TrackConfig.CorridorHalfWidth + 25
-	for m = TrackConfig.MarkerEveryMeters, lastMeters, TrackConfig.MarkerEveryMeters do
-		local z = zAt(m)
-		local gate = m % TrackConfig.GateEveryMeters == 0
-		local color = if gate then Color3.fromRGB(255, 200, 40) else Color3.new(1, 1, 1)
-		local h = if gate then 150 else 70
-		for _, side in { -1, 1 } do
-			local pole = part({
-				Name = "Pole",
-				Size = Vector3.new(4, h, 4),
-				Position = Vector3.new(side * poleX, GROUND_TOP + h / 2, z),
-				Color = color,
-				Material = if gate then Enum.Material.Neon else Enum.Material.SmoothPlastic,
-				CanCollide = false,
-				CanQuery = false,
-			}, parent)
-			if not gate then
-				sign(`{m} m`, color, UDim2.fromScale(30, 10), pole)
-				local gui = pole:FindFirstChild("Label") :: BillboardGui
-				gui.StudsOffset = Vector3.new(0, h / 2 + 8, 0)
-			end
-		end
-		if gate then
-			local beam = part({
-				Name = "GateBeam",
-				Size = Vector3.new(poleX * 2 + 4, 6, 4),
-				Position = Vector3.new(0, GROUND_TOP + h, z),
-				Color = color,
-				Material = Enum.Material.Neon,
-				CanCollide = false,
-				CanQuery = false,
-			}, parent)
-			sign(`{m} m`, color, UDim2.fromScale(80, 24), beam)
-			local gui = beam:FindFirstChild("Label") :: BillboardGui
-			gui.StudsOffset = Vector3.new(0, 18, 0)
-		end
-	end
-	-- Biome name at each biome's start.
-	for _, b in TrackConfig.Biomes do
-		if b.StartMeters > 0 then
-			local anchor = part({
-				Name = b.Id .. "Sign",
-				Size = Vector3.new(1, 1, 1),
-				Position = Vector3.new(0, GROUND_TOP + 230, zAt(b.StartMeters)),
-				Transparency = 1,
-				CanCollide = false,
-				CanQuery = false,
-			}, parent)
-			sign(string.upper(b.Name), Color3.fromRGB(255, 240, 220), UDim2.fromScale(160, 40), anchor)
-		end
-	end
-end
-
 function Track.build()
 	local old = workspace:FindFirstChild("Track")
 	if old then
@@ -277,9 +202,6 @@ function Track.build()
 	local decor = Instance.new("Folder")
 	decor.Name = "Decor"
 	decor.Parent = root
-	local markers = Instance.new("Folder")
-	markers.Name = "Markers"
-	markers.Parent = root
 
 	local rng = Random.new(TrackConfig.Seed)
 	-- Astra's worlds (#88) replace the old scenery and the flat ground of their biomes. A biome whose
@@ -314,7 +236,6 @@ function Track.build()
 			buildGlacier(rng, b, scen)
 		end
 	end
-	buildMarkers(markers)
 	root.Parent = workspace
 	folder, scenery = root, scen
 end

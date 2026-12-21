@@ -21,9 +21,10 @@ local Models = require(Config:WaitForChild("Models")) :: any
 local TrackConfig = require(Config:WaitForChild("Track"))
 local Assets = require(script.Parent.Parent:WaitForChild("Assets"))
 
+local Architecture = require(script.Parent:WaitForChild("Architecture"))
 local Worlds = {}
 
-type Piece = { part: MeshPart, offset: CFrame }
+type Piece = { part: MeshPart, offset: CFrame, paint: string }
 type Kit = { pieces: { Piece }, lo: Vector3, hi: Vector3 }
 
 local SECTION_STUDS = 1750 -- 500 m
@@ -91,7 +92,7 @@ local function loadKits(assetId: number): { [string]: Kit }
 					kit = { pieces = {}, lo = Vector3.one * math.huge, hi = -Vector3.one * math.huge }
 					kits[kitName] = kit
 				end
-				table.insert(kit.pieces, { part = part, offset = d.CFrame })
+				table.insert(kit.pieces, { part = part, offset = d.CFrame, paint = string.sub(material, 7) })
 				local h = d.Size / 2
 				kit.lo = kit.lo:Min(d.Position - h)
 				kit.hi = kit.hi:Max(d.Position + h)
@@ -130,6 +131,7 @@ function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instan
 	local proxyHeight = TrackConfig.WorldProxy.MinHeight
 	local shrink = TrackConfig.WorldProxy.Shrink
 	local placed = 0
+	local serial: { [string]: number } = {}
 	for i, row in layout.instances do
 		local kitName, x, y, z, s, yaw = row[1], row[3], row[4], row[5], row[6], row[7]
 		local kit = kits[kitName]
@@ -148,20 +150,29 @@ function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instan
 				group.Parent = holder
 				holder = group
 			end
+			serial[kitName] = (serial[kitName] or 0) + 1
+			local palette, height = Architecture.details(kitName, serial[kitName], root, s, holder)
+			local stretch = Vector3.new(s, s * height, s)
 			for _, piece in kit.pieces do
 				local p = piece.part:Clone()
-				p.Size *= s
-				p.CFrame = root * (piece.offset - piece.offset.Position + piece.offset.Position * s)
+				p.Size *= stretch
+				if palette and palette[piece.paint] then
+					p.Color = palette[piece.paint]
+				end
+				if palette and p.Material == Enum.Material.Neon then
+					p.Color = p.Color:Lerp(Color3.fromRGB(90, 66, 50), 0.34)
+				end
+				p.CFrame = root * (piece.offset.Rotation + piece.offset.Position * stretch)
 				p.Parent = holder
 			end
-			local size = (kit.hi - kit.lo) * s
+			local size = (kit.hi - kit.lo) * stretch
 			-- Rough width across the track after the turn, to keep boxes out of the flight lane.
 			local reach = math.max(size.X, size.Z) * shrink / 2
 			local cx = root:PointToWorldSpace((kit.hi + kit.lo) / 2 * s).X
 			local inLane = math.abs(cx) - reach < TrackConfig.CorridorHalfWidth
 			local still = not moving[i]
 			if size.Y >= proxyHeight and row[2] ~= "Sky" and still and not inLane then
-				local center = (kit.hi + kit.lo) / 2 * s
+				local center = (kit.hi + kit.lo) / 2 * stretch
 				local proxy = Instance.new("Part")
 				proxy.Name = kitName
 				proxy.Anchored = true

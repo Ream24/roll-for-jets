@@ -40,7 +40,8 @@ type Row = {
 	z0: number,
 	a: number, -- rest X, Blender-space x (phase input)
 	b: number, -- rest -Z relative to the world start, Blender-space y (phase input)
-	hidden: boolean,
+	opacity: number,
+	lastTime: number?,
 }
 
 local rows: { [Model]: Row } = {}
@@ -56,6 +57,9 @@ local SWAY: { [string]: number } = {
 	Sakura = 0.03,
 	Palms = 0.085,
 	Wheat = 0.05,
+	Blade = 0.08,
+	field = 0.025,
+	Flowers = 0.035,
 	Curtain = 0, -- drifts instead, see below
 }
 
@@ -98,7 +102,7 @@ local function motionOf(worldId: string)
 	if cached then
 		return cached
 	end
-	local entry = { breach = {}, flex = {} }
+	local entry: { breach: { [number]: any }, flex: { [string]: string } } = { breach = {}, flex = {} }
 	local folder = Shared:WaitForChild("Art"):FindFirstChild("WorldMotion")
 	local m = folder and folder:FindFirstChild(worldId)
 	if m then
@@ -116,7 +120,7 @@ local function motionOf(worldId: string)
 end
 
 local function add(model: Model)
-	if rows[model] then
+	if rows[model] or not model:IsDescendantOf(workspace) then
 		return
 	end
 	local root = model:GetAttribute("Root")
@@ -126,7 +130,7 @@ local function add(model: Model)
 	if typeof(root) ~= "CFrame" or type(kit) ~= "string" or type(worldId) ~= "string" then
 		return
 	end
-	local pieces = {}
+	local pieces: { Piece } = {}
 	for _, d in model:GetChildren() do
 		if d:IsA("BasePart") then
 			table.insert(pieces, { part = d, offset = root:ToObjectSpace(d.CFrame) })
@@ -136,6 +140,14 @@ local function add(model: Model)
 		return
 	end
 	local motion = motionOf(worldId)
+	local jump = if type(rowIndex) == "number" then motion.breach[rowIndex] else nil
+	if jump then
+		for _, piece in pieces do
+			piece.part.Size *= jump.scale
+			local cf = piece.offset
+			piece.offset = cf.Rotation + cf.Position * jump.scale
+		end
+	end
 	local profile = motion.flex[kit]
 	local z0 = worldStartZ(worldId)
 	rows[model] = {
@@ -145,11 +157,11 @@ local function add(model: Model)
 		pieces = pieces,
 		family = familyOf(kit),
 		sway = profile and SWAY[profile] or nil,
-		breach = type(rowIndex) == "number" and motion.breach[rowIndex] or nil,
+		breach = jump,
 		z0 = z0,
 		a = root.X,
 		b = -(root.Z - z0),
-		hidden = false,
+		opacity = 1,
 	}
 end
 
@@ -204,13 +216,13 @@ end
 
 -- Dolphins (README "breach"): one jump per seven-second clip, drawn a little before and after
 -- the jump underwater, hidden the rest of the time.
-local function breachPose(r: Row, t: number): (CFrame?, number?)
+local function breachPose(r: Row, t: number): CFrame?
 	local j = r.breach
 	local clip = 7
 	local u = ((t % clip) - j.start) / j.seconds
 	local pad = Cfg.DolphinUnderwater
 	if u < -pad or u > 1 + pad then
-		return nil, nil
+		return nil
 	end
 	local c, sn = math.cos(j.yaw), math.sin(j.yaw)
 	local origin = Vector3.new(j.origin[1], j.origin[2], j.origin[3] + r.z0)
@@ -225,7 +237,7 @@ local function breachPose(r: Row, t: number): (CFrame?, number?)
 	right = right.Unit
 	local up = right:Cross(look)
 	local frame = CFrame.fromMatrix(pos, look, up, look:Cross(up))
-	return frame, u
+	return frame
 end
 
 local splashTemplate: ParticleEmitter = (function()
@@ -265,15 +277,13 @@ local function splash(at: Vector3)
 end
 
 local function setVisible(r: Row, alpha: number)
-	local hidden = alpha <= 0.01
-	local value = 1 - alpha
-	if hidden == r.hidden and alpha >= 0.999 and not r.hidden then
+	if r.opacity == alpha then
 		return
 	end
+	r.opacity = alpha
 	for _, p in r.pieces do
-		p.part.LocalTransparencyModifier = value
+		p.part.LocalTransparencyModifier = 1 - alpha
 	end
-	r.hidden = hidden
 end
 
 local function lowQuality(): boolean
@@ -288,17 +298,26 @@ end
 
 -- Weather volumes: one box emitter per event, following its 10 Hz poses on a seven-second loop.
 local WEATHER: { [string]: { color: Color3, texture: string, speed: number, size: number } } = {
-	Sand = { color = Color3.fromRGB(226, 170, 112), texture = "smoke_main", speed = 14, size = 10 },
+	Sand = { color = Color3.fromRGB(226, 170, 112), texture = "smoke_main", speed = 52, size = 48 },
 	Spindrift = { color = Color3.fromRGB(245, 250, 255), texture = "sparkles_main", speed = 8, size = 1.5 },
 	Spray = { color = Color3.fromRGB(230, 248, 255), texture = "smoke_main", speed = 6, size = 6 },
 	Steam = { color = Color3.fromRGB(240, 240, 240), texture = "smoke_main", speed = 10, size = 14 },
-	Vortex = { color = Color3.fromRGB(214, 160, 110), texture = "smoke_main", speed = 16, size = 8 },
-	Cloudbank = { color = Color3.fromRGB(255, 255, 255), texture = "smoke_main", speed = 2, size = 40 },
-	Ash = { color = Color3.fromRGB(90, 84, 84), texture = "smoke_main", speed = 4, size = 7 },
-	PassThrough = { color = Color3.fromRGB(255, 255, 255), texture = "smoke_main", speed = 2, size = 34 },
+	Vortex = { color = Color3.fromRGB(214, 160, 110), texture = "smoke_main", speed = 28, size = 32 },
+	Cloudbank = { color = Color3.fromRGB(255, 255, 255), texture = "smoke_main", speed = 4, size = 86 },
+	Ash = { color = Color3.fromRGB(90, 84, 84), texture = "smoke_main", speed = 9, size = 22 },
+	PassThrough = { color = Color3.fromRGB(255, 255, 255), texture = "smoke_main", speed = 5, size = 74 },
 }
 
-type Weather = { part: Part, poses: { any }, emitter: ParticleEmitter, rate: number }
+type Weather = {
+	part: Part,
+	poses: { any },
+	emitter: ParticleEmitter,
+	rate: number,
+	z0: number,
+	active: boolean,
+	repeats: number,
+	span: number,
+}
 local weather: { Weather } = {}
 
 local function buildWeather(low: boolean)
@@ -311,6 +330,12 @@ local function buildWeather(low: boolean)
 	for _, m in folder:GetChildren() do
 		local data = require(m :: ModuleScript) :: any
 		local z0 = worldStartZ(m.Name)
+		local span = 0
+		for _, biome in TrackConfig.Biomes do
+			if biome.World == m.Name then
+				span = (biome.EndMeters - biome.StartMeters) * Flight.StudsPerMeter
+			end
+		end
 		for _, ev in data.events or {} do
 			local look = WEATHER[ev.type]
 			if look and ev.poses and #ev.poses > 0 then
@@ -338,21 +363,40 @@ local function buildWeather(low: boolean)
 				e.Lifetime = NumberRange.new(3, 5)
 				e.Speed = NumberRange.new(look.speed * 0.5, look.speed)
 				e.RotSpeed = NumberRange.new(-20, 20)
+				if ev.type == "Sand" then
+					e.EmissionDirection = Enum.NormalId.Right
+					e.SpreadAngle = Vector2.new(14, 22)
+					e.Acceleration = Vector3.new(14, 1, 1)
+				end
 				e.LightInfluence = 0.6
 				-- Astra's density is per cubic stud of the volume; capped to keep phones happy.
 				local volume = p.Size.X * p.Size.Y * p.Size.Z
-				local rate = math.clamp(ev.density * volume * 0.004, 2, if low then 8 else 30)
-				e.Rate = rate
+				local cap = if ev.type == "Cloudbank" or ev.type == "PassThrough" then 9 else 24
+				local rate = math.clamp(ev.density * volume * 0.004, 2, if low then 7 else cap)
+				e.Rate = 0
 				e.Parent = p
 				p.Parent = holder
-				table.insert(weather, { part = p, poses = ev.poses, emitter = e, rate = rate })
-				for _, pose in ev.poses do
-					pose[3] += z0
-				end
+				-- Repeat weather fronts down long stretches using the same emitter pool.
+				local repeatFront = ev.type == "Sand"
+					or ev.type == "Vortex"
+					or ev.type == "Spindrift"
+					or ev.type == "PassThrough"
+					or ev.type == "Cloudbank"
+				local period = if repeatFront then 2800 else 0
+				table.insert(weather, {
+					part = p,
+					poses = ev.poses,
+					emitter = e,
+					rate = rate,
+					z0 = z0,
+					active = false,
+					repeats = period,
+					span = span,
+				})
 			end
 		end
 	end
-	holder.Parent = workspace.CurrentCamera
+	holder.Parent = workspace
 end
 
 function WorldMotion.start()
@@ -386,24 +430,19 @@ function WorldMotion.start()
 		buildWeather(low)
 		local moveR = if low then Cfg.LowMoveRadius else Cfg.MoveRadius
 		local swayR = if low then Cfg.LowSwayRadius else Cfg.SwayRadius
-		local step = 1 / Cfg.Hz
-		local acc = 0
-		local lastJump: { [Row]: number } = {}
+		-- Motion is purely local. Sample the curves once per displayed frame.
+		-- A small clock avoids single-precision stepping in world transforms.
+		local t = workspace:GetServerTimeNow() % 4200
 		local parts: { BasePart } = {}
 		local frames: { CFrame } = {}
 
-		RunService.Heartbeat:Connect(function(dt)
-			acc += dt
-			if acc < step then
-				return
-			end
-			acc = 0
+		RunService.PreRender:Connect(function(dt)
+			t += dt
 			local camera = workspace.CurrentCamera
 			if not camera then
 				return
 			end
 			local eye = camera.CFrame.Position
-			local t = workspace:GetServerTimeNow()
 			table.clear(parts)
 			table.clear(frames)
 			for _, r in rows do
@@ -411,18 +450,23 @@ function WorldMotion.start()
 				local pose: CFrame? = nil
 				local alpha = 1
 				if r.breach then
+					alpha = 0
 					if dist < moveR then
-						local frame, u = breachPose(r, t)
-						if frame then
-							pose = frame
-							local jumped = math.floor(t / 7)
-							if u and u >= 0 and lastJump[r] ~= jumped then
-								lastJump[r] = jumped
-								splash(frame.Position)
+						pose = breachPose(r, t)
+						alpha = if pose then 1 else 0
+						-- Each contact is authored at the beak, before and after the chest
+						-- crosses the surface. Skip stale splashes after streaming or a pause.
+						local previous = r.lastTime
+						if previous and t - previous < 0.25 then
+							for _, hit in r.breach.contacts do
+								local stamp = t - (t - hit.seconds) % 7
+								if stamp > previous then
+									local p = hit.position
+									splash(Vector3.new(p[1], p[2], p[3] + r.z0))
+								end
 							end
-						else
-							alpha = 0
 						end
+						r.lastTime = t
 					end
 				elseif r.family ~= "" then
 					if dist < moveR then
@@ -451,14 +495,38 @@ function WorldMotion.start()
 			if #parts > 0 then
 				workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 			end
-			-- Weather: follow the poses on the seven-second loop; only near the camera emits.
+			-- Interpolate both centre and extent. The seven-second samples include
+			-- both endpoints. Fade the emission across resets, leaving old mist in place.
 			local k = (t % 7) * 10
 			for _, w in weather do
-				local i = math.floor(k) % #w.poses + 1
-				local pose = w.poses[i]
-				w.part.CFrame = CFrame.new(pose[1], pose[2], pose[3])
-				local near = (w.part.Position - eye).Magnitude < moveR
-				w.emitter.Rate = if near then w.rate else 0
+				local n = #w.poses
+				local i = math.min(math.floor(k) + 1, n)
+				local a, b = w.poses[i], w.poses[math.min(n, i + 1)]
+				local base = w.z0
+				if w.repeats > 0 then
+					local start = w.poses[1][3]
+					local last = math.max(0, math.floor((w.span + start - 150) / w.repeats))
+					local cycle = math.clamp(math.round((base + start - eye.Z) / w.repeats), 0, last)
+					base -= cycle * w.repeats
+				end
+				local origin = Vector3.new(a[1], a[2], a[3] + base)
+				local near = (origin - eye).Magnitude < math.min(moveR, 1350)
+				if near then
+					local u = k % 1
+					local to = Vector3.new(b[1], b[2], b[3] + base)
+					local radius = Vector3.new(a[4], a[5], a[6])
+					local target = Vector3.new(b[4], b[5], b[6])
+					w.part.Position = origin:Lerp(to, u)
+					w.part.Size = radius:Lerp(target, u) * 2
+					local edge = math.min(1, k / 3, (70 - k) / 3)
+					w.emitter.Rate = w.rate * edge
+					if not w.active then
+						w.emitter:Emit(math.ceil(w.rate * edge))
+					end
+				elseif w.active then
+					w.emitter.Rate = 0
+				end
+				w.active = near
 			end
 		end)
 	end)
