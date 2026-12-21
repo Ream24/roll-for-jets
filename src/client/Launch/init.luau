@@ -69,14 +69,49 @@ local function buildGear(model: Model): (Gear?, number)
 	local g = Cfg.Gear
 	local gear: Gear = { model = Instance.new("Model"), parts = {} }
 	gear.model.Name = "LaunchGear"
-	local belly = center.Y - size.Y / 2 + 0.15 -- tucked just inside the hull
-	local length = Cfg.Clearance + 0.15 - g.WheelStuds / 2
+	local bottom = center.Y - size.Y / 2
+	local ground = bottom - Cfg.Clearance -- the runway, in plane space
 	local nose = center.Z - size.Z / 2 * g.NoseAt
 	local mains = center.Z + size.Z / 2 * g.MainsAt
 	local apart = size.X * g.MainsApart
-	strut(gear, CFrame.new(center.X, belly, nose), length, 1)
-	strut(gear, CFrame.new(center.X - apart, belly, mains), length, -1)
-	strut(gear, CFrame.new(center.X + apart, belly, mains), length, -1)
+	-- Each strut hangs from the solid hull right above it (flames and glass don't count), so it
+	-- meets the belly whatever the plane's shape; a little inside so no gap shows.
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { model }
+	-- Plane parts are built with CanQuery off; turn it on here for the fit only (this client's copy).
+	local queried: { BasePart } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and not d.CanQuery then
+			d.CanQuery = true
+			table.insert(queried, d)
+		end
+	end
+	local function hang(x: number, z: number, fold: number)
+		local from = pivot:PointToWorldSpace(Vector3.new(x, bottom - 1, z))
+		local up = pivot.UpVector * (size.Y + 2)
+		local belly = bottom
+		for _ = 1, 6 do
+			local hit = workspace:Raycast(from, up, params)
+			if not hit then
+				break
+			end
+			if hit.Instance.Transparency < 0.5 and hit.Instance.Material ~= Enum.Material.Neon then
+				belly = pivot:PointToObjectSpace(hit.Position).Y
+				break
+			end
+			from = hit.Position + pivot.UpVector * 0.01
+			up = pivot.UpVector * (size.Y + 2)
+		end
+		belly += 0.2
+		strut(gear, CFrame.new(x, belly, z), belly - (ground + g.WheelStuds / 2), fold)
+	end
+	hang(center.X, nose, 1)
+	hang(center.X - apart, mains, -1)
+	hang(center.X + apart, mains, -1)
+	for _, d in queried do
+		d.CanQuery = false
+	end
 	gear.model.Parent = gearFolder
 	return gear, span
 end
@@ -109,6 +144,7 @@ end
 
 local camModel: Model? = nil -- the local player's taxiing plane while the cinematic runs
 local savedFov = 70
+local savedZoom = 0 -- the player's own camera distance, which the flight camera keeps
 
 -- takeoff.json's vertical FOV frames a 16:9 screen; keep the same width on narrower screens.
 local function fovFor(authored: number, camera: Camera): number
@@ -146,6 +182,7 @@ local function holdCamera(model: Model)
 	end
 	camModel = model
 	savedFov = camera.FieldOfView
+	savedZoom = (camera.CFrame.Position - camera.Focus.Position).Magnitude
 	camera.CameraType = Enum.CameraType.Scriptable
 end
 
@@ -168,9 +205,19 @@ local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number)
 		shot = s.camera.Rotation + (s.pivot.Position + offset * pull)
 	end
 	local fov = fovFor(s.fov, camera)
-	-- The last BlendSeconds ease the field of view back toward the player's own.
+	-- The last BlendSeconds ease into the flight camera: the normal camera keeps the current
+	-- direction and puts itself the player's zoom distance from the pilot, so end exactly there.
 	local blend = math.clamp((t - (Taxi.seconds() - Cfg.Camera.BlendSeconds)) / Cfg.Camera.BlendSeconds, 0, 1)
 	blend = blend * blend * (3 - 2 * blend)
+	if blend > 0 then
+		local player = Players.LocalPlayer
+		local character = player.Character
+		local head = character and character:FindFirstChild("Head")
+		local focus = if head and head:IsA("BasePart") then head.Position else s.pivot.Position
+		local zoom = math.clamp(savedZoom, player.CameraMinZoomDistance, player.CameraMaxZoomDistance)
+		local flight = focus - shot.LookVector * zoom
+		shot = shot.Rotation + shot.Position:Lerp(flight, blend)
+	end
 	camera.CFrame = shot
 	camera.FieldOfView = fov + (savedFov - fov) * blend
 end
