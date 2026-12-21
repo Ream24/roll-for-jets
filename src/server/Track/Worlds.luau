@@ -23,9 +23,10 @@ local Models = require(Config:WaitForChild("Models")) :: any
 local TrackConfig = require(Config:WaitForChild("Track"))
 local Assets = require(script.Parent.Parent:WaitForChild("Assets"))
 
+local Architecture = require(Shared:WaitForChild("Architecture"))
 local Worlds = {}
 
-type Piece = { part: MeshPart, offset: CFrame }
+type Piece = { part: MeshPart, offset: CFrame, paint: string }
 type Kit = { pieces: { Piece }, lo: Vector3, hi: Vector3 }
 
 local layouts = Shared:WaitForChild("Art"):WaitForChild("Worlds")
@@ -92,7 +93,7 @@ local function loadKits(assetId: number): { [string]: Kit }
 					kit = { pieces = {}, lo = Vector3.one * math.huge, hi = -Vector3.one * math.huge }
 					kits[kitName] = kit
 				end
-				table.insert(kit.pieces, { part = part, offset = d.CFrame })
+				table.insert(kit.pieces, { part = part, offset = d.CFrame, paint = string.sub(material, 7) })
 				local h = d.Size / 2
 				kit.lo = kit.lo:Min(d.Position - h)
 				kit.hi = kit.hi:Max(d.Position + h)
@@ -127,6 +128,7 @@ function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
 		local m = Instance.new("Model")
 		m.Name = kitName
 		for _, piece in kit.pieces do
+			piece.part:SetAttribute("Paint", piece.paint)
 			piece.part.CFrame = piece.offset
 			piece.part.Parent = m
 		end
@@ -137,19 +139,25 @@ function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
 	local proxyHeight = TrackConfig.WorldProxy.MinHeight
 	local shrink = TrackConfig.WorldProxy.Shrink
 	local placed = 0
+	local serial: { [string]: number } = {}
 	for i, row in layout.instances do
 		local kitName, x, y, z, s, yaw = row[1], row[3], row[4], row[5], row[6], row[7]
 		local kit = kits[kitName]
 		if kit then
 			local root = CFrame.new(x, y, z0 + z) * CFrame.Angles(0, yaw, 0)
-			local size = (kit.hi - kit.lo) * s
+			-- Astra's building variety (#97): the client paints and details the same rows; the
+			-- server only needs the height stretch so the crash box matches.
+			serial[kitName] = (serial[kitName] or 0) + 1
+			local _, height = Architecture.details(kitName, serial[kitName], root, s, nil)
+			local stretch = Vector3.new(s, s * height, s)
+			local size = (kit.hi - kit.lo) * stretch
 			-- Rough width across the track after the turn, to keep boxes out of the flight lane.
 			local reach = math.max(size.X, size.Z) * shrink / 2
 			local cx = root:PointToWorldSpace((kit.hi + kit.lo) / 2 * s).X
 			local inLane = math.abs(cx) - reach < TrackConfig.CorridorHalfWidth
 			local still = not moving[i]
 			if size.Y >= proxyHeight and row[2] ~= "Sky" and still and not inLane then
-				local center = (kit.hi + kit.lo) / 2 * s
+				local center = (kit.hi + kit.lo) / 2 * stretch
 				local proxy = Instance.new("Part")
 				proxy.Name = kitName
 				proxy.Anchored = true

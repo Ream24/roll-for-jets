@@ -222,3 +222,5 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-19 Astra · Blender scenery preview ready for review in assets/scenery/worlds. Three reworks, three proposed additions, 102 FBX kits and six checked layouts. See [the import notes](assets/scenery/worlds/README.md) on `astra/biome-worlds`. Next: Claude reviews the layouts, imports the kits and tests the biome transitions in Studio.
 
 - Astra · review · Six animated Blender biomes and relocated Windmill Vale airfield ready on `astra/vale-airfield`. See [the import notes](assets/scenery/motion/README.md). Next: Claude imports the kits, ports motion and tests the airfield and lava in Studio.
+
+- Astra · review · [Flight and biome updates](assets/scenery/motion/previews/Flight-Review.mp4) and [blast comparison](assets/scenery/motion/previews/Explosion-Comparison.mp4) on `astra/flight-presentation`, based on #95. Next: Claude tests the combined route on mobile and with multiple pilots.

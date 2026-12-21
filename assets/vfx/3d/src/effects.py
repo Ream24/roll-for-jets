@@ -236,6 +236,19 @@ def combat():
                 [[0, 1], [0.25, 0.25], [0.64, 0.21], [1, 1]],
             ),
         ]
+        # Fast ignition, a broad second plume and small, fast incandescent fragments.
+        parts[0]["scale"] = [[0, 0.7], [0.055, 3.2*k], [0.27, 1.25*k], [1, 0.3]]
+        parts[1]["scale"] = [[0, 1.1*k], [0.17, 4.5*k], [1, 6.1*k]]
+        parts[2]["scale"] = [[0, 0.55], [0.115, 2.1*k], [0.31, 1.55*k], [0.62, 0.26], [1, 0.14]]
+        parts[2]["color"] = [[0, [255, 212, 87]], [0.16, [255, 112, 23]],
+                             [0.36, [237, 54, 10]], [1, [110, 27, 17]]]
+        # Keep the pressure front subtle when the chase camera sees it edge-on.
+        parts[4]["scale"] = [[0, 0.81], [0.21, 5.3*k], [1, 8*k]]
+        parts[4]["color"] = [[0, FIRE], [1, [237, 54, 10]]]
+        parts[4]["transparency"] = [[0, 0.84], [0.12, 0.92], [0.27, 1], [1, 1]]
+        parts[5]["scale"] = [[0, 0.21], [0.45, 1.95*k], [1, 2.35*k]]
+        parts.append(piece("Ray52", 12, (WHITE, FIRE), (10*k, 19*k),
+                           "sphere", 0.7, 180, 8, 1.6, (-400, 440), (1.15, 0.19), FAST))
         make(name, 1.47 * k, parts)
     make(
         "CrashSmoke",

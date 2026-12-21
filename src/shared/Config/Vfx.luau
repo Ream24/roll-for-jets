@@ -155,12 +155,13 @@ return {
 	} :: { [string]: { Sheet: string?, Scale: number?, Lifetime: number? } },
 	DoorSteamSpread = 22, -- studs: steam puffs at -spread, 0 and +spread across the doorway
 
+	BlastScale = 2.65, -- visual diameter only. Hit radii stay server-owned.
+
 	-- Speed lines over the screen while you fly fast. Studs per second.
 	SpeedLines = {
 		From = 100, -- starts fading in
 		Full = 300, -- fully shown
 		Transparency = 0.35, -- at full speed (1 = invisible)
-		StreakEvery = 0.12, -- seconds between 3D speed streak rings at full speed (task 49)
 	},
 
 	Flight = {

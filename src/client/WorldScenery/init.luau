@@ -22,10 +22,11 @@ local Cfg = require(Config:WaitForChild("WorldScenery"))
 local MotionCfg = require(Config:WaitForChild("WorldMotion"))
 local Flight = require(Config:WaitForChild("Flight"))
 local TrackConfig = require(Config:WaitForChild("Track"))
+local Architecture = require(Shared:WaitForChild("Architecture"))
 
 local WorldScenery = {}
 
-type Row = { world: string, index: number, kit: Model, root: CFrame, scale: number, grouped: boolean }
+type Row = { world: string, index: number, kit: Model, root: CFrame, scale: number, grouped: boolean, serial: number }
 type Section = { rows: { Row }, model: Model?, built: boolean }
 
 local sections: { [number]: Section } = {}
@@ -75,10 +76,12 @@ local function index(worldId: string, library: Instance, startMeters: number)
 	local layout = require(layoutModule :: ModuleScript) :: any
 	local z0 = Flight.LaunchPosition.Z - startMeters * Flight.StudsPerMeter
 	local movingRows, flexKits = groupedRows(worldId)
+	local serial: { [string]: number } = {}
 	for i, row in layout.instances do
 		local kit = library:FindFirstChild(row[1])
 		if kit and kit:IsA("Model") then
 			local root = CFrame.new(row[3], row[4], z0 + row[5]) * CFrame.Angles(0, row[7], 0)
+			serial[row[1]] = (serial[row[1]] or 0) + 1
 			local s = sectionOf(root.Z)
 			local section = sections[s]
 			if not section then
@@ -92,6 +95,7 @@ local function index(worldId: string, library: Instance, startMeters: number)
 				root = root,
 				scale = row[6],
 				grouped = movingRows[i] == true or flexKits[row[1]] == true,
+				serial = serial[row[1]],
 			})
 		end
 	end
@@ -114,12 +118,22 @@ local function build(s: number, section: Section, budget: number): boolean
 			group:SetAttribute("Root", r.root)
 			holder = group
 		end
+		-- Astra's building variety (#97): repaint, stretch and detail by the row's serial per kit.
+		local palette, height = Architecture.details(r.kit.Name, r.serial, r.root, r.scale, holder)
+		local stretch = Vector3.new(r.scale, r.scale * height, r.scale)
 		for _, template in r.kit:GetChildren() do
 			if template:IsA("BasePart") then
 				local p = template:Clone()
 				local offset = template.CFrame
-				p.Size *= r.scale
-				p.CFrame = r.root * (offset - offset.Position + offset.Position * r.scale)
+				p.Size *= stretch
+				local paint = template:GetAttribute("Paint")
+				if palette and type(paint) == "string" and palette[paint] then
+					p.Color = palette[paint]
+				end
+				if palette and p.Material == Enum.Material.Neon then
+					p.Color = p.Color:Lerp(Color3.fromRGB(90, 66, 50), 0.34)
+				end
+				p.CFrame = r.root * (offset.Rotation + offset.Position * stretch)
 				p.Parent = holder
 				made += 1
 			end
