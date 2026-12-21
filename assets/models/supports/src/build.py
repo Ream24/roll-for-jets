@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from airframes import ROOT
 from geometry import SPEC
 from designs import create
+from sculpts import variant, TIERS
 
 bpy.context.preferences.filepaths.save_version = 0
 
@@ -20,9 +21,12 @@ def ref(name, xyz):
     bpy.context.scene.collection.objects.link(a)
 
 
-def build(name):
+def build(name, q=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    kit = create(name)
+    kit = create(name) if q is None else variant(name, q)
+    filename = name if q is None else name + "_" + (TIERS[q - 1] if q else "Wooden")
+    out = ROOT if q is None else ROOT / "variants" / name
+    out.mkdir(exist_ok=True, parents=True)
     bpy.context.view_layer.update()
     paint, glow, muzzle = SPEC[name]
     ref("Ref_Mount" if muzzle else "Ref_Orbit", (0, 0, 0))
@@ -40,7 +44,7 @@ def build(name):
         pieces[o.name] = dict(
             color=rgb,
             material="Neon"
-            if o.name.endswith(("_Glow", "_Light"))
+            if o.name.endswith(("_Glow", "_Light", "_Core"))
             else "Metal"
             if o.name.endswith(("_Carbon", "_Graphite", "_Titanium"))
             else "SmoothPlastic",
@@ -55,9 +59,11 @@ def build(name):
                 space.region_3d.view_distance = 6.7
                 space.region_3d.view_location = (0, 0, -0.65 if muzzle else 0)
     bpy.context.view_layer.update()
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / (name + ".blend")), compress=True)
+    bpy.ops.wm.save_as_mainfile(
+        filepath=str(out / (filename + ".blend")), compress=True
+    )
     bpy.ops.export_scene.fbx(
-        filepath=str(ROOT / (name + ".fbx")),
+        filepath=str(out / (filename + ".fbx")),
         object_types={"MESH", "EMPTY"},
         axis_forward="-Y",
         axis_up="Z",
@@ -69,5 +75,15 @@ def build(name):
     return dict(muzzle=muzzle, kindGlow=glow, pieces=pieces)
 
 
-manifest = {name: build(name) for name in SPEC}
-(ROOT / "kits.json").write_text(json.dumps(manifest, indent=2) + "\n")
+if "--variants" in sys.argv:
+    data = {}
+    for name in SPEC:
+        for q, t in enumerate(["Wooden"] + TIERS):
+            if q == 0 and name != "Autocannon":
+                continue
+            key = name + "_" + t
+            data[key] = build(name, q)
+    (ROOT / "variants.json").write_text(json.dumps(data, indent=2) + "\n")
+else:
+    manifest = {name: build(name) for name in SPEC}
+    (ROOT / "kits.json").write_text(json.dumps(manifest, indent=2) + "\n")

@@ -161,9 +161,9 @@ class Kit:
         for i in (-1, 0, 1):
             self.case(G, i * w * 0.55, z, y + 0.02, y + 0.077, w * 0.16, 0.125, 0.02)
 
-    def make(self, name):
-        paint, glow, _ = SPEC[name]
-        types = {**colors, P: paint, G: glow}
+    def make(self, name, style=None):
+        paint, glow, _ = SPEC[name.split("_")[0]]
+        types = {**colors, P: paint, G: glow, **(style or {})}
         obs = []
         for label, (v, f) in self.parts.items():
             kind = label.split("_")[-1]

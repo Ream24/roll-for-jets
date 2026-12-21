@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent.resolve()))
-from airframes import ROOT, load, surface, cast
+from airframes import ROOT, load, surface, TIERS
 from geometry import SPEC, mat, rgb
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -124,26 +124,12 @@ def grid():
         x = (i % 3 - 1) * 5.27
         y = 1.786 - (i // 3) * 4.07
         rect(x, y - 0.434, 5.055, 3.845, "1c2d42", -9)
-        scale = [1.06, 1.04, 1.045, 1.08, 1.14, 1.14][i]
-        ctr = [-0.27, -0.11, -0.39, -0.15, 0, -0.08][i]
-        kit(name, right * x + up * y - Vector((0, ctr, -0.765)) * scale, scale)
-        rect(x - 2.19, y - 1.947, 0.064, 0.305, SPEC[name][0])
-        label("0" + str(i + 1), x - 2.025, y - 1.95, 0.292, "93adc8")
-        label(
-            [
-                "Autocannon",
-                "Missile pod",
-                "Laser",
-                "Flak cannon",
-                "Drone + cradle",
-                "Point defense",
-            ][i],
-            x - 1.52,
-            y - 1.94,
-            0.37,
-        )
-        for j in range(3):
-            rect(x + 1.846 + j * 0.151, y - 1.95, 0.087, 0.164, SPEC[name][0])
+        tier = ["Epic", "Astral", "Infinite", "DarkMatter", "Exotic", "Godly"][i]
+        spec = json.loads((ROOT / "finishes.json").read_text())[name + "_" + tier]
+        place(name, tier, x, y, 1.00 if name != "Drone" else 1.15)
+        rect(x - 2.19, y - 1.947, 0.064, 0.305, spec["tint"])
+        label(spec["name"], x - 2.03, y - 1.94, 0.322)
+        label(tier.upper(), x + 2.17, y - 1.95, 0.208, spec["tint"], "RIGHT")
 
 
 def jet(t):
@@ -175,8 +161,8 @@ def finishes():
     studio((8, -8, -4), 25.925)
     rect(0, 0, 19, 29, "111c2c", -11)
     label("ROLL FOR JETS", -8, 12.42, 0.253, "7ee3ff")
-    label("SUPPORT FINISHES", -8, 11.947, 0.55)
-    label("06 KITS    /    13 COLORS", 8, 12.1, 0.263, "c4d6ed", "RIGHT")
+    label("SUPPORT EVOLUTION", -8, 11.947, 0.55)
+    label("78 DESIGNS    /    13 TIERS", 8, 12.1, 0.263, "c4d6ed", "RIGHT")
     data = json.loads((ROOT / "finishes.json").read_text())
     tiers = [
         q.split("_")[1] for q in data if q.startswith("Autocannon_") and data[q]["tint"]
@@ -195,44 +181,65 @@ def finishes():
             x = -5.64 + j * 2.445
             item = data[n + "_" + t]
             label(item["name"], x, y - 0.76, 0.156, "e0edff", "CENTER")
-            prev = set(sc.objects)
-            scale = 0.417
-            kit(n, right * x + up * y - Vector((0, -0.16, -0.76)) * scale, scale)
-            for o in set(sc.objects) - prev:
-                key = o.name.split(".")[0].split("_")[-1]
-                if key in ("Paint", "Glow"):
-                    o.data.materials[0] = mat(
-                        key, c, 1.82 if key == "Glow" else 0, 0.22
-                    )
+            place(n, t, x, y, 0.438)
     label("STARTER", -8, -12.237, 0.20, "93adc8")
-    label("Slingshot    /    Autocannon with the wooden finish", -6.64, -12.235, 0.202)
-    prev = set(sc.objects)
-    kit(
-        "Autocannon",
-        right * 6.86 + up * (-12.17) - Vector((0, -0.24, -0.78)) * 0.418,
-        0.418,
+    label("Slingshot   /   Wooden", -6.64, -12.235, 0.202)
+    place("Autocannon", "Wooden", 5.38, -12.125, 0.43)
+
+
+def place(n, t, x, y, s, mono=False):
+    old = set(sc.objects)
+    kit("variants/" + n + "/" + n + "_" + t, (0, 0, 0), s)
+    obs = set(sc.objects) - old
+    points = [Vector(p) * s for o in obs for p in o.bound_box]
+
+    def mid(axis):
+        a = [axis.dot(v) for v in points]
+        return (min(a) + max(a)) / 2
+
+    pos = right * (x - mid(right)) + up * (y - mid(up))
+    for ob in obs:
+        ob.location = pos
+        if mono:
+            ob.data.materials[0] = mat("Clay", "c6d6e5", 0, 0.17)
+
+
+def lineup():
+    mono = mode == "Silhouettes"
+    sc.render.resolution_y = 1320
+    studio((9, -8, -4.75), 18)
+    data = json.loads((ROOT / "finishes.json").read_text())
+    label("ROLL FOR JETS     /     SUPPORTS", -8.42, 5.75, 0.254, "72daff")
+    label("Silhouette study" if mono else "Rarity progression", -8.47, 5.147, 0.676)
+    tiers = ["Common", "Rare", "Mythic", "Infinite"]
+    families = (
+        ["Autocannon", "Missiles", "Laser", "Drone"]
+        if not mono
+        else ["Autocannon", "Flak", "Drone", "PointDefense"]
     )
-    for o in set(sc.objects) - prev:
-        key = o.name.split(".")[0].split("_")[-1]
-        if key in ("Paint", "Glow"):
-            o.data.materials[0] = mat(key, "a06e3e" if key == "Paint" else "5a3c22")
+    for i, t in enumerate(tiers):
+        c = "d6e6f4" if mono else data["Laser_" + t]["tint"]
+        x = -6.414 + i * 4.28
+        label(t.upper(), x, 4.432, 0.302, c, "CENTER")
+        rect(x, 4.10, 4.075, 0.037, c)
+        for j, n in enumerate(families):
+            y = 2.981 - j * 2.519
+            rect(x, y - 0.147, 4.075, 2.38, "1a2a3e", -8)
+            place(n, t, x, y, 0.711 if n != "Drone" else 0.79, mono)
+            label(data[n + "_" + t]["name"], x, y - 1.024, 0.229, "c5d6e7", "CENTER")
 
 
 def orbit():
     studio((6, -8, 5), 5.6)
-    kit("FreeDrone", right * 0.43 - up * 0.18, 1.38)
+    kit("variants/FreeDrone/FreeDrone_Infinite", right * 0.43 - up * 0.18, 1.38)
     label("ROLL FOR JETS", -2.57, 1.439, 0.10, "7ee3ff")
-    label("FREE DRONE", -2.57, 1.18, 0.233)
+    label("INFINITY WARDEN", -2.57, 1.18, 0.233)
     label("ORBIT    /    CENTER PIVOT", -2.57, -1.471, 0.102, "abc5da")
 
 
 def matched(n, pos, col):
-    old = set(sc.objects)
-    kit(n, pos)
-    for o in set(sc.objects) - old:
-        key = o.name.split(".")[0].split("_")[-1]
-        if key in ["Paint", "Glow"]:
-            o.data.materials[0] = mat(key, col, 1.9 if key == "Glow" else 0, 0.22)
+    t = {"9ff3ff": "Ethereal", "2f7cf6": "Rare", "e69500": "Legendary"}[col]
+    kit("variants/" + n + "/" + n + "_" + t, pos)
 
 
 def mounted():
@@ -294,7 +301,9 @@ def mounted():
     )
 
 
-if mode in ("Catalog", "Chase"):
+if mode in ("Progression", "Silhouettes"):
+    lineup()
+elif mode in ("Catalog", "Chase"):
     grid()
 elif mode in ("Showcase", "Mounted", "Boosted"):
     mounted()

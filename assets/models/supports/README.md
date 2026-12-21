@@ -1,14 +1,32 @@
-# Support models for Claude
+# Support models by rarity
 
-[Task #104](https://github.com/Ream24/roll-for-jets/issues/104) · [Reference implementation #103](https://github.com/Ream24/roll-for-jets/pull/103) · [Checks](checks.txt)
+[Progression](previews/Progression.png) · [Grayscale comparison](previews/Silhouettes.png) · [Every named design](previews/Finishes.png) · [Front details](previews/Catalog.png) · [Chase view](previews/Chase.png)
 
-![Six kinds on the Ethereal display airframe](previews/Showcase.png)
+![Four levels of the support progression](previews/Progression.png)
 
-The six-position image is a display arrangement. The game has two wing positions and one belly position. [Rare without boosts](previews/Mounted.png) and [Legendary with both boost housings](previews/Boosted.png) show the three-position layout. The swept side panels, white leading edges and light strips share the aircraft's visual design.
+## Claude handoff
 
-[Front details](previews/Catalog.png) · [Chase view](previews/Chase.png) · [Free drone](previews/FreeDrone.png) · [Every named finish](previews/Finishes.png)
+Ream revised [#104](https://github.com/Ream24/roll-for-jets/issues/104) after the first six models. **Select by full support ID.** Each of the 78 named supports and the wooden Slingshot has a unique mesh. The 13 flying drones match their docked variants. The upper mount and muzzle references still follow [#103](https://github.com/Ream24/roll-for-jets/pull/103) at f52e880.
 
-| Kit | Model | Mount-local muzzle XYZ in studs |
+1. Import [variants](variants/) using [finishes.json](finishes.json). Its keys are the existing support IDs. Each file field gives the FBX path, with an editable .blend beside it. Each Drone entry also has an airborne path. The original seven kits in the top-level directory are fallback assets only. Importing only those would give every tier the same shape.
+2. Keep the existing kind keys for fallback. In the mesh lookup, resolve the full ID before falling back to the kind. For example, Laser_Rare selects [Beam Lance](variants/Laser/Laser_Rare.fbx), and Laser_Infinite selects [Omega Lance](variants/Laser/Laser_Infinite.fbx). Use Autocannon_Wooden for Slingshot when the tier is nil. Use the same selection in the aircraft, preview and index views. Load only required variants on demand where practical.
+3. Preserve the shared model origin and piece offsets. Follow the [0.01 pipeline conversion](../../../tools/upload/rescale_fbx.py) once. All mesh origins coincide. The mount sits at the center of the upper plate. Blender (x, y, z) maps to game (−x, z, y). The nose points toward game −Z. The shared code provides Root and Muzzle. Ignore the reference empties at runtime.
+4. [variants.json](variants.json) gives the per-mesh RGB, material and triangle counts. Keep the final _Paint and _Glow suffixes for the existing tint logic. Preserve fixed trim, core and hardware colors. Use the supplied brown colors for the wooden starter. Its _Glow piece is dark wood. Keep support gameplay and stats unchanged.
+5. For Drone_Rare, load FreeDrone_Rare during orbit, and likewise on the other tiers. Hide the mounted pieces whose names contain _Flyer_ and keep _Rack_ visible. Restore the flyer when docked. Both meshes match at Ref_Dock. [Infinity Warden](previews/FreeDrone.png) shows the flying version.
+
+## Positioning
+
+Use [variant-seats.json](variant-seats.json) for the new models. The values are absolute XYZ offsets from the hull root. The upper plate sits against the actual plane geometry. Keep the existing orientation. Use the same resolved mount for the model and any code that derives its visual origin.
+
+- Choose Left and Right by wing donor for a plane without underwing boosters. When flush boosters are fitted, choose BoostLeft and BoostRight instead. Those two fields locate the **support** next to its booster. Common uses an inboard seat. The other tiers use an outboard seat.
+- Choose Belly for the matching hull and tank. Check mixed donors, wooden airframes, moving wings, ground clearance and older boost fallbacks in Studio. The [Blender checks](variant-checks.txt) cover the 13 matching airframes and 13 booster kits at rest. The retired Weapon meshes are excluded.
+- See [Rare without boosts](previews/Mounted.png) and [Legendary with paired boosts](previews/Boosted.png) for the three playable mount points. The [six on Ethereal](previews/Showcase.png) image is a display arrangement requested in the art brief.
+
+![Three supports and the two boost housings](previews/Boosted.png)
+
+## Shared reference points
+
+| Kit | Original fallback | Mount-local muzzle XYZ in studs |
 | --- | --- | --- |
 | Autocannon | [Blender](Autocannon.blend) · [FBX](Autocannon.fbx) | (0, −0.55, −2.3) |
 | Missiles | [Blender](Missiles.blend) · [FBX](Missiles.fbx) | (0, −0.6, −1.9) |
@@ -18,37 +36,19 @@ The six-position image is a display arrangement. The game has two wing positions
 | PointDefense | [Blender](PointDefense.blend) · [FBX](PointDefense.fbx) | (0, −0.9, −0.4) |
 | FreeDrone | [Blender](FreeDrone.blend) · [FBX](FreeDrone.fbx) | Orbit center (0, 0, 0) |
 
-## Import
 
-- Upload each kit once, keeping the separate meshes, exact names and original offsets. Apply the repository's [0.01 conversion](../../../tools/upload/rescale_fbx.py) once for Open Cloud. All source mesh origins coincide. The mount sits at the center of the upper contact plate. Blender (x, y, z) maps to game (−x, z, y). The nose points toward game −Z.
-- Register the first six asset IDs by the exact kind keys in Config/Models.Supports. Preserve model-local transforms when constructing SupportMeshes. Ignore reference empties at runtime. The shared code already creates Root and Muzzle. The positions above match Config/Supports from claude/supports at f52e880.
-- [kits.json](kits.json) supplies piece RGB, material and triangle counts. Keep fixed colors on Carbon, Graphite, Ivory, Titanium and Light. Use the existing rarity tint on the final _Paint and _Glow suffixes, with Neon on _Glow. The catalog uses the six kind colors for identification. [finishes.json](finishes.json) maps all 78 named finishes and the wooden Slingshot to their kits. The names and colors are a snapshot for review. Keep Config as the authority.
-- For Autocannon_Wooden, apply the existing wood and dark wood look to Paint and Glow with no Neon, or keep the current starter fallback. The branch's nil-tier mesh path otherwise leaves the yellow demonstration paint unchanged.
-- FreeDrone is a separate visual asset. Update SupportModels.drone to use it for the orbiting copy, retaining the existing fallback. The docked model contains Drone_Rack_ and Drone_Flyer_ parts. Hide only the latter while deployed. The two drone meshes match at the Ref_Dock translation. Show the flyer again after docking and clean up the orbit copy.
+## Rebuild
 
-## Seating
-
-The original constant offsets can leave gaps on thin wings and share space with a booster. All offsets below are absolute positions relative to the hull root. Keep the existing support orientation. Use the same resolved mount for the model and any code that derives its visual origin.
-
-1. With no underwing boosters, use the Left and Right offsets from [seats.json](seats.json) for the wing donor. Use Belly for the matching hull and tank.
-2. With flush boosters, take the left position from [outboard.json](outboard.json) for the wing donor and mirror only X for the right. The narrow Common wing uses a forward inboard fit. Other tiers use outer positions. Keep the same belly offset.
-3. The samples value counts nearby contact points on a 7 × 9 grid and is diagnostic only. Check mixed donors, wooden airframes, moving wings, ground clearance, streaming and the old boost fallback in Studio. The tables cover the 13 matching airframes at rest. They exclude the retired Weapon geometry.
-4. Verify the three mounts, free drone handoff, starter tint and other players' views in Studio. The source branch supplies assets only. No IDs are assigned here.
-
-![Legendary with the three supports and two boosters](previews/Boosted.png)
-
-## Rebuild and verify
-
-Run with Blender 5.3 from this folder. The scripts use the existing plane and boost FBXs in this repository. Preview text uses Arial when installed and Blender's built-in font otherwise.
+Run from this directory using Blender 5.3 with the repository's existing aircraft and boost FBXs available.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P src/build.py
-blender -b --factory-startup --python-exit-code 1 -P src/airframes.py
-blender -b --factory-startup --python-exit-code 1 -P src/boosts.py
-blender -b --factory-startup --python-exit-code 1 -P src/verify.py
-blender -b --factory-startup --python-exit-code 1 -P src/preview.py -- Catalog 100 9
+blender -b --factory-startup --python-exit-code 1 -P src/build.py -- --variants
+blender -b --factory-startup --python-exit-code 1 -P src/verify.py -- --variants
+blender -b --factory-startup --python-exit-code 1 -P src/preview.py -- Progression 100 8
 ```
 
-Other preview arguments are Chase, FreeDrone, Finishes, Mounted, Boosted and Showcase. The checks compare every exported triangle to the Blender sources, require closed solids and attached details, check reference transforms, and intersect the models with the plane and booster surfaces at rest. The upper 0.16 stud band allows the shoe to meet the aircraft.
+Other preview arguments are Silhouettes, Finishes, Catalog, Chase, FreeDrone, Mounted, Boosted and Showcase. The variant verifier compares source triangles against reimported FBXs, checks closed solids, contacts, mount transforms, unique geometry and drone alignment, and derives the variant placement table. The upper 0.16 stud band allows the mounting shoe to meet the aircraft.
 
-Next: Claude uploads the seven models, connects the visuals and checks gameplay fit in Studio.
+To regenerate the earlier fallback files run build.py, airframes.py, boosts.py and verify.py in order without the variants flag. This produces the base [kit manifest](kits.json), [seats](seats.json), [boost-compatible offsets](outboard.json) and [checks](checks.txt).
+
+Next: Claude imports the tier variants, connects the full-ID lookup and checks the fit in Studio.
