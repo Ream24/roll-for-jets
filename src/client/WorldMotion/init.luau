@@ -1,6 +1,6 @@
 --!strict
 -- Scenery motion (#94), client only: plays Astra's animated worlds on the kits that
--- server/Track/Worlds placed. Rows that move sit in their own Model under Track.Decor with the
+-- client/WorldScenery builds. Rows that move sit in their own Model under workspace.WorldScenery with the
 -- attributes World, Row, Kit and Root (the rest pivot). Nothing here touches collisions, crash
 -- boxes or runs; every client moves its own copy.
 --
@@ -357,8 +357,7 @@ end
 
 function WorldMotion.start()
 	task.spawn(function()
-		local track = workspace:WaitForChild("Track", 120)
-		local decor = track and track:WaitForChild("Decor", 60)
+		local decor = workspace:WaitForChild("WorldScenery", 120)
 		if not decor then
 			return
 		end
@@ -370,7 +369,7 @@ function WorldMotion.start()
 		for _, d in decor:GetDescendants() do
 			consider(d)
 		end
-		-- Streaming brings sections in and out; pick rows up as they arrive.
+		-- client/WorldScenery builds and clears sections as the camera moves; pick rows up as they arrive.
 		decor.DescendantAdded:Connect(function(d)
 			if d:IsA("Model") and d:GetAttribute("Kit") then
 				task.defer(add, d)

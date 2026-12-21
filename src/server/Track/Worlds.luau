@@ -6,9 +6,11 @@
 -- with Z local to the world's start: scale about the pivot, turn around +Y, then move to
 -- (X, Y, Z + the start's z) (Astra's README, scenery guide).
 --
--- Everything placed here is looks only (no collision, queries or touch) and goes in Track.Decor,
--- one model per 500 m section so streaming loads a section whole. Tall kits also get one invisible
--- box in Track.Scenery, a little smaller than the kit, so flying into a mesa or a tower still ends
+-- The server places no scenery parts (Ream, 2026-12-21: phones streamed the world in too late at
+-- flight speed and showed empty sky). It publishes each kit once, painted, to
+-- ReplicatedStorage.WorldKits.<World>.<Kit>, and every client builds the scenery around its own
+-- camera (client/WorldScenery). Tall kits still get one invisible
+-- box in Track.Scenery on the server, a little smaller than the kit, so flying into a mesa or a tower still ends
 -- the run as the old scenery did. Flat kits (water, shores) get none: the ground rule is unchanged
 -- (a run ends at Flight.GroundY).
 
@@ -26,7 +28,6 @@ local Worlds = {}
 type Piece = { part: MeshPart, offset: CFrame }
 type Kit = { pieces: { Piece }, lo: Vector3, hi: Vector3 }
 
-local SECTION_STUDS = 1750 -- 500 m
 local layouts = Shared:WaitForChild("Art"):WaitForChild("Worlds")
 
 -- Rows that move (#94 motion.json): rigid and breach tracks name a layout row (one-based), flex
@@ -102,21 +103,8 @@ local function loadKits(assetId: number): { [string]: Kit }
 	return kits
 end
 
-local function section(decor: Instance, world: string, index: number): Model
-	local name = `{world}_{index}`
-	local existing = decor:FindFirstChild(name)
-	if existing then
-		return existing :: Model
-	end
-	local m = Instance.new("Model")
-	m.Name = name
-	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	m.Parent = decor
-	return m
-end
-
--- Builds one world's layout. Returns how many kits it placed.
-function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instance): number
+-- Publishes one world's kits and builds its crash boxes. Returns how many layout rows have a kit.
+function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
 	local worldId = biome.World
 	local assetId = worldId and (Models.Worlds or {})[worldId]
 	local layoutModule = worldId and layouts:FindFirstChild(worldId)
@@ -125,7 +113,26 @@ function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instan
 	end
 	local layout = require(layoutModule :: ModuleScript) :: any
 	local kits = loadKits(assetId)
-	local moving, flexKits = movingRows(worldId)
+	local moving = movingRows(worldId)
+	-- The templates the clients build from: one Model per kit, pieces at their offset from the pivot.
+	local kitRoot = ReplicatedStorage:FindFirstChild("WorldKits")
+	if not kitRoot then
+		kitRoot = Instance.new("Folder")
+		kitRoot.Name = "WorldKits"
+		kitRoot.Parent = ReplicatedStorage
+	end
+	local library = Instance.new("Folder")
+	library.Name = worldId
+	for kitName, kit in kits do
+		local m = Instance.new("Model")
+		m.Name = kitName
+		for _, piece in kit.pieces do
+			piece.part.CFrame = piece.offset
+			piece.part.Parent = m
+		end
+		m.Parent = library
+	end
+	library.Parent = kitRoot
 	local z0 = Flight.LaunchPosition.Z - biome.StartMeters * Flight.StudsPerMeter
 	local proxyHeight = TrackConfig.WorldProxy.MinHeight
 	local shrink = TrackConfig.WorldProxy.Shrink
@@ -135,25 +142,6 @@ function Worlds.build(biome: TrackConfig.Biome, decor: Instance, scenery: Instan
 		local kit = kits[kitName]
 		if kit then
 			local root = CFrame.new(x, y, z0 + z) * CFrame.Angles(0, yaw, 0)
-			local holder: Instance = section(decor, worldId, math.floor(-z / SECTION_STUDS))
-			-- Moving rows and swaying kits get their own model, so client/WorldMotion can find and
-			-- move them locally. Root is the row's rest pivot; the pieces keep their offsets from it.
-			if moving[i] or flexKits[kitName] then
-				local group = Instance.new("Model")
-				group.Name = kitName
-				group:SetAttribute("World", worldId)
-				group:SetAttribute("Row", i)
-				group:SetAttribute("Kit", kitName)
-				group:SetAttribute("Root", root)
-				group.Parent = holder
-				holder = group
-			end
-			for _, piece in kit.pieces do
-				local p = piece.part:Clone()
-				p.Size *= s
-				p.CFrame = root * (piece.offset - piece.offset.Position + piece.offset.Position * s)
-				p.Parent = holder
-			end
 			local size = (kit.hi - kit.lo) * s
 			-- Rough width across the track after the turn, to keep boxes out of the flight lane.
 			local reach = math.max(size.X, size.Z) * shrink / 2
