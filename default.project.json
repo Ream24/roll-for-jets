@@ -31,6 +31,9 @@
           "Effects3d": {
             "$path": "assets/vfx/effects3d.json"
           },
+          "EnemyBlast": {
+            "$path": "assets/vfx/enemyBlast.json"
+          },
           "Muzzles": {
             "$path": "assets/vfx/muzzles.json"
           },
