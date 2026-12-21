@@ -37,11 +37,11 @@ Hangars.Stations = {
 	BuildBay = Vector3.new(0, 0, 14),
 	RollPad = Vector3.new(-25, 0, -26),
 	RollLever = Vector3.new(-37, 0, -35),
-	RollPanel = Vector3.new(-40, 0, -41), -- the parts lever's special-roll panel, beside it (task 69)
+	RollPanel = Vector3.new(-40, 0, -43), -- the parts lever's special-roll panel, beside it (task 69)
 	-- The supports lever (task 69): its own pad, lever and panel, mirrored behind the parts lever.
 	SupportPad = Vector3.new(-27.5, 0, -7),
-	SupportLever = Vector3.new(-39.5, 0, 2),
-	SupportPanel = Vector3.new(-41.5, 0, 8),
+	SupportLever = Vector3.new(-39.5, 0, -13), -- clear of the build bay gantry leg
+	SupportPanel = Vector3.new(-41.5, 0, -5),
 	Shop = Vector3.new(31, 0, -32),
 	Upgrades = Vector3.new(33, 0, -10),
 	Leaderboard = Vector3.new(36, 0, 34), -- on the right wall, facing the middle
