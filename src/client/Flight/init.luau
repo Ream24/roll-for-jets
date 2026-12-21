@@ -19,7 +19,34 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local player = Players.LocalPlayer
 
+local Track = require(Shared:WaitForChild("Config"):WaitForChild("Track"))
 local FlightController = {}
+local routeFill: Frame? = nil
+local nextGate: TextLabel? = nil
+
+local function distanceText(meters: number): string
+	local n = math.max(0, math.floor(meters))
+	if n < 1000 then
+		return tostring(n) .. " m"
+	end
+	return ("%d,%03d m"):format(math.floor(n / 1000), n % 1000)
+end
+
+local function updateDistance(label: TextLabel, meters: number)
+	local m = math.max(0, math.floor(meters))
+	label.Text = distanceText(m)
+	local step = Track.GateEveryMeters
+	local nextAt = (math.floor(m / step) + 1) * step
+	local endAt = Track.Biomes[#Track.Biomes].EndMeters
+	if nextGate and routeFill then
+		local biome = Track.biomeAt(m)
+		local accent = Track.BeaconColor[biome.Id]
+		nextGate.Text = if m >= endAt then "OPEN SKY" else "NEXT  " .. distanceText(nextAt)
+		nextGate.TextColor3 = accent
+		routeFill.BackgroundColor3 = accent
+		routeFill.Size = UDim2.fromScale(if m >= endAt then 1 else (m % step) / step, 1)
+	end
+end
 
 local hud: ScreenGui? = nil
 local distLabel: TextLabel? = nil
@@ -94,18 +121,57 @@ local function makeHud()
 	gui.DisplayOrder = 5
 	gui.Enabled = false
 
+	local instrument = Instance.new("Frame")
+	instrument.Name = "Odometer"
+	instrument.AnchorPoint = Vector2.new(0.5, 0)
+	instrument.Position = UDim2.new(0.5, 0, 0, 50)
+	instrument.Size = UDim2.fromOffset(300, 51)
+	instrument.BackgroundColor3 = Color3.fromRGB(14, 29, 53)
+	instrument.BackgroundTransparency = 0.09
+	instrument.Parent = gui
+	local edge = Instance.new("UICorner")
+	edge.CornerRadius = UDim.new(0, 10)
+	edge.Parent = instrument
 	local dist = Instance.new("TextLabel")
 	dist.Name = "Distance"
-	dist.AnchorPoint = Vector2.new(0.5, 0)
-	dist.Position = UDim2.new(0.5, 0, 0, 56)
-	dist.Size = UDim2.fromOffset(300, 48)
+	dist.Position = UDim2.fromOffset(12, 1)
+	dist.Size = UDim2.fromOffset(154, 36)
 	dist.BackgroundTransparency = 1
-	dist.Font = Enum.Font.FredokaOne
-	dist.TextSize = 40
+	dist.Font = Enum.Font.GothamBlack
+	dist.TextSize = 25
+	dist.TextXAlignment = Enum.TextXAlignment.Left
 	dist.TextColor3 = Color3.new(1, 1, 1)
-	dist.TextStrokeTransparency = 0.4
 	dist.Text = "0 m"
-	dist.Parent = gui
+	dist.Parent = instrument
+	local gate = dist:Clone()
+	gate.Name = "NextGate"
+	gate.TextXAlignment = Enum.TextXAlignment.Right
+	gate.Position = UDim2.fromOffset(152, 2)
+	gate.Size = UDim2.fromOffset(136, 36)
+	gate.TextSize = 13
+	gate.Parent = instrument
+	nextGate = gate
+	local strip = Instance.new("Frame")
+	strip.Size = UDim2.fromOffset(276, 5)
+	strip.Position = UDim2.fromOffset(12, 38)
+	strip.BorderSizePixel = 0
+	strip.BackgroundColor3 = Color3.fromRGB(61, 82, 111)
+	strip.Parent = instrument
+	local fill = Instance.new("Frame")
+	fill.BorderSizePixel = 0
+	fill.Parent = strip
+	routeFill = fill
+	local intervals = Track.GateEveryMeters / Track.MarkerEveryMeters
+	for i = 1, intervals - 1 do
+		local tickMark = Instance.new("Frame")
+		tickMark.Position = UDim2.fromScale(i / intervals, 0)
+		tickMark.Size = UDim2.new(0, 3, 1, 0)
+		tickMark.BackgroundColor3 = instrument.BackgroundColor3
+		tickMark.BorderSizePixel = 0
+		tickMark.ZIndex = 2
+		tickMark.Parent = strip
+	end
+	updateDistance(dist, 0)
 
 	local fFill, fValue = makeBar(gui, "FuelBar", "FUEL", 108, FUEL_COLOR)
 	local hFill, hValue = makeBar(gui, "HealthBar", "HEALTH", 136, HEALTH_COLOR)
@@ -305,7 +371,7 @@ local function fly(seat: VehicleSeat)
 			-- Shown from this client's own position (the server's number lags a little); the server
 			-- still decides the distance that pays out.
 			local meters = (Flight.LaunchPosition.Z - hull.Position.Z) / Flight.StudsPerMeter
-			distLabel.Text = tostring(math.max(0, math.floor(meters))) .. " m"
+			updateDistance(distLabel, meters)
 			local fuelShare = math.clamp(fuelLeft / fuelMax, 0, 1)
 			fuelFill.Size = UDim2.fromScale(fuelShare, 1)
 			fuelFill.BackgroundColor3 = if fuelShare < LOW then FUEL_LOW_COLOR else FUEL_COLOR
@@ -391,7 +457,7 @@ function FlightController.start()
 		end
 		local shownFor = flightId
 		hud.Enabled = true
-		distLabel.Text = tostring(summary.DistanceMeters) .. " m"
+		updateDistance(distLabel, summary.DistanceMeters)
 		note.Text = ("%s · +%d coins%s%s%s%s"):format(
 			tostring(summary.Reason),
 			summary.Coins or 0,

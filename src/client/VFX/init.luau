@@ -420,6 +420,10 @@ local BURST_BANK: { [string]: string } = { MuzzleFlash = "Weapon_Common" }
 -- Plays a burst at `at`: Astra's 3D version (effects3d.json, task 47/49) when its bank is loaded,
 -- else the flipbook from Config/Vfx.Bursts. `scale` multiplies its size.
 function VFX.burst(name: string, at: Vector3, scale: number?)
+	local blast = name == "Explosion" or name == "BombBlast"
+	if blast then
+		scale = (scale or 1) * Vfx.BlastScale
+	end
 	if Fx3d.play(name, at, { scale = scale }, BURST_BANK[name]) then
 		return
 	end
@@ -444,54 +448,70 @@ function VFX.burst(name: string, at: Vector3, scale: number?)
 	Debris:AddItem(a, lifetime + 0.2)
 end
 
--- Speed lines: a full-screen overlay that fades in with your plane's speed.
+-- A fixed pool of closed, tapered-looking streaks around the viewport perimeter.
+-- Speed affects intensity only. Steering, hull rotation and bank never enter the layout.
 local function speedLines()
-	local sheet = Vfx.Sheets.SpeedLines
 	local cfg = Vfx.SpeedLines
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "SpeedLines"
-	gui.IgnoreGuiInset = true
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 1 -- under the HUD
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local frame = sheet.Size / 4
-	local label = Instance.new("ImageLabel")
-	label.BackgroundTransparency = 1
-	label.Image = sheet.Image
-	label.ImageColor3 = WHITE
-	label.ImageRectSize = Vector2.new(frame, frame)
-	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.5)
-	label.SizeConstraint = Enum.SizeConstraint.RelativeXX -- square, as wide as the screen
-	label.Size = UDim2.fromScale(1.15, 1.15)
-	label.ImageTransparency = 1
-	label.Parent = gui
-
-	local started = os.clock()
-	local nextStreak = 0
-	RunService.RenderStepped:Connect(function()
-		local plane = workspace:FindFirstChild(Players.LocalPlayer.Name .. "_Plane")
+	local pool: { BasePart } = {}
+	local folder = Instance.new("Folder")
+	folder.Name = "Slipstream"
+	local phase, strength = 0, 0
+	local player = Players.LocalPlayer
+	local count = 32
+	local bank = ReplicatedStorage:WaitForChild("FxBanks", 12)
+	local flight = bank and bank:WaitForChild("Flight", 12)
+	local mesh = flight and flight:FindFirstChild("Fx_Ice52")
+	for i = 1, count do
+		local streak: BasePart = if mesh and mesh:IsA("MeshPart") then mesh:Clone() else Instance.new("Part")
+		streak.Name = "Wind"
+		streak.Anchored = true
+		streak.CanCollide = false
+		streak.CanQuery = false
+		streak.CanTouch = false
+		streak.CastShadow = false
+		streak.Material = Enum.Material.Neon
+		streak.Color = if i % 3 == 0 then Color3.fromRGB(155, 221, 255) else WHITE
+		streak.Transparency = 1
+		streak.Parent = folder
+		pool[i] = streak
+	end
+	RunService:BindToRenderStep("FlightWind", Enum.RenderPriority.Last.Value, function(dt)
+		local camera = workspace.CurrentCamera
+		local plane = workspace:FindFirstChild(player.Name .. "_Plane")
 		local hull = plane and (plane :: Model).PrimaryPart
 		local speed = if hull then hull.AssemblyLinearVelocity.Magnitude else 0
-		local k = math.clamp((speed - cfg.From) / (cfg.Full - cfg.From), 0, 1)
-		if GuiService.ReducedMotionEnabled then
-			k = 0
-		end
-		-- Astra's 3D streaks (task 49): rings of streaks run past the plane, from 15 studs ahead,
-		-- more often the faster you fly. The flat overlay below only shows if they aren't loaded.
-		if hull and Fx3d.has("SpeedStreaks") then
-			label.ImageTransparency = 1
-			local now = os.clock()
-			if k > 0 and now >= nextStreak then
-				nextStreak = now + (cfg.StreakEvery or 0.12) / k
-				Fx3d.play("SpeedStreaks", CFrame.new(0, 0, -15), { follow = hull })
+		local target = math.clamp((speed - cfg.From) / (cfg.Full - cfg.From), 0, 1)
+		strength += (target - strength) * (1 - math.exp(-9 * dt))
+		if not camera or not hull or GuiService.ReducedMotionEnabled or strength < 0.005 then
+			folder.Parent = nil
+			if not hull or GuiService.ReducedMotionEnabled then
+				strength = 0
 			end
 			return
 		end
-		label.ImageTransparency = 1 - k * (1 - cfg.Transparency)
-		if k > 0 then
-			local index = math.floor((os.clock() - started) * sheet.Fps) % 16
-			label.ImageRectOffset = Vector2.new(index % 4, index // 4) * frame
+		folder.Parent = workspace
+		phase += dt * (1.15 + 1.85 * strength)
+		local view = camera.ViewportSize
+		local depth = 18
+		if view.X < 2 or view.Y < 2 then
+			return
+		end
+		-- ViewportPointToRay's depth runs along the ray. Intersect the corner
+		-- ray with our constant-Z plane so wide and tall displays reach all edges.
+		local corner = camera.CFrame:VectorToObjectSpace(camera:ViewportPointToRay(view.X, 0).Direction)
+		local edge = corner * (depth / -corner.Z)
+		for i, part in pool do
+			local progress = (phase + i * 0.618034) % 1
+			local angle = i * math.pi * 2 / count + 0.065 * math.sin(i * 15)
+			local x, y = math.cos(angle), math.sin(angle)
+			local distance = (0.53 + 0.61 * progress) / math.max(math.abs(x), math.abs(y))
+			local axis = Vector3.new(edge.X * x, edge.Y * y, 0)
+			local offset = axis * distance - Vector3.zAxis * depth
+			local length = axis.Magnitude * (0.046 + 0.13 * progress) * (0.8 + (i % 4) * 0.12)
+			part.Size = Vector3.new(0.15, 0.15, math.max(0.2, length))
+			part.CFrame = camera.CFrame * CFrame.lookAlong(offset, -axis.Unit, Vector3.zAxis)
+			part.Transparency = 1
+				- strength * (1 - cfg.Transparency) * math.sin(progress * math.pi) * (0.36 + 0.12 * (i % 4))
 		end
 	end)
 end
