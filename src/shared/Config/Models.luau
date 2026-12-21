@@ -82,6 +82,24 @@ return {
 		Celestia = 121732976379559,
 	},
 
+	-- Fill with new group IDs by tier as the flush kits become available.
+	-- The existing Boosts table remains the fallback for tiers awaiting upload.
+	FlushBoosts = {
+		Common = 122036007244723,
+		Uncommon = 123320230035127,
+		Rare = 115468745643304,
+		Epic = 133314784519342,
+		Legendary = 113820434290164,
+		Mythic = 125047370152210,
+		Exotic = 139405575915489,
+		Godly = 135890000986007,
+		Chromatic = 122558381498033,
+		Ethereal = 137732978937439,
+		Astral = 128635250954052,
+		DarkMatter = 114504226542266,
+		Infinite = 84233918212747,
+	} :: { [string]: number },
+
 	-- Boost parts (task 44, #67): a pair of pods per tier. Placement per hull/wings mix: assets/models/boostMounts.json.
 	Boosts = {
 		Common = 81495946371862,

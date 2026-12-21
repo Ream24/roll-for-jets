@@ -1,4 +1,5 @@
 --!strict
+-- Flush housings already grip both wings on every donor. Legacy kit placement follows.
 -- Where the Boost pods sit on a plane (task 48). Ream: "move the boost to the back of the plane but
 -- not underneath the engine." Astra built the pods as a pair under the wings (assets/models/boosts.json:
 -- mounts.Left/Right are the pylon tops). tools/boost/solve_mounts.py moved them to the tail for every
@@ -24,6 +25,7 @@ for _, tier in Models.UnderwingBoostWings or {} do
 	underwingWings[tier] = true
 end
 
+local Legacy = require(Art:WaitForChild("Flames")) :: any
 local BoostMount = {}
 
 export type Mount = { kind: number, at: Vector3, scale: number, tier: string }
@@ -32,7 +34,7 @@ local DEFAULT = { 0, 1, 0.2, 2.5, 1 }
 
 -- The mount for a plane: hull and wings tiers ("Wooden" for the starters) and the boost's tier.
 function BoostMount.find(hullTier: string, wingsTier: string, boostTier: string): Mount
-	if underwingWings[wingsTier] then
+	if Models.FlushBoosts[boostTier] or underwingWings[wingsTier] then
 		return { kind = UNDERWING, at = Vector3.zero, scale = 1, tier = boostTier }
 	end
 	local row = Table[hullTier .. "|" .. wingsTier .. "|" .. boostTier] or DEFAULT
@@ -79,7 +81,7 @@ end
 -- Every boost nozzle of a tier, moved: { position, direction, side }.
 function BoostMount.nozzles(mount: Mount): { { position: Vector3, direction: Vector3, side: number } }
 	local out = {}
-	local kit = Kits[mount.tier]
+	local kit = if Models.FlushBoosts[mount.tier] then Kits[mount.tier] else Legacy[mount.tier]
 	for _, n in (kit and kit.nozzles) or {} do
 		local p = Vector3.new(n.position[1], n.position[2], n.position[3])
 		local d = Vector3.new(n.direction[1], n.direction[2], n.direction[3])

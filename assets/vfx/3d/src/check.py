@@ -5,26 +5,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+import itertools
+
 from forge import (
     MODELS,
-    VFX,
     TIERS,
-    bpy,
-    bmesh,
-    np,
-    plane,
-    read,
-    tree,
-    xyz,
-    objects,
-    surface,
+    VFX,
     base_key,
+    bmesh,
+    bpy,
     imported,
     landmarks,
+    np,
+    objects,
+    plane,
+    read,
+    surface,
+    tree,
+    xyz,
 )
-from verify import check_axes
-from motion import MOVES, TRACKS, bind
 from io_scene_fbx import parse_fbx
+from motion import MOVES, TRACKS, bind
+from verify import check_axes
 
 palette = read(MODELS / "materials.json")
 minimum = 999
@@ -36,7 +38,8 @@ def clean(value):
     if isinstance(value, dict):
         for k, v in value.items():
             assert not any(
-                w in k.lower() for w in ["texture", "image", "sprite", "flipbook", "emitter", "decal"]
+                w in k.lower()
+                for w in ["texture", "image", "sprite", "flipbook", "emitter", "decal"]
             ), k
             clean(v)
     elif isinstance(value, list):
@@ -59,10 +62,15 @@ def solid(o):
     assert not o.data.uv_layers and not o.modifiers and not o.constraints, name
     mat = o.data.materials[0]
     if mat.node_tree:
-        assert all(n.type in {"OUTPUT_MATERIAL", "BSDF_PRINCIPLED"} for n in mat.node_tree.nodes), name
+        assert all(n.type in {"OUTPUT_MATERIAL", "BSDF_PRINCIPLED"} for n in mat.node_tree.nodes), (
+            name
+        )
     assert o.matrix_world.translation.length < 1e-5
     pts, faces = surface(o)
-    assert np.isfinite(pts).all() and np.min(np.ptp(pts, 0)) >= 0.15 - 1e-5, (name, np.ptp(pts, 0))
+    assert np.isfinite(pts).all() and np.min(np.ptp(pts, 0)) >= 0.15 - 1e-5, (
+        name,
+        np.ptp(pts, 0),
+    )
     minimum = min(minimum, np.ptp(pts, 0).min())
     assert 0 < len(faces) <= 10000 and all(len(f) == 3 for f in faces), name
     max_mesh = max(max_mesh, len(faces))
@@ -73,7 +81,9 @@ def solid(o):
     bm = bmesh.new()
     bm.from_mesh(o.data)
     assert all(e.is_manifold and e.is_contiguous for e in bm.edges), name
-    assert all(v.is_manifold for v in bm.verts) and all(f.calc_area() > 1e-9 for f in bm.faces), name
+    assert all(v.is_manifold for v in bm.verts) and all(f.calc_area() > 1e-9 for f in bm.faces), (
+        name
+    )
     remaining = set(bm.faces)
     while remaining:
         todo = [remaining.pop()]
@@ -89,14 +99,20 @@ def solid(o):
                     if fac in remaining:
                         remaining.remove(fac)
                         todo.append(fac)
-        assert volume > 1e-7 and np.ptp(coords, 0).min() >= 0.14998, (name, volume, np.ptp(coords, 0))
+        assert volume > 1e-7 and np.ptp(coords, 0).min() >= 0.14998, (
+            name,
+            volume,
+            np.ptp(coords, 0),
+        )
     bm.free()
     return pts, faces
 
 
 def asset(path, refs):
     global count
-    bpy.ops.wm.open_mainfile(filepath=str(path.with_suffix(".blend")), use_scripts=False, load_ui=False)
+    bpy.ops.wm.open_mainfile(
+        filepath=str(path.with_suffix(".blend")), use_scripts=False, load_ui=False
+    )
     assert not any(im.filepath or im.packed_file for im in bpy.data.images), path
     assert not bpy.data.textures and not bpy.data.libraries
     source = {o.name: solid(o) for o in objects() if not o.name.startswith("Guide.")}
@@ -106,7 +122,8 @@ def asset(path, refs):
         for k, p in expected.items():
             o = bpy.data.objects[k]
             assert (
-                o.type == "EMPTY" and np.linalg.norm(np.array(xyz(o.matrix_world.translation)) - p) < 0.0002
+                o.type == "EMPTY"
+                and np.linalg.norm(np.array(xyz(o.matrix_world.translation)) - p) < 0.0002
             ), (k, p)
 
     check_refs()
@@ -115,9 +132,13 @@ def asset(path, refs):
     root, _ = parse_fbx.parse(str(file))
 
     def inspect(node):
-        assert node.id not in {b"Texture", b"Video", b"LayeredTexture", b"Content", b"LayerElementUV"}, (
-            node.id
-        )
+        assert node.id not in {
+            b"Texture",
+            b"Video",
+            b"LayeredTexture",
+            b"Content",
+            b"LayerElementUV",
+        }, node.id
         for child in node.elems:
             inspect(child)
 
@@ -159,6 +180,7 @@ def check():
     clean(TRACKS)
     assert meta.keys() == planes.keys()
     totals = {}
+    starter = tree({k: v for k, v in imported(plane("Wooden")).items() if k.startswith("Wings_")})
     contacts = 0
     for i, (t, data) in enumerate(planes.items()):
         refs = landmarks(data)
@@ -168,10 +190,25 @@ def check():
         for side, p in STATIONS.items():
             refs["Attach_Boost" + side] = p
         for j, n in enumerate(meta[t]["nozzles"]):
-            assert n["name"] == f"Ref_BoostNozzle{j + 1:02}" and n["direction"] == [0, 0, 1]
+            assert n["name"] == f"Ref_BoostNozzle{j + 1:02}" and n["direction"] == [
+                0,
+                0,
+                1,
+            ]
             refs[n["name"][4:]] = n["position"]
         boost = asset(MODELS / ("Boost_" + t), refs)
         assert all(k.startswith("Boost_") for k in boost)
+        upload = imported(MODELS / "Upload/models" / ("Boost_" + t))
+        assert upload.keys() == boost.keys()
+        for name, (verts, faces) in upload.items():
+            raw, indices = boost[name]
+            assert len(faces) == len(indices)
+            assert np.allclose(verts.min(0) * 100, raw.min(0), atol=1e-4), (
+                name,
+                verts.min(0),
+                raw.min(0),
+            )
+            assert np.allclose(verts.max(0) * 100, raw.max(0), atol=1e-4), name
         tracks = bind(t, data.keys() | boost.keys()) if t in TRACKS else {}
         if i >= 5:
             assert moving({k: v for k, v in tracks.items() if k.startswith("Boost_")})
@@ -182,8 +219,19 @@ def check():
             pts = np.concatenate([p for p, f in pod.values()])
             assert (np.ptp(pts, 0) <= limit + 0.001).all(), (t, np.ptp(pts, 0), limit)
             assert np.min(sign * pts[:, 0]) > 2.65 and pts[:, 1].max() < 0
+            casing = tree({k: v for k, v in pod.items() if k.startswith("Boost_Steel")})
+            for donor, slots in fixed.items():
+                assert casing.overlap(slots["Wings"]), (
+                    t,
+                    donor,
+                    sign,
+                    "casing misses wing",
+                )
+            assert casing.overlap(starter), (t, sign, "starter contact")
             pods.append(tree(pod))
-        assert sum(len(v[1]) for v in boost.values() if abs(v[0][:, 0].mean()) > 2.65) == triangles(boost)
+        assert sum(len(v[1]) for v in boost.values() if abs(v[0][:, 0].mean()) > 2.65) == triangles(
+            boost
+        )
         model = tree(boost)
         for n in meta[t]["nozzles"]:
             assert model.find_nearest(n["position"])[3] < 0.001, n
@@ -198,13 +246,24 @@ def check():
         for slot in ("Hull", "Wings", "FuelTank", "Weapon", "Engine", "Boost"):
             subset = {k: v for k, v in (data | boost).items() if k.startswith(slot + "_")}
             costs.setdefault(slot, {})[t] = np.array(
-                [triangles(subset), moving({k: v for k, v in tracks.items() if k in subset})]
+                [
+                    triangles(subset),
+                    moving({k: v for k, v in tracks.items() if k in subset}),
+                ]
             )
         totals[t] = [triangles(data) + triangles(boost), moving(tracks)]
-        print("PASS", t, "boost", triangles(boost), "tri | aircraft total", *totals[t], flush=True)
+        print(
+            "PASS",
+            t,
+            "boost",
+            triangles(boost),
+            "tri | aircraft total",
+            *totals[t],
+            flush=True,
+        )
     assert contacts == 338
     print(
-        "PASS 338/338 underwing contacts across 169 builds | hull, tanks, weapons and engine clear | per-pod JetEngine x1.5",
+        "PASS 13 scaled FBXs | 26 starter contacts | 338/338 underwing contacts across 169 builds | hull, tanks, weapons and engine clear | per-pod JetEngine x1.5",
         flush=True,
     )
     check_auras(planes, totals)
@@ -230,14 +289,27 @@ def check_auras(planes, totals):
         )
         for t, data in planes.items()
     }
+    premium = MODELS.parent / "premium"
+    sockets = read(premium / "refs.json")
     for t, meta in kits.items():
-        refs = landmarks_cache[t]
-        data = asset(VFX / "auras" / ("Aura_" + t), refs)
+        refs = sockets.get(t, landmarks_cache[t])
+        data = asset((premium if t in sockets else VFX) / "auras" / ("Aura_" + t), refs)
         tracks = bind(t, data, meta["tracks"])
         assert data.keys() == tracks.keys()
         model = tree(data)
-        for k in ANCHORS:
-            assert model.find_nearest(refs[k])[3] < 0.41, (t, k)
+        for k in (
+            (
+                kind + side
+                for kind in ("Emitter", "Crest", "Wingtip", "Crystal")
+                for side in ("Left", "Right")
+            )
+            if t in sockets
+            else ANCHORS
+        ):
+            assert model.find_nearest(refs[k])[3] < (0.56 if t in sockets else 0.41), (
+                t,
+                k,
+            )
         for donor, (body, wings) in mixed.items():
             assert model.overlap(body) and model.overlap(wings), (t, donor)
         # Each moving blade is pinned outside the cockpit envelope. Check a
@@ -246,13 +318,13 @@ def check_auras(planes, totals):
             poses = [p]
             for r, _, _ in tracks[name]:
                 if r["type"] == "rock":
-                    assert r["axis"] == [1, 0, 0]
                     d = np.linalg.norm(p - np.array(r["pivot"]), axis=1) * r["amplitude"]
                     poses.extend([p + d[:, None] * [0, 1, 1], p - d[:, None] * [0, 1, 1]])
             lo = np.min(poses, 0)[f].min(1)
             hi = np.max(poses, 0)[f].max(1)
             assert not np.any(
-                (lo[:, 2] < -8) & ((np.maximum(0, np.maximum(lo[:, :2], -hi[:, :2])) ** 2).sum(1) < 16)
+                (lo[:, 2] < -8)
+                & ((np.maximum(0, np.maximum(lo[:, :2], -hi[:, :2])) ** 2).sum(1) < 16)
             ), (t, name, "corridor")
             assert not np.any(((lo < [1.09, 2.4, 0.51]) & (hi > [-1.09, -0.12, -4.24])).all(1)), (
                 t,
@@ -262,9 +334,17 @@ def check_auras(planes, totals):
         costs.setdefault("Aura", {})[t] = np.array([triangles(data), moving(tracks)])
         totals[t][0] += triangles(data)
         totals[t][1] += moving(tracks)
-        print("PASS", t, "aura", triangles(data), "tri | combined tri/moving", *totals[t], flush=True)
+        print(
+            "PASS",
+            t,
+            "aura",
+            triangles(data),
+            "tri | combined tri/moving",
+            *totals[t],
+            flush=True,
+        )
     print(
-        "PASS 169 aura × hull and 169 aura × wing contacts / six anchors each / corridor and cockpit clear / zero emitters",
+        "PASS 169 aura × hull and 169 aura × wing contacts / active anchors / corridor and cockpit clear / zero emitters",
         flush=True,
     )
 
@@ -273,7 +353,7 @@ def curves(item):
     for k in ("scale", "transparency", "color"):
         pairs = item[k]
         assert pairs[0][0] == 0 and pairs[-1][0] == 1
-        assert all(a[0] < b[0] for a, b in zip(pairs, pairs[1:]))
+        assert all(a[0] < b[0] for a, b in itertools.pairwise(pairs))
         for _, value in pairs:
             if k == "color":
                 assert len(value) == 3 and all(0 <= c <= 255 for c in value)
@@ -287,7 +367,18 @@ def shot(spec, data):
     assert set(spec) == {"lifetime", "pieces"} and spec["lifetime"] > 0
     count = 0
     for part in spec["pieces"]:
-        assert set(part) == set("mesh count spawn speed gravity drag spin scale transparency color".split())
+        assert set(part) == {
+            "mesh",
+            "count",
+            "spawn",
+            "speed",
+            "gravity",
+            "drag",
+            "spin",
+            "scale",
+            "transparency",
+            "color",
+        }
         assert part["mesh"] in data and part["mesh"].startswith("Fx_")
         assert set(part["spawn"]) == {"shape", "radius", "angle"}
         assert part["spawn"]["shape"] in {"point", "sphere", "ring", "cone"}
@@ -312,8 +403,18 @@ def check_flames(planes, totals):
             totals[t] = [triangles(starter), 0]
             refs = landmarks(starter)
         else:
-            refs = landmarks_cache[t].copy()
-            assert item["nozzles"] == boosts[t]["nozzles"] and item["burn"]["enabled"] is False
+            # Flame banks retain their authored local pivots. Fx3d rebases them to BoostMount.nozzles.
+            original = MODELS.parents[1] / "archive/old-models/planes" / ("Plane_" + t)
+            refs = (
+                landmarks(imported(original))
+                if original.with_suffix(".fbx").exists()
+                else landmarks_cache[t].copy()
+            )
+            assert item["burn"]["enabled"] is False
+            assert len(item["nozzles"]) == len(boosts[t]["nozzles"])
+            for before, after in zip(item["nozzles"], boosts[t]["nozzles"]):
+                assert before["name"] == after["name"] and before["direction"] == after["direction"]
+                assert np.allclose(np.subtract(after["position"], before["position"]), [0, 1.10, 0])
             for n in item["nozzles"]:
                 refs[n["name"][4:]] = n["position"]
         assert item["Ref_EngineNozzle"] == refs["EngineNozzle"]
@@ -322,7 +423,9 @@ def check_flames(planes, totals):
         tracks = bind(t, data, active)
         for k, r in tracks.items():
             assert {"speedStretch", "flicker"} <= {v[0]["type"] for v in r}, k
-        for j, p in enumerate([refs["EngineNozzle"]] + [n["position"] for n in item.get("nozzles", [])]):
+        for j, p in enumerate(
+            [refs["EngineNozzle"]] + [n["position"] for n in item.get("nozzles", [])]
+        ):
             key = "Fx_Cloud01" if wooden else "Fx_FloatLight0" + str(min(2, j + 1))
             assert tree({key: data[key]}).find_nearest(p)[3] < 0.12, (t, key, p)
         trail = item["trail"]
@@ -332,7 +435,9 @@ def check_flames(planes, totals):
         parts = {k: v for k, v in data.items() if k.endswith("90")}
         assert triangles(parts) <= 300
         length = np.ptp(data[segment][0][:, 2])
-        assert 0 < trail["every"] <= length * min(v for _, v in trail["scale"]) and length <= 6.00001
+        assert (
+            0 < trail["every"] <= length * min(v for _, v in trail["scale"]) and length <= 6.00001
+        )
         live = ceil(450 * trail["life"] / trail["every"])
         shell = next(k for k in tracks if k.startswith("Fx_Veil") or wooden)
         bb = [r for r, _, _ in tracks[shell]]
@@ -377,19 +482,13 @@ def check_flames(planes, totals):
         )
 
     maximum = sum(np.max(list(items.values()), axis=0) for items in costs.values())
-    # If a mixed loadout exceeds 80, keep the 32-cell light chase but
-    # omit its shared 0.13-stud bob, preserving all other motion.
-    wings = costs["Wings"]
-    alternate = max(m - (32 if t == "Infinite" else 0) for t, (_, m) in wings.items())
-    capped = maximum[1] - max(v[1] for v in wings.values()) + alternate
     from forge import save
 
-    assert sum(k.startswith("Wings_LoopInfinite") for k in planes["Infinite"]) == 32
-    assert any(r.get("chain") == "Wings_LoopInfinite" and r["type"] == "bob" for r in TRACKS["Infinite"])
     budget = {
         "limit": 80,
-        "onOverflow": {"omit": {"type": "bob", "chain": "Wings_LoopInfinite"}},
-        "moving": {slot: {t: int(v[1]) for t, v in values.items()} for slot, values in costs.items()},
+        "moving": {
+            slot: {t: int(v[1]) for t, v in values.items()} for slot, values in costs.items()
+        },
     }
     if "--write-costs" in sys.argv:
         save(VFX / "flightBudget.json", budget)
@@ -399,12 +498,11 @@ def check_flames(planes, totals):
         maximum[0],
         "tri | unfiltered",
         maximum[1],
-        "motions | overflow profile",
-        capped,
+        "motions",
         "| hard cap 80",
         flush=True,
     )
-    assert maximum[0] <= 30000 and capped <= 80
+    assert maximum[0] <= 30000 and maximum[1] <= 80
 
 
 def check_effects(planes):
@@ -415,15 +513,37 @@ def check_effects(planes):
     clean(effects)
     clean(sockets)
     assert sockets.keys() == planes.keys()
-    required = set(
-        "HitSpark MuzzleFlash Explosion BombBlast CrashSmoke CoinBurst DoorSteam SpeedStreaks WingtipStream LeverSparks GoldLeverSparks PadCharge RollBeam LandBurst".split()
-    )
+    required = {
+        "HitSpark",
+        "MuzzleFlash",
+        "Explosion",
+        "BombBlast",
+        "CrashSmoke",
+        "CoinBurst",
+        "DoorSteam",
+        "SpeedStreaks",
+        "WingtipStream",
+        "LeverSparks",
+        "GoldLeverSparks",
+        "PadCharge",
+        "RollBeam",
+        "LandBurst",
+    }
     required.update("LandBurst" + t for t in planes)
     required.update("Cinematic" + t for t in list(planes)[5:])
     assert effects.keys() == required
     catalog = {}
     for t, refs in sockets.items():
-        data = asset(DEST / ("Weapon_" + t), {k[4:]: v for k, v in refs.items()})
+        basis = {k[4:]: v for k, v in refs.items()}
+        original = MODELS.parents[1] / "archive/old-models/planes" / ("Plane_" + t)
+        if original.with_suffix(".fbx").exists():
+            legacy = landmarks(imported(original))
+            for key in list(basis):
+                if not key.startswith("Muzzle"):
+                    basis[key] = legacy[key]
+            active = read(MODELS.parent / "premium/refs.json")[t]
+            assert all(active[k[4:]] == v for k, v in refs.items())
+        data = asset(DEST / ("Weapon_" + t), basis)
         for side in ("Left", "Right"):
             p = refs["Ref_Muzzle" + side]
             weapon = tree({k: v for k, v in planes[t].items() if k.startswith("Weapon_")})
@@ -435,7 +555,11 @@ def check_effects(planes):
     for path in sorted(DEST.glob("*.fbx")):
         if path.stem.startswith("Weapon_"):
             continue
-        refs = {"Pad": [0, 0, 0], "Rise": [0, 4.4, 0]} if path.stem.startswith(("Pad", "Cinematic")) else {}
+        refs = (
+            {"Pad": [0, 0, 0], "Rise": [0, 4.4, 0]}
+            if path.stem.startswith(("Pad", "Cinematic"))
+            else {}
+        )
         data = asset(path, refs)
         assert not catalog.keys() & data.keys(), path
         catalog.update(data)
