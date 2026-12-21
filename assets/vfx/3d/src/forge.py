@@ -51,7 +51,9 @@ def imported(path):
 
 
 def plane(t):
-    return MODELS / ("WoodenPlane" if t == "Wooden" else "Plane_" + t)
+    name = "WoodenPlane" if t == "Wooden" else "Plane_" + t
+    premium = MODELS.parent / "premium/models" / name
+    return premium if premium.with_suffix(".fbx").exists() else MODELS / name
 
 
 def group(data, slot):

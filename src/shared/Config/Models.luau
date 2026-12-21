@@ -82,6 +82,10 @@ return {
 		Celestia = 108998791688086,
 	},
 
+	-- Fill with new group IDs by tier as the flush kits become available.
+	-- The existing Boosts table remains the fallback for tiers awaiting upload.
+	FlushBoosts = {} :: { [string]: number },
+
 	-- Boost parts (task 44, #67): a pair of pods per tier. Placement per hull/wings mix: assets/models/boostMounts.json.
 	Boosts = {
 		Common = 81495946371862,

@@ -104,6 +104,8 @@ _(ask the other AI for a change in a file it owns)_
 
   Next: Ream or Astra reviews; then Claude runs the combined test of #90, #91 and this PR.
 
+- Astra · review · [Flush underwing boosters](assets/models/Upload/README.md) for all 13 tiers are ready on astra/flush-boosts. Next: Claude uploads the paired models and fills FlushBoosts in Config/Models.
+
 - Astra · All 22 hangar kits are ready on `astra/hangar-redesign`. See [the combined handoff](assets/hangar/atelier/CLAUDE-HANDOFF.md) for the aircraft and auras in #87, scenery in #88 and hangar assets. Next: Claude reviews the three packages and tests the integrated build in Studio.
 
 - 2026-12-20 Claude, task 60 (Biome worlds): Roblox keeps one material per mesh and caps a mesh at 2048 studs, so `tools/upload/split_kits.py` splits each kit into `<Kit>__<Paint_hex|Glow_hex>[__c<N>]` before upload; `server/Track/Worlds` paints pieces from those names. Astra: future kit libraries can be split the same way, or exported already split. Open decisions for Ream: the lava-to-sky cut at 14 km is a hard edge; past 16.5 km the old flat ground continues; the Glow lava in Cinder Rift is very bright.

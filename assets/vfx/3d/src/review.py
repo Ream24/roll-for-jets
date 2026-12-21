@@ -5,11 +5,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from forge import ROOT, VFX, MODELS, TIERS, np, plane, imported, read, base_key, tau, sin, cos
-from motion import TRACKS, evaluate, bind, Vector
+import itertools
+
 import moderngl as gl
-from PIL import Image, ImageDraw, ImageFont
+from forge import (
+    MODELS,
+    ROOT,
+    TIERS,
+    VFX,
+    base_key,
+    cos,
+    imported,
+    np,
+    plane,
+    read,
+    sin,
+    tau,
+)
 from imageio_ffmpeg import write_frames
+from motion import TRACKS, Vector, bind, evaluate
+from PIL import Image, ImageDraw, ImageFont
 
 W, H = 480, 312
 FPS = 24
@@ -136,7 +151,9 @@ def view(batches, a, e, width, aim=(0, 0, 0), distance=43, biome=0, travel=0):
 def material(name, t):
     key = base_key(name.split("_", 1)[1])
     spec = PAL[key]
-    color = list(bytes.fromhex(TIERS[t])) if key in ["Paint", "Glow"] and t in TIERS else spec["color"]
+    color = (
+        list(bytes.fromhex(TIERS[t])) if key in ["Paint", "Glow"] and t in TIERS else spec["color"]
+    )
     return color, 1 - spec.get("transparency", 0), int(spec["material"] == "Neon")
 
 
@@ -167,7 +184,9 @@ def frame(parts, time):
                 if r["type"] == "fade":
                     vals = r["values"]
                     x = time * r["speed"] * len(vals) % len(vals)
-                    alpha = 1 - ((1 - x % 1) * vals[int(x)] + (x % 1) * vals[(int(x) + 1) % len(vals)])
+                    alpha = 1 - (
+                        (1 - x % 1) * vals[int(x)] + (x % 1) * vals[(int(x) + 1) % len(vals)]
+                    )
                 else:
                     classic.append((r, i, n))
             m, c = evaluate(classic, time, origin)
@@ -265,17 +284,40 @@ def movie(path, labels, generate, frames=FRAMES):
 def boost(t, donor):
     body, kit, span = aircraft(t, donor)
     name = t if t == donor else t + "-with-" + donor
+    import os
+
+    prior = os.environ.get("BOOST_BEFORE")
+    if prior:
+        old = imported(Path(prior) / ("Boost_" + donor))
+        tracks = read(Path(prior) / "animations.json").get(donor, [])
+        old = compile_parts(
+            old,
+            donor,
+            bind(
+                donor,
+                old.keys(),
+                [x for x in tracks if x.get("mesh", x.get("chain", "")).startswith("Boost_")],
+            ),
+        )
 
     def show(time):
-        b, k = upload(frame(body, time), frame(kit, time))
+        b, k, previous = upload(
+            frame(body, time), frame(kit, time), frame(old, time) if prior else []
+        )
         full = [b, k]
         a = tau * time / 6
-        close = (4.6, -1.78, 1.48)
+        close = (4.6, -0.75, 1.18)
         dist = 35 / cos(tau / 12)
 
         def chase(biome=0):
             return view(
-                full, 0, tau / 12, max(span * 1.22, 19), distance=dist, biome=biome, travel=-time * 34
+                full,
+                0,
+                tau / 12,
+                max(span * 1.22, 19),
+                distance=dist,
+                biome=biome,
+                travel=-time * 34,
             )
 
         def detail(parts):
@@ -288,7 +330,7 @@ def boost(t, donor):
             view(full, 0.83 * sin(a), -0.19, 6.5, close, 10),
             chase(1),
             chase(2),
-            detail([b]),
+            detail([b, previous] if prior else [b]),
             detail(full),
         ]
 
@@ -301,16 +343,18 @@ def boost(t, donor):
             donor.upper() + "   /   THRUSTER",
             "GLACIER",
             "CANYON",
-            "BEFORE   /   FIVE SLOTS",
-            "AFTER   /   BOOST",
+            "BEFORE   /   STRUTS" if prior else "BEFORE   /   FIVE SLOTS",
+            "AFTER   /   FLUSH INTAKE",
         ],
         show,
     )
 
 
 def aura(t):
+    import io
+    import subprocess
+
     from PIL import ImageOps, ImageSequence
-    import io, subprocess
 
     raw = subprocess.check_output(
         [
@@ -323,7 +367,7 @@ def aura(t):
         ImageOps.pad(f.convert("RGB"), (W, H), color="#101b2c")
         for f in ImageSequence.Iterator(Image.open(io.BytesIO(raw)))
     ]
-    body, _, span = aircraft(t, None)
+    body, _, _span = aircraft(t, None)
     data = imported(VFX / "auras" / ("Aura_" + t))
     tracks = bind(t, data, read(VFX / "auras.json")[t]["tracks"])
     aura = compile_parts(data, t, tracks)
@@ -338,7 +382,13 @@ def aura(t):
 
         def chase(biome=0):
             return view(
-                full, 0, tau / 12, width, distance=35 / cos(tau / 12), biome=biome, travel=-time * 34
+                full,
+                0,
+                tau / 12,
+                width,
+                distance=35 / cos(tau / 12),
+                biome=biome,
+                travel=-time * 34,
             )
 
         front = chase()
@@ -370,14 +420,16 @@ def aura(t):
 
 
 def interpolate(pairs, t):
-    for (a, v), (b, w) in zip(pairs, pairs[1:]):
+    for (a, v), (b, w) in itertools.pairwise(pairs):
         if t <= b:
             return np.asarray(v) + (np.asarray(w) - v) * (t - a) / (b - a)
     return np.asarray(pairs[-1][1])
 
 
 def history(file, x, y, w, h):
-    import io, subprocess
+    import io
+    import subprocess
+
     from PIL import ImageOps, ImageSequence
 
     raw = subprocess.check_output(["git", "show", "f81a92f:assets/vfx/previews/" + file + ".gif"])
@@ -388,8 +440,9 @@ def history(file, x, y, w, h):
 
 
 def flame(t):
-    from mathutils import Matrix
     from math import floor
+
+    from mathutils import Matrix
 
     wooden = t == "Wooden"
     body, pods, span = aircraft(t, None if wooden else t)
@@ -420,7 +473,11 @@ def flame(t):
                 if r["type"] == "speedStretch":
                     local[:, 2] *= r["max"]
                 if r["type"] == "flicker":
-                    s = 0.58 * sin(phase * 3.1 + idx) + 0.28 * sin(phase * 1.71) + 0.14 * cos(phase * 6.41)
+                    s = (
+                        0.58 * sin(phase * 3.1 + idx)
+                        + 0.28 * sin(phase * 1.71)
+                        + 0.14 * cos(phase * 6.41)
+                    )
                     local *= 1 + s * np.array(r["scale"])
                 if r["type"] == "spin":
                     local = local @ np.asarray(Matrix.Rotation(phase, 3, "Z")).T
@@ -456,10 +513,14 @@ def flame(t):
                     local = (
                         local
                         @ np.asarray(
-                            Matrix.Rotation(time * 3.1 + round(stamp * 450 / step) * tau / 4, 3, "Z")
+                            Matrix.Rotation(
+                                time * 3.1 + round(stamp * 450 / step) * tau / 4, 3, "Z"
+                            )
                         ).T
                     )
-                color = interpolate(trail["color"], age) if key == trail["segment"] else [179, 49, 255]
+                color = (
+                    interpolate(trail["color"], age) if key == trail["segment"] else [179, 49, 255]
+                )
                 effects.append(
                     mesh(
                         local + spawn - flight,
@@ -528,7 +589,11 @@ def main(args):
         for t in args[1:] or TIERS:
             boost(t, t)
         if len(args) == 1:
-            for t, d in [("Common", "Infinite"), ("Infinite", "Common"), ("Godly", "Rare")]:
+            for t, d in [
+                ("Common", "Infinite"),
+                ("Infinite", "Common"),
+                ("Godly", "Rare"),
+            ]:
                 boost(t, d)
 
 

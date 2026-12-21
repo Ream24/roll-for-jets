@@ -455,7 +455,7 @@ function Fx3d.flames(
 			local tracks = tracksByMesh(boostSpec.engine and boostSpec.engine.tracks)
 			local pivot = vec(boostSpec.Ref_EngineNozzle)
 			for _, n in plane.nozzles do
-				local turn = if mount.kind == 0 then n.side * math.pi / 2 else math.pi
+				local turn = if mount.kind == 2 then 0 elseif mount.kind == 0 then n.side * math.pi / 2 else math.pi
 				local place = CFrame.new(n.position) * CFrame.Angles(0, 0, turn)
 				addPieces(plane, boostKit, tracks, "01", pivot, place, 0.55 * mount.scale, true)
 			end
