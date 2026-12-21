@@ -127,6 +127,13 @@ function Worlds.build(biome: { World: string?, StartMeters: number }, scenery: I
 	end
 	local library = Instance.new("Folder")
 	library.Name = worldId
+	-- How many pieces the library holds, so clients can wait until all of them have replicated
+	-- (client/WorldScenery): building from a half-arrived library leaves kits half drawn.
+	local pieceCount = 0
+	for _, kit in kits do
+		pieceCount += #kit.pieces
+	end
+	library:SetAttribute("Pieces", pieceCount)
 	for kitName, kit in kits do
 		local m = Instance.new("Model")
 		m.Name = kitName

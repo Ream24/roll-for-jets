@@ -69,7 +69,31 @@ local function groupedRows(worldId: string): ({ [number]: boolean }, { [string]:
 	return rows, kits
 end
 
+-- Waits (up to `timeout` s) until every piece the server published has replicated: the folder
+-- arrives before its 1000+ parts do, and building from it early draws kits half finished.
+local function arrived(library: Instance, timeout: number)
+	local want = library:GetAttribute("Pieces")
+	if type(want) ~= "number" then
+		return
+	end
+	local deadline = os.clock() + timeout
+	while os.clock() < deadline do
+		local have = 0
+		for _, d in library:GetDescendants() do
+			if d:IsA("BasePart") then
+				have += 1
+			end
+		end
+		if have >= want then
+			return
+		end
+		task.wait(0.25)
+	end
+	warn("[WorldScenery] library still incomplete after", timeout, "s:", library.Name)
+end
+
 local function index(worldId: string, library: Instance, startMeters: number)
+	arrived(library, 60)
 	local layoutModule = Shared:WaitForChild("Art"):WaitForChild("Worlds"):FindFirstChild(worldId)
 	if not layoutModule then
 		return
