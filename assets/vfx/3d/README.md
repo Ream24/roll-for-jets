@@ -2,11 +2,11 @@
 
 ## Boost • task 44
 
-Import the 13 separate [Boost files](../../models/) as a sixth slot. Keep mesh names and split by material. Studio's centimeter import takes scale 0.01 once. The conversion from Roblox studs to Blender is (−x, z, y), including every pivot and locator. The plane in each source is an unselectable modeling guide. Export only the selected kit and empties. All kit meshes have the hull origin.
+Use [the 13 upload-ready pairs](../../models/Upload/README.md) for the sixth slot. They already include the scale conversion. Keep mesh names and split by material. The [artist files](../../models/) need the 0.01 conversion once. The conversion from Roblox studs to Blender is (−x, z, y), including every pivot and locator. The plane in each source is an unselectable modeling guide. Export only the selected kit and empties. All kit meshes have the hull origin.
 
-Equip one matched pair per roll. The left and right pylons seat into the wings at X = ±4.6, Y = −0.12, Z = 0.54. The size limit applies per pod and the triangle limit covers the pair. Keep both pods aligned to the hull origin, even when the wings and Boost come from different tiers. Use [the donor's outlets](../../models/boosts.json) unchanged on mixed aircraft. Keep indexed suffixes for animation but remove the last two digits for palette lookup. Apply the donor tier tint to Paint and Glow.
+Equip one matched pair per roll. The left and right intake housings seat directly into the wings at X = ±4.6, Y = −0.12, Z = 0.54. The size limit applies per pod and the triangle limit covers the pair. Keep both pods aligned to the hull origin, even when the wings and Boost come from different tiers. Use [the donor's outlets](../../models/boosts.json) unchanged on mixed aircraft. Keep indexed suffixes for animation but remove the last two digits for palette lookup. Apply the donor tier tint to Paint and Glow.
 
-Review [the synchronized clips](review/Boost). Each MP4 shows the chase camera, a six-second orbit, profile, moving detail camera, Glacier and Canyon contrast tests, and matched before/after views. This is the first Boost, so the baseline is the original five-slot plane. The renderer reads the exported triangles and plays the JSON on the GPU preview scene. Lighting, bloom and procedural terrain approximate the look for review. Studio checks belong to tasks 48 and 49.
+Review [the synchronized clips](review/Boost). Each MP4 shows the chase camera, a six-second orbit, profile, moving detail camera, Glacier and Canyon contrast tests, and matched before/after views. The current baseline is the previous strut-mounted pair. Set `BOOST_BEFORE` to the directory containing the previous FBXs and animations.json to reproduce it. The renderer reads the exported triangles and plays the JSON on the GPU preview scene. Lighting, bloom and procedural terrain approximate the look for review. Studio checks belong to tasks 48 and 49.
 
 ## Reproduction
 

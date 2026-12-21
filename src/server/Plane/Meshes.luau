@@ -68,7 +68,7 @@ function Meshes.start()
 	end
 	-- Boost pods (task 48): their own kit per tier, filed under the tier's plane as slot "Boost".
 	for rarityId, assetId in Models.Boosts or {} do
-		local pods = load(assetId, 1).Boost
+		local pods = load(Models.FlushBoosts[rarityId] or assetId, 1).Boost
 		if pods then
 			byRarity[rarityId] = byRarity[rarityId] or {}
 			byRarity[rarityId].Boost = pods
