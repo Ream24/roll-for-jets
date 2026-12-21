@@ -1,0 +1,397 @@
+{
+  "Autocannon_Common": {
+    "name": "Pea Shooter",
+    "kit": "Autocannon",
+    "tint": "7d8894"
+  },
+  "Autocannon_Uncommon": {
+    "name": "Machine Gun",
+    "kit": "Autocannon",
+    "tint": "2fae4e"
+  },
+  "Autocannon_Rare": {
+    "name": "Twin Cannons",
+    "kit": "Autocannon",
+    "tint": "2f7cf6"
+  },
+  "Autocannon_Epic": {
+    "name": "Rotary Cannon",
+    "kit": "Autocannon",
+    "tint": "9b44ee"
+  },
+  "Autocannon_Legendary": {
+    "name": "Rail Gun",
+    "kit": "Autocannon",
+    "tint": "e69500"
+  },
+  "Autocannon_Mythic": {
+    "name": "Ion Repeater",
+    "kit": "Autocannon",
+    "tint": "ff3d8b"
+  },
+  "Autocannon_Exotic": {
+    "name": "Thorn Spitter",
+    "kit": "Autocannon",
+    "tint": "19d9b4"
+  },
+  "Autocannon_Chromatic": {
+    "name": "Spectrum Gatling",
+    "kit": "Autocannon",
+    "tint": "ff6ad5"
+  },
+  "Autocannon_DarkMatter": {
+    "name": "Graviton Gun",
+    "kit": "Autocannon",
+    "tint": "7a2cff"
+  },
+  "Autocannon_Godly": {
+    "name": "Judgement Gun",
+    "kit": "Autocannon",
+    "tint": "ffd23f"
+  },
+  "Autocannon_Astral": {
+    "name": "Starfall Array",
+    "kit": "Autocannon",
+    "tint": "3d6bff"
+  },
+  "Autocannon_Ethereal": {
+    "name": "Phantom Repeater",
+    "kit": "Autocannon",
+    "tint": "9ff3ff"
+  },
+  "Autocannon_Infinite": {
+    "name": "Omega Cannon",
+    "kit": "Autocannon",
+    "tint": "f5f6ff"
+  },
+  "Missiles_Common": {
+    "name": "Bottle Rockets",
+    "kit": "Missiles",
+    "tint": "7d8894"
+  },
+  "Missiles_Uncommon": {
+    "name": "Rocket Pod",
+    "kit": "Missiles",
+    "tint": "2fae4e"
+  },
+  "Missiles_Rare": {
+    "name": "Seeker Pod",
+    "kit": "Missiles",
+    "tint": "2f7cf6"
+  },
+  "Missiles_Epic": {
+    "name": "Hornet Rack",
+    "kit": "Missiles",
+    "tint": "9b44ee"
+  },
+  "Missiles_Legendary": {
+    "name": "Viper Swarm",
+    "kit": "Missiles",
+    "tint": "e69500"
+  },
+  "Missiles_Mythic": {
+    "name": "Plasma Seekers",
+    "kit": "Missiles",
+    "tint": "ff3d8b"
+  },
+  "Missiles_Exotic": {
+    "name": "Jade Wasps",
+    "kit": "Missiles",
+    "tint": "19d9b4"
+  },
+  "Missiles_Chromatic": {
+    "name": "Prism Seekers",
+    "kit": "Missiles",
+    "tint": "ff6ad5"
+  },
+  "Missiles_DarkMatter": {
+    "name": "Void Hunters",
+    "kit": "Missiles",
+    "tint": "7a2cff"
+  },
+  "Missiles_Godly": {
+    "name": "Seraph Javelins",
+    "kit": "Missiles",
+    "tint": "ffd23f"
+  },
+  "Missiles_Astral": {
+    "name": "Comet Swarm",
+    "kit": "Missiles",
+    "tint": "3d6bff"
+  },
+  "Missiles_Ethereal": {
+    "name": "Wraith Seekers",
+    "kit": "Missiles",
+    "tint": "9ff3ff"
+  },
+  "Missiles_Infinite": {
+    "name": "Infinity Barrage",
+    "kit": "Missiles",
+    "tint": "f5f6ff"
+  },
+  "Laser_Common": {
+    "name": "Spot Lamp",
+    "kit": "Laser",
+    "tint": "7d8894"
+  },
+  "Laser_Uncommon": {
+    "name": "Pulse Laser",
+    "kit": "Laser",
+    "tint": "2fae4e"
+  },
+  "Laser_Rare": {
+    "name": "Beam Lance",
+    "kit": "Laser",
+    "tint": "2f7cf6"
+  },
+  "Laser_Epic": {
+    "name": "Ion Lance",
+    "kit": "Laser",
+    "tint": "9b44ee"
+  },
+  "Laser_Legendary": {
+    "name": "Solar Lance",
+    "kit": "Laser",
+    "tint": "e69500"
+  },
+  "Laser_Mythic": {
+    "name": "Plasma Ray",
+    "kit": "Laser",
+    "tint": "ff3d8b"
+  },
+  "Laser_Exotic": {
+    "name": "Jade Ray",
+    "kit": "Laser",
+    "tint": "19d9b4"
+  },
+  "Laser_Chromatic": {
+    "name": "Spectrum Ray",
+    "kit": "Laser",
+    "tint": "ff6ad5"
+  },
+  "Laser_DarkMatter": {
+    "name": "Graviton Beam",
+    "kit": "Laser",
+    "tint": "7a2cff"
+  },
+  "Laser_Godly": {
+    "name": "Halo Beam",
+    "kit": "Laser",
+    "tint": "ffd23f"
+  },
+  "Laser_Astral": {
+    "name": "Starlight Lance",
+    "kit": "Laser",
+    "tint": "3d6bff"
+  },
+  "Laser_Ethereal": {
+    "name": "Phantom Beam",
+    "kit": "Laser",
+    "tint": "9ff3ff"
+  },
+  "Laser_Infinite": {
+    "name": "Omega Lance",
+    "kit": "Laser",
+    "tint": "f5f6ff"
+  },
+  "Flak_Common": {
+    "name": "Popgun Flak",
+    "kit": "Flak",
+    "tint": "7d8894"
+  },
+  "Flak_Uncommon": {
+    "name": "Flak Gun",
+    "kit": "Flak",
+    "tint": "2fae4e"
+  },
+  "Flak_Rare": {
+    "name": "Burst Cannon",
+    "kit": "Flak",
+    "tint": "2f7cf6"
+  },
+  "Flak_Epic": {
+    "name": "Shrapnel Battery",
+    "kit": "Flak",
+    "tint": "9b44ee"
+  },
+  "Flak_Legendary": {
+    "name": "Thunder Flak",
+    "kit": "Flak",
+    "tint": "e69500"
+  },
+  "Flak_Mythic": {
+    "name": "Nova Flak",
+    "kit": "Flak",
+    "tint": "ff3d8b"
+  },
+  "Flak_Exotic": {
+    "name": "Jade Burst",
+    "kit": "Flak",
+    "tint": "19d9b4"
+  },
+  "Flak_Chromatic": {
+    "name": "Prism Burst",
+    "kit": "Flak",
+    "tint": "ff6ad5"
+  },
+  "Flak_DarkMatter": {
+    "name": "Dark Flak",
+    "kit": "Flak",
+    "tint": "7a2cff"
+  },
+  "Flak_Godly": {
+    "name": "Divine Thunder",
+    "kit": "Flak",
+    "tint": "ffd23f"
+  },
+  "Flak_Astral": {
+    "name": "Meteor Flak",
+    "kit": "Flak",
+    "tint": "3d6bff"
+  },
+  "Flak_Ethereal": {
+    "name": "Spirit Burst",
+    "kit": "Flak",
+    "tint": "9ff3ff"
+  },
+  "Flak_Infinite": {
+    "name": "Infinity Storm",
+    "kit": "Flak",
+    "tint": "f5f6ff"
+  },
+  "Drone_Common": {
+    "name": "Toy Drone",
+    "kit": "Drone",
+    "tint": "7d8894"
+  },
+  "Drone_Uncommon": {
+    "name": "Scout Drone",
+    "kit": "Drone",
+    "tint": "2fae4e"
+  },
+  "Drone_Rare": {
+    "name": "Gun Drone",
+    "kit": "Drone",
+    "tint": "2f7cf6"
+  },
+  "Drone_Epic": {
+    "name": "Hunter Drone",
+    "kit": "Drone",
+    "tint": "9b44ee"
+  },
+  "Drone_Legendary": {
+    "name": "Falcon Drone",
+    "kit": "Drone",
+    "tint": "e69500"
+  },
+  "Drone_Mythic": {
+    "name": "Plasma Drone",
+    "kit": "Drone",
+    "tint": "ff3d8b"
+  },
+  "Drone_Exotic": {
+    "name": "Jade Sprite",
+    "kit": "Drone",
+    "tint": "19d9b4"
+  },
+  "Drone_Chromatic": {
+    "name": "Prism Wisp",
+    "kit": "Drone",
+    "tint": "ff6ad5"
+  },
+  "Drone_DarkMatter": {
+    "name": "Void Familiar",
+    "kit": "Drone",
+    "tint": "7a2cff"
+  },
+  "Drone_Godly": {
+    "name": "Seraph Guardian",
+    "kit": "Drone",
+    "tint": "ffd23f"
+  },
+  "Drone_Astral": {
+    "name": "Star Sentinel",
+    "kit": "Drone",
+    "tint": "3d6bff"
+  },
+  "Drone_Ethereal": {
+    "name": "Wraith Drone",
+    "kit": "Drone",
+    "tint": "9ff3ff"
+  },
+  "Drone_Infinite": {
+    "name": "Infinity Warden",
+    "kit": "Drone",
+    "tint": "f5f6ff"
+  },
+  "PointDefense_Common": {
+    "name": "Tin Shield",
+    "kit": "PointDefense",
+    "tint": "7d8894"
+  },
+  "PointDefense_Uncommon": {
+    "name": "Flare Dispenser",
+    "kit": "PointDefense",
+    "tint": "2fae4e"
+  },
+  "PointDefense_Rare": {
+    "name": "CIWS Turret",
+    "kit": "PointDefense",
+    "tint": "2f7cf6"
+  },
+  "PointDefense_Epic": {
+    "name": "Aegis Turret",
+    "kit": "PointDefense",
+    "tint": "9b44ee"
+  },
+  "PointDefense_Legendary": {
+    "name": "Interceptor Grid",
+    "kit": "PointDefense",
+    "tint": "e69500"
+  },
+  "PointDefense_Mythic": {
+    "name": "Plasma Screen",
+    "kit": "PointDefense",
+    "tint": "ff3d8b"
+  },
+  "PointDefense_Exotic": {
+    "name": "Jade Ward",
+    "kit": "PointDefense",
+    "tint": "19d9b4"
+  },
+  "PointDefense_Chromatic": {
+    "name": "Prism Ward",
+    "kit": "PointDefense",
+    "tint": "ff6ad5"
+  },
+  "PointDefense_DarkMatter": {
+    "name": "Event Shield",
+    "kit": "PointDefense",
+    "tint": "7a2cff"
+  },
+  "PointDefense_Godly": {
+    "name": "Divine Ward",
+    "kit": "PointDefense",
+    "tint": "ffd23f"
+  },
+  "PointDefense_Astral": {
+    "name": "Celestial Screen",
+    "kit": "PointDefense",
+    "tint": "3d6bff"
+  },
+  "PointDefense_Ethereal": {
+    "name": "Phantom Ward",
+    "kit": "PointDefense",
+    "tint": "9ff3ff"
+  },
+  "PointDefense_Infinite": {
+    "name": "Infinity Bulwark",
+    "kit": "PointDefense",
+    "tint": "f5f6ff"
+  },
+  "Autocannon_Wooden": {
+    "name": "Slingshot",
+    "kit": "Autocannon",
+    "tint": null
+  }
+}
