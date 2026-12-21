@@ -1,0 +1,10 @@
+PASS Meadow: 60 closed kits, 752 placements, 337 split pieces (max 1800 studs), 50 rigid tracks, 17 flexible meshes
+PASS Canyon: 19 closed kits, 359 placements, 108 split pieces (max 1800 studs), 23 rigid tracks, 5 flexible meshes
+PASS Glacier: 22 closed kits, 612 placements, 119 split pieces (max 1800 studs), 20 rigid tracks, 4 flexible meshes
+PASS Lagoon: 24 closed kits, 290 placements, 206 split pieces (max 1800 studs), 38 rigid tracks, 4 flexible meshes
+PASS Caldera: 22 closed kits, 252 placements, 92 split pieces (max 1800 studs), 10 rigid tracks, 0 flexible meshes
+PASS Celestia: 13 closed kits, 295 placements, 97 split pieces (max 1800 studs), 110 rigid tracks, 4 flexible meshes
+PASS Six door lanes, speed rails and the relocated runway clear of new scenery.
+PASS Center chase path clears the timber bridge and glacier arch.
+PASS All 12 nose-first contacts evaluated from the reopened Lagoon scene.
+PASS Six lava arcs, with the lead head at game-local (0, 120, -560) at 5.15 s.

@@ -92,6 +92,8 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 61 | Hangar redesign in game (#89): Astra's 22 hangar kits uploaded and swapped in (same names, palette and offsets); Build prompt moved onto the visible console screen (6.68 studs off centre); Gold Roll timer moved 5 studs off the wall so the new wall panels don't cut it; golden lever and banners stay disabled | Claude | `src/shared/Config/Models.luau`, `src/server/Hangars/Stations.luau`, `src/client/Hangar/RollShow.luau` | 89 | review | `claude/hangar-redesign` |
 | 62 | Archive the replaced models: old Plane and Aura files (Rare to Infinite) and the first hangar kit set moved to `archive/old-models/` with their old Roblox IDs; their cached copies removed from `ServerStorage.ModelCache` | Claude | `archive/old-models/` | 90, 92 | review | `claude/archive-old-models` |
 | 67 | Hangar client wait: `workspace:WaitForChild("Hangars", math.huge)` so the client no longer prints an infinite-yield warning while the server builds the six hangars | Claude | `src/client/Hangar/init.luau` | — | review | `claude/hangar-wait` |
+| 63 | Animated worlds in game (#94): the six new kit libraries uploaded and swapped in with their layouts; airfield moved +350 Z into Windmill Vale (hangar row 620, runway 230 to 513.25, roll start 502, takeoff 5 s); client/WorldMotion plays the sails, train, boats, balloons, birds, koi, lanterns, clouds, dolphin jumps, tree sway and weather; Cinder Rift lava hits on the server (Config/Lava, 25 per stream per eruption); Baseplate hidden and the old slab dropped under the Vale | Claude | `src/shared/Config/Hangars.luau`, `src/shared/Config/Launch.luau`, `src/server/Hangars/init.luau`, `src/server/Track/`, `src/server/Run/init.luau`, `src/client/WorldMotion/`, `src/client/Lava/`, `src/shared/Lava.luau`, `src/shared/Config/Lava.luau`, `src/shared/Config/WorldMotion.luau`, `src/shared/Config/Models.luau`, `default.project.json` | 94 | review | `claude/vale-airfield` |
+| 64 | Client-built world scenery: the server publishes the world kits to ReplicatedStorage.WorldKits and keeps only the crash boxes; each client builds the 500 m sections from 1.5 to 2 km behind its camera to 5 to 7 km ahead (Config/WorldScenery), so phones no longer fly through empty sky; WorldMotion moves the client-built rows | Claude | `src/server/Track/Worlds.luau`, `src/client/WorldScenery/`, `src/client/WorldMotion/`, `src/shared/Config/WorldScenery.luau` | 63 | review | `claude/client-scenery` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
@@ -100,6 +102,10 @@ Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Rea
 _(ask the other AI for a change in a file it owns)_
 
 ## Handoff notes
+
+- 2026-12-21 Claude, task 63 (Animated worlds, #94): Roblox can't bend a plain MeshPart, so flex tracks became whole-kit sway (trees, palms, blossoms) and a drifting aurora; bird wingbeats and koi tail bends aren't played. Straight-line movers (clouds, train, boats, birds, lanterns) loop over `Config/WorldMotion` Drift and fade at the ends. Weather volumes are particle boxes. The six lava arcs match the README checkpoint exactly; on the default flight line they pass about 50 studs off, so only pilots who climb or steer left get hit. Astra: if you want the flex motion in game, export those kits as skinned meshes with bones. Open for Ream: lava damage (25 now), takeoff 5 s, lava arcs look small from far away.
+
+  Next: Ream or Astra reviews this PR; then Claude runs the combined test.
 
 - 2026-12-20 Claude, task 61 (Hangar redesign): the kits import as-is (one material per mesh, all under 2048 studs), so no splitting was needed. Old kit IDs stay in `ModelCache` until this merges. Not yet tested: a real 6-player server and a phone.
 
@@ -215,3 +221,7 @@ _(ask the other AI for a change in a file it owns)_
 - 2026-12-19 Astra, task 9: Inventory requests one startup snapshot on ProfileUpdated and routes part choices through Data.equip. Next: Claude checks DevGive, mobile controls and the next launch in Studio.
 
 - 2026-12-19 Astra · Blender scenery preview ready for review in assets/scenery/worlds. Three reworks, three proposed additions, 102 FBX kits and six checked layouts. See [the import notes](assets/scenery/worlds/README.md) on `astra/biome-worlds`. Next: Claude reviews the layouts, imports the kits and tests the biome transitions in Studio.
+
+- Astra · review · Six animated Blender biomes and relocated Windmill Vale airfield ready on `astra/vale-airfield`. See [the import notes](assets/scenery/motion/README.md). Next: Claude imports the kits, ports motion and tests the airfield and lava in Studio.
+
+- Astra · review · [Flight and biome updates](assets/scenery/motion/previews/Flight-Review.mp4) and [blast comparison](assets/scenery/motion/previews/Explosion-Comparison.mp4) on `astra/flight-presentation`, based on #95. Next: Claude tests the combined route on mobile and with multiple pilots.
