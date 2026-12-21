@@ -513,6 +513,12 @@ local function dress(center: Vector3, model: Model, label: TextLabel, glow: Surf
 	for _, entry in Art.Building do
 		Kits.put(entry, center, art)
 	end
+	-- Pieces left out of the hangar (Config/HangarArt HiddenPieces).
+	for _, d in art:GetDescendants() do
+		if d:IsA("BasePart") and Art.HiddenPieces[d.Name] then
+			d:Destroy()
+		end
+	end
 	for _, x in Art.LampX do
 		for _, z in Art.LampZ do
 			Kits.place("HangingLamp", CFrame.new(center + Vector3.new(x, Art.LampY, z)), art)

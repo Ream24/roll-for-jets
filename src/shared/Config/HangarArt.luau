@@ -48,6 +48,10 @@ local FACE_X = -math.pi / 2 -- a kit built facing -Z turned to face +X (the left
 local FACE_NEG_X = math.pi / 2 -- turned to face -X (the right wall's stations)
 
 -- The building and its dressing. Stations are placed by Stations.luau next to their logic.
+-- Kit pieces left out of every hangar (by piece name). The orange station outlines in the shell's
+-- floor marked where the stations used to stand (task 69).
+HangarArt.HiddenPieces = { Floor_Trim = true }
+
 HangarArt.Building = {
 	{ Kit = "Shell", At = Vector3.new(0, 0, 0) },
 	{ Kit = "Frame", At = Vector3.new(0, 0, -58) },
