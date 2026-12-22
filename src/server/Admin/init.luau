@@ -8,7 +8,7 @@
 --   NoDamage: enemies, bullets and bombs don't hurt your plane (crashing into scenery still ends the run).
 --   InfiniteResources: buying costs nothing (skill tree, coins); sets the player attribute Data reads.
 --
--- Value actions (WalkSpeed, ForceRarity, Give, Skills): see VALUE_ACTIONS below.
+-- Value actions (WalkSpeed, ForceRarity, Give, Skills, Music): see VALUE_ACTIONS below.
 --
 -- Part actions (EquipPart, EquipSet, GiveAll): see PART_ACTIONS below.
 
@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Admins = require(Config:WaitForChild("Admins"))
+local Music = require(Config:WaitForChild("Music"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
@@ -183,6 +184,12 @@ local VALUE_ACTIONS: { [string]: (Player, any) -> () } = {
 			Data.addCurrency(player, currency, amount)
 		end
 	end,
+	-- The background music for everyone in this server: a track id or "Off" (client/Music).
+	Music = function(_player, trackId)
+		if trackId == "Off" or (type(trackId) == "string" and Music.ById[trackId]) then
+			workspace:SetAttribute("Music", trackId)
+		end
+	end,
 	-- "Max" fills every skill tree node; "Reset" empties the tree (no refund).
 	Skills = function(player, mode)
 		local Data = data()
@@ -196,6 +203,7 @@ local VALUE_ACTIONS: { [string]: (Player, any) -> () } = {
 }
 
 function Admin.start()
+	workspace:SetAttribute("Music", Music.Default)
 	-- Studio only: lets tests give and equip parts through the game's own Data module.
 	if game:GetService("RunService"):IsStudio() then
 		local hook = Instance.new("BindableEvent")
