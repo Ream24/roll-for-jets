@@ -182,7 +182,7 @@ local ById: { [string]: Fx } = {
 		"Burst"
 	),
 	Laser_DarkMatter = laser("ffd0ff b77bff 6f4bd8", "Gravity", 0.5, 3, 70, 0.5, "Suck", "Shard", "Suck Ring"),
-	Laser_Godly = laser("ffffff fff3a0 ffc42e", "Halo", 0.7, 7, 100, 0, "Ring Glow", "Feather", "Pillar"),
+	Laser_Godly = laser("ffffff fff3a0 ffc42e", "Halo", 0.7, 7, 100, 0, "Ring Glow", "Feather", "Ring Fountain"),
 	Laser_Astral = laser("ffffff 8fd9ff ffd35c", "Dotted", 0.4, 3, 85, 0.4, "Glow Spray", "Star", "Burst"),
 	Laser_Ethereal = laser("f2fff9 6dffd8 7fdcd0", "Ghost", 0.35, 3, 60, 0, "Puff Glow", "Ghost", "Fountain"),
 	Laser_Infinite = laser("ffffff 59f3ff ffcf4a", "Helix", 0.45, 4, 120, 0.4, "Rings Glow", "Cube", "Swirl"),
@@ -263,9 +263,9 @@ return {
 	-- Sizes in studs. Shot: scale of the shot model; Muzzle and Hit: how wide the blasts are (missile
 	-- and flak hits use the weapon's own splash instead, times SplashSize). Speed: studs per second.
 	Kinds = {
-		Autocannon = { Shot = 1.6, Muzzle = 2.2, Hit = 5, Speed = 900, Trail = 16 },
+		Autocannon = { Shot = 2, Muzzle = 2.4, Hit = 6, Speed = 900, Trail = 16 },
 		Missiles = { Shot = 1.9, Muzzle = 4, Hit = 0, Speed = 280, Trail = 26 },
-		Laser = { Shot = 1.5, Muzzle = 2, Hit = 4.5, Speed = 0, Trail = 0 },
+		Laser = { Shot = 1.6, Muzzle = 2.2, Hit = 4, Speed = 0, Trail = 0 },
 		Flak = { Shot = 2.3, Muzzle = 5, Hit = 0, Speed = 700, Trail = 22 },
 		Drone = { Shot = 1.8, Muzzle = 2, Hit = 5, Speed = 600, Trail = 12 },
 		PointDefense = { Shot = 1.9, Muzzle = 2.6, Hit = 6, Speed = 650, Trail = 14 },
