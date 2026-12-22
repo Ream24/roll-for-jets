@@ -483,8 +483,8 @@ local function takeModel(id: string, trailed: boolean): Model
 		tr.FaceCamera = true
 		tr.LightEmission = 0.8
 		tr.LightInfluence = 0
-		tr.Color = ColorSequence.new(fx.Colors[1], fx.Colors[2] or fx.Colors[1])
-		tr.Transparency = NumberSequence.new(0.25, 1)
+		tr.Color = ColorSequence.new(fx.Colors[2] or fx.Colors[1], fx.Colors[3] or fx.Colors[1])
+		tr.Transparency = NumberSequence.new(0.5, 1)
 		tr.WidthScale = NumberSequence.new(1, 0.1)
 		tr.Enabled = false
 		tr.Parent = carrier
@@ -515,7 +515,7 @@ local function resize(m: Model, scale: number)
 	end
 	m.carrier.Size = Vector3.one * 0.6 * scale
 	if m.trail then
-		local wide = 0.22 * SupportFx.Kinds[kindOf(m.id)].Shot * scale
+		local wide = 0.22 * SupportFx.Kinds[kindOf(m.id)].Shot * math.sqrt(scale)
 		local a0, a1 = m.trail.Attachment0, m.trail.Attachment1
 		if a0 and a1 then
 			a0.Position = Vector3.yAxis * wide
