@@ -1,0 +1,340 @@
+{
+  "Common": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.3082,
+        -0.4
+      ],
+      "samples": 63
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.3082,
+        -0.4
+      ],
+      "samples": 63
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.9591,
+        -2.9
+      ],
+      "samples": 63
+    }
+  },
+  "Uncommon": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.1858,
+        0.5
+      ],
+      "samples": 62
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.1858,
+        0.5
+      ],
+      "samples": 62
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.8757,
+        -3.2
+      ],
+      "samples": 63
+    }
+  },
+  "Rare": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.9005,
+        -3.7
+      ],
+      "samples": 63
+    }
+  },
+  "Epic": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.8948,
+        -3.0
+      ],
+      "samples": 63
+    }
+  },
+  "Legendary": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.9918,
+        -3.6
+      ],
+      "samples": 63
+    }
+  },
+  "Mythic": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.9031,
+        -4.1
+      ],
+      "samples": 63
+    }
+  },
+  "Exotic": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -1.0522,
+        -3.6
+      ],
+      "samples": 63
+    }
+  },
+  "Chromatic": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -2.2811,
+        -0.7
+      ],
+      "samples": 63
+    }
+  },
+  "DarkMatter": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -2.2567,
+        -1.4
+      ],
+      "samples": 44
+    }
+  },
+  "Godly": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -0.9783,
+        -4.1
+      ],
+      "samples": 63
+    }
+  },
+  "Astral": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -2.2788,
+        -1.6
+      ],
+      "samples": 59
+    }
+  },
+  "Ethereal": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.4375,
+        0.6
+      ],
+      "samples": 34
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -2.2848,
+        -1.4
+      ],
+      "samples": 29
+    }
+  },
+  "Infinite": {
+    "Left": {
+      "offset": [
+        -4.4,
+        -0.1217,
+        -1.8
+      ],
+      "samples": 47
+    },
+    "Right": {
+      "offset": [
+        4.4,
+        -0.1217,
+        -1.8
+      ],
+      "samples": 47
+    },
+    "Belly": {
+      "offset": [
+        0,
+        -2.2149,
+        -1.9
+      ],
+      "samples": 63
+    }
+  }
+}

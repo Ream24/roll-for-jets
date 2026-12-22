@@ -1,0 +1,106 @@
+{
+  "Common": {
+    "offset": [
+      -2.5,
+      -0.3918,
+      -1.45
+    ],
+    "samples": 63
+  },
+  "Uncommon": {
+    "offset": [
+      -7.69,
+      0.2332,
+      2.4
+    ],
+    "samples": 35
+  },
+  "Rare": {
+    "offset": [
+      -7.69,
+      0.0517,
+      3.1
+    ],
+    "samples": 62
+  },
+  "Epic": {
+    "offset": [
+      -7.69,
+      0.0784,
+      2.9
+    ],
+    "samples": 45
+  },
+  "Legendary": {
+    "offset": [
+      -7.69,
+      0.0288,
+      2.9
+    ],
+    "samples": 62
+  },
+  "Mythic": {
+    "offset": [
+      -7.69,
+      0.0552,
+      4.4
+    ],
+    "samples": 57
+  },
+  "Exotic": {
+    "offset": [
+      -7.69,
+      0.0246,
+      1.9
+    ],
+    "samples": 63
+  },
+  "Chromatic": {
+    "offset": [
+      -7.69,
+      0.045,
+      1.9
+    ],
+    "samples": 63
+  },
+  "DarkMatter": {
+    "offset": [
+      -7.69,
+      0.0352,
+      2.2
+    ],
+    "samples": 62
+  },
+  "Godly": {
+    "offset": [
+      -7.69,
+      0.0158,
+      2.4
+    ],
+    "samples": 62
+  },
+  "Astral": {
+    "offset": [
+      -7.69,
+      0.0552,
+      4.3
+    ],
+    "samples": 58
+  },
+  "Ethereal": {
+    "offset": [
+      -7.69,
+      0.0135,
+      1.9
+    ],
+    "samples": 63
+  },
+  "Infinite": {
+    "offset": [
+      -7.69,
+      0.0091,
+      2.6
+    ],
+    "samples": 62
+  }
+}

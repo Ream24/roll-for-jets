@@ -1,0 +1,11 @@
+PASS 78 named finishes and the Slingshot starter mapped to the six mounted kits
+PASS Autocannon | 6 meshes | 3740 tris | 1.782 x 1.426 x 4.290 studs | root, facing, references, solid connected pieces, names and FBX
+PASS Missiles | 6 meshes | 3892 tris | 1.854 x 1.574 x 3.790 studs | root, facing, references, solid connected pieces, names and FBX
+PASS Laser | 7 meshes | 2368 tris | 1.820 x 1.363 x 4.452 studs | root, facing, references, solid connected pieces, names and FBX
+PASS Flak | 6 meshes | 2324 tris | 1.822 x 1.537 x 3.999 studs | root, facing, references, solid connected pieces, names and FBX
+PASS Drone | 13 meshes | 4512 tris | 2.474 x 1.378 x 2.422 studs | root, facing, references, solid connected pieces, names and FBX
+PASS PointDefense | 7 meshes | 2520 tris | 1.748 x 1.572 x 3.732 studs | root, facing, references, solid connected pieces, names and FBX
+PASS FreeDrone | 7 meshes | 3804 tris | 2.474 x 0.865 x 2.422 studs | root, facing, references, solid connected pieces, names and FBX
+PASS Docked and standalone drone match at (0, -0.9, 0)
+PASS 3042 static support and boost checks across all 13 paired boost kits at outboard wing and belly positions, no intersecting surfaces
+PASS 234 support placements on 13 matching airframes (no boosts) at seats.json offsets. Contact required, triangles wholly below the top 0.16 stud band must clear the airframe.
