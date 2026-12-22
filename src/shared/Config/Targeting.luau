@@ -17,5 +17,6 @@ return {
 	Color = Color3.fromRGB(255, 36, 36),
 	SizePerRadius = 2.2,
 	Pixels = 34,
+	MaxPixels = 220,
 	StartScale = 1.9, -- it closes in from this size while locking
 }

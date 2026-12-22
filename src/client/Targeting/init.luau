@@ -35,6 +35,10 @@ local function bar(parent: Instance, x: number, y: number, w: UDim2): Frame
 	f.Size = w
 	f.BackgroundColor3 = Config.Color
 	f.BorderSizePixel = 0
+	local rim = Instance.new("UIStroke") -- a dark rim, so red shows on red rock too
+	rim.Thickness = 1
+	rim.Transparency = 0.4
+	rim.Parent = f
 	f.Parent = parent
 	return f
 end
@@ -55,12 +59,15 @@ function Targeting.lock(id: number, at: number, model: Model, radius: number)
 	square.AnchorPoint = Vector2.new(0.5, 0.5)
 	square.Position = UDim2.fromScale(0.5, 0.5)
 	square.BackgroundTransparency = 1
+	local limit = Instance.new("UISizeConstraint") -- an enemy right in front of you
+	limit.MaxSize = Vector2.one * Config.MaxPixels
+	limit.Parent = square
 	square.Parent = gui
 	local bars: { Frame } = {}
 	for _, x in { 0, 1 } do
 		for _, y in { 0, 1 } do -- a bracket in every corner
-			table.insert(bars, bar(square, x, y, UDim2.new(0.3, 0, 0, 3)))
-			table.insert(bars, bar(square, x, y, UDim2.new(0, 3, 0.3, 0)))
+			table.insert(bars, bar(square, x, y, UDim2.new(0.3, 0, 0, 4)))
+			table.insert(bars, bar(square, x, y, UDim2.new(0, 4, 0.3, 0)))
 		end
 	end
 	local edge = Instance.new("UIStroke")

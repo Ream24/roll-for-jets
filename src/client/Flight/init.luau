@@ -290,18 +290,16 @@ end
 
 -- With manual fire on (Settings, task 77), how to shoot too.
 local function hint(hasBoost: boolean): string
-	local text = flyHint(hasBoost)
 	if player:GetAttribute("ManualFire") ~= true then
-		return text
+		return flyHint(hasBoost)
 	end
 	local input = UserInputService.PreferredInput
-	return text
-		.. (
-			if input == Enum.PreferredInput.Touch
-				then " · hold FIRE"
-				elseif input == Enum.PreferredInput.Gamepad then " · hold R2 to fire"
-				else " · hold F or click to fire"
-		)
+	if input == Enum.PreferredInput.Touch then
+		return "Stick to fly · hold FIRE to shoot"
+	elseif input == Enum.PreferredInput.Gamepad then
+		return if hasBoost then "Stick to fly · X boost · hold R2 to fire" else "Stick to fly · hold R2 to fire"
+	end
+	return if hasBoost then "WASD fly · E boost · hold F or click to fire" else "WASD fly · hold F or click to fire"
 end
 
 local function fly(seat: VehicleSeat)
