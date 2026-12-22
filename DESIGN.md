@@ -43,7 +43,8 @@ Weapons became **supports**: guns and gadgets hung on mount points under the win
 
 - **Mounts:** Left and Right wing from the start, Belly from the sapphire skill node *Belly Mount*. You fit supports in the build bay's Supports tab; a new roll fills an empty mount or replaces a weaker one of the same kind.
 - **Firepower** (skill tree) now raises every support's damage.
-- The server decides every hit (`src/server/Supports/Combat`); clients only draw it. Base models are built by code (`src/shared/SupportModels`); Astra's models replace them per kind through `Config/Models` Supports.
+- The server decides every hit (`src/server/Supports/Combat`); clients only draw it. Every support has its own model, by full support id (`Config/Models` Supports); shapes built by code (`src/shared/SupportModels`) stand in if one fails to load.
+- **Drones** leave their rack once the plane is in the air and circle it, in their rarity's shape; everyone sees everyone's. The rack stays empty until the drone is back.
 ## Rarities
 
 Odds are shown as "1 in N". The roll checks the rarest tier first, and luck multiplies every chance except Common. Each tier multiplies a part's base stat. **(Q2)**

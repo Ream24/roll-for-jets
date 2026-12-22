@@ -9,6 +9,7 @@ local ItemPreview = {}
 -- are on the front and sides, and from above you mostly see the mounting plate.
 local PART_VIEW = Vector3.new(-0.75, 1.05, -1).Unit
 local SUPPORT_VIEW = Vector3.new(-1, 0.3, -0.85).Unit
+local TILE_ZOOM = 0.72 -- small list tiles don't spin, so they can frame the item tighter
 
 function ItemPreview.viewport(parent: Instance, name: string): ViewportFrame
 	local v = Instance.new("ViewportFrame")
@@ -26,8 +27,8 @@ function ItemPreview.viewport(parent: Instance, name: string): ViewportFrame
 end
 
 -- Puts a copy of `model` in a viewport, centered on the origin and framed to fit.
--- Returns the copy (to spin it about the origin).
-function ItemPreview.show(v: ViewportFrame, model: Model): Model
+-- `zoom` below 1 moves the camera closer. Returns the copy (to spin it about the origin).
+function ItemPreview.show(v: ViewportFrame, model: Model, zoom: number?): Model
 	for _, c in v:GetChildren() do
 		if c:IsA("Model") or c:IsA("WorldModel") then
 			c:Destroy()
@@ -40,7 +41,7 @@ function ItemPreview.show(v: ViewportFrame, model: Model): Model
 	local _, size = copy:GetBoundingBox()
 	local radius = size.Magnitude / 2
 	local cam = v.CurrentCamera :: Camera
-	local dist = radius / math.sin(math.rad(cam.FieldOfView / 2)) * 0.95
+	local dist = radius / math.sin(math.rad(cam.FieldOfView / 2)) * 0.95 * (zoom or 1)
 	local from = if copy:GetAttribute("Kind") then SUPPORT_VIEW else PART_VIEW
 	cam.CFrame = CFrame.lookAt(from * dist, Vector3.zero)
 	return copy
@@ -52,7 +53,7 @@ function ItemPreview.item(v: ViewportFrame, id: string)
 		local folder = ReplicatedStorage:WaitForChild("PartPreviews", 60)
 		local model = folder and folder:WaitForChild(id, 60)
 		if model and model:IsA("Model") and v.Parent then
-			ItemPreview.show(v, model)
+			ItemPreview.show(v, model, TILE_ZOOM)
 		end
 	end)
 end

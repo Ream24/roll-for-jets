@@ -516,6 +516,7 @@ end
 -- Build bay: your plane on the stand, made from the parts you've fitted. One prompt per slot.
 
 local DISPLAY_SCALE = 1.6
+local DISPLAY_CLEARANCE = 0.4 -- studs between the plane's lowest point and the stand
 local SLOT_GHOST: { [string]: Vector3 } = {
 	Hull = Vector3.new(3, 3, 11),
 	Wings = Vector3.new(16, 0.6, 3.4),
@@ -551,7 +552,7 @@ local function buildBay(ctx: Context, parent: Instance)
 		Color = C.SteelDark,
 		Material = Enum.Material.DiamondPlate,
 	}, holder)
-	part({
+	local trim = part({
 		Name = "StandTrim",
 		Size = Vector3.new(26.4, 0.3, 26.4),
 		Position = at + Vector3.new(0, 1.65, 0),
@@ -568,6 +569,7 @@ local function buildBay(ctx: Context, parent: Instance)
 	slotsFolder.Name = "Slots"
 	slotsFolder.Parent = holder
 	local rootCF = CFrame.new(at + Vector3.new(0, 6.5, 0))
+	local standTop = trim.Position.Y + trim.Size.Y / 2
 
 	-- Ghost outlines show where a slot is still empty. One console in front of the stand opens
 	-- the build panel (client), with a tab per slot: stacked prompts on the plane would hide each other.
@@ -651,6 +653,12 @@ local function buildBay(ctx: Context, parent: Instance)
 			local model: Model = Plane.build(eq, mounts)
 			model:ScaleTo(DISPLAY_SCALE)
 			model:PivotTo(rootCF)
+			-- Belly supports (task 70) hang low: lift the plane if one would reach into the stand.
+			local box, size = model:GetBoundingBox()
+			local lift = standTop + DISPLAY_CLEARANCE - (box.Position.Y - size.Y / 2)
+			if lift > 0 then
+				model:PivotTo(rootCF + Vector3.new(0, lift, 0))
+			end
 			for _, d in model:GetDescendants() do
 				if d:IsA("BasePart") then
 					d.Anchored = true

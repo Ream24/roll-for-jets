@@ -94,8 +94,16 @@ type Flying = {
 	hull: BasePart,
 	phase: number,
 	out: number, -- 0 docked .. 1 in orbit
+	streamed: RBXScriptConnection,
 }
 local flying: { [Model]: Flying } = {}
+
+local function land(f: Flying)
+	f.streamed:Disconnect()
+	f.drone:Destroy()
+	SupportModels.setDocked(f.docked, true)
+	flying[f.docked] = nil
+end
 
 local function inFlight(docked: Model): BasePart?
 	local p = docked.Parent
@@ -140,21 +148,28 @@ local function stepDrones(t: number, dt: number)
 		local drone = SupportModels.drone(s.RarityId)
 		drone.Parent = folder
 		SupportModels.setDocked(docked, false)
-		flying[docked] = { drone = drone, docked = docked, hull = hull, phase = mount * math.pi * 0.75, out = 0 }
+		flying[docked] = {
+			drone = drone,
+			docked = docked,
+			hull = hull,
+			phase = mount * math.pi * 0.75,
+			out = 0,
+			-- Another pilot's pieces can stream in after the plane itself, and arrive visible.
+			streamed = docked.DescendantAdded:Connect(function()
+				SupportModels.setDocked(docked, false)
+			end),
+		}
 	end
 	local step = dt / SupportsConfig.Drone.DockSeconds
 	for docked, f in flying do
 		if not docked:IsDescendantOf(workspace) or not f.hull.Parent then
-			f.drone:Destroy() -- the plane is gone
-			flying[docked] = nil
+			land(f) -- the plane is gone (or streamed out)
 			continue
 		end
 		local out = inFlight(docked) ~= nil
 		f.out = math.clamp(f.out + (if out then step else -step), 0, 1)
 		if not out and f.out <= 0 then
-			f.drone:Destroy()
-			SupportModels.setDocked(docked, true)
-			flying[docked] = nil
+			land(f)
 			continue
 		end
 		f.drone:PivotTo(droneAt(f, t))
