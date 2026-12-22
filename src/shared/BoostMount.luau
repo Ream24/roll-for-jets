@@ -26,7 +26,7 @@ for _, tier in Models.UnderwingBoostWings or {} do
 end
 
 local Legacy = require(Art:WaitForChild("Flames")) :: any
-local BoostMount = {}
+local BoostMount = { UNDERWING = UNDERWING }
 
 export type Mount = { kind: number, at: Vector3, scale: number, tier: string }
 

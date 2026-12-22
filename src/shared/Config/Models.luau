@@ -163,9 +163,13 @@ return {
 		Weapon_Infinite = 121895473516425,
 	},
 
-	-- Support kits (task 69): one asset per support kind, kind id -> asset id (e.g. Missiles = 123).
-	-- Empty until Astra's models are uploaded; the base models built by code are used meanwhile.
-	Supports = {},
+	-- Supports (task 70, #104): every support has its own model, by full support id. Colors and
+	-- materials: assets/models/supports/variants.json. An id missing here uses the base model built by
+	-- code (shared/SupportModels).
+	Supports = {} :: { [string]: number },
+
+	-- The drone that flies around the plane, by rarity; it matches the one docked in Drone_<Rarity>.
+	FreeDrones = {} :: { [string]: number },
 
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.
 	Enemies = {

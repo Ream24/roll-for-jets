@@ -41,7 +41,8 @@ export type Kind = {
 export type Mount = {
 	Id: string,
 	Name: string,
-	Offset: CFrame, -- relative to the hull root (the plane faces -Z)
+	Side: number, -- -1 left wing, 1 right wing, 0 belly
+	Offset: CFrame, -- fallback, relative to the hull root; the real seat depends on the build (shared/SupportMount)
 	Unlock: string?, -- skill tree node that opens this mount
 }
 
@@ -228,13 +229,14 @@ Supports.Starter = { Kind = "Autocannon", Name = "Slingshot", DamageMultiplier =
 -- Where supports hang on the plane. Left and Right are open from the start; Belly opens with the
 -- "Belly Mount" skill tree node.
 Supports.Mounts = {
-	{ Id = "Left", Name = "Left wing", Offset = CFrame.new(-4.4, -0.9, -0.4) },
-	{ Id = "Right", Name = "Right wing", Offset = CFrame.new(4.4, -0.9, -0.4) },
-	{ Id = "Belly", Name = "Belly", Offset = CFrame.new(0, -1.6, -2.2), Unlock = "BellyMount" },
+	{ Id = "Left", Name = "Left wing", Side = -1, Offset = CFrame.new(-4.4, -0.9, -0.4) },
+	{ Id = "Right", Name = "Right wing", Side = 1, Offset = CFrame.new(4.4, -0.9, -0.4) },
+	{ Id = "Belly", Name = "Belly", Side = 0, Offset = CFrame.new(0, -1.6, -2.2), Unlock = "BellyMount" },
 } :: { Mount }
 
 -- Drones (Fire "Drone") orbit the plane while you fly.
-Supports.Drone = { OrbitRadius = 9, OrbitHeight = 2.5, OrbitSpeed = 1.6 }
+-- DockSeconds: how long one takes to leave its rack, and to come back.
+Supports.Drone = { OrbitRadius = 9, OrbitHeight = 2.5, OrbitSpeed = 1.6, DockSeconds = 0.6 }
 
 -- Missiles: how long one flies before it bursts on its own.
 Supports.MissileLifetime = 3.5

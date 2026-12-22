@@ -1,0 +1,1224 @@
+{
+ "wings": {
+  "Wooden": {
+   "plain": [
+    4.4,
+    -0.2699,
+    0.2
+   ],
+   "boosted": [
+    7.6,
+    -0.1411,
+    0.2
+   ]
+  },
+  "Common": {
+   "plain": [
+    4.4,
+    -0.3082,
+    -0.4
+   ],
+   "boosted": [
+    2.44,
+    -0.3918,
+    -1.45
+   ]
+  },
+  "Uncommon": {
+   "plain": [
+    4.4,
+    -0.1858,
+    0.5
+   ],
+   "boosted": [
+    7.69,
+    0.2332,
+    2.4
+   ]
+  },
+  "Rare": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0517,
+    3.1
+   ]
+  },
+  "Epic": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0784,
+    2.9
+   ]
+  },
+  "Legendary": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0288,
+    2.9
+   ]
+  },
+  "Mythic": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0552,
+    4.4
+   ]
+  },
+  "Exotic": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0246,
+    1.9
+   ]
+  },
+  "Chromatic": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.045,
+    1.9
+   ]
+  },
+  "DarkMatter": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0352,
+    2.2
+   ]
+  },
+  "Godly": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0158,
+    2.4
+   ]
+  },
+  "Astral": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0552,
+    4.3
+   ]
+  },
+  "Ethereal": {
+   "plain": [
+    4.4,
+    -0.4375,
+    0.6
+   ],
+   "boosted": [
+    7.69,
+    0.0135,
+    1.9
+   ]
+  },
+  "Infinite": {
+   "plain": [
+    4.4,
+    -0.1217,
+    -1.8
+   ],
+   "boosted": [
+    7.69,
+    0.0091,
+    2.6
+   ]
+  }
+ },
+ "belly": {
+  "Wooden|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Wooden|Common": [
+   -0.0,
+   -1.2102,
+   -2.8
+  ],
+  "Wooden|Uncommon": [
+   -0.0,
+   -1.2102,
+   -3.1
+  ],
+  "Wooden|Rare": [
+   -0.0,
+   -1.1557,
+   -3.8
+  ],
+  "Wooden|Epic": [
+   -0.0,
+   -1.2402,
+   -2.8
+  ],
+  "Wooden|Legendary": [
+   -0.0,
+   -1.1557,
+   -3.8
+  ],
+  "Wooden|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Wooden|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Wooden|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Wooden|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Wooden|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Wooden|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Wooden|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Wooden|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Wooden|None": [
+   -0.0,
+   -1.2095,
+   -0.6
+  ],
+  "Common|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Common|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Common|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Common|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Common|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Common|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Common|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Common|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Common|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Common|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Common|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Common|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Common|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Common|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Common|None": [
+   -0.0,
+   -0.9716,
+   -0.6
+  ],
+  "Uncommon|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Uncommon|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Uncommon|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Uncommon|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Uncommon|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Uncommon|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Uncommon|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Uncommon|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Uncommon|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Uncommon|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Uncommon|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Uncommon|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Uncommon|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Uncommon|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Uncommon|None": [
+   -0.0,
+   -0.8171,
+   -0.6
+  ],
+  "Rare|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Rare|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Rare|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Rare|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Rare|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Rare|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Rare|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Rare|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Rare|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Rare|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Rare|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Rare|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Rare|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Rare|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Rare|None": [
+   -0.0,
+   -0.8461,
+   -0.6
+  ],
+  "Epic|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Epic|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Epic|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Epic|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Epic|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Epic|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Epic|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Epic|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Epic|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Epic|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Epic|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Epic|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Epic|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Epic|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Epic|None": [
+   -0.0,
+   -0.8847,
+   -0.6
+  ],
+  "Legendary|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Legendary|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Legendary|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Legendary|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Legendary|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Legendary|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Legendary|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Legendary|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Legendary|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Legendary|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Legendary|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Legendary|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Legendary|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Legendary|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Legendary|None": [
+   -0.0,
+   -1.0586,
+   -0.6
+  ],
+  "Mythic|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Mythic|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Mythic|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Mythic|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Mythic|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Mythic|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Mythic|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Mythic|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Mythic|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Mythic|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Mythic|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Mythic|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Mythic|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Mythic|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Mythic|None": [
+   -0.0,
+   -0.7591,
+   -0.6
+  ],
+  "Exotic|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Exotic|Common": [
+   -0.0,
+   -1.0858,
+   -2.8
+  ],
+  "Exotic|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Exotic|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Exotic|Epic": [
+   -0.0,
+   -1.1072,
+   -3.0
+  ],
+  "Exotic|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Exotic|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Exotic|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Exotic|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Exotic|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Exotic|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Exotic|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Exotic|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Exotic|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Exotic|None": [
+   -0.0,
+   -1.1254,
+   -0.6
+  ],
+  "Chromatic|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Chromatic|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Chromatic|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Chromatic|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Chromatic|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Chromatic|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Chromatic|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Chromatic|Exotic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|DarkMatter": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|Godly": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|Astral": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|Ethereal": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|Infinite": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Chromatic|None": [
+   -0.0,
+   -0.8054,
+   -0.6
+  ],
+  "DarkMatter|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "DarkMatter|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "DarkMatter|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "DarkMatter|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "DarkMatter|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "DarkMatter|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "DarkMatter|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "DarkMatter|Exotic": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|Chromatic": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|Godly": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|Astral": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|Ethereal": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|Infinite": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "DarkMatter|None": [
+   -0.0,
+   -1.1345,
+   -0.6
+  ],
+  "Godly|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Godly|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Godly|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Godly|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Godly|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Godly|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Godly|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Godly|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Godly|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Godly|DarkMatter": [
+   -0.0,
+   -2.2567,
+   -1.4
+  ],
+  "Godly|Godly": [
+   -0.0,
+   -2.34,
+   -0.1
+  ],
+  "Godly|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Godly|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Godly|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Godly|None": [
+   -0.0,
+   -1.0083,
+   -0.6
+  ],
+  "Astral|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Astral|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Astral|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Astral|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Astral|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Astral|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Astral|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Astral|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Astral|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Astral|DarkMatter": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Astral|Godly": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Astral|Astral": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Astral|Ethereal": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Astral|Infinite": [
+   -0.0,
+   -2.2788,
+   -1.6
+  ],
+  "Astral|None": [
+   -0.0,
+   -0.9954,
+   -0.6
+  ],
+  "Ethereal|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Ethereal|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Ethereal|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Ethereal|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Ethereal|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Ethereal|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Ethereal|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Ethereal|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Ethereal|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Ethereal|DarkMatter": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Ethereal|Godly": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Ethereal|Astral": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Ethereal|Ethereal": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Ethereal|Infinite": [
+   -0.0,
+   -2.2848,
+   -1.4
+  ],
+  "Ethereal|None": [
+   -0.0,
+   -1.2454,
+   -0.6
+  ],
+  "Infinite|Wooden": [
+   -0.0,
+   -2.1323,
+   0.3
+  ],
+  "Infinite|Common": [
+   -0.0,
+   -2.03,
+   0.1
+  ],
+  "Infinite|Uncommon": [
+   -0.0,
+   -1.9519,
+   -0.3
+  ],
+  "Infinite|Rare": [
+   -0.0,
+   -2.1,
+   -0.6
+  ],
+  "Infinite|Epic": [
+   -0.0,
+   -1.8688,
+   -0.2
+  ],
+  "Infinite|Legendary": [
+   -0.0,
+   -1.9281,
+   -0.6
+  ],
+  "Infinite|Mythic": [
+   -0.0,
+   -2.08,
+   -0.6
+  ],
+  "Infinite|Exotic": [
+   -0.0,
+   -2.3141,
+   -0.1
+  ],
+  "Infinite|Chromatic": [
+   -0.0,
+   -2.2811,
+   -0.7
+  ],
+  "Infinite|DarkMatter": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Infinite|Godly": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Infinite|Astral": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Infinite|Ethereal": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Infinite|Infinite": [
+   -0.0,
+   -2.2149,
+   -1.9
+  ],
+  "Infinite|None": [
+   -0.0,
+   -0.8608,
+   -0.6
+  ]
+ }
+}

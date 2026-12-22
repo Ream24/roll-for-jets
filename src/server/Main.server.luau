@@ -15,14 +15,13 @@ for _, p in Players:GetPlayers() do
 end
 
 require(script.Parent:WaitForChild("Admin")).start()
-task.spawn(function()
-	require(script.Parent:WaitForChild("Supports")).start() -- Astra's support kits, once they exist (task 69)
-end)
 require(script.Parent:WaitForChild("Roll")).start()
 require(script.Parent:WaitForChild("Inventory")).start()
 require(script.Parent:WaitForChild("Upgrades")).start()
 require(script.Parent:WaitForChild("Index")).start()
 task.spawn(function()
+	-- Support kits first: planes, previews and roll shadows are built from them (task 70).
+	require(script.Parent:WaitForChild("Supports")).start()
 	require(script.Parent:WaitForChild("Plane")).start()
 	-- The hangars show planes and parts, so they wait for the plane meshes.
 	require(script.Parent:WaitForChild("Hangars")).start()

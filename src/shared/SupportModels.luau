@@ -1,9 +1,9 @@
 --!strict
--- Models of the supports (task 69). These are the base models: simple shapes built by code, one
--- silhouette per kind, painted by rarity. Astra's Blender models replace them kind by kind: once
--- a kind's kit is in Config/Models Supports, the server puts it in ReplicatedStorage.SupportMeshes
--- and build() uses it instead (pieces named "<anything>_Paint" take the rarity color, "_Glow" the
--- rarity color in Neon).
+-- Models of the supports (tasks 69 and 70). Every support has its own model by Astra, picked by its
+-- full id: Laser_Rare and Laser_Infinite are different meshes. The server loads and paints them once
+-- (server/Supports) and builds from ServerStorage.SupportMeshes.<SupportId>; clients only ever get the
+-- finished models, plus the free-flying drones in ReplicatedStorage.FreeDrones.<RarityId>.
+-- A support without a kit falls back to its kind's kit, then to simple shapes built by code below.
 --
 -- Every model: a Model whose PrimaryPart "Root" is an invisible block at the mount point; the
 -- support hangs below it and points -Z. An Attachment "Muzzle" marks where shots leave
@@ -11,6 +11,7 @@
 -- when the model stands on its own (roll pad, previews).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = script.Parent:WaitForChild("Config")
 local SupportsConfig = require(Config:WaitForChild("Supports"))
@@ -328,29 +329,17 @@ local function rootPart(model: Model): Part
 	return root
 end
 
--- Astra's kit for this kind, painted, if it has been loaded (server/Supports start).
-local function fromMeshes(model: Model, root: BasePart, kindId: string, rarityId: string?): boolean
-	local folder = ReplicatedStorage:FindFirstChild("SupportMeshes")
-	local kit = folder and folder:FindFirstChild(kindId)
-	if not kit then
-		return false
-	end
+-- Welds copies of a painted kit's pieces to the root. A kind-only kit is shared by every tier, so
+-- its "_Paint" and "_Glow" pieces take the rarity color here.
+local function addKit(model: Model, root: BasePart, kit: Instance, rarityId: string?)
 	local tier = rarityId and Rarities.ById[rarityId]
-	for _, d in kit:GetDescendants() do
+	for _, d in kit:GetChildren() do
 		if d:IsA("BasePart") then
 			local p = d:Clone()
-			p:ClearAllChildren()
-			p.CanCollide = false
-			p.CanQuery = false
-			p.CanTouch = false
-			p.Massless = true
 			p.Anchored = false
 			local suffix = string.match(p.Name, "_([^_]+)$")
-			if tier and suffix == "Paint" then
+			if tier and (suffix == "Paint" or suffix == "Glow") then
 				p.Color = tier.Color
-			elseif tier and suffix == "Glow" then
-				p.Color = tier.Color
-				p.Material = Enum.Material.Neon
 			end
 			p.CFrame = root.CFrame * d.CFrame
 			local w = Instance.new("WeldConstraint")
@@ -360,6 +349,16 @@ local function fromMeshes(model: Model, root: BasePart, kindId: string, rarityId
 			p.Parent = model
 		end
 	end
+end
+
+local function fromMeshes(model: Model, root: BasePart, kindId: string, rarityId: string?): boolean
+	local folder = ServerStorage:FindFirstChild("SupportMeshes")
+	local kit = folder
+		and (folder:FindFirstChild(kindId .. "_" .. (rarityId or "Wooden")) or folder:FindFirstChild(kindId))
+	if not kit then
+		return false
+	end
+	addKit(model, root, kit, rarityId)
 	return true
 end
 
@@ -386,14 +385,39 @@ function SupportModels.drone(rarityId: string?): Model
 	local model = Instance.new("Model")
 	model.Name = "Drone"
 	local root = rootPart(model)
-	SupportModels.droneInto(model, root, CFrame.new(), lookFor(rarityId))
+	local kits = ReplicatedStorage:FindFirstChild("FreeDrones")
+	local kit = kits and rarityId and kits:FindFirstChild(rarityId)
+	if kit then
+		addKit(model, root, kit, rarityId)
+	else
+		SupportModels.droneInto(model, root, CFrame.new(), lookFor(rarityId))
+	end
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = true
 			d.CastShadow = false
+		elseif d:IsA("WeldConstraint") then
+			d:Destroy()
 		end
 	end
 	return model
+end
+
+-- Shows or hides the drone sitting in a mounted Drone support; its rack always stays.
+function SupportModels.setDocked(model: Model, visible: boolean)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			local name = d.Name
+			if
+				string.find(name, "_Flyer_", 1, true)
+				or name == "DroneBody"
+				or name == "DroneEye"
+				or name == "Rotor"
+			then
+				d.LocalTransparencyModifier = if visible then 0 else 1
+			end
+		end
+	end
 end
 
 -- Anchors every piece (for a model that stands on its own).
