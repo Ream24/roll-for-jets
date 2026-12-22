@@ -9,7 +9,11 @@ local Music = {
 	Volume = 0.22, -- under the weapons and engines
 	Fade = 1.5, -- seconds, when the track changes
 	Tracks = {
-		{ Id = "Battle", Name = "Epic Battle", Mood = "Orchestra, choir and brass", Asset = 93280557270748, Level = 1 },
+		{ Id = "Battle", Name = "Epic Battle", Mood = "orchestra and choir", Asset = 93280557270748, Level = 1.2 },
+		{ Id = "Metal", Name = "Metal Assault", Mood = "orchestral metal", Asset = 72887189458782, Level = 0.88 },
+		{ Id = "March", Name = "War Drums", Mood = "military drums", Asset = 9040111018, Level = 1.1 },
+		{ Id = "Synth", Name = "Sunset Flight", Mood = "80s synth", Asset = 99998027671539, Level = 0.68 },
+		{ Id = "Piano", Name = "Calm Skies", Mood = "soft piano", Asset = 102696255971003, Level = 6 },
 	} :: { Track },
 	ById = {} :: { [string]: Track },
 }
