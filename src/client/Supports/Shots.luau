@@ -2,6 +2,7 @@
 -- Draws what supports fire (task 75): shot models, muzzle blasts, hits and laser beams, each weapon in its
 -- own style (Config/SupportFx). Looks only: client/Supports decides when, the server decides what is hit.
 -- Everything is pooled, and all pieces move in one bulk call a frame.
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -186,8 +187,8 @@ local function scatter(b: Blast, count: number, speed: number, gravity: number, 
 		piece(b.bits, any(b.fx.Colors), b.at, {
 			vel = b.vel + dir(i) * b.s * speed * rng:NextNumber(0.6, 1.15),
 			spin = 14,
-			from = b.s * 0.2,
-			to = b.s * 0.1,
+			from = b.s * 0.3,
+			to = b.s * 0.14,
 			life = b.slow * rng:NextNumber(0.75, 1.2),
 			gravity = gravity * b.s,
 			drag = 2.5,
@@ -294,8 +295,8 @@ function Blasts.Swirl(b)
 		piece(b.bits, b.fx.Colors[i % #b.fx.Colors + 1], b.at + dir * b.s * 0.1, {
 			vel = b.vel + dir * b.s * 3,
 			spin = 8,
-			from = b.s * 0.22,
-			to = b.s * 0.08,
+			from = b.s * 0.3,
+			to = b.s * 0.1,
 			life = b.slow * 1.1,
 			drag = 1.5,
 			fade = 0.6,
@@ -344,10 +345,10 @@ function Blasts.Arcs(b)
 end
 
 function Blasts.Pillar(b)
-	local tall = b.s * 4
+	local tall = b.s * 2.4
 	piece("Bar", b.fx.Colors[1], b.at + Vector3.yAxis * tall * 0.3, {
 		vel = b.vel,
-		stretch = Vector3.new(b.s * 0.22, tall, b.s * 0.22),
+		stretch = Vector3.new(b.s * 0.1, tall, b.s * 0.1),
 		rot = CFrame.identity,
 		from = 1,
 		to = 1,
@@ -356,7 +357,7 @@ function Blasts.Pillar(b)
 	})
 	piece("Bar", b.fx.Colors[2] or b.fx.Colors[1], b.at + Vector3.yAxis * tall * 0.3, {
 		vel = b.vel,
-		stretch = Vector3.new(b.s * 0.5, tall, b.s * 0.5),
+		stretch = Vector3.new(b.s * 0.26, tall * 0.9, b.s * 0.26),
 		rot = CFrame.identity,
 		from = 1,
 		to = 1,
@@ -619,8 +620,8 @@ local Styles: { [string]: (w: number) -> { Strand } } = {
 			core(1, w * 0.3, 0.25),
 			{
 				color = 2,
-				joints = 5,
-				clear = 0.72,
+				joints = 18,
+				clear = 0.8,
 				at = function(u, t)
 					return 0, 0, w * (0.8 + u * 5) * (1 - 0.15 * math.abs(math.noise(t * 14, 3)))
 				end,
@@ -761,10 +762,10 @@ local Styles: { [string]: (w: number) -> { Strand } } = {
 			core(2, w * 0.18, 0.2),
 			{
 				color = 1,
-				joints = 18,
+				joints = 40,
 				clear = 0,
 				at = function(u, t)
-					return 0, 0, w * math.max(0.02, 0.35 + 0.9 * math.sin((u * 9 - t * 1.6) * TAU))
+					return 0, 0, w * math.max(0.02, 0.35 + 0.9 * math.sin((u * 6 - t * 1.6) * TAU))
 				end,
 			},
 		}
@@ -978,6 +979,26 @@ function Shots.step(dt: number)
 		table.clear(movedParts)
 		table.clear(movedTo)
 	end
+end
+
+-- Loads a weapon's shot and effect shapes before it first fires; meshes are invisible until they load.
+local prepared: { [string]: boolean } = {}
+function Shots.prepare(id: string)
+	local kits = ReplicatedStorage:FindFirstChild("SupportShots")
+	if not kits or prepared[id] then
+		return
+	end
+	prepared[id] = true
+	local wanted: { Instance } = {}
+	for _, kit in kits:GetChildren() do
+		if kit.Name == "Shot" .. id or string.sub(kit.Name, 1, 3) == "Fx_" and not prepared.Shapes then
+			table.insert(wanted, kit)
+		end
+	end
+	prepared.Shapes = true
+	task.spawn(function()
+		ContentProvider:PreloadAsync(wanted)
+	end)
 end
 
 -- Pieces and shots alive now (for tests).

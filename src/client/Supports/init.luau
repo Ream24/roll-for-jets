@@ -238,6 +238,7 @@ local function refreshPlane()
 			hum = nil,
 		}
 		Sounds.prepare(s.Id)
+		Shots.prepare(s.Id)
 	end
 end
 
