@@ -345,10 +345,10 @@ function Blasts.Arcs(b)
 end
 
 function Blasts.Pillar(b)
-	local tall = b.s * 2.4
+	local tall = math.min(b.s, 9) * 1.5
 	piece("Bar", b.fx.Colors[1], b.at + Vector3.yAxis * tall * 0.3, {
 		vel = b.vel,
-		stretch = Vector3.new(b.s * 0.1, tall, b.s * 0.1),
+		stretch = Vector3.new(tall * 0.05, tall, tall * 0.05),
 		rot = CFrame.identity,
 		from = 1,
 		to = 1,
@@ -357,12 +357,12 @@ function Blasts.Pillar(b)
 	})
 	piece("Bar", b.fx.Colors[2] or b.fx.Colors[1], b.at + Vector3.yAxis * tall * 0.3, {
 		vel = b.vel,
-		stretch = Vector3.new(b.s * 0.26, tall * 0.9, b.s * 0.26),
+		stretch = Vector3.new(tall * 0.13, tall * 0.9, tall * 0.13),
 		rot = CFrame.identity,
 		from = 1,
 		to = 1,
 		life = b.slow * 0.8,
-		clear = 0.55,
+		clear = 0.7,
 		fade = 0.1,
 	})
 end
