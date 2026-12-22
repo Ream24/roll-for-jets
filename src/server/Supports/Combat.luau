@@ -194,10 +194,8 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> (), mayF
 		last = now
 		local look = hull.LookVector
 		-- What the weapons may shoot at: nothing while the pilot holds fire.
-		local locked = lockOn(now, hull, targets)
-		if not mayFire() then
-			table.clear(locked)
-		end
+		local ready = lockOn(now, hull, targets)
+		local locked = if mayFire() then table.clone(ready) else {}
 
 		for _, m in mounts do
 			local st = m.stats
@@ -314,8 +312,8 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> (), mayF
 			local ms = missiles[i]
 			local t = ms.target and targets[ms.target]
 			if not t then
-				-- Target gone: lock the nearest enemy ahead of the missile, else fly straight.
-				local id = nearest(targets, ms.pos, ms.vel.Unit, 400, 60)
+				-- Target gone: take the nearest locked enemy ahead of the missile, else fly straight.
+				local id = nearest(ready, ms.pos, ms.vel.Unit, 400, 60)
 				ms.target = id
 				t = id and targets[id]
 			end
