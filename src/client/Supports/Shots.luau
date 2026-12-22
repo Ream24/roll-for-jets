@@ -82,6 +82,13 @@ type Look = {
 	soft: boolean?, -- smoke: not glowing
 }
 
+-- How much bigger to draw something at `at`, so it reads from the camera.
+local function far(at: Vector3): number
+	local cam = Workspace.CurrentCamera
+	local dist = if cam then (at - cam.CFrame.Position).Magnitude else 0
+	return math.clamp(1 + (dist - SupportFx.Far.From) / SupportFx.Far.Step, 1, SupportFx.Far.Most)
+end
+
 local pieces: { Piece } = {}
 local rest: { [string]: { BasePart } } = {}
 local bases: { [string]: Vector3 } = {}
@@ -415,13 +422,24 @@ function Shots.hit(id: string, at: Vector3, look: Vector3, splash: number?)
 	local fx = SupportFx.ById[id]
 	local kind = SupportFx.Kinds[kindOf(id)]
 	if fx and kind then
-		local size = if splash then splash * SupportFx.SplashSize * 0.7 else kind.Hit
+		-- A splash shows the real blast radius, so distance only stretches it a little.
+		local size = if splash
+			then splash * SupportFx.SplashSize * 0.7 * (1 + (far(at) - 1) * 0.35)
+			else kind.Hit * far(at)
 		blast(id, fx.Hit, fx.HitBits, at, look, size * grown(id), nil, if splash then 0.75 else 0.38)
 	end
 end
 
 -- Shot models ----------------------------------------------------------------------------------
-export type Model = { id: string, parts: { BasePart }, offsets: { CFrame }, carrier: BasePart, trail: Trail? }
+export type Model = {
+	id: string,
+	parts: { BasePart },
+	sizes: { Vector3 },
+	offsets: { CFrame },
+	carrier: BasePart,
+	trail: Trail?,
+	scale: number,
+}
 local restModels: { [string]: { Model } } = {}
 
 local function takeModel(id: string, trailed: boolean): Model
@@ -432,7 +450,7 @@ local function takeModel(id: string, trailed: boolean): Model
 	end
 	local kind = SupportFx.Kinds[kindOf(id)]
 	local fx = SupportFx.ById[id]
-	local parts, offsets = {}, {}
+	local parts, sizes, offsets = {}, {}, {}
 	local kit = template("Shot" .. id)
 	for _, source in if kit then kit:GetChildren() else {} do
 		if source:IsA("BasePart") then
@@ -441,6 +459,7 @@ local function takeModel(id: string, trailed: boolean): Model
 			p.Size *= kind.Shot
 			p.Parent = folder
 			table.insert(parts, p)
+			table.insert(sizes, p.Size)
 			table.insert(offsets, source.CFrame.Rotation + source.CFrame.Position * kind.Shot)
 		end
 	end
@@ -472,18 +491,46 @@ local function takeModel(id: string, trailed: boolean): Model
 		trail = tr
 	end
 	carrier.Parent = folder
-	return { id = id, parts = parts, offsets = offsets, carrier = carrier, trail = trail }
+	return {
+		id = id,
+		parts = parts,
+		sizes = sizes,
+		offsets = offsets,
+		carrier = carrier,
+		trail = trail,
+		scale = 1,
+	}
 end
 
 local movedParts: { BasePart } = {}
 local movedTo: { CFrame } = {}
+
+local function resize(m: Model, scale: number)
+	if math.abs(scale - m.scale) < 0.06 * m.scale then
+		return
+	end
+	m.scale = scale
+	for i, p in m.parts do
+		p.Size = m.sizes[i] * scale
+	end
+	m.carrier.Size = Vector3.one * 0.6 * scale
+	if m.trail then
+		local wide = 0.22 * SupportFx.Kinds[kindOf(m.id)].Shot * scale
+		local a0, a1 = m.trail.Attachment0, m.trail.Attachment1
+		if a0 and a1 then
+			a0.Position = Vector3.yAxis * wide
+			a1.Position = -Vector3.yAxis * wide
+		end
+	end
+end
 
 local function place(m: Model, cf: CFrame, turned: CFrame)
 	table.insert(movedParts, m.carrier)
 	table.insert(movedTo, cf)
 	for i, p in m.parts do
 		table.insert(movedParts, p)
-		table.insert(movedTo, turned * m.offsets[i])
+		local o = m.offsets[i]
+		table.insert(movedTo, turned * (o.Rotation + o.Position * m.scale))
 	end
 end
 
@@ -579,6 +626,7 @@ function Shots.hold(id: string, at: CFrame, speed: number): Model?
 end
 
 function Shots.carry(m: Model, cf: CFrame, t: number)
+	resize(m, far(cf.Position))
 	place(m, cf, turned(SupportFx.ById[m.id], cf, t))
 end
 
@@ -865,15 +913,19 @@ function Shots.burn(b: Beam, from: Vector3, to: Vector3, t: number)
 		return
 	end
 	local axis = CFrame.lookAt(from, to)
-	local grow = grown(b.id)
+	local size0 = grown(b.id)
+	local farA, farB = far(from), far(to)
 	for i, s in b.strands do
 		local x, y, w = s.at(0, t, len)
+		local grow = size0 * farA
 		local last = Vector3.new(x * grow, y * grow, 0)
 		for j, p in b.bars[i] do
 			local u = j / s.joints
 			local x2, y2, w2 = s.at(u, t, len)
+			local before = grow
+			grow = size0 * (farA + (farB - farA) * u)
 			local point = Vector3.new(x2 * grow, y2 * grow, -u * len)
-			local size = math.max(0.03, (w + w2) / 2 * grow)
+			local size = math.max(0.03, (w + w2) / 4 * (before + grow))
 			p.Size = Vector3.new(size, size, (point - last).Magnitude + size * 0.3)
 			table.insert(movedParts, p)
 			table.insert(movedTo, axis * CFrame.lookAt((last + point) / 2, point, Vector3.xAxis))
@@ -881,8 +933,8 @@ function Shots.burn(b: Beam, from: Vector3, to: Vector3, t: number)
 		end
 	end
 	local beat = 1 + 0.25 * math.sin(t * 34)
-	b.glowA.Size = bases.Ball * spec.Width * 2.6 * grow * beat
-	b.glowB.Size = bases.Ball * spec.Width * 3.6 * grow * (2 - beat)
+	b.glowA.Size = bases.Ball * spec.Width * 2.6 * size0 * farA * beat
+	b.glowB.Size = bases.Ball * spec.Width * 3.6 * size0 * farB * (2 - beat)
 	table.insert(movedParts, b.glowA)
 	table.insert(movedTo, axis)
 	table.insert(movedParts, b.glowB)
@@ -891,6 +943,7 @@ function Shots.burn(b: Beam, from: Vector3, to: Vector3, t: number)
 	for i, m in b.riders do
 		local u = (t * spec.RiderSpeed / len + i / #b.riders) % 1
 		local cf = axis * CFrame.new(0, 0, -u * len)
+		resize(m, far(cf.Position))
 		place(m, cf, cf * CFrame.Angles(0, 0, t * fx.Turn * TAU + i))
 	end
 	if t >= b.nextHit then
@@ -941,6 +994,7 @@ function Shots.step(dt: number)
 		else
 			f.pos += to.Unit * move
 			local cf = CFrame.lookAt(f.pos, f.last)
+			resize(f.m, far(f.pos))
 			place(f.m, cf, turned(SupportFx.ById[f.m.id], cf, now - f.t0))
 		end
 	end
