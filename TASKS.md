@@ -104,6 +104,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 74 | Index: the Supports tab is split into titled blocks by weapon type, each with its own found count | Claude | `src/client/UI/Index/`, `src/shared/Config/Index.luau` | 73 | in review | `claude/index-categories` |
 | 75 | Every support fires its own shot (79 models), with its own muzzle blast, hit and sound; 13 laser beam styles | Claude | `src/client/Supports/`, `src/shared/Config/SupportFx.luau`, `assets/models/unique-supports/src/shots.py` | 73, 74 | in review | `claude/support-shots` |
 | 76 | Support sounds from real recordings (Pro Sound Effects, Creator Store), matched to each weapon's name, plus enemy and player plane explosions | Claude | `src/shared/Config/SupportSounds.luau`, `src/client/Supports/Sounds.luau` | 75 | review | `claude/support-shots` |
+| 77 | Auto lock: weapons only fire at enemies, after a red lock square has closed on them; auto fire by default, manual fire (hold the trigger) in the new Settings window, saved per player | Claude | `src/client/Targeting/`, `src/client/UI/Settings/`, `src/server/FireControl/`, `src/server/Supports/Combat.luau`, `src/shared/Config/Targeting.luau` | 76 | in review | `claude/auto-lock` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 

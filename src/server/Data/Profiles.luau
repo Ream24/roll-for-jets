@@ -22,6 +22,7 @@ export type Profile = {
 	Mounts: { [string]: string }, -- support id per mount id, "" when empty (task 69)
 	Upgrades: { [string]: number },
 	Planes: { [string]: boolean }, -- plane rewards claimed in the Index, by tier id (task 51)
+	ManualFire: boolean, -- Settings: weapons fire only while the trigger is held (task 77)
 }
 
 local Profiles = {}
@@ -78,6 +79,7 @@ function Profiles.read(raw: any): Profile?
 		Mounts = {},
 		Upgrades = {},
 		Planes = {},
+		ManualFire = false,
 	}
 	if raw ~= nil then
 		if
@@ -104,6 +106,7 @@ function Profiles.read(raw: any): Profile?
 		profile.Gems = raw.Gems or 0
 		profile.Sapphires = raw.Sapphires or 0
 		profile.BestDistance = raw.BestDistance
+		profile.ManualFire = raw.ManualFire == true
 		for id, level in raw.Upgrades or {} do
 			if not Profiles.validUpgrade(id, level) then
 				return nil

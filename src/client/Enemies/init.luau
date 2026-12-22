@@ -16,6 +16,7 @@ local EnemyPath = require(Shared:WaitForChild("EnemyPath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local VFX = require(script.Parent:WaitForChild("VFX"))
 local Supports = require(script.Parent:WaitForChild("Supports"))
+local Targeting = require(script.Parent:WaitForChild("Targeting"))
 
 type Drawn = { spawn: EnemyPath.Spawn, model: Model, highlight: Highlight }
 type Shot = { id: number?, part: BasePart, kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number }
@@ -67,6 +68,7 @@ local function remove(id: number, boom: boolean, coins: boolean?)
 		return
 	end
 	enemies[id] = nil
+	Targeting.unlock(id)
 	gone[id] = { at = e.model:GetPivot().Position, t = os.clock() }
 	task.delay(1, function()
 		gone[id] = nil
@@ -168,12 +170,16 @@ function ClientEnemies.start()
 		local g = gone[id]
 		return if g and os.clock() - g.t < 0.5 then g.at else nil
 	end, function(from: Vector3, look: Vector3, range: number, cone: number): number?
-		-- The server's rule for guns (server Supports/Combat nearest): the closest one in the cone.
+		-- The server's rule for guns (server Supports/Combat): the closest locked one in the cone,
+		-- and only while the pilot lets them fire.
+		if not Targeting.firing() then
+			return nil
+		end
 		local best, bestDist = nil, range
 		for id, e in enemies do
 			local offset = e.model:GetPivot().Position - from
 			local dist = offset.Magnitude
-			if dist > 0 and dist < bestDist then
+			if dist > 0 and dist < bestDist and Targeting.locked(id) then
 				local wide = math.max(math.rad(cone), math.atan(EnemiesConfig.Kinds[e.spawn.Kind].Radius / dist))
 				if offset.Unit:Dot(look) >= math.cos(wide) then
 					best, bestDist = id, dist
@@ -192,6 +198,13 @@ function ClientEnemies.start()
 			onSpawn(msg.Spawn)
 		elseif kind == "Hit" then
 			onHit(msg.Id)
+		elseif kind == "Lock" then
+			local e = enemies[msg.Id]
+			if e then
+				Targeting.lock(msg.Id, msg.At, e.model, EnemiesConfig.Kinds[e.spawn.Kind].Radius)
+			end
+		elseif kind == "Unlock" then
+			Targeting.unlock(msg.Id)
 		elseif kind == "Kill" then
 			remove(msg.Id, true, true)
 		elseif kind == "Ram" then

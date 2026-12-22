@@ -12,10 +12,16 @@
 --   Flak     every 1/Rate s: a shell bursts at the nearest enemy in its cone (Splash like missiles)
 --   Drone    every 1/Rate s: the nearest enemy within Range in any direction
 --   Defense  every 1/Rate s: shoots down the nearest enemy bullet or bomb within Range
+--
+-- Auto lock (task 77, Config/Targeting): weapons only fire at enemies that are locked. An enemy that
+-- one of your weapons can reach, or nearly, starts a lock, and the client draws the square from the
+-- Lock event, so the square is always there before the first shot. With manual fire on they also
+-- wait for the trigger (server FireControl). Defense needs neither: it only shoots bullets and bombs.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SupportsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Supports"))
+local Targeting = require(Shared:WaitForChild("Config"):WaitForChild("Targeting"))
 local Supports = require(Shared:WaitForChild("Supports"))
 
 local SPLASH_SHARE = 0.6 -- damage to enemies caught in a blast that weren't its target
@@ -68,8 +74,24 @@ local Combat = {}
 
 local nextMissile = 0
 
--- The nearest target within `range` of `from` whose direction is inside `cone` degrees of `look`
--- (nil cone: any direction). Bigger enemies are easier to hit: the cone widens by their size.
+-- How far `t` is, when it is within `range` of `from` and its direction is inside `cone` degrees of
+-- `look` (nil cone: any direction). Bigger enemies are easier to hit: the cone widens by their size.
+local function reach(t: Target, from: Vector3, look: Vector3, range: number, cone: number?): number?
+	local offset = t.pos - from
+	local dist = offset.Magnitude
+	if dist <= 0 or dist > range then
+		return nil
+	end
+	if cone then
+		local widened = math.min(math.cos(math.rad(cone)), math.cos(math.atan(t.radius / dist)))
+		if offset.Unit:Dot(look) < widened then
+			return nil
+		end
+	end
+	return dist
+end
+
+-- The nearest target in reach.
 local function nearest(
 	targets: { [number]: Target },
 	from: Vector3,
@@ -77,21 +99,12 @@ local function nearest(
 	range: number,
 	cone: number?
 ): (number?, Target?)
-	local cosCone = if cone then math.cos(math.rad(cone)) else -2
 	local bestId, best, bestDist = nil, nil, math.huge
 	for id, t in targets do
-		local offset = t.pos - from
-		local dist = offset.Magnitude
-		if dist <= 0 or dist > range or dist >= bestDist then
-			continue
+		local dist = reach(t, from, look, range, cone)
+		if dist and dist < bestDist then
+			bestId, best, bestDist = id, t, dist
 		end
-		if cone then
-			local widened = math.min(cosCone, math.cos(math.atan(t.radius / dist)))
-			if offset.Unit:Dot(look) < widened then
-				continue
-			end
-		end
-		bestId, best, bestDist = id, t, dist
 	end
 	return bestId, best
 end
@@ -115,7 +128,8 @@ local function blast(
 end
 
 -- `send` delivers one event to the pilot's client (Enemies passes its EnemyEvent sender).
-function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> ()): Handle
+-- `mayFire`: is the pilot letting the weapons shoot right now?
+function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> (), mayFire: () -> boolean): Handle
 	local mounts: { MountState } = {}
 	for _, m in loadout do
 		table.insert(
@@ -124,8 +138,51 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> ()): Han
 		)
 	end
 	local missiles: { Missile } = {}
+	local locks: { [number]: { at: number, seen: number } } = {} -- by enemy: when it is locked, last in reach
 	local last: number? = nil
 	local stopped = false
+
+	-- Starts, keeps and drops locks; returns the enemies that are locked.
+	local function lockOn(now: number, hull: CFrame, targets: { [number]: Target }): { [number]: Target }
+		local locked: { [number]: Target } = {}
+		for id, t in targets do
+			local seen = false
+			for _, m in mounts do
+				local st = m.stats
+				if st.Fire ~= "Defense" then
+					local drone = st.Fire == "Drone"
+					local from = if drone then hull.Position else (hull * m.offset).Position
+					local cone = if drone or not st.Cone then nil else st.Cone + Targeting.LeadDegrees
+					if reach(t, from, hull.LookVector, st.Range + Targeting.LeadStuds, cone) then
+						seen = true
+						break
+					end
+				end
+			end
+			local lock = locks[id]
+			if seen then
+				if not lock then
+					lock = { at = now + Targeting.LockSeconds, seen = now }
+					locks[id] = lock
+					send({ Type = "Lock", Id = id, At = lock.at })
+				end
+				lock.seen = now
+			elseif lock and now - lock.seen > Targeting.LoseSeconds then
+				locks[id] = nil
+				lock = nil
+				send({ Type = "Unlock", Id = id })
+			end
+			if lock and now >= lock.at then
+				locked[id] = t
+			end
+		end
+		for id in locks do
+			if not targets[id] then
+				locks[id] = nil -- it is gone; the client drops the square with it
+			end
+		end
+		return locked
+	end
 
 	local handle = {} :: Handle
 
@@ -136,17 +193,27 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> ()): Han
 		local dt = if last then math.clamp(now - last, 0, 0.1) else 0
 		last = now
 		local look = hull.LookVector
+		-- What the weapons may shoot at: nothing while the pilot holds fire.
+		local locked = lockOn(now, hull, targets)
+		if not mayFire() then
+			table.clear(locked)
+		end
 
 		for _, m in mounts do
 			local st = m.stats
 			local muzzle = (hull * m.offset).Position
+			for id in locked do
+				if not targets[id] then
+					locked[id] = nil -- the weapon before this one shot it down
+				end
+			end
 			local fire = st.Fire
 
 			if fire == "Beam" then
 				-- A steady beam: retarget every tick, tell the client only when the target changes.
 				if now >= m.nextFire then
 					m.nextFire = now + 1 / st.Rate
-					local id, t = nearest(targets, muzzle, look, st.Range, st.Cone)
+					local id, t = nearest(locked, muzzle, look, st.Range, st.Cone)
 					if id and t then
 						hurt(id, st.Damage)
 						-- Pierce: more enemies close to the line, beyond the first.
@@ -182,13 +249,13 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> ()): Han
 				continue
 			end
 			if fire == "Gun" then
-				m.nextFire = now + 1 / st.Rate
-				local id = nearest(targets, muzzle, look, st.Range, st.Cone)
+				local id = nearest(locked, muzzle, look, st.Range, st.Cone)
 				if id then
+					m.nextFire = now + 1 / st.Rate
 					hurt(id, st.Damage)
 				end
 			elseif fire == "Missile" then
-				local id, t = nearest(targets, muzzle, look, st.Range, st.Cone)
+				local id, t = nearest(locked, muzzle, look, st.Range, st.Cone)
 				if id and t then
 					m.nextFire = now + 1 / st.Rate
 					nextMissile += 1
@@ -213,14 +280,14 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> ()): Han
 					})
 				end
 			elseif fire == "Flak" then
-				local id, t = nearest(targets, muzzle, look, st.Range, st.Cone)
+				local id, t = nearest(locked, muzzle, look, st.Range, st.Cone)
 				if id and t then
 					m.nextFire = now + 1 / st.Rate
 					blast(targets, t.pos, st.Splash, st.Damage, id, hurt)
 					send({ Type = "Flak", Mount = m.mountId, At = t.pos, Splash = st.Splash })
 				end
 			elseif fire == "Drone" then
-				local id = nearest(targets, hull.Position, look, st.Range, nil)
+				local id = nearest(locked, hull.Position, look, st.Range, nil)
 				if id then
 					m.nextFire = now + 1 / st.Rate
 					hurt(id, st.Damage)
@@ -274,6 +341,7 @@ function Combat.new(loadout: Loadout, send: (msg: { [string]: any }) -> ()): Han
 	function handle.stop(_self)
 		stopped = true
 		table.clear(missiles)
+		table.clear(locks)
 	end
 
 	return handle

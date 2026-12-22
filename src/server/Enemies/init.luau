@@ -19,6 +19,7 @@ local Models = require(Config:WaitForChild("Models"))
 local Track = require(Config:WaitForChild("Track"))
 local EnemyPath = require(Shared:WaitForChild("EnemyPath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local FireControl = require(script.Parent:WaitForChild("FireControl"))
 local Combat = require(script.Parent:WaitForChild("Supports"):WaitForChild("Combat"))
 
 type Enemy = {
@@ -74,6 +75,8 @@ function Enemies.begin(player: Player, loadout: Combat.Loadout): Handle
 	local nextSpawn = t0 + EnemiesConfig.FirstSpawnSeconds
 	local combat = Combat.new(loadout, function(msg)
 		send(player, msg)
+	end, function()
+		return FireControl.mayFire(player)
 	end)
 	local nextShotId = 0
 	local stopped = false

@@ -33,6 +33,7 @@ local function publish(player: Player, profile: Profile)
 	-- The lifetime roll counts, for the special-roll panel beside each lever (client Hangar/Levers).
 	player:SetAttribute("Rolls", profile.Rolls)
 	player:SetAttribute("SupportRolls", profile.SupportRolls)
+	player:SetAttribute("ManualFire", profile.ManualFire)
 	updated:FireClient(player, snapshot)
 	changed:Fire(player, snapshot)
 end
@@ -260,6 +261,15 @@ function Data.mount(player: Player, mountId: string, supportId: string): boolean
 		publish(player, p)
 	end
 	return true
+end
+
+-- Settings (task 77): weapons fire only while the trigger is held.
+function Data.setManualFire(player: Player, on: boolean)
+	local p = Data.get(player)
+	if p and p.ManualFire ~= on then
+		p.ManualFire = on
+		publish(player, p)
+	end
 end
 
 -- One writer per session. A departure during a load or autosave queues a final
