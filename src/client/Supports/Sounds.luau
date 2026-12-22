@@ -110,20 +110,23 @@ local function voiceFor(asset: number, now: number): Voice?
 		pool = {}
 		pools[asset] = pool
 	end
-	local best: Voice? = nil
+	local free: Voice? = nil
+	local oldest: Voice? = nil
 	for _, v in pool do
-		if v.till <= now then
-			best = v
+		if not v.player.IsReady then
+			continue
+		elseif v.till <= now then
+			free = v
 			break
-		elseif not v.loop and (not best or v.from < best.from) then
-			best = v
+		elseif not v.loop and (not oldest or v.from < oldest.from) then
+			oldest = v
 		end
 	end
-	if (not best or best.till > now) and #pool < Config.MaxVoices then
-		best = newVoice(asset)
-		table.insert(pool, best :: Voice)
+	-- All busy: make another for next time, and cut the oldest now, as a new one still has to load.
+	if not free and #pool < Config.MaxVoices then
+		table.insert(pool, newVoice(asset))
 	end
-	return best
+	return free or oldest
 end
 
 local function hear(v: Voice, hearing: Hearing)
@@ -156,17 +159,14 @@ local function playLayer(
 	hearing: Hearing,
 	follow: Follow?,
 	loop: Loop?
-)
+): boolean
 	local clip = Config.Clips[layer.clip]
 	local now = os.clock()
 	local v = voiceFor(clip[1], now)
 	if not v then
-		return
+		return false
 	end
 	local p = v.player
-	if not p.IsReady then
-		return
-	end
 	local speed = layer.speed * pitch
 	hear(v, hearing)
 	v.follow = follow
@@ -184,6 +184,7 @@ local function playLayer(
 	p.Volume = math.min(3, levelOf(v, now))
 	p.TimePosition = clip[2]
 	p:Play()
+	return true
 end
 
 local function playText(text: string, at: Vector3, volume: number, hearing: Hearing, follow: Follow?)
@@ -208,12 +209,14 @@ local function playText(text: string, at: Vector3, volume: number, hearing: Hear
 	end
 end
 
-local function load(text: string)
+local function load(text: string, copies: number)
 	for _, layers in takesOf(text) do
 		for _, layer in layers do
 			local asset = Config.Clips[layer.clip][1]
-			if not pools[asset] then
-				pools[asset] = { newVoice(asset) }
+			local pool = pools[asset] or {}
+			pools[asset] = pool
+			while #pool < copies do
+				table.insert(pool, newVoice(asset))
 			end
 		end
 	end
@@ -222,8 +225,8 @@ end
 -- Gets a weapon's recordings loading before its first shot.
 function Sounds.prepare(id: string)
 	local set = Config.ById[id]
-	for _, text in (set or {}) :: any do
-		load(text)
+	for part, text in (set or {}) :: any do
+		load(text, if part == "Loop" then 3 elseif part == "Fire" then 2 else 1) -- a hum's rounds overlap
 	end
 end
 
@@ -288,9 +291,10 @@ function Sounds.step(dt: number)
 		for i, layer in l.layers do
 			if now >= l.next[i] then
 				local clip = Config.Clips[layer.clip]
-				l.next[i] = now + (clip[3] - clip[2]) / layer.speed - Config.LoopFade
 				local at = l.follow() or Vector3.zero
-				playLayer(layer, at, Config.Volume * Config.PartVolume.Loop, 1, Config.Hearing, l.follow, l)
+				if playLayer(layer, at, Config.Volume * Config.PartVolume.Loop, 1, Config.Hearing, l.follow, l) then
+					l.next[i] = now + (clip[3] - clip[2]) / layer.speed - Config.LoopFade
+				end
 			end
 		end
 	end
@@ -320,7 +324,7 @@ end
 function Sounds.start(parent: Instance)
 	folder = parent
 	for _, text in Config.Explosions do
-		load(text)
+		load(text, 1)
 	end
 end
 
