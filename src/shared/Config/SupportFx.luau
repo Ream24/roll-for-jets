@@ -1,8 +1,7 @@
 --!strict
 -- How each support shoots (task 75): what flies out, the muzzle blast, the hit, and for lasers the beam.
 -- The shot models are assets/models/unique-supports/src/shots.py (Shot<SupportId>), the shapes thrown
--- around by blasts are its Fx_<Name>. client/Supports/Shots draws all this, client/Supports/Sounds plays
--- the sounds (made by assets/audio/supports/synth.py; Shared.Art.SupportSounds says where each slice is).
+-- around by blasts are its Fx_<Name>. client/Supports/Shots draws all this. Sounds: Config/SupportSounds.
 --
 -- Move    how the shot flies: Straight, Spin (around its nose), Tumble (end over end), Flat (like a
 --         thrown plate), Wobble (weaves), Flap (rocks like a wingbeat)
@@ -31,7 +30,6 @@ export type Fx = {
 	HitBits: string, -- Fx shape the hit throws
 	Beam: Beam?,
 	Barrels: number?, -- two barrels this far from the middle, firing in turn
-	Tune: { number }?, -- each shot plays the next pitch
 }
 
 local function colors(list: string): { Color3 }
@@ -110,9 +108,14 @@ local ById: { [string]: Fx } = {
 	),
 	Autocannon_Mythic = fx("fff0fa ff8fd6 ff9238", "Spin", 6, "Glow Ring", "Ball", "Swirl Glow", "Ball"),
 	Autocannon_Exotic = fx("d8ff5e 3fe08a e83e6b", "Spin", 4, "Puff Spray", "Leaf", "Burst Puff", "Leaf"),
-	Autocannon_Chromatic = with(
-		fx("ffffff ff4d5e ff9330 ffdd3c 3fd47a 3f9bff a65bff", "Spin", 3, "Flash Spray", "Cube", "Burst", "Cube"),
-		{ Tune = { 1, 1.1225, 1.2599, 1.4983, 1.6818, 1.4983, 1.2599, 1.1225 } }
+	Autocannon_Chromatic = fx(
+		"ffffff ff4d5e ff9330 ffdd3c 3fd47a 3f9bff a65bff",
+		"Spin",
+		3,
+		"Flash Spray",
+		"Cube",
+		"Burst",
+		"Cube"
 	),
 	Autocannon_DarkMatter = fx("f3d5ff b77bff 7a55e6", "Spin", 3, "Suck Ring", "Shard", "Suck Glow", "Shard"),
 	Autocannon_Godly = fx("fffbe0 fff3a0 ffc42e", "Tumble", 4, "Flash Ring", "Coin", "Pillar Burst", "Coin"),
@@ -279,21 +282,5 @@ return {
 	MaxPieces = 320,
 	MaxPiecesTouch = 150,
 
-	-- Sounds: one audio file per kind (group 1094505934), slices in assets/models/supportSounds.json.
-	Sounds = {
-		Autocannon = 132614546969947,
-		Missiles = 93122614122958,
-		Laser = 93072022105981,
-		Flak = 112148160740409,
-		Drone = 138569078392181,
-		PointDefense = 125544900800895,
-	} :: { [string]: number },
-	Volume = 0.5,
-	IdleGunVolume = 0.35, -- guns firing with no enemy in reach, times Volume
-	PartVolume = { Fire = 1, Hit = 0.8, Start = 0.9, Loop = 0.8, Stop = 0.8 } :: { [string]: number },
-	Voices = { Autocannon = 8, Missiles = 6, Laser = 3, Flak = 6, Drone = 5, PointDefense = 4 } :: { [string]: number },
-	HitGap = 0.14, -- seconds between two hit sounds of one weapon
-	PitchSpread = 0.05,
-	Hearing = { Full = 140, Gone = 1100 }, -- studs: full volume within, silent beyond
 	BeamLinger = 0.3, -- a laser keeps burning this long after losing its target: no stutter, and one-tick kills still show
 }
