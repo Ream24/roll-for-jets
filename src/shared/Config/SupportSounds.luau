@@ -342,10 +342,10 @@ return {
 		Enemy = "Blast1 Crash1:0.7 Fireball1:0.7@0.05 | Blast3 Crash2:0.6 Fireball2:0.7@0.04 | Blast2*0.9 Deep2:0.7 Crash1*0.9:0.7",
 		Player = "BigBoom Blast3 Crash2@0.06 Wreck1:0.8@0.35 Flames:0.6@0.5 Quake*0.9:0.7@0.1",
 	} :: { [string]: string },
-	ExplosionVolume = { Enemy = 0.85, Player = 1 } :: { [string]: number },
+	ExplosionVolume = { Enemy = 1, Player = 0.75 } :: { [string]: number },
 
 	Level = 0.7, -- the loudness every clip is brought to before the volumes below
-	Volume = 0.55,
+	Volume = 0.7,
 	IdleGunVolume = 0.35, -- guns firing with no enemy in reach
 	PartVolume = { Fire = 1, Hit = 0.6, Start = 0.8, Loop = 0.45, Stop = 0.6 } :: { [string]: number },
 	MaxVoices = 5, -- copies of one recording at once; the oldest is cut for a new one
