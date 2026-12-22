@@ -2,6 +2,7 @@
 -- The Index window (task 51): a cyan header with INDEX and a red X, category tabs down the left,
 -- and a grid of cards (3D preview, "1 in N" in the tier's color, name). Only builds instances;
 -- UI/Index decides what goes in them.
+local ItemPreview = require(script.Parent.Parent:WaitForChild("ItemPreview"))
 local View = {}
 
 local ink = Color3.fromHex("#0B1630")
@@ -76,20 +77,7 @@ local function text(parent: Instance, name: string, value: string, maxSize: numb
 	return t
 end
 
-local function viewport(parent: Instance, name: string): ViewportFrame
-	local v = Instance.new("ViewportFrame")
-	v.Name = name
-	v.BackgroundTransparency = 1
-	v.Ambient = Color3.fromRGB(170, 170, 185)
-	v.LightColor = Color3.fromRGB(255, 255, 255)
-	v.LightDirection = Vector3.new(-1, -2, -1.5)
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 30
-	cam.Parent = v
-	v.CurrentCamera = cam
-	v.Parent = parent
-	return v
-end
+local viewport = ItemPreview.viewport
 
 function View.create(parent: Instance, anchor: GuiObject)
 	local gui = Instance.new("ScreenGui")
@@ -496,24 +484,6 @@ function View.tooltip(parent: Instance)
 	return { gui = gui, box = box, edge = edge, title = title, rarity = rarity, details = details }
 end
 
--- Puts a copy of `model` in a viewport, centered on the origin and framed to fit.
--- Returns the copy (to spin it about the origin).
-function View.show(v: ViewportFrame, model: Model): Model
-	for _, c in v:GetChildren() do
-		if c:IsA("Model") or c:IsA("WorldModel") then
-			c:Destroy()
-		end
-	end
-	local copy = model:Clone()
-	local center = copy:GetBoundingBox()
-	copy:PivotTo(center:ToObjectSpace(copy:GetPivot()))
-	copy.Parent = v
-	local _, size = copy:GetBoundingBox()
-	local radius = size.Magnitude / 2
-	local cam = v.CurrentCamera :: Camera
-	local dist = radius / math.sin(math.rad(cam.FieldOfView / 2)) * 0.95
-	cam.CFrame = CFrame.lookAt(Vector3.new(-0.75, 1.05, -1).Unit * dist, Vector3.zero)
-	return copy
-end
+View.show = ItemPreview.show
 
 return View

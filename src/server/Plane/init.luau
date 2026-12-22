@@ -22,6 +22,7 @@ local BoostMount = require(Shared:WaitForChild("BoostMount"))
 local SupportsConfig = require(Config:WaitForChild("Supports"))
 local Supports = require(Shared:WaitForChild("Supports"))
 local SupportModels = require(Shared:WaitForChild("SupportModels"))
+local SupportMount = require(Shared:WaitForChild("SupportMount"))
 local CollectionService = game:GetService("CollectionService")
 
 local Plane = {}
@@ -237,15 +238,17 @@ end
 
 -- Hangs the fitted supports (task 69) under the plane: one model per filled mount, named
 -- "Support_<MountId>" with the support's id, kind and fire type as attributes, welded to the
--- root. Clients find muzzles and drones through these (client/Supports).
-local function addSupports(model: Model, root: BasePart, mounts: { [string]: string }?)
+-- root on the seat for this build (shared/SupportMount). Clients find muzzles and drones through
+-- these (client/Supports). A mount with nothing to hang from yet (no wings or hull) shows nothing.
+local function addSupports(model: Model, root: BasePart, equipped: { [string]: string }, mounts: { [string]: string }?)
 	if not mounts then
 		return
 	end
 	for _, mount in SupportsConfig.Mounts do
 		local id = mounts[mount.Id]
 		local s = id and Supports.ById[id]
-		if not s then
+		local seat = SupportMount.offset(equipped, mount)
+		if not s or not seat then
 			continue
 		end
 		local m = SupportModels.build(s.KindId, s.RarityId)
@@ -253,7 +256,10 @@ local function addSupports(model: Model, root: BasePart, mounts: { [string]: str
 		m:SetAttribute("SupportId", s.Id)
 		m:SetAttribute("MountId", mount.Id)
 		m:SetAttribute("Fire", SupportsConfig.Kinds[s.KindId].Fire)
-		m:PivotTo(root.CFrame * mount.Offset)
+		if s.KindId == "Drone" then
+			m:AddTag("DroneSupport") -- every client flies its drone (client/Supports)
+		end
+		m:PivotTo(root.CFrame * seat)
 		local r = m.PrimaryPart :: BasePart
 		weld(r, root)
 		m.Parent = model
@@ -269,7 +275,7 @@ function Plane.build(equipped: { [string]: string }, mounts: { [string]: string 
 		for stat, value in PlaneStats.compute(equipped) :: any do
 			fromMeshes:SetAttribute(stat, value)
 		end
-		addSupports(fromMeshes, fromMeshes.PrimaryPart :: BasePart, mounts)
+		addSupports(fromMeshes, fromMeshes.PrimaryPart :: BasePart, equipped, mounts)
 		return fromMeshes
 	end
 
@@ -316,7 +322,7 @@ function Plane.build(equipped: { [string]: string }, mounts: { [string]: string 
 		end
 	end
 
-	addSupports(model, hull, mounts)
+	addSupports(model, hull, equipped, mounts)
 	for stat, value in PlaneStats.compute(equipped) :: any do
 		model:SetAttribute(stat, value)
 	end

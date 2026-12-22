@@ -9,8 +9,9 @@
 --   Zap     { Mount, Target }                       a drone shot
 --   Intercept { Mount, Shot, At }                   point defense shot an enemy bullet or bomb
 -- Guns need no event: their tracers are drawn here at their fire rate, and Enemies shows the hits.
--- Drones orbit the plane while you fly; the docked copy on the mount hides meanwhile.
+-- Drones orbit every plane in the air; the docked copy on the mount hides meanwhile.
 
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,8 +42,6 @@ type Mounted = {
 	nextTracer: number,
 	beamTarget: number?,
 	beam: BasePart?,
-	drone: Model?,
-	phase: number,
 }
 local mounted: { [string]: Mounted } = {}
 local plane: Model? = nil
@@ -86,20 +85,94 @@ local function bolt(a: Vector3, b: Vector3, color: Color3, width: number, second
 	Debris:AddItem(p, seconds + 0.05)
 end
 
-local function droneHome(m: Mounted, hull: BasePart, t: number): CFrame
-	local d = SupportsConfig.Drone
-	local a = t * d.OrbitSpeed + m.phase
-	local offset =
-		Vector3.new(math.cos(a) * d.OrbitRadius, d.OrbitHeight + math.sin(a * 2) * 0.8, math.sin(a) * d.OrbitRadius)
-	local at = hull.CFrame:PointToWorldSpace(offset)
-	return CFrame.lookAt(at, at + hull.CFrame.LookVector)
+-- Drones: every client flies the drone of every plane in the air, not just its own, so other
+-- pilots' drones are out too. The drone leaves from where it was docked and the docked one hides;
+-- when the plane is no longer flying it goes back and the docked one shows again.
+type Flying = {
+	drone: Model,
+	docked: Model, -- the mounted support
+	hull: BasePart,
+	phase: number,
+	out: number, -- 0 docked .. 1 in orbit
+	streamed: RBXScriptConnection,
+}
+local flying: { [Model]: Flying } = {}
+
+local function land(f: Flying)
+	f.streamed:Disconnect()
+	f.drone:Destroy()
+	SupportModels.setDocked(f.docked, true)
+	flying[f.docked] = nil
 end
 
-local function setDocked(model: Model, visible: boolean)
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and (d.Name == "DroneBody" or d.Name == "DroneEye" or d.Name == "Rotor") then
-			d.LocalTransparencyModifier = if visible then 0 else 1
+local function inFlight(docked: Model): BasePart?
+	local p = docked.Parent
+	if not p or not p:IsA("Model") or p.Parent ~= workspace then
+		return nil -- a build bay or a preview
+	end
+	if p:GetAttribute("Pilot") == nil or p:HasTag("Taxiing") then
+		return nil
+	end
+	return p.PrimaryPart
+end
+
+local function droneAt(f: Flying, t: number): CFrame
+	local d = SupportsConfig.Drone
+	local a = t * d.OrbitSpeed + f.phase
+	local offset =
+		Vector3.new(math.cos(a) * d.OrbitRadius, d.OrbitHeight + math.sin(a * 2) * 0.8, math.sin(a) * d.OrbitRadius)
+	local orbit = f.hull.CFrame * CFrame.new(offset)
+	if f.out >= 1 then
+		return orbit
+	end
+	local dock = f.docked:GetPivot() * CFrame.new(SupportsConfig.Kinds.Drone.Muzzle)
+	return dock:Lerp(orbit, TweenService:GetValue(f.out, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut))
+end
+
+local function stepDrones(t: number, dt: number)
+	for _, docked in CollectionService:GetTagged("DroneSupport") do
+		if flying[docked] or not docked:IsA("Model") then
+			continue
 		end
+		local hull = inFlight(docked)
+		local s = hull and Supports.ById[docked:GetAttribute("SupportId") or ""]
+		if not hull or not s or not docked.PrimaryPart then
+			continue
+		end
+		local mount = 1
+		for i, m in SupportsConfig.Mounts do
+			if m.Id == docked:GetAttribute("MountId") then
+				mount = i
+			end
+		end
+		local drone = SupportModels.drone(s.RarityId)
+		drone.Parent = folder
+		SupportModels.setDocked(docked, false)
+		flying[docked] = {
+			drone = drone,
+			docked = docked,
+			hull = hull,
+			phase = mount * math.pi * 0.75,
+			out = 0,
+			-- Another pilot's pieces can stream in after the plane itself, and arrive visible.
+			streamed = docked.DescendantAdded:Connect(function()
+				SupportModels.setDocked(docked, false)
+			end),
+		}
+	end
+	local step = dt / SupportsConfig.Drone.DockSeconds
+	for docked, f in flying do
+		if not docked:IsDescendantOf(workspace) or not f.hull.Parent then
+			land(f) -- the plane is gone (or streamed out)
+			continue
+		end
+		local out = inFlight(docked) ~= nil
+		f.out = math.clamp(f.out + (if out then step else -step), 0, 1)
+		if not out and f.out <= 0 then
+			land(f)
+			continue
+		end
+		f.drone:PivotTo(droneAt(f, t))
 	end
 end
 
@@ -107,9 +180,6 @@ local function clearMounted()
 	for _, m in mounted do
 		if m.beam then
 			m.beam:Destroy()
-		end
-		if m.drone then
-			m.drone:Destroy()
 		end
 	end
 	table.clear(mounted)
@@ -127,7 +197,6 @@ local function refreshPlane()
 	if not current then
 		return
 	end
-	local i = 0
 	for _, child in current:GetChildren() do
 		local id = child:GetAttribute("SupportId")
 		local mountId = child:GetAttribute("MountId")
@@ -136,9 +205,8 @@ local function refreshPlane()
 		if not child:IsA("Model") or not s or not stats or type(mountId) ~= "string" then
 			continue
 		end
-		i += 1
 		local root = child.PrimaryPart
-		local m: Mounted = {
+		mounted[mountId] = {
 			model = child,
 			muzzle = root and root:FindFirstChild("Muzzle") :: Attachment?,
 			supportId = s.Id,
@@ -147,16 +215,7 @@ local function refreshPlane()
 			nextTracer = 0,
 			beamTarget = nil,
 			beam = nil,
-			drone = nil,
-			phase = i * math.pi * 0.75,
 		}
-		if stats.Fire == "Drone" then
-			local drone = SupportModels.drone(s.RarityId)
-			drone.Parent = folder
-			m.drone = drone
-			setDocked(child, false)
-		end
-		mounted[mountId] = m
 	end
 end
 
@@ -232,7 +291,8 @@ function ClientSupports.handle(msg: any)
 		task.delay(travel, blastAt, at, (msg.Splash or 25) * 0.8, m.kind.Color)
 	elseif kind == "Zap" and m then
 		local target = enemyPos(msg.Target)
-		local from = if m.drone then m.drone:GetPivot().Position else muzzleOf(m)
+		local f = flying[m.model]
+		local from = if f then f.drone:GetPivot().Position else muzzleOf(m)
 		if target then
 			bolt(from, target, m.kind.Color, 0.35, 0.18)
 		end
@@ -246,6 +306,7 @@ local function step(frameDt: number)
 	refreshPlane()
 	local hull = plane and plane.PrimaryPart
 	local t = os.clock()
+	stepDrones(t, frameDt)
 	if hull then
 		for _, m in mounted do
 			local st = m.stats
@@ -274,8 +335,6 @@ local function step(frameDt: number)
 				elseif m.beam then
 					m.beam.Transparency = 1
 				end
-			elseif st.Fire == "Drone" and m.drone then
-				m.drone:PivotTo(droneHome(m, hull, t))
 			end
 		end
 	end

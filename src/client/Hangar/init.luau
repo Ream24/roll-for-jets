@@ -19,6 +19,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local SupportsConfig = require(Config:WaitForChild("Supports"))
 local Supports = require(Shared:WaitForChild("Supports"))
 local RollShow = require(script:WaitForChild("RollShow"))
+local ItemPreview = require(script.Parent:WaitForChild("UI"):WaitForChild("ItemPreview"))
 
 local player = Players.LocalPlayer
 local Hangar = {}
@@ -236,21 +237,32 @@ local function openSupports()
 		b.BackgroundColor3 = if s.RarityId then Rarities.ById[s.RarityId].Color else Color3.fromRGB(150, 104, 62)
 		b.Text = ""
 		corner(b, 10)
+		-- The support itself, on a dark tile so its colors read against the rarity-colored row.
+		local tile = Instance.new("Frame")
+		tile.Size = UDim2.new(0, 60, 1, -6)
+		tile.Position = UDim2.fromOffset(4, 3)
+		tile.BackgroundColor3 = NAVY
+		tile.BorderSizePixel = 0
+		tile.Parent = b
+		corner(tile, 8)
+		local picture = ItemPreview.viewport(tile, "Preview")
+		picture.Size = UDim2.fromScale(1, 1)
+		ItemPreview.item(picture, s.Id)
 		local kind = SupportsConfig.Kinds[s.KindId]
 		local count = (profile.Supports[s.Id] or 0) :: number
 		local name = label(
 			b,
 			s.Name .. (if count > 1 then (" ×%d"):format(count) else "") .. (if s.Id == fitted then "  ✓" else ""),
-			UDim2.new(0.66, 0, 0.5, 0)
+			UDim2.new(0.68, -72, 0.5, 0)
 		)
-		name.Position = UDim2.fromScale(0.04, 0.06)
+		name.Position = UDim2.new(0, 72, 0.06, 0)
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		local stroke = Instance.new("UIStroke")
 		stroke.Thickness = 2
 		stroke.Color = NAVY
 		stroke.Parent = name
-		local sub = label(b, kind.Name, UDim2.new(0.66, 0, 0.34, 0), NAVY)
-		sub.Position = UDim2.fromScale(0.04, 0.6)
+		local sub = label(b, kind.Name, UDim2.new(0.68, -72, 0.34, 0), NAVY)
+		sub.Position = UDim2.new(0, 72, 0.6, 0)
 		sub.TextXAlignment = Enum.TextXAlignment.Left
 		local value = label(b, supportLine(s.Id), UDim2.new(0.28, 0, 0.6, 0), NAVY)
 		value.Position = UDim2.fromScale(0.69, 0.2)

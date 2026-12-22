@@ -306,7 +306,7 @@ function Run.launch(player: Player): boolean
 		lavaHits = {},
 		enemies = Enemies.begin(
 			player,
-			if profile then ServerSupports.loadout(profile, Upgrades.multiplier(player, "Firepower")) else {}
+			if profile then ServerSupports.loadout(profile, equipped, Upgrades.multiplier(player, "Firepower")) else {}
 		),
 		gems = GemTrails.begin(player),
 		gemsPicked = 0,
