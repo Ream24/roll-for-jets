@@ -45,12 +45,20 @@ local function effectPart(size: Vector3, color: Color3, shape: Enum.PartType?): 
 	return p
 end
 
+-- Where enemies were when they went. The server sends a kill before the shot that made it, so your
+-- supports still need the place for a moment to draw that shot.
+local gone: { [number]: { at: Vector3, t: number } } = {}
+
 local function remove(id: number, boom: boolean, coins: boolean?)
 	local e = enemies[id]
 	if not e then
 		return
 	end
 	enemies[id] = nil
+	gone[id] = { at = e.model:GetPivot().Position, t = os.clock() }
+	task.delay(1, function()
+		gone[id] = nil
+	end)
 	if boom then
 		local kind = EnemiesConfig.Kinds[e.spawn.Kind]
 		local at = e.model:GetPivot()
@@ -139,7 +147,11 @@ function ClientEnemies.start()
 	-- Your supports' effects (task 69) aim at the enemies as drawn here.
 	Supports.start(function(id: number): Vector3?
 		local e = enemies[id]
-		return if e and e.model.Parent then e.model:GetPivot().Position else nil
+		if e and e.model.Parent then
+			return e.model:GetPivot().Position
+		end
+		local g = gone[id]
+		return if g and os.clock() - g.t < 0.5 then g.at else nil
 	end, function(from: Vector3, look: Vector3, range: number, cone: number): number?
 		-- The server's rule for guns (server Supports/Combat nearest): the closest one in the cone.
 		local best, bestDist = nil, range
