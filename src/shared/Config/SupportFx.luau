@@ -292,5 +292,5 @@ return {
 	HitGap = 0.14, -- seconds between two hit sounds of one weapon
 	PitchSpread = 0.05,
 	Hearing = { Full = 140, Gone = 1100 }, -- studs: full volume within, silent beyond
-	BeamLinger = 0.2, -- a laser keeps burning this long after losing its target, so it doesn't stutter
+	BeamLinger = 0.3, -- a laser keeps burning this long after losing its target: no stutter, and one-tick kills still show
 }
