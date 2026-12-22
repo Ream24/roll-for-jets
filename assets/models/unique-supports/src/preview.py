@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kitlib import *
-from designs import WEAPONS
+from lineup import WEAPONS
 RARITY = dict(Wooden="8a6242", Common="8d97a5", Uncommon="3fae5a", Rare="2f7bf0", Epic="8f3df0", Legendary="f09a18", Mythic="ec2f6b", Exotic="16a878", Chromatic="d65be8", DarkMatter="3b2a78", Godly="e8c040", Astral="3f57c8", Ethereal="4fc7b4", Infinite="35c4d8")
 out, cols, ids = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
 if ids == ["all"]:

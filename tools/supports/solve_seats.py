@@ -21,6 +21,22 @@ TIERS = "Common Uncommon Rare Epic Legendary Mythic Exotic Chromatic DarkMatter 
 DONORS = ["Wooden"] + TIERS
 BAND = -0.16
 CHECK = "--check" in sys.argv
+# --part I/N does a share of the builds and writes supportSeats.partI.json, so several can run at once;
+# --merge joins the parts. Check the result with --check --part I/N.
+PART, PARTS = map(int, sys.argv[sys.argv.index("--part") + 1].split("/")) if "--part" in sys.argv else (0, 1)
+if "--merge" in sys.argv:
+    whole = {"wings": {}, "belly": {}}
+    parts = sorted(OUT.parent.glob("supportSeats.part*.json"))
+    for f in parts:
+        for k, v in json.loads(f.read_text()).items():
+            whole[k].update(v)
+        f.unlink()
+    order = lambda k: [DONORS.index(x) if x in DONORS else 99 for x in k.split("|")]
+    whole = {k: {i: v[i] for i in sorted(v, key=order)} for k, v in whole.items()}
+    OUT.write_text(json.dumps(whole, indent=1) + "\n")
+    print("merged", len(parts), "parts:", len(whole["wings"]), "wings,", len(whole["belly"]), "bellies")
+    raise SystemExit
+mine = lambda i: i % PARTS == PART
 
 
 def mesh(path):
@@ -59,9 +75,9 @@ def plane_file(t):
 planes = {t: mesh(plane_file(t)) for t in DONORS}
 boosters = {t: mesh(ROOT / f"models/Boost_{t}.fbx")["Boost"] for t in TIERS}
 kits = {}
-for name in json.loads((KITS / "finishes.json").read_text()):
+for name in sorted(k for k in json.loads((ROOT / "models/uniqueSupports.json").read_text()) if not k.startswith("FreeDrone")):
     kits[name] = tree_parts = ([], [])
-    for v, f in mesh(KITS / f"variants/{name.split('_')[0]}/{name}.fbx").values():
+    for v, f in mesh(ROOT / f"models/unique-supports/{name.split('_')[0]}/{name}.fbx").values():
         n = len(tree_parts[0])
         tree_parts[0].extend(v)
         tree_parts[1].extend(tuple(n + i for i in t) for t in f)
@@ -79,6 +95,19 @@ def shifted(part, at):
 
 def clashes(at, obstacles):
     return [name for name, part in obstacles.items() if LOW.overlap(shifted(part, at))]
+
+
+hot = []  # what blocked the last tries: tested first, so a bad place is dropped at once
+
+
+def blocked(at, obstacles):
+    for name in hot + [n for n in obstacles if n not in hot]:
+        if name in obstacles and LOW.overlap(shifted(obstacles[name], at)):
+            if name in hot:
+                hot.remove(name)
+            hot.insert(0, name)
+            return True
+    return False
 
 
 def loose(at, parts):  # supports that don't touch what they hang from
@@ -134,10 +163,9 @@ def solve(surface, contact, xs, ys, obstacles, mirror):
         for bed in (0.06, 0.03, 0.09, 0.12):
             at = Vector((x, y, z + bed))
             both = [at, Vector((-x, y, z + bed))] if mirror else [at]
-            bad = [b for a in both for b in clashes(a, obstacles)]
-            if best is None or len(bad) < len(best[1]):
-                best = (at, bad)
-            if not bad and not any(loose(a, contact) for a in both):
+            if any(blocked(a, obstacles) for a in both):
+                best = best or (at, ["clash"])
+            elif not any(loose(a, contact) for a in both):
                 return at, []
     return best or (None, ["no surface"])
 
@@ -149,7 +177,9 @@ else:
     out = {"wings": {}, "belly": {}}
     span = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]
     body = {**others("Hull"), **others("Engine"), **others("FuelTank")}
-    for t in DONORS:
+    for i, t in enumerate(DONORS):
+        if not mine(i):
+            continue
         wing = planes[t]["Wings"]
         row = {}
         for key, name in (("plain", "Right"), ("boosted", "BoostRight")):
@@ -169,7 +199,9 @@ else:
         out["wings"][t] = row
     around = {**others("Wings"), **others("Engine"), **{f"Boost:{b}": p for b, p in boosters.items()}}
     for h in DONORS:
-        for tank in DONORS + ["None"]:
+        for i, tank in enumerate(DONORS + ["None"]):
+            if not mine(i + DONORS.index(h)):
+                continue
             hang = [planes[h]["Hull"]] + ([planes[tank]["FuelTank"]] if tank != "None" else [])
             obstacles = {str(i): p for i, p in enumerate(hang)}
             obstacles.update(around)
@@ -184,7 +216,7 @@ else:
                 at, why = solve(tree(*hang), hang, [0.0], span(-4.6, 3.4, 80), obstacles, False)
             out["belly"][f"{h}|{tank}"] = game(at)
             print("BELLY", h, tank, game(at), why, flush=True)
-    OUT.write_text(json.dumps(out, indent=1) + "\n")
+    (OUT.with_name(f"supportSeats.part{PART}.json") if PARTS > 1 else OUT).write_text(json.dumps(out, indent=1) + "\n")
 
 # Final check, one support at a time, against every mix.
 count, bad = 0, []
@@ -203,7 +235,9 @@ def verify(label, at, hang, obstacles):
         bad.append((label, name, "clash"))
 
 
-for t in DONORS:
+for i, t in enumerate(DONORS):
+    if t not in out["wings"] or CHECK and not mine(i):
+        continue
     wing = planes[t]["Wings"]
     body = {"Wings": wing, **others("Hull"), **others("Engine"), **others("FuelTank")}
     for key in ("plain", "boosted"):
@@ -214,7 +248,9 @@ for t in DONORS:
             x, y, z = out["wings"][t][key]
             verify((t, key, side), blender([x * side, y, z]), [wing], obstacles)
 around = {**others("Wings"), **others("Engine"), **{f"Boost:{b}": p for b, p in boosters.items()}}
-for key, o in out["belly"].items():
+for i, (key, o) in enumerate(out["belly"].items()):
+    if CHECK and not mine(i):
+        continue
     h, tank = key.split("|")
     hang = [planes[h]["Hull"]] + ([planes[tank]["FuelTank"]] if tank != "None" else [])
     verify(key, blender(o), hang, {**{str(i): p for i, p in enumerate(hang)}, **around})

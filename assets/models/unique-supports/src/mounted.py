@@ -3,7 +3,7 @@ import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kitlib import *
-from designs import WEAPONS
+from lineup import WEAPONS
 out, tier, ids = sys.argv[1], sys.argv[2], sys.argv[3:6]
 A = Path(__file__).resolve().parents[3]
 f = A / f"premium/models/Plane_{tier}.fbx"

@@ -12,11 +12,12 @@ def V(p):
 
 class Kit:
     def __init__(self, name, palette):
-        self.name, self.palette, self.solids = name, palette, {}
+        self.name, self.palette, self.solids, self.layer = name, palette, {}, ""
+        self.fixed, self.fitted = set(), False
 
     def add(self, c, verts, faces):
         assert c in self.palette, f"{self.name}: no colour {c}"
-        self.solids.setdefault(c, []).append(([tuple(v) for v in verts], faces))
+        self.solids.setdefault(self.layer + c, []).append(([tuple(v) for v in verts], faces))
 
     def sweep(self, c, pts, radii, n=8, sx=1.0, sz=1.0, turn=None, closed=False, up=(0, 0, 1)):
         """A tube through pts. radii: one number or one per point (0 makes a tip). sx, sz squash it."""
@@ -162,13 +163,63 @@ class Kit:
             faces += [(l * n + i, l * n + (i + 1) % n, (l + 1) * n + (i + 1) % n, (l + 1) * n + i) for i in range(n)]
         self.add(c, verts, faces)
 
+    def gear(self, c, at, R, t, teeth=10, axis=(0, 1, 0), hole=0.0):
+        a = V(axis).normalized()
+        s = a.cross(V((0, 0, 1)) if abs(a.z) < 0.9 else V((1, 0, 0))).normalized()
+        u = s.cross(a)
+        self.ring(c, at, R * 0.84, hole or R * 0.3, t, teeth * 2 if teeth < 8 else teeth, axis)
+        for i in range(teeth):
+            w = tau * i / teeth
+            d, e = s * cos(w) + u * sin(w), u * cos(w) - s * sin(w)
+            self.hull(c, [V(at) + d * R * q + e * (R * b * o) + a * (t / 2 * h) for q, b in ((0.74, 0.17), (1.0, 0.1)) for o in (-1, 1) for h in (-1, 1)])
+
+    def frame(self, c, at, size, r, rot=(0, 0, 0)):
+        """The twelve edges of a cube."""
+        M = Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4()
+        h = size / 2
+        for i in range(3):
+            for a in (-h, h):
+                for b in (-h, h):
+                    p, q = [a, b], [a, b]
+                    p.insert(i, -h - r * 0.7)
+                    q.insert(i, h + r * 0.7)
+                    self.sweep(c, [M @ V(p), M @ V(q)], r, 4)
+
+    def eyes(self, white, dark, x, y, z, r, look=(0, -1, 0)):
+        for s in (-1, 1):
+            e = V((s * x, y, z))
+            d = V((s * look[0], look[1], look[2])).normalized()
+            self.ball(white, e, r, 1)
+            self.ball(dark, e + d * r * 0.62, r * 0.55, 1)
+
     def pair(self, fn):
         for s in (-1, 1):
             fn(s)
 
-    def build(self, at=(0, 0, 0), collection=None):
+    def fit(self):
+        """Squeezes everything but the mount plate into the room under a wing: 1.8 wide (drones 2.4),
+        1.45 deep, and nothing but the plate in the top 0.08."""
+        if self.fitted:
+            return
+        self.fitted = True
+        P = [v for c, s in self.solids.items() for i, (vs, _) in enumerate(s) if (c, i) not in self.fixed for v in vs]
+        wide = 1.2 if self.name.startswith("Drone_") else 0.9
+        sx = min(1.0, wide / max(abs(p[0]) for p in P))
+        lo, hi = min(p[2] for p in P), max(p[2] for p in P)
+        lo2, hi2 = max(lo, -1.45), min(hi, -0.08)
+        sz = (hi2 - lo2) / (hi - lo)
+        for c, s in self.solids.items():
+            for i, (vs, f) in enumerate(s):
+                if (c, i) not in self.fixed:
+                    s[i] = ([(x * sx, y, lo2 + (z - lo) * sz) for x, y, z in vs], f)
+
+    def build(self, at=(0, 0, 0), collection=None, only=""):
+        self.fit()
         out = []
         for c, solids in self.solids.items():
+            if not c.startswith(only):
+                continue
+            base = c.split("_")[-1]
             bm = bmesh.new()
             for verts, faces in solids:
                 vs = [bm.verts.new(v) for v in verts]
@@ -181,7 +232,7 @@ class Kit:
             bm.to_mesh(me)
             bm.free()
             me.uv_layers.new()
-            me.materials.append(material(f"{self.name}_{c}", self.palette[c], c.startswith("glow")))
+            me.materials.append(material(f"{self.name}_{c}", self.palette[base], base.startswith("glow")))
             o = bpy.data.objects.new(f"{self.name}_{c}", me)
             o.location = at
             (collection or bpy.context.scene.collection).objects.link(o)

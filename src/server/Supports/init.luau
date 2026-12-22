@@ -1,5 +1,5 @@
 --!strict
--- Supports, server side (task 69): the loadout a run flies with, and Astra's support models.
+-- Supports, server side (task 69): the loadout a run flies with, and the support models.
 -- Rolling is in server Roll (the supports lever), fitting in Hangars (RequestMount -> Data.mount),
 -- combat in Supports/Combat (driven by Enemies).
 
@@ -9,7 +9,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local SupportsConfig = require(Config:WaitForChild("Supports"))
 local Models = require(Config:WaitForChild("Models")) :: any
-local Rarities = require(Config:WaitForChild("Rarities"))
 local Supports = require(Shared:WaitForChild("Supports"))
 local SupportMount = require(Shared:WaitForChild("SupportMount"))
 local Looks = require(script.Parent.Parent:WaitForChild("Art"):WaitForChild("SupportLooks")) :: any
@@ -49,52 +48,49 @@ function ServerSupports.loadout(profile: any, equipped: { [string]: string }, fi
 	return out
 end
 
--- Astra's kits (Config/Models Supports and FreeDrones), painted with her colors and materials
--- (assets/models/supports/variants.json) and kept as templates for shared/SupportModels: mounted
--- supports in ServerStorage.SupportMeshes.<SupportId>, drones in ReplicatedStorage.FreeDrones.<RarityId>,
--- because clients build those themselves. Yields until every kit is in (or has failed: those
--- supports use the base models built by code).
-local function loadKit(key: string, name: string, assetId: number, folder: Folder)
+-- The weapon packs (Config/Models SupportPacks), painted with the colors and materials in
+-- assets/models/uniqueSupports.json and kept as templates for shared/SupportModels: mounted supports in
+-- ServerStorage.SupportMeshes.<SupportId>, drones in ReplicatedStorage.FreeDrones.<RarityId>, because
+-- clients build those themselves. Yields until every pack is in (or has failed: those supports use
+-- the base models built by code).
+local function loadPack(pack: string, assetId: number, folder: Folder)
 	local loaded, problem = Assets.load(assetId)
 	if not loaded then
-		warn("[Supports] Kit", key, "not loaded:", problem)
+		warn("[Supports] Pack", pack, "not loaded:", problem)
 		return
 	end
-	local pieces = Looks[key] and Looks[key].pieces or {}
-	local tier = Rarities.ById[string.match(key, "_([^_]+)$") or ""]
-	local kit = Instance.new("Model")
-	kit.Name = name
+	local kits: { [string]: Model } = {}
 	for _, d in loaded:GetDescendants() do
-		if d:IsA("MeshPart") then
-			local piece = d:Clone()
-			piece:ClearAllChildren()
-			local suffix = string.match(piece.Name, "_([^_]+)$")
-			local look = pieces[piece.Name]
-			if look then
-				piece.Color = Color3.fromRGB(
-					math.clamp(look.color[1], 0, 255),
-					math.clamp(look.color[2], 0, 255),
-					math.clamp(look.color[3], 0, 255)
-				)
-				piece.Material = (Enum.Material :: any)[look.material]
-			else
-				warn("[Supports] No look for piece", piece.Name)
-			end
-			if tier and (suffix == "Paint" or suffix == "Glow") then
-				piece.Color = tier.Color
-			elseif not tier and suffix == "Glow" then
-				piece.Material = Enum.Material.SmoothPlastic -- the wooden starter doesn't light up
-			end
-			piece.Anchored = true
-			piece.CanCollide = false
-			piece.CanQuery = false
-			piece.CanTouch = false
-			piece.Massless = true
-			piece.Parent = kit
+		if not d:IsA("MeshPart") then
+			continue
 		end
+		local key, rarityId = string.match(d.Name, "^(%a+_(%a+))_")
+		local look = key and Looks[key] and Looks[key].pieces[d.Name]
+		if not key or not rarityId or not look then
+			warn("[Supports] Pack", pack, "has an unknown piece:", d.Name)
+			continue
+		end
+		local kit = kits[key]
+		if not kit then
+			kit = Instance.new("Model")
+			kit.Name = if pack == "FreeDrone" then rarityId else key
+			kits[key] = kit
+		end
+		local piece = d:Clone()
+		piece:ClearAllChildren()
+		piece.Color = Color3.fromRGB(look.color[1], look.color[2], look.color[3])
+		piece.Material = (Enum.Material :: any)[look.material]
+		piece.Anchored = true
+		piece.CanCollide = false
+		piece.CanQuery = false
+		piece.CanTouch = false
+		piece.Massless = true
+		piece.Parent = kit
 	end
 	loaded:Destroy()
-	kit.Parent = folder
+	for _, kit in kits do
+		kit.Parent = folder
+	end
 end
 
 function ServerSupports.start()
@@ -103,21 +99,15 @@ function ServerSupports.start()
 	local drones = Instance.new("Folder")
 	drones.Name = "FreeDrones"
 	local waiting = 0
-	local function load(key: string, name: string, assetId: number, folder: Folder)
+	for pack, assetId in Models.SupportPacks do
 		waiting += 1
 		task.spawn(function()
-			local ok, err = pcall(loadKit, key, name, assetId, folder)
+			local ok, err = pcall(loadPack, pack, assetId, if pack == "FreeDrone" then drones else mounted)
 			if not ok then
-				warn("[Supports] Kit", key, "failed:", err)
+				warn("[Supports] Pack", pack, "failed:", err)
 			end
 			waiting -= 1
 		end)
-	end
-	for supportId, assetId in Models.Supports do
-		load(supportId, supportId, assetId, mounted)
-	end
-	for rarityId, assetId in Models.FreeDrones do
-		load("FreeDrone_" .. rarityId, rarityId, assetId, drones)
 	end
 	while waiting > 0 do
 		task.wait()

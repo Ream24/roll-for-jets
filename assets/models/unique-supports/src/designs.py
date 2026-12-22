@@ -12,7 +12,33 @@ def weapon(id, title, **palette):
 
 
 def shoe(k, c, y=0.1, w=0.6, l=1.1, drop=0.16):
-    k.box(c, (0, y, -drop / 2), (w, l, drop), 0.05)
+    a, b = min(-0.5, y - l / 2), max(0.5, y + l / 2)  # always reaches the seat at the origin
+    k.box(c, (0, (a + b) / 2, -drop / 2), (max(w, 0.6), b - a, drop), 0.05)
+    k.fixed.add((k.layer + c, len(k.solids[k.layer + c]) - 1))
+
+
+def rod(k, c, z, y=0.1, r=0.14):
+    """From the mount plate down to z."""
+    k.sweep(c, [(0, y, -0.08), (0, y, z)], r, 7)
+
+
+def rack(k, c, z=-0.5, y=0.0):
+    """The part of a docked drone that stays on the plane; everything after it flies."""
+    k.layer = "Rack_"
+    shoe(k, c, y=y, w=0.5, l=0.7)
+    rod(k, c, z, y, 0.1)
+    k.layer = "Flyer_"
+
+
+def feather(k, c, root, tip, w, bow=(0, 0, 0), flat=0.25):
+    a, b = V(root), V(tip)
+    k.sweep(c, [a, a.lerp(b, 0.45) + V(bow), b], [w * 0.7, w, 0], 6, sz=flat)
+
+
+def polar(r, deg, y=0.0, z=0.0, x=0.0):
+    """A point r from the axis along Y, deg counted from +X up."""
+    a = deg * pi / 180
+    return V((x + r * cos(a), y, z + r * sin(a)))
 
 
 def arc(at, R, a0, a1, n, plane="xz", squash=1.0):
@@ -62,8 +88,7 @@ def pea_shooter(k):
 
 @weapon("Drone_Uncommon", "Scout Drone", shell="f2efe4", mint="35c98f", dark="243038", brass="e59a35", glow="8dfcff", white="ffffff")
 def scout_drone(k):
-    shoe(k, "dark", w=0.5, l=0.7)
-    k.sweep("brass", [(0, 0.1, -0.1), (0, 0.1, -0.42)], 0.11, 6)
+    rack(k, "dark", -0.44)
     c = (0, -0.1, -0.86)
     k.ball("shell", c, 0.52, 2)
     k.ring("mint", (0, -0.42, -0.86), 0.5, 0.3, 0.16, 12)
@@ -87,8 +112,8 @@ def scout_drone(k):
 
 @weapon("PointDefense_Rare", "CIWS Turret", white="eef2f7", navy="1f3a7a", blue="3f8cff", steel="8b97a6", dark="20262f", glow="7fd6ff", red="ff5a4d")
 def ciws(k):
-    k.lathe("dark", [(0, 0.5), (0, 0.5)][:0] or [(-0.01, 0.01), (0.01, 0.01)], z=-0.1, n=4)
-    k.sweep("navy", [(0, 0, 0), (0, 0, -0.14)], [0.56, 0.62], 12, up=(0, 1, 0))
+    shoe(k, "dark", w=0.8)
+    k.sweep("navy", [(0, 0, -0.08), (0, 0, -0.2)], [0.56, 0.62], 12, up=(0, 1, 0))
     k.sweep("steel", [(0, 0, -0.13), (0, 0, -0.26)], 0.46, 12, up=(0, 1, 0))
     k.box("navy", (0, 0.05, -0.33), (1.46, 0.66, 0.2), 0.07)
     for s in (-1, 1):
