@@ -271,6 +271,9 @@ return {
 		PointDefense = { Shot = 1.9, Muzzle = 2.6, Hit = 6, Speed = 650, Trail = 14 },
 	} :: { [string]: { Shot: number, Muzzle: number, Hit: number, Speed: number, Trail: number } },
 	SplashSize = 1.1,
+	-- Shots, beams and hits are drawn bigger far from the camera, or they would be a few pixels at the
+	-- distance enemies are fought: normal size up to From studs, one size more every Step, Most at most.
+	Far = { From = 60, Step = 150, Most = 3.5 },
 	RarityGrowth = 0.03, -- blasts grow by this much per rarity
 	-- Effect pieces alive at once; new ones are skipped past this. Touch screens get fewer.
 	MaxPieces = 320,
