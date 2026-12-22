@@ -47,6 +47,7 @@ export type Item = {
 	Progress: { got: number, total: number }?, -- Planes: parts owned of the set
 	Claim: string?, -- Planes: "ready" or "claimed"
 	RarityId: string?,
+	Section: string?, -- title of the block it sits in within its tab (nil = the tab has no blocks)
 }
 
 local WOOD = Color3.fromHex("#BE8955")
@@ -168,6 +169,7 @@ Sources.Support = function(_category, profile)
 				Found = count > 0 or tier == nil,
 				Count = count,
 				Preview = s.Id,
+				Section = IndexConfig.KindHeadings[kindId] or kind.Name,
 				Details = details,
 				RarityId = if tier then tier.Id else nil,
 			})
@@ -256,6 +258,7 @@ function Index.start()
 	local tabs: { [string]: View.Tab } = {}
 	local tabIcons: { [string]: boolean } = {}
 	local cards: { [string]: View.Card } = {}
+	local sections: { [string]: View.Section } = {} -- by tab id and block title
 	local itemOf: { [string]: Item } = {} -- card id -> what it shows now (for the tooltip)
 	local shown: { [string]: boolean } = {}
 	local spinning: { Model } = {}
@@ -418,10 +421,30 @@ function Index.start()
 			total
 		)
 		local keep: { [string]: boolean } = {}
+		local used: { [string]: { got: number, total: number } } = {}
 		for order, item in selectedItems do
+			local title = item.Section or ""
+			local key = selected.Id .. "/" .. title
+			local section = sections[key]
+			if not section then
+				section = ui.section(key)
+				section.title.Text = title
+				section.header.Visible = title ~= ""
+				sections[key] = section
+			end
+			local tally = used[key]
+			if not tally then
+				tally = { got = 0, total = 0 }
+				used[key] = tally
+				section.frame.LayoutOrder = order
+			end
+			tally.total += 1
+			if item.Found then
+				tally.got += 1
+			end
 			local card = cards[item.Id]
 			if not card then
-				card = View.card(ui.grid, item.Id)
+				card = View.card(section.cards, item.Id)
 				cards[item.Id] = card
 				hookCard(card, item.Id)
 			end
@@ -431,6 +454,16 @@ function Index.start()
 		for id, card in cards do
 			if not keep[id] then
 				card.frame.Visible = false
+			end
+		end
+		for key, section in sections do
+			local tally = used[key]
+			section.frame.Visible = tally ~= nil
+			if tally then
+				section.count.Text = ("%d/%d"):format(tally.got, tally.total)
+				section.count.TextColor3 = if tally.got == tally.total
+					then Color3.fromHex(GOOD)
+					else Color3.new(1, 1, 1)
 			end
 		end
 	end
