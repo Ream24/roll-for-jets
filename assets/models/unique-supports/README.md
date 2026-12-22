@@ -38,3 +38,14 @@ Plus the Slingshot starter, and a flying copy of each of the 13 drones.
 
 Everything but the mount plate is squeezed into 1.8 x 1.45 studs under the wing (drones 2.4 wide) by `Kit.fit`.
 Seats for every plane: `tools/supports/solve_seats.py --part I/6` six times, then `--merge`. Colours: `assets/models/uniqueSupports.json`.
+
+## What they fire (task 75)
+
+![Shots](previews/Shots1.png)
+![Shots](previews/Shots2.png)
+
+    bl run src/build_shots.py OUT_DIR       # Shots/Shots.blend and .fbx, colours, and the upload pack
+    bl run src/sheet_shots.py OUT.png 5 Laser
+
+`src/shots.py` holds one shot per weapon plus the effect shapes. How each one flies, blasts and burns: `src/shared/Config/SupportFx.luau`.
+Sounds: `assets/audio/supports/synth.py` (all synthesised, no samples), checked by `check.py`.

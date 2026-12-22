@@ -98,11 +98,18 @@ function ServerSupports.start()
 	mounted.Name = "SupportMeshes"
 	local drones = Instance.new("Folder")
 	drones.Name = "FreeDrones"
+	local shots = Instance.new("Folder")
+	shots.Name = "SupportShots"
 	local waiting = 0
 	for pack, assetId in Models.SupportPacks do
 		waiting += 1
 		task.spawn(function()
-			local ok, err = pcall(loadPack, pack, assetId, if pack == "FreeDrone" then drones else mounted)
+			local ok, err = pcall(
+				loadPack,
+				pack,
+				assetId,
+				if pack == "FreeDrone" then drones elseif pack == "Shots" then shots else mounted
+			)
 			if not ok then
 				warn("[Supports] Pack", pack, "failed:", err)
 			end
@@ -114,6 +121,7 @@ function ServerSupports.start()
 	end
 	mounted.Parent = ServerStorage
 	drones.Parent = ReplicatedStorage
+	shots.Parent = ReplicatedStorage
 end
 
 return ServerSupports

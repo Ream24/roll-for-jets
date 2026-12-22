@@ -117,7 +117,7 @@ local function onHit(id: number)
 		return
 	end
 	e.highlight.FillTransparency = 0.2
-	VFX.burst("HitSpark", e.model:GetPivot().Position)
+	-- The hit itself is drawn by the weapon that made it (client/Supports, task 75).
 	task.delay(0.08, function()
 		e.highlight.FillTransparency = 1
 	end)
@@ -152,6 +152,20 @@ function ClientEnemies.start()
 	Supports.start(function(id: number): Vector3?
 		local e = enemies[id]
 		return if e and e.model.Parent then e.model:GetPivot().Position else nil
+	end, function(from: Vector3, look: Vector3, range: number, cone: number): number?
+		-- The server's rule for guns (server Supports/Combat nearest): the closest one in the cone.
+		local best, bestDist = nil, range
+		for id, e in enemies do
+			local offset = e.model:GetPivot().Position - from
+			local dist = offset.Magnitude
+			if dist > 0 and dist < bestDist then
+				local wide = math.max(math.rad(cone), math.atan(EnemiesConfig.Kinds[e.spawn.Kind].Radius / dist))
+				if offset.Unit:Dot(look) >= math.cos(wide) then
+					best, bestDist = id, dist
+				end
+			end
+		end
+		return best
 	end)
 
 	Remotes.EnemyEvent.OnClientEvent:Connect(function(msg: any)

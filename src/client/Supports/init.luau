@@ -8,11 +8,12 @@
 --   Flak    { Mount, At, Splash }                   a flak shell bursts at At
 --   Zap     { Mount, Target }                       a drone shot
 --   Intercept { Mount, Shot, At }                   point defense shot an enemy bullet or bomb
--- Guns need no event: their tracers are drawn here at their fire rate, and Enemies shows the hits.
+-- Guns need no event: they are drawn here at their fire rate, at the enemy the server's own rule picks.
+-- Each weapon's shot, blasts, beam and sounds are its own (task 75): Config/SupportFx says which, Shots
+-- draws them and Sounds plays them.
 -- Drones orbit every plane in the air; the docked copy on the mount hides meanwhile.
 
 local CollectionService = game:GetService("CollectionService")
-local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,9 +22,11 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local SupportsConfig = require(Config:WaitForChild("Supports"))
+local SupportFx = require(Config:WaitForChild("SupportFx"))
 local Supports = require(Shared:WaitForChild("Supports"))
 local SupportModels = require(Shared:WaitForChild("SupportModels"))
-local VFX = require(script.Parent:WaitForChild("VFX"))
+local Shots = require(script:WaitForChild("Shots"))
+local Sounds = require(script:WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
 local ClientSupports = {}
@@ -32,57 +35,59 @@ local folder: Folder
 local enemyPos: (id: number) -> Vector3? = function(_id: number): Vector3?
 	return nil
 end
+local enemyAhead: (from: Vector3, look: Vector3, range: number, cone: number) -> number? = function(
+	_from,
+	_look,
+	_range,
+	_cone
+)
+	return nil
+end
 
 type Mounted = {
 	model: Model,
-	muzzle: Attachment?,
+	root: BasePart?,
+	tip: Vector3, -- where shots leave the model, relative to its root
 	supportId: string,
-	kind: SupportsConfig.Kind,
 	stats: Supports.Stats,
-	nextTracer: number,
+	nextShot: number,
+	side: number, -- which barrel fires next (1 or -1)
 	beamTarget: number?,
-	beam: BasePart?,
+	lastBeam: number, -- when the beam last had a target
+	lastAt: Vector3?, -- and where that was
+	beam: Shots.Beam?,
+	hum: Sounds.Loop?,
 }
 local mounted: { [string]: Mounted } = {}
 local plane: Model? = nil
 
-type Missile = { part: BasePart, vel: Vector3, target: number?, turn: number, t0: number }
+type Missile = { shot: Shots.Model?, id: string, pos: Vector3, vel: Vector3, target: number?, turn: number, t0: number }
 local missiles: { [number]: Missile } = {}
 
-local function effectPart(size: Vector3, color: Color3, shape: Enum.PartType?): Part
-	local p = Instance.new("Part")
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Material = Enum.Material.Neon
-	p.Color = color
-	p.Size = size
-	p.Shape = shape or Enum.PartType.Block
-	p.Parent = folder
-	return p
-end
+local planeVel = Vector3.zero -- measured from frame to frame
+local lastHull: Vector3? = nil
 
-local function muzzleOf(m: Mounted): Vector3
-	if m.muzzle and m.muzzle.Parent then
-		return m.muzzle.WorldPosition
+local function tipOf(m: Mounted): Vector3
+	if m.root and m.root.Parent then
+		local x = (SupportFx.ById[m.supportId].Barrels or 0) * m.side
+		return m.root.CFrame:PointToWorldSpace(m.tip + Vector3.new(x, 0, 0))
 	end
 	return m.model:GetPivot().Position
 end
 
--- A straight bolt from `a` to `b` that fades out.
-local function bolt(a: Vector3, b: Vector3, color: Color3, width: number, seconds: number)
-	local len = (b - a).Magnitude
-	if len < 0.1 then
-		return
+-- The front of the model, on the line its kind fires along.
+local function findTip(model: Model, root: BasePart, kind: SupportsConfig.Kind): Vector3
+	local front = math.huge
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") and p ~= root then
+			local cf = root.CFrame:ToObjectSpace(p.CFrame)
+			local reach = math.abs(cf.RightVector.Z) * p.Size.X
+				+ math.abs(cf.UpVector.Z) * p.Size.Y
+				+ math.abs(cf.LookVector.Z) * p.Size.Z
+			front = math.min(front, cf.Z - reach / 2)
+		end
 	end
-	local p = effectPart(Vector3.new(width, width, len), color)
-	p.CFrame = CFrame.lookAt((a + b) / 2, b)
-	TweenService
-		:Create(p, TweenInfo.new(seconds), { Transparency = 1, Size = Vector3.new(width * 0.3, width * 0.3, len) })
-		:Play()
-	Debris:AddItem(p, seconds + 0.05)
+	return Vector3.new(kind.Muzzle.X, kind.Muzzle.Y, if front < math.huge then front - 0.15 else kind.Muzzle.Z)
 end
 
 -- Drones: every client flies the drone of every plane in the air, not just its own, so other
@@ -176,11 +181,20 @@ local function stepDrones(t: number, dt: number)
 	end
 end
 
+local function stopBeam(m: Mounted)
+	if m.beam then
+		Shots.douse(m.beam)
+		m.beam = nil
+	end
+	if m.hum then
+		Sounds.quiet(m.hum)
+		m.hum = nil
+	end
+end
+
 local function clearMounted()
 	for _, m in mounted do
-		if m.beam then
-			m.beam:Destroy()
-		end
+		stopBeam(m)
 	end
 	table.clear(mounted)
 end
@@ -194,9 +208,11 @@ local function refreshPlane()
 	end
 	clearMounted()
 	plane = current
+	lastHull = nil
 	if not current then
 		return
 	end
+	local count = 0
 	for _, child in current:GetChildren() do
 		local id = child:GetAttribute("SupportId")
 		local mountId = child:GetAttribute("MountId")
@@ -206,99 +222,147 @@ local function refreshPlane()
 			continue
 		end
 		local root = child.PrimaryPart
+		count += 1
 		mounted[mountId] = {
 			model = child,
-			muzzle = root and root:FindFirstChild("Muzzle") :: Attachment?,
+			root = root,
+			tip = if root then findTip(child, root, SupportsConfig.Kinds[s.KindId]) else Vector3.zero,
 			supportId = s.Id,
-			kind = SupportsConfig.Kinds[s.KindId],
 			stats = stats,
-			nextTracer = 0,
+			nextShot = os.clock() + count / 3 / math.max(stats.Rate, 0.1), -- guns take turns
+			side = 1,
 			beamTarget = nil,
+			lastBeam = 0,
+			lastAt = nil,
 			beam = nil,
+			hum = nil,
 		}
+		Sounds.prepare(s.Id)
 	end
 end
 
-local function blastAt(at: Vector3, splash: number, color: Color3?)
-	VFX.burst("Explosion", at, splash * 1.4 / VFX.size("Explosion"))
-	local ball = effectPart(Vector3.one * 2, color or Color3.fromRGB(255, 190, 110), Enum.PartType.Ball)
-	ball.Position = at
-	TweenService:Create(ball, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.one * splash * 1.6,
-		Transparency = 1,
-	}):Play()
-	Debris:AddItem(ball, 0.3)
+-- The blast and sound at the barrel; both stay with the plane.
+local function shoot(m: Mounted, at: Vector3, look: Vector3, volume: number?)
+	Shots.muzzle(m.supportId, at, look, planeVel)
+	Sounds.play(m.supportId, "Fire", at, volume, function()
+		return if m.root and m.root.Parent then m.root.Position else nil
+	end)
+end
+
+local function landing(id: string, splash: number?): (Vector3, Vector3) -> ()
+	return function(at, look)
+		Shots.hit(id, at, look, splash)
+		Sounds.play(id, "Hit", at)
+	end
 end
 
 function ClientSupports.handle(msg: any)
 	local m = type(msg.Mount) == "string" and mounted[msg.Mount] or nil
 	local kind = msg.Type
 	if kind == "Missile" and m then
-		local p = effectPart(Vector3.new(0.5, 0.5, 2.2), Color3.fromRGB(240, 240, 245))
-		p.Material = Enum.Material.SmoothPlastic
-		local from = muzzleOf(m)
+		local from = tipOf(m)
 		local hull = plane and plane.PrimaryPart
 		local look = if hull then hull.CFrame.LookVector else Vector3.new(0, 0, -1)
-		p.CFrame = CFrame.lookAt(from, from + look)
-		-- A glowing tail so the missile reads at speed.
-		local a0 = Instance.new("Attachment")
-		a0.Position = Vector3.new(0, 0.15, 1.1)
-		a0.Parent = p
-		local a1 = Instance.new("Attachment")
-		a1.Position = Vector3.new(0, -0.15, 1.1)
-		a1.Parent = p
-		local trail = Instance.new("Trail")
-		trail.Attachment0, trail.Attachment1 = a0, a1
-		trail.Color = ColorSequence.new(m.kind.Color, Color3.fromRGB(120, 120, 120))
-		trail.Transparency = NumberSequence.new(0.1, 1)
-		trail.Lifetime = 0.35
-		trail.LightEmission = 1
-		trail.Parent = p
+		local speed = msg.Speed or 280
 		missiles[msg.Id] = {
-			part = p,
-			vel = look * (msg.Speed or 280),
+			shot = Shots.hold(m.supportId, CFrame.lookAt(from, from + look), speed),
+			id = m.supportId,
+			pos = from,
+			vel = look * speed,
 			target = if msg.Target ~= 0 then msg.Target else nil,
 			turn = msg.Turn or 3.5,
 			t0 = os.clock(),
 		}
-		VFX.burst("MuzzleFlash", from)
+		shoot(m, from, look)
 	elseif kind == "Blast" then
 		local ms = missiles[msg.Id]
 		if ms then
-			ms.part:Destroy()
+			if ms.shot then
+				Shots.drop(ms.shot)
+			end
 			missiles[msg.Id] = nil
-		end
-		if typeof(msg.At) == "Vector3" then
-			blastAt(msg.At, msg.Splash or 20, SupportsConfig.Kinds.Missiles.Color)
+			if typeof(msg.At) == "Vector3" then
+				landing(ms.id, msg.Splash or 20)(msg.At, ms.vel.Unit)
+			end
 		end
 	elseif kind == "Beam" and m then
 		m.beamTarget = if msg.Target ~= 0 then msg.Target else nil
 	elseif kind == "Flak" and m and typeof(msg.At) == "Vector3" then
-		local from = muzzleOf(m)
+		local from = tipOf(m)
 		local at = msg.At :: Vector3
-		local shell = effectPart(Vector3.new(0.6, 0.6, 3), m.kind.Color)
-		shell.CFrame = CFrame.lookAt(from, at)
-		local travel = math.clamp((at - from).Magnitude / 900, 0.05, 0.4)
-		TweenService
-			:Create(
-				shell,
-				TweenInfo.new(travel, Enum.EasingStyle.Linear),
-				{ CFrame = CFrame.lookAt(at, at + (at - from)) }
-			)
-			:Play()
-		Debris:AddItem(shell, travel)
-		VFX.burst("MuzzleFlash", from)
-		task.delay(travel, blastAt, at, (msg.Splash or 25) * 0.8, m.kind.Color)
+		if (at - from).Magnitude > 0.5 then
+			shoot(m, from, (at - from).Unit)
+			Shots.fire(m.supportId, from, at, nil, landing(m.supportId, msg.Splash or 25))
+		end
 	elseif kind == "Zap" and m then
 		local target = enemyPos(msg.Target)
 		local f = flying[m.model]
-		local from = if f then f.drone:GetPivot().Position else muzzleOf(m)
-		if target then
-			bolt(from, target, m.kind.Color, 0.35, 0.18)
+		local from = if f then f.drone:GetPivot().Position else tipOf(m)
+		if target and (target - from).Magnitude > 0.5 then
+			local id = msg.Target
+			shoot(m, from + (target - from).Unit * 1.6, (target - from).Unit)
+			Shots.fire(m.supportId, from, target, function()
+				return enemyPos(id)
+			end, landing(m.supportId))
 		end
 	elseif kind == "Intercept" and m and typeof(msg.At) == "Vector3" then
-		bolt(muzzleOf(m), msg.At, m.kind.Color, 0.25, 0.15)
-		VFX.burst("HitSpark", msg.At)
+		local from = tipOf(m)
+		local at = msg.At :: Vector3
+		if (at - from).Magnitude > 0.5 then
+			shoot(m, from, (at - from).Unit)
+			Shots.fire(m.supportId, from, at, nil, landing(m.supportId))
+		end
+	end
+end
+
+-- Guns: one shot each time their fire rate comes round, at the enemy ahead or straight on.
+local function stepGun(m: Mounted, hull: BasePart, t: number)
+	if t < m.nextShot then
+		return
+	end
+	m.nextShot = math.max(m.nextShot + 1 / m.stats.Rate, t)
+	local from = tipOf(m)
+	m.side = -m.side
+	local look = hull.CFrame.LookVector
+	local target = enemyAhead(from, look, m.stats.Range, m.stats.Cone)
+	local at = target and enemyPos(target)
+	if target and at and (at - from).Magnitude > 0.5 then
+		shoot(m, from, (at - from).Unit)
+		Shots.fire(m.supportId, from, at, function()
+			return enemyPos(target)
+		end, landing(m.supportId))
+	else
+		shoot(m, from, look, SupportFx.IdleGunVolume)
+		Shots.fire(m.supportId, from, from + look * m.stats.Range)
+	end
+end
+
+-- Lasers: burn while there is a target, and a moment longer so a retarget doesn't stutter.
+local function stepBeam(m: Mounted, t: number)
+	local target = m.beamTarget and enemyPos(m.beamTarget)
+	if target then
+		m.lastBeam, m.lastAt = t, target
+	end
+	local at = m.lastAt
+	if not at or t - m.lastBeam > SupportFx.BeamLinger then
+		if m.beam then
+			stopBeam(m)
+			Sounds.play(m.supportId, "Stop", tipOf(m))
+		end
+		return
+	end
+	local from = tipOf(m)
+	local function follow(): Vector3?
+		return if m.root and m.root.Parent then m.root.Position else nil
+	end
+	if not m.beam then
+		m.beam = Shots.beam(m.supportId)
+		m.hum = Sounds.loop(m.supportId, follow)
+		Shots.muzzle(m.supportId, from, (at - from).Unit, planeVel)
+		Sounds.play(m.supportId, "Start", from, 1, follow)
+	end
+	if m.beam then
+		Shots.burn(m.beam, from, at, t)
 	end
 end
 
@@ -307,78 +371,77 @@ local function step(frameDt: number)
 	local hull = plane and plane.PrimaryPart
 	local t = os.clock()
 	stepDrones(t, frameDt)
+	local dt = math.min(frameDt, 0.1)
 	if hull then
+		local here = hull.Position
+		if lastHull and frameDt > 0 then
+			local v = (here - lastHull) / frameDt
+			planeVel = if v.Magnitude < 1500 then v else Vector3.zero -- a teleport is not speed
+		end
+		lastHull = here
 		for _, m in mounted do
-			local st = m.stats
-			if st.Fire == "Gun" and t >= m.nextTracer then
-				m.nextTracer = t + 1 / st.Rate
-				local from = muzzleOf(m)
-				local look = hull.CFrame.LookVector
-				local tracer = effectPart(Vector3.new(0.3, 0.3, 5), m.kind.Color)
-				tracer.CFrame = CFrame.lookAt(from, from + look)
-				local travel = st.Range
-				TweenService:Create(tracer, TweenInfo.new(travel / 900, Enum.EasingStyle.Linear), {
-					CFrame = CFrame.lookAt(from + look * travel, from + look * (travel + 1)),
-				}):Play()
-				Debris:AddItem(tracer, travel / 900)
-			elseif st.Fire == "Beam" then
-				local target = m.beamTarget and enemyPos(m.beamTarget)
-				if target then
-					local from = muzzleOf(m)
-					local beam = m.beam or effectPart(Vector3.new(0.4, 0.4, 1), m.kind.Color)
-					m.beam = beam
-					local len = (target - from).Magnitude
-					local w = 0.35 + math.sin(t * 40) * 0.08
-					beam.Size = Vector3.new(w, w, len)
-					beam.CFrame = CFrame.lookAt((from + target) / 2, target)
-					beam.Transparency = 0.15
-				elseif m.beam then
-					m.beam.Transparency = 1
-				end
+			if m.stats.Fire == "Gun" then
+				stepGun(m, hull, t)
+			elseif m.stats.Fire == "Beam" then
+				stepBeam(m, t)
 			end
 		end
 	end
 	-- Missiles: the same homing as the server, toward where this client draws the enemy.
-	local dt = math.min(frameDt, 0.1)
 	for id, ms in missiles do
-		if not ms.part.Parent or t - ms.t0 > SupportsConfig.MissileLifetime + 0.5 then
-			ms.part:Destroy()
+		if t - ms.t0 > SupportsConfig.MissileLifetime + 0.5 then
+			if ms.shot then
+				Shots.drop(ms.shot)
+			end
 			missiles[id] = nil
 			continue
 		end
 		local target = ms.target and enemyPos(ms.target)
-		local pos = ms.part.Position
-		local speed = ms.vel.Magnitude
-		if target then
-			local want = (target - pos).Unit
+		if target and (target - ms.pos).Magnitude > 0.1 then
+			local want = (target - ms.pos).Unit
 			local have = ms.vel.Unit
 			local angle = math.acos(math.clamp(have:Dot(want), -1, 1))
 			local maxTurn = ms.turn * dt
 			local dir = if angle <= maxTurn or angle < 1e-4 then want else (have:Lerp(want, maxTurn / angle)).Unit
-			ms.vel = dir * speed
+			ms.vel = dir * ms.vel.Magnitude
 		end
-		local nextPos = pos + ms.vel * dt
-		ms.part.CFrame = CFrame.lookAt(nextPos, nextPos + ms.vel)
+		ms.pos += ms.vel * dt
+		if ms.shot then
+			Shots.carry(ms.shot, CFrame.lookAt(ms.pos, ms.pos + ms.vel), t - ms.t0)
+		end
 	end
+	Shots.step(dt)
+	Sounds.step(dt)
 end
 
--- `getEnemy`: where client Enemies draws enemy `id` right now.
-function ClientSupports.start(getEnemy: (id: number) -> Vector3?)
+-- `getEnemy`: where client Enemies draws enemy `id` right now. `getAhead`: the nearest enemy within
+-- `range` studs and `cone` degrees of `look`.
+function ClientSupports.start(
+	getEnemy: (id: number) -> Vector3?,
+	getAhead: (from: Vector3, look: Vector3, range: number, cone: number) -> number?
+)
 	enemyPos = getEnemy
+	enemyAhead = getAhead
 	folder = Instance.new("Folder")
 	folder.Name = "ClientSupports"
 	folder.Parent = workspace
+	Shots.start(folder)
+	Sounds.start(folder)
 	RunService.RenderStepped:Connect(step)
 end
 
--- The run ended: missiles and beams go.
+-- The run ended: shots, missiles and beams go.
 function ClientSupports.clear()
 	for _, ms in missiles do
-		ms.part:Destroy()
+		if ms.shot then
+			Shots.drop(ms.shot)
+		end
 	end
 	table.clear(missiles)
+	Shots.clear()
 	for _, m in mounted do
 		m.beamTarget = nil
+		m.lastAt = nil
 	end
 end
 
