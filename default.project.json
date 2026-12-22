@@ -84,7 +84,7 @@
       "Art": {
         "$className": "Folder",
         "SupportLooks": {
-          "$path": "assets/models/supports/variants.json"
+          "$path": "assets/models/uniqueSupports.json"
         }
       }
     },
