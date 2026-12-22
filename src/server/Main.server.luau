@@ -19,6 +19,7 @@ require(script.Parent:WaitForChild("Roll")).start()
 require(script.Parent:WaitForChild("Inventory")).start()
 require(script.Parent:WaitForChild("Upgrades")).start()
 require(script.Parent:WaitForChild("Index")).start()
+require(script.Parent:WaitForChild("FireControl")).start()
 task.spawn(function()
 	-- Support kits first: planes, previews and roll shadows are built from them (task 70).
 	require(script.Parent:WaitForChild("Supports")).start()

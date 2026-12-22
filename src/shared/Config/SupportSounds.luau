@@ -346,7 +346,6 @@ return {
 
 	Level = 0.7, -- the loudness every clip is brought to before the volumes below
 	Volume = 0.7,
-	IdleGunVolume = 0.35, -- guns firing with no enemy in reach
 	PartVolume = { Fire = 1, Hit = 0.6, Start = 0.8, Loop = 0.45, Stop = 0.6 } :: { [string]: number },
 	MaxVoices = 5, -- copies of one recording at once; the oldest is cut for a new one
 	HitGap = 0.14, -- seconds between two hit sounds of one weapon

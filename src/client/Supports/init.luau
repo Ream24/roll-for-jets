@@ -23,7 +23,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local SupportsConfig = require(Config:WaitForChild("Supports"))
 local SupportFx = require(Config:WaitForChild("SupportFx"))
-local SupportSounds = require(Config:WaitForChild("SupportSounds"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Supports = require(Shared:WaitForChild("Supports"))
 local SupportModels = require(Shared:WaitForChild("SupportModels"))
@@ -245,9 +244,9 @@ local function refreshPlane()
 end
 
 -- The blast and sound at the barrel; both stay with the plane.
-local function shoot(m: Mounted, at: Vector3, look: Vector3, volume: number?)
+local function shoot(m: Mounted, at: Vector3, look: Vector3)
 	Shots.muzzle(m.supportId, at, look, planeVel)
-	Sounds.play(m.supportId, "Fire", at, volume, function()
+	Sounds.play(m.supportId, "Fire", at, 1, function()
 		return if m.root and m.root.Parent then m.root.Position else nil
 	end)
 end
@@ -318,25 +317,22 @@ function ClientSupports.handle(msg: any)
 	end
 end
 
--- Guns: one shot each time their fire rate comes round, at the enemy ahead or straight on.
+-- Guns: one shot each time their fire rate comes round, at the locked enemy ahead. No enemy, no shot.
 local function stepGun(m: Mounted, hull: BasePart, t: number)
 	if t < m.nextShot then
 		return
 	end
-	m.nextShot = math.max(m.nextShot + 1 / m.stats.Rate, t)
 	local from = tipOf(m)
-	m.side = -m.side
 	local look = hull.CFrame.LookVector
 	local target = enemyAhead(from, look, m.stats.Range, m.stats.Cone)
 	local at = target and enemyPos(target)
 	if target and at and (at - from).Magnitude > 0.5 then
+		m.nextShot = math.max(m.nextShot + 1 / m.stats.Rate, t)
+		m.side = -m.side
 		shoot(m, from, (at - from).Unit)
 		Shots.fire(m.supportId, from, at, function()
 			return enemyPos(target)
 		end, landing(m.supportId))
-	else
-		shoot(m, from, look, SupportSounds.IdleGunVolume)
-		Shots.fire(m.supportId, from, from + look * m.stats.Range)
 	end
 end
 

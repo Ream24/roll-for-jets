@@ -276,7 +276,7 @@ local function makeHud()
 end
 
 -- The controls line under the bars, for the device in use (UserInputService.PreferredInput).
-local function hint(hasBoost: boolean): string
+local function flyHint(hasBoost: boolean): string
 	local input = UserInputService.PreferredInput
 	if input == Enum.PreferredInput.Touch then
 		return if hasBoost
@@ -286,6 +286,22 @@ local function hint(hasBoost: boolean): string
 		return if hasBoost then "Left stick climb and turn · X boost" else "Left stick climb and turn"
 	end
 	return if hasBoost then "W/S climb and dive · A/D turn · E boost" else "W/S climb and dive · A/D turn"
+end
+
+-- With manual fire on (Settings, task 77), how to shoot too.
+local function hint(hasBoost: boolean): string
+	local text = flyHint(hasBoost)
+	if player:GetAttribute("ManualFire") ~= true then
+		return text
+	end
+	local input = UserInputService.PreferredInput
+	return text
+		.. (
+			if input == Enum.PreferredInput.Touch
+				then " · hold FIRE"
+				elseif input == Enum.PreferredInput.Gamepad then " · hold R2 to fire"
+				else " · hold F or click to fire"
+		)
 end
 
 local function fly(seat: VehicleSeat)
@@ -452,6 +468,11 @@ end
 function FlightController.start()
 	makeHud()
 	bindBoost()
+	player:GetAttributeChangedSignal("ManualFire"):Connect(function()
+		if flyingModel and note then
+			note.Text = hint(flyingModel:GetAttribute("BoostBonus") ~= nil)
+		end
+	end)
 	if player.Character then
 		watch(player.Character)
 	end

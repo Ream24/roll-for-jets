@@ -28,6 +28,8 @@ table.insert(NAMES, "ClaimPlane")
 table.insert(NAMES, "GemEvent")
 table.insert(NAMES, "SetRollCategory")
 table.insert(NAMES, "RequestMount")
+table.insert(NAMES, "SetManualFire")
+table.insert(NAMES, "SetTrigger")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -67,4 +69,6 @@ return {
 	GemEvent = get("GemEvent"), -- server -> client: gem trails to draw and gems picked up during a run (task 53)
 	SetRollCategory = get("SetRollCategory"), -- client -> server: slot id or "All", what the parts lever rolls (task 69)
 	RequestMount = get("RequestMount"), -- client -> server: (mount id, owned support id or "" to empty it) at your build bay (task 69)
+	SetManualFire = get("SetManualFire"), -- client -> server: boolean, manual fire on or off (Settings, task 77)
+	SetTrigger = get("SetTrigger"), -- client -> server: boolean, the manual trigger is held (task 77)
 }
