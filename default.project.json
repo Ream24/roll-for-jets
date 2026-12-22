@@ -80,6 +80,12 @@
         }
       }
     },
+    "SoundService": {
+      "$className": "SoundService",
+      "$properties": {
+        "DefaultListenerLocation": "Camera"
+      }
+    },
     "ServerScriptService": {
       "Server": {
         "$path": "src/server"
