@@ -42,6 +42,15 @@ table.insert(Categories, { Id = "Supports", Name = "Supports", Kind = "Support",
 
 return {
 	Categories = Categories,
+	-- The Supports tab is split into one titled block per kind, in Config/Supports Order.
+	KindHeadings = {
+		Autocannon = "Autocannons",
+		Missiles = "Missiles",
+		Laser = "Lasers",
+		Flak = "Flak Cannons",
+		Drone = "Drones",
+		PointDefense = "Point Defense",
+	} :: { [string]: string },
 	Columns = 4, -- cards per row (fewer on narrow screens, see client UI/Index/View)
 	-- Starter parts are in the Index too (shown first, always found); slots with no starter skip it.
 	ShowStarters = true,

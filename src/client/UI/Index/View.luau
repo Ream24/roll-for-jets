@@ -36,6 +36,15 @@ export type Card = {
 	claim: TextButton,
 }
 
+-- A block of cards in the grid with its own title and found count ("" hides the title row).
+export type Section = {
+	frame: Frame,
+	header: Frame,
+	title: TextLabel,
+	count: TextLabel,
+	cards: Frame,
+}
+
 local function corner(parent: Instance, radius: number)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, radius)
@@ -241,16 +250,69 @@ function View.create(parent: Instance, anchor: GuiObject)
 	grid.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	grid.CanvasSize = UDim2.new()
 	grid.Parent = body
-	local layout = Instance.new("UIGridLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.CellPadding = UDim2.fromOffset(16, 18)
-	layout.Parent = grid
+	local sections = Instance.new("UIListLayout")
+	sections.SortOrder = Enum.SortOrder.LayoutOrder
+	sections.Padding = UDim.new(0, 14)
+	sections.Parent = grid
 	local gridPad = Instance.new("UIPadding")
-	gridPad.PaddingTop = UDim.new(0, 12) -- room for the odds tags above the first row
+	gridPad.PaddingTop = UDim.new(0, 2)
 	gridPad.PaddingBottom = UDim.new(0, 8)
 	gridPad.PaddingRight = UDim.new(0, 8)
 	gridPad.Parent = grid
+
+	local layouts: { UIGridLayout } = {}
+	local cellSize = UDim2.fromOffset(140, 128)
+	local function section(id: string): Section
+		local f = Instance.new("Frame")
+		f.Name = "Section_" .. id
+		f.Size = UDim2.fromScale(1, 0)
+		f.AutomaticSize = Enum.AutomaticSize.Y
+		f.BackgroundTransparency = 1
+		local list = Instance.new("UIListLayout")
+		list.SortOrder = Enum.SortOrder.LayoutOrder
+		list.Parent = f
+
+		local head = Instance.new("Frame")
+		head.Name = "Header"
+		head.LayoutOrder = 1
+		head.Size = UDim2.new(1, 0, 0, 36)
+		head.BackgroundColor3 = white
+		head.BorderSizePixel = 0
+		corner(head, 8)
+		gradient(head, Color3.fromHex("#2A4A7A"), Color3.fromHex("#1C3355"))
+		local name = text(head, "Title", "", 24)
+		name.Position = UDim2.new(0, 12, 0.1, 0)
+		name.Size = UDim2.new(0.65, -12, 0.8, 0)
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		local got = text(head, "Count", "", 20)
+		got.AnchorPoint = Vector2.new(1, 0)
+		got.Position = UDim2.new(1, -12, 0.15, 0)
+		got.Size = UDim2.new(0.35, -12, 0.7, 0)
+		got.TextXAlignment = Enum.TextXAlignment.Right
+		head.Parent = f
+
+		local cards = Instance.new("Frame")
+		cards.Name = "Cards"
+		cards.LayoutOrder = 2
+		cards.Size = UDim2.fromScale(1, 0)
+		cards.AutomaticSize = Enum.AutomaticSize.Y
+		cards.BackgroundTransparency = 1
+		local layout = Instance.new("UIGridLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		layout.CellPadding = UDim2.fromOffset(16, 18)
+		layout.CellSize = cellSize
+		layout.Parent = cards
+		table.insert(layouts, layout)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 14) -- room for the odds tags above the first row
+		pad.PaddingBottom = UDim.new(0, 4)
+		pad.Parent = cards
+		cards.Parent = f
+
+		f.Parent = grid
+		return { frame = f, header = head, title = name, count = got, cards = cards }
+	end
 
 	-- Wide screens: tabs hang off the window's left, like the reference. Narrow: a slim column.
 	local function arrange(columns: number)
@@ -277,7 +339,10 @@ function View.create(parent: Instance, anchor: GuiObject)
 		local inner = grid.AbsoluteSize.X - 8
 		local cols = math.max(2, math.min(columns, math.floor((inner + 16) / 140)))
 		local cell = math.floor((inner - (cols - 1) * 16) / cols)
-		layout.CellSize = UDim2.fromOffset(cell, math.floor(cell * 0.92))
+		cellSize = UDim2.fromOffset(cell, math.floor(cell * 0.92))
+		for _, layout in layouts do
+			layout.CellSize = cellSize
+		end
 	end
 
 	gui.Parent = parent
@@ -292,6 +357,7 @@ function View.create(parent: Instance, anchor: GuiObject)
 		found = found,
 		holder = holder,
 		arrange = arrange,
+		section = section,
 	}
 end
 
@@ -330,7 +396,7 @@ function View.selectTab(tab: Tab, selected: boolean)
 		else ColorSequence.new(cyanTop, cyanBottom)
 end
 
-function View.card(grid: ScrollingFrame, id: string): Card
+function View.card(grid: GuiObject, id: string): Card
 	local f = Instance.new("Frame")
 	f.Name = id
 	f.Active = true -- hover and tap for the tooltip
