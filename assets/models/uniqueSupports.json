@@ -3003,6 +3003,294 @@
    }
   }
  },
+ "Fx_Ball": {
+  "pieces": {
+   "Fx_Ball_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Bolt": {
+  "pieces": {
+   "Fx_Bolt_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Cog": {
+  "pieces": {
+   "Fx_Cog_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Coin": {
+  "pieces": {
+   "Fx_Coin_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Crescent": {
+  "pieces": {
+   "Fx_Crescent_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Cube": {
+  "pieces": {
+   "Fx_Cube_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Feather": {
+  "pieces": {
+   "Fx_Feather_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Flake": {
+  "pieces": {
+   "Fx_Flake_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Flame": {
+  "pieces": {
+   "Fx_Flame_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Flash": {
+  "pieces": {
+   "Fx_Flash_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Ghost": {
+  "pieces": {
+   "Fx_Ghost_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Heart": {
+  "pieces": {
+   "Fx_Heart_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Leaf": {
+  "pieces": {
+   "Fx_Leaf_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Nail": {
+  "pieces": {
+   "Fx_Nail_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Note": {
+  "pieces": {
+   "Fx_Note_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Paper": {
+  "pieces": {
+   "Fx_Paper_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Petal": {
+  "pieces": {
+   "Fx_Petal_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Ring": {
+  "pieces": {
+   "Fx_Ring_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Rock": {
+  "pieces": {
+   "Fx_Rock_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Scale": {
+  "pieces": {
+   "Fx_Scale_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Shard": {
+  "pieces": {
+   "Fx_Shard_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Splat": {
+  "pieces": {
+   "Fx_Splat_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Star": {
+  "pieces": {
+   "Fx_Star_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "Fx_Tooth": {
+  "pieces": {
+   "Fx_Tooth_w": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
  "Laser_Astral": {
   "pieces": {
    "Laser_Astral_crater": {
@@ -5260,6 +5548,2458 @@
      52
     ],
     "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Astral": {
+  "pieces": {
+   "ShotAutocannon_Astral_glow": {
+    "color": [
+     143,
+     217,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Astral_glowhot": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Astral_star": {
+    "color": [
+     255,
+     226,
+     122
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Chromatic": {
+  "pieces": {
+   "ShotAutocannon_Chromatic_blue": {
+    "color": [
+     63,
+     155,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Chromatic_green": {
+    "color": [
+     63,
+     212,
+     122
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Chromatic_orange": {
+    "color": [
+     255,
+     147,
+     48
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Chromatic_red": {
+    "color": [
+     255,
+     77,
+     94
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Chromatic_tip": {
+    "color": [
+     245,
+     220,
+     184
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Chromatic_violet": {
+    "color": [
+     166,
+     91,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Chromatic_yellow": {
+    "color": [
+     255,
+     221,
+     60
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Common": {
+  "pieces": {
+   "ShotAutocannon_Common_pea": {
+    "color": [
+     185,
+     227,
+     90
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Common_pod": {
+    "color": [
+     79,
+     157,
+     58
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Common_stalk": {
+    "color": [
+     138,
+     194,
+     74
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_DarkMatter": {
+  "pieces": {
+   "ShotAutocannon_DarkMatter_edge": {
+    "color": [
+     122,
+     85,
+     230
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_DarkMatter_glow": {
+    "color": [
+     183,
+     123,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_DarkMatter_glowhot": {
+    "color": [
+     243,
+     213,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_DarkMatter_void": {
+    "color": [
+     13,
+     9,
+     24
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Epic": {
+  "pieces": {
+   "ShotAutocannon_Epic_brass": {
+    "color": [
+     240,
+     169,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Epic_glow": {
+    "color": [
+     224,
+     139,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Epic_steel": {
+    "color": [
+     185,
+     195,
+     212
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Ethereal": {
+  "pieces": {
+   "ShotAutocannon_Ethereal_dark": {
+    "color": [
+     15,
+     37,
+     41
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Ethereal_ghost": {
+    "color": [
+     191,
+     247,
+     232
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Ethereal_glow": {
+    "color": [
+     109,
+     255,
+     216
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotAutocannon_Exotic": {
+  "pieces": {
+   "ShotAutocannon_Exotic_flesh": {
+    "color": [
+     232,
+     62,
+     107
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Exotic_jade": {
+    "color": [
+     63,
+     224,
+     138
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Exotic_tooth": {
+    "color": [
+     255,
+     246,
+     216
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Godly": {
+  "pieces": {
+   "ShotAutocannon_Godly_glow": {
+    "color": [
+     255,
+     243,
+     160
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Godly_gold": {
+    "color": [
+     255,
+     196,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Godly_walnut": {
+    "color": [
+     122,
+     67,
+     37
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Infinite": {
+  "pieces": {
+   "ShotAutocannon_Infinite_glow": {
+    "color": [
+     89,
+     243,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Infinite_glowhot": {
+    "color": [
+     232,
+     255,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Infinite_gold": {
+    "color": [
+     255,
+     207,
+     74
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Legendary": {
+  "pieces": {
+   "ShotAutocannon_Legendary_glow": {
+    "color": [
+     255,
+     242,
+     122
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Legendary_iron": {
+    "color": [
+     43,
+     47,
+     58
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Legendary_orange": {
+    "color": [
+     255,
+     106,
+     19
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Mythic": {
+  "pieces": {
+   "ShotAutocannon_Mythic_glow": {
+    "color": [
+     255,
+     143,
+     214
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Mythic_glowhot": {
+    "color": [
+     255,
+     240,
+     250
+    ],
+    "material": "Neon"
+   },
+   "ShotAutocannon_Mythic_orange": {
+    "color": [
+     255,
+     146,
+     56
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Mythic_pink": {
+    "color": [
+     255,
+     47,
+     116
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Rare": {
+  "pieces": {
+   "ShotAutocannon_Rare_belly": {
+    "color": [
+     234,
+     243,
+     251
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Rare_blue": {
+    "color": [
+     59,
+     127,
+     217
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Rare_dark": {
+    "color": [
+     22,
+     28,
+     40
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Rare_tooth": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Uncommon": {
+  "pieces": {
+   "ShotAutocannon_Uncommon_brass": {
+    "color": [
+     224,
+     165,
+     58
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Uncommon_cream": {
+    "color": [
+     246,
+     236,
+     210
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Uncommon_dark": {
+    "color": [
+     36,
+     49,
+     58
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotAutocannon_Wooden": {
+  "pieces": {
+   "ShotAutocannon_Wooden_band": {
+    "color": [
+     216,
+     69,
+     47
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotAutocannon_Wooden_stone": {
+    "color": [
+     154,
+     163,
+     171
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Astral": {
+  "pieces": {
+   "ShotDrone_Astral_glow": {
+    "color": [
+     143,
+     217,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Astral_star": {
+    "color": [
+     255,
+     226,
+     122
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Chromatic": {
+  "pieces": {
+   "ShotDrone_Chromatic_blue": {
+    "color": [
+     63,
+     155,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Chromatic_dark": {
+    "color": [
+     47,
+     44,
+     71
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Chromatic_green": {
+    "color": [
+     63,
+     212,
+     122
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Chromatic_red": {
+    "color": [
+     255,
+     77,
+     94
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Chromatic_yellow": {
+    "color": [
+     255,
+     221,
+     60
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Common": {
+  "pieces": {
+   "ShotDrone_Common_blue": {
+    "color": [
+     63,
+     143,
+     224
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Common_cream": {
+    "color": [
+     255,
+     243,
+     214
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Common_red": {
+    "color": [
+     229,
+     72,
+     77
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_DarkMatter": {
+  "pieces": {
+   "ShotDrone_DarkMatter_edge": {
+    "color": [
+     141,
+     107,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_DarkMatter_glow": {
+    "color": [
+     208,
+     107,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotDrone_Epic": {
+  "pieces": {
+   "ShotDrone_Epic_edge": {
+    "color": [
+     169,
+     123,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Epic_glow": {
+    "color": [
+     255,
+     122,
+     240
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Epic_steel": {
+    "color": [
+     182,
+     176,
+     208
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Ethereal": {
+  "pieces": {
+   "ShotDrone_Ethereal_bone": {
+    "color": [
+     230,
+     245,
+     238
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Ethereal_glow": {
+    "color": [
+     109,
+     255,
+     216
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Ethereal_steel": {
+    "color": [
+     185,
+     214,
+     210
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Exotic": {
+  "pieces": {
+   "ShotDrone_Exotic_glow": {
+    "color": [
+     202,
+     255,
+     107
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Exotic_horn": {
+    "color": [
+     255,
+     211,
+     107
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Exotic_wing": {
+    "color": [
+     210,
+     255,
+     230
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Godly": {
+  "pieces": {
+   "ShotDrone_Godly_glowhot": {
+    "color": [
+     255,
+     243,
+     160
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Godly_gold": {
+    "color": [
+     255,
+     196,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Godly_ivory": {
+    "color": [
+     255,
+     250,
+     240
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Infinite": {
+  "pieces": {
+   "ShotDrone_Infinite_glow": {
+    "color": [
+     89,
+     243,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Infinite_glowhot": {
+    "color": [
+     232,
+     255,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Infinite_gold": {
+    "color": [
+     255,
+     207,
+     74
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Legendary": {
+  "pieces": {
+   "ShotDrone_Legendary_brown": {
+    "color": [
+     138,
+     74,
+     28
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Legendary_glow": {
+    "color": [
+     255,
+     242,
+     122
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Legendary_gold": {
+    "color": [
+     255,
+     184,
+     30
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Mythic": {
+  "pieces": {
+   "ShotDrone_Mythic_glow": {
+    "color": [
+     255,
+     155,
+     230
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Mythic_glowhot": {
+    "color": [
+     255,
+     240,
+     251
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Mythic_pink": {
+    "color": [
+     255,
+     47,
+     116
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Rare": {
+  "pieces": {
+   "ShotDrone_Rare_glow": {
+    "color": [
+     127,
+     214,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Rare_shell": {
+    "color": [
+     63,
+     120,
+     216
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Rare_stripe": {
+    "color": [
+     234,
+     241,
+     251
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotDrone_Uncommon": {
+  "pieces": {
+   "ShotDrone_Uncommon_glow": {
+    "color": [
+     141,
+     252,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotDrone_Uncommon_mint": {
+    "color": [
+     53,
+     201,
+     143
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotDrone_Uncommon_white": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Astral": {
+  "pieces": {
+   "ShotFlak_Astral_glow": {
+    "color": [
+     255,
+     179,
+     71
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Astral_glowhot": {
+    "color": [
+     255,
+     240,
+     168
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Astral_rock": {
+    "color": [
+     47,
+     58,
+     99
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Chromatic": {
+  "pieces": {
+   "ShotFlak_Chromatic_green": {
+    "color": [
+     63,
+     212,
+     122
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Chromatic_red": {
+    "color": [
+     255,
+     77,
+     94
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Chromatic_silver": {
+    "color": [
+     233,
+     237,
+     248
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Chromatic_violet": {
+    "color": [
+     166,
+     91,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Common": {
+  "pieces": {
+   "ShotFlak_Common_cork": {
+    "color": [
+     201,
+     143,
+     94
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Common_red": {
+    "color": [
+     229,
+     72,
+     77
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Common_string": {
+    "color": [
+     255,
+     243,
+     214
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_DarkMatter": {
+  "pieces": {
+   "ShotFlak_DarkMatter_edge": {
+    "color": [
+     111,
+     75,
+     216
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_DarkMatter_glow": {
+    "color": [
+     183,
+     123,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_DarkMatter_iron": {
+    "color": [
+     43,
+     35,
+     72
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_DarkMatter_spike": {
+    "color": [
+     143,
+     134,
+     184
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Epic": {
+  "pieces": {
+   "ShotFlak_Epic_glow": {
+    "color": [
+     255,
+     139,
+     240
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Epic_head": {
+    "color": [
+     141,
+     152,
+     170
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Epic_nail": {
+    "color": [
+     196,
+     204,
+     218
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Ethereal": {
+  "pieces": {
+   "ShotFlak_Ethereal_bone": {
+    "color": [
+     230,
+     245,
+     238
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Ethereal_dark": {
+    "color": [
+     15,
+     37,
+     41
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Ethereal_glow": {
+    "color": [
+     109,
+     255,
+     216
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotFlak_Exotic": {
+  "pieces": {
+   "ShotFlak_Exotic_glow": {
+    "color": [
+     255,
+     242,
+     122
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Exotic_jade": {
+    "color": [
+     47,
+     196,
+     140
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Exotic_petal": {
+    "color": [
+     255,
+     159,
+     196
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Exotic_petal2": {
+    "color": [
+     255,
+     214,
+     230
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Godly": {
+  "pieces": {
+   "ShotFlak_Godly_glow": {
+    "color": [
+     255,
+     242,
+     125
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Godly_gold": {
+    "color": [
+     255,
+     196,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Godly_marble": {
+    "color": [
+     255,
+     248,
+     234
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Infinite": {
+  "pieces": {
+   "ShotFlak_Infinite_cloud": {
+    "color": [
+     143,
+     162,
+     214
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Infinite_cloud2": {
+    "color": [
+     212,
+     221,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Infinite_glow": {
+    "color": [
+     89,
+     243,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Infinite_gold": {
+    "color": [
+     255,
+     207,
+     74
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Legendary": {
+  "pieces": {
+   "ShotFlak_Legendary_glow": {
+    "color": [
+     255,
+     242,
+     122
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Legendary_gold": {
+    "color": [
+     255,
+     191,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Legendary_hide": {
+    "color": [
+     255,
+     240,
+     207
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Legendary_red": {
+    "color": [
+     217,
+     56,
+     46
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Mythic": {
+  "pieces": {
+   "ShotFlak_Mythic_crust": {
+    "color": [
+     74,
+     22,
+     56
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Mythic_glowhot": {
+    "color": [
+     255,
+     242,
+     200
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Mythic_pink": {
+    "color": [
+     255,
+     47,
+     116
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Rare": {
+  "pieces": {
+   "ShotFlak_Rare_dark": {
+    "color": [
+     22,
+     32,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Rare_lip": {
+    "color": [
+     255,
+     138,
+     138
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Rare_spike": {
+    "color": [
+     242,
+     138,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Rare_white": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Rare_yellow": {
+    "color": [
+     255,
+     210,
+     63
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotFlak_Uncommon": {
+  "pieces": {
+   "ShotFlak_Uncommon_brass": {
+    "color": [
+     232,
+     169,
+     58
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Uncommon_dark": {
+    "color": [
+     51,
+     37,
+     29
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotFlak_Uncommon_glow": {
+    "color": [
+     255,
+     154,
+     61
+    ],
+    "material": "Neon"
+   },
+   "ShotFlak_Uncommon_rope": {
+    "color": [
+     230,
+     207,
+     159
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Astral": {
+  "pieces": {
+   "ShotLaser_Astral_glow": {
+    "color": [
+     143,
+     217,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Astral_moon": {
+    "color": [
+     244,
+     240,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Chromatic": {
+  "pieces": {
+   "ShotLaser_Chromatic_glass": {
+    "color": [
+     191,
+     230,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Chromatic_glowgreen": {
+    "color": [
+     77,
+     255,
+     136
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Chromatic_glowred": {
+    "color": [
+     255,
+     77,
+     94
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Chromatic_glowviolet": {
+    "color": [
+     180,
+     92,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Chromatic_glowyellow": {
+    "color": [
+     255,
+     233,
+     74
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotLaser_Common": {
+  "pieces": {
+   "ShotLaser_Common_arm": {
+    "color": [
+     201,
+     206,
+     214
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Common_glow": {
+    "color": [
+     255,
+     240,
+     160
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Common_white": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_DarkMatter": {
+  "pieces": {
+   "ShotLaser_DarkMatter_glow": {
+    "color": [
+     183,
+     123,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_DarkMatter_hot": {
+    "color": [
+     255,
+     141,
+     240
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_DarkMatter_void": {
+    "color": [
+     11,
+     8,
+     20
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Epic": {
+  "pieces": {
+   "ShotLaser_Epic_frost": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Epic_glow": {
+    "color": [
+     127,
+     224,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotLaser_Ethereal": {
+  "pieces": {
+   "ShotLaser_Ethereal_dark": {
+    "color": [
+     23,
+     48,
+     56
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Ethereal_ghost": {
+    "color": [
+     201,
+     255,
+     240
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Ethereal_glow": {
+    "color": [
+     109,
+     255,
+     216
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotLaser_Exotic": {
+  "pieces": {
+   "ShotLaser_Exotic_glow": {
+    "color": [
+     202,
+     255,
+     107
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Exotic_jade": {
+    "color": [
+     47,
+     196,
+     140
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Exotic_mane": {
+    "color": [
+     255,
+     179,
+     71
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Godly": {
+  "pieces": {
+   "ShotLaser_Godly_glowhot": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Godly_gold": {
+    "color": [
+     255,
+     196,
+     46
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Infinite": {
+  "pieces": {
+   "ShotLaser_Infinite_glow": {
+    "color": [
+     89,
+     243,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Infinite_gold": {
+    "color": [
+     255,
+     207,
+     74
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Legendary": {
+  "pieces": {
+   "ShotLaser_Legendary_glow": {
+    "color": [
+     255,
+     243,
+     160
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Legendary_petal": {
+    "color": [
+     255,
+     194,
+     26
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Legendary_petal2": {
+    "color": [
+     255,
+     138,
+     31
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Mythic": {
+  "pieces": {
+   "ShotLaser_Mythic_glow": {
+    "color": [
+     255,
+     122,
+     217
+    ],
+    "material": "Neon"
+   },
+   "ShotLaser_Mythic_pink": {
+    "color": [
+     255,
+     47,
+     126
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Mythic_white": {
+    "color": [
+     255,
+     233,
+     251
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotLaser_Rare": {
+  "pieces": {
+   "ShotLaser_Rare_blue": {
+    "color": [
+     47,
+     111,
+     224
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Rare_glow": {
+    "color": [
+     143,
+     220,
+     255
+    ],
+    "material": "Neon"
+   }
+  }
+ },
+ "ShotLaser_Uncommon": {
+  "pieces": {
+   "ShotLaser_Uncommon_heart": {
+    "color": [
+     232,
+     63,
+     91
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotLaser_Uncommon_shine": {
+    "color": [
+     255,
+     179,
+     192
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Astral": {
+  "pieces": {
+   "ShotMissiles_Astral_glow": {
+    "color": [
+     255,
+     211,
+     92
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Astral_glowhot": {
+    "color": [
+     255,
+     246,
+     200
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Astral_ice": {
+    "color": [
+     181,
+     232,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Chromatic": {
+  "pieces": {
+   "ShotMissiles_Chromatic_blue": {
+    "color": [
+     63,
+     155,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Chromatic_green": {
+    "color": [
+     63,
+     212,
+     122
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Chromatic_red": {
+    "color": [
+     255,
+     77,
+     94
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Chromatic_violet": {
+    "color": [
+     166,
+     91,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Chromatic_white": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Chromatic_yellow": {
+    "color": [
+     255,
+     221,
+     60
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Common": {
+  "pieces": {
+   "ShotMissiles_Common_red": {
+    "color": [
+     255,
+     90,
+     77
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Common_stick": {
+    "color": [
+     230,
+     196,
+     139
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Common_white": {
+    "color": [
+     255,
+     247,
+     232
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Common_yellow": {
+    "color": [
+     255,
+     210,
+     63
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_DarkMatter": {
+  "pieces": {
+   "ShotMissiles_DarkMatter_fin": {
+    "color": [
+     111,
+     75,
+     216
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_DarkMatter_glowhot": {
+    "color": [
+     251,
+     226,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_DarkMatter_gum": {
+    "color": [
+     74,
+     26,
+     92
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_DarkMatter_skin": {
+    "color": [
+     36,
+     27,
+     64
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_DarkMatter_tooth": {
+    "color": [
+     239,
+     230,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Epic": {
+  "pieces": {
+   "ShotMissiles_Epic_amber": {
+    "color": [
+     255,
+     185,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Epic_black": {
+    "color": [
+     36,
+     26,
+     51
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Epic_glow": {
+    "color": [
+     255,
+     107,
+     242
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Epic_wing": {
+    "color": [
+     205,
+     188,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Ethereal": {
+  "pieces": {
+   "ShotMissiles_Ethereal_dark": {
+    "color": [
+     15,
+     37,
+     41
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Ethereal_ghost": {
+    "color": [
+     201,
+     255,
+     240
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Ethereal_veil": {
+    "color": [
+     127,
+     220,
+     208
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Exotic": {
+  "pieces": {
+   "ShotMissiles_Exotic_bamboo": {
+    "color": [
+     127,
+     194,
+     90
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Exotic_jade": {
+    "color": [
+     47,
+     214,
+     154
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Exotic_leaf": {
+    "color": [
+     47,
+     155,
+     90
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Exotic_node": {
+    "color": [
+     74,
+     138,
+     58
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Godly": {
+  "pieces": {
+   "ShotMissiles_Godly_blue": {
+    "color": [
+     88,
+     184,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Godly_glow": {
+    "color": [
+     255,
+     243,
+     160
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Godly_gold": {
+    "color": [
+     255,
+     196,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Godly_ivory": {
+    "color": [
+     255,
+     248,
+     232
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Infinite": {
+  "pieces": {
+   "ShotMissiles_Infinite_glass": {
+    "color": [
+     194,
+     244,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Infinite_glow": {
+    "color": [
+     89,
+     243,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Infinite_gold": {
+    "color": [
+     255,
+     207,
+     74
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Legendary": {
+  "pieces": {
+   "ShotMissiles_Legendary_back": {
+    "color": [
+     217,
+     72,
+     15
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Legendary_dark": {
+    "color": [
+     42,
+     26,
+     18
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Legendary_fang": {
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Legendary_glow": {
+    "color": [
+     200,
+     255,
+     61
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Legendary_snake": {
+    "color": [
+     255,
+     178,
+     30
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Mythic": {
+  "pieces": {
+   "ShotMissiles_Mythic_bell": {
+    "color": [
+     255,
+     79,
+     150
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Mythic_glow": {
+    "color": [
+     255,
+     155,
+     230
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Mythic_glowhot": {
+    "color": [
+     255,
+     240,
+     251
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Mythic_rim": {
+    "color": [
+     255,
+     160,
+     200
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Rare": {
+  "pieces": {
+   "ShotMissiles_Rare_beak": {
+    "color": [
+     255,
+     176,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Rare_blue": {
+    "color": [
+     63,
+     120,
+     216
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Rare_dark": {
+    "color": [
+     19,
+     26,
+     43
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Rare_face": {
+    "color": [
+     234,
+     241,
+     251
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Rare_glow": {
+    "color": [
+     255,
+     230,
+     107
+    ],
+    "material": "Neon"
+   },
+   "ShotMissiles_Rare_navy": {
+    "color": [
+     32,
+     58,
+     115
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotMissiles_Uncommon": {
+  "pieces": {
+   "ShotMissiles_Uncommon_brass": {
+    "color": [
+     232,
+     176,
+     74
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Uncommon_green": {
+    "color": [
+     61,
+     163,
+     93
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotMissiles_Uncommon_red": {
+    "color": [
+     255,
+     95,
+     69
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Astral": {
+  "pieces": {
+   "ShotPointDefense_Astral_brass": {
+    "color": [
+     232,
+     176,
+     74
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Astral_glow": {
+    "color": [
+     143,
+     217,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Astral_star": {
+    "color": [
+     255,
+     226,
+     122
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Chromatic": {
+  "pieces": {
+   "ShotPointDefense_Chromatic_glowblue": {
+    "color": [
+     74,
+     168,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Chromatic_glowgreen": {
+    "color": [
+     77,
+     255,
+     136
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Chromatic_gloworange": {
+    "color": [
+     255,
+     159,
+     46
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Chromatic_glowred": {
+    "color": [
+     255,
+     77,
+     94
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Chromatic_glowviolet": {
+    "color": [
+     180,
+     92,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Chromatic_glowyellow": {
+    "color": [
+     255,
+     233,
+     74
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Chromatic_lead": {
+    "color": [
+     47,
+     44,
+     71
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Common": {
+  "pieces": {
+   "ShotPointDefense_Common_copper": {
+    "color": [
+     217,
+     138,
+     74
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Common_tin": {
+    "color": [
+     180,
+     188,
+     198
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Common_wood": {
+    "color": [
+     181,
+     122,
+     72
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_DarkMatter": {
+  "pieces": {
+   "ShotPointDefense_DarkMatter_glow": {
+    "color": [
+     183,
+     123,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_DarkMatter_shard": {
+    "color": [
+     138,
+     127,
+     208
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_DarkMatter_shard2": {
+    "color": [
+     217,
+     208,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Epic": {
+  "pieces": {
+   "ShotPointDefense_Epic_bronze": {
+    "color": [
+     201,
+     138,
+     60
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Epic_light": {
+    "color": [
+     240,
+     189,
+     98
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Epic_plume": {
+    "color": [
+     140,
+     63,
+     245
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Ethereal": {
+  "pieces": {
+   "ShotPointDefense_Ethereal_dark": {
+    "color": [
+     18,
+     40,
+     45
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Ethereal_glow": {
+    "color": [
+     109,
+     255,
+     216
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Ethereal_mask": {
+    "color": [
+     226,
+     251,
+     243
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Ethereal_ribbon2": {
+    "color": [
+     127,
+     220,
+     208
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Exotic": {
+  "pieces": {
+   "ShotPointDefense_Exotic_glow": {
+    "color": [
+     202,
+     255,
+     107
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Exotic_rim": {
+    "color": [
+     255,
+     211,
+     107
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Exotic_shell": {
+    "color": [
+     27,
+     143,
+     99
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Godly": {
+  "pieces": {
+   "ShotPointDefense_Godly_glow": {
+    "color": [
+     255,
+     243,
+     160
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Godly_gold": {
+    "color": [
+     255,
+     196,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Godly_ivory": {
+    "color": [
+     255,
+     250,
+     240
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Infinite": {
+  "pieces": {
+   "ShotPointDefense_Infinite_glow": {
+    "color": [
+     89,
+     243,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Infinite_gold": {
+    "color": [
+     255,
+     207,
+     74
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Infinite_lilac": {
+    "color": [
+     185,
+     180,
+     255
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Legendary": {
+  "pieces": {
+   "ShotPointDefense_Legendary_glow": {
+    "color": [
+     255,
+     242,
+     122
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Legendary_white": {
+    "color": [
+     255,
+     247,
+     230
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Mythic": {
+  "pieces": {
+   "ShotPointDefense_Mythic_glow": {
+    "color": [
+     255,
+     143,
+     214
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Mythic_pink": {
+    "color": [
+     255,
+     47,
+     116
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Mythic_rose": {
+    "color": [
+     255,
+     154,
+     184
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Rare": {
+  "pieces": {
+   "ShotPointDefense_Rare_glow": {
+    "color": [
+     127,
+     214,
+     255
+    ],
+    "material": "Neon"
+   },
+   "ShotPointDefense_Rare_steel": {
+    "color": [
+     139,
+     151,
+     166
+    ],
+    "material": "SmoothPlastic"
+   }
+  }
+ },
+ "ShotPointDefense_Uncommon": {
+  "pieces": {
+   "ShotPointDefense_Uncommon_beak": {
+    "color": [
+     255,
+     176,
+     46
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Uncommon_bird": {
+    "color": [
+     79,
+     184,
+     232
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Uncommon_dark": {
+    "color": [
+     67,
+     41,
+     26
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Uncommon_face": {
+    "color": [
+     255,
+     250,
+     240
+    ],
+    "material": "SmoothPlastic"
+   },
+   "ShotPointDefense_Uncommon_glow": {
+    "color": [
+     255,
+     122,
+     77
+    ],
+    "material": "Neon"
    }
   }
  }

@@ -179,6 +179,8 @@ return {
 		Drone = 78244338409344,
 		PointDefense = 75425309803250,
 		FreeDrone = 116692948293288,
+		-- What they fire: Shot<SupportId> and the effect shapes Fx_<Name> (Config/SupportFx).
+		Shots = 126025395841661,
 	} :: { [string]: number },
 
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.

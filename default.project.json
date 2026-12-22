@@ -7,6 +7,9 @@
         "$path": "src/shared",
         "Art": {
           "$className": "Folder",
+          "SupportSounds": {
+            "$path": "assets/models/supportSounds.json"
+          },
           "Animations": {
             "$path": "assets/models/animations.json"
           },
