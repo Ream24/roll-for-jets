@@ -306,6 +306,11 @@ end
 
 local function fly(seat: VehicleSeat)
 	local model = seat.Parent :: Model
+	-- Occupant can arrive a moment after SeatPart.
+	local since = os.clock()
+	while not seat.Occupant and model.Parent and os.clock() - since < 3 do
+		task.wait()
+	end
 	-- The launch (task 22): no controls or HUD until the plane has taxied out and taken off.
 	while model:HasTag("Taxiing") and model.Parent and seat.Occupant do
 		task.wait()
@@ -424,11 +429,22 @@ end
 
 local function watch(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
-	humanoid.Seated:Connect(function(active, seatPart)
-		if active and seatPart and seatPart:IsA("VehicleSeat") and seatPart.Name == "PilotSeat" then
-			fly(seatPart)
+	-- The Seated event can come before the seat itself has reached this client (seatPart nil), so
+	-- follow SeatPart, which is set once it is here.
+	local current: BasePart? = nil
+	local function check()
+		local seat = humanoid.SeatPart
+		if seat == current then
+			return
 		end
-	end)
+		current = seat
+		if seat and seat:IsA("VehicleSeat") and seat.Name == "PilotSeat" then
+			fly(seat)
+		end
+	end
+	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(check)
+	humanoid.Seated:Connect(check)
+	check()
 end
 
 -- The Boost input (Input Action System): E, gamepad X, or the on-screen button. Only asks; the server
