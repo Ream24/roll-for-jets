@@ -48,4 +48,4 @@ Seats for every plane: `tools/supports/solve_seats.py --part I/6` six times, the
     bl run src/sheet_shots.py OUT.png 5 Laser
 
 `src/shots.py` holds one shot per weapon plus the effect shapes. How each one flies, blasts and burns: `src/shared/Config/SupportFx.luau`.
-Sounds: `assets/audio/supports/synth.py` (all synthesised, no samples), checked by `check.py`.
+Sounds: `src/shared/Config/SupportSounds.luau` (real recordings from Pro Sound Effects on the Creator Store).
