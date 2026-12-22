@@ -60,6 +60,9 @@ local function remove(id: number, boom: boolean, coins: boolean?)
 		gone[id] = nil
 	end)
 	if boom then
+		Supports.boom(gone[id].at)
+	end
+	if boom then
 		local kind = EnemiesConfig.Kinds[e.spawn.Kind]
 		local at = e.model:GetPivot()
 		VFX.jetExplosion(at, if kind then kind.Radius else 8, nil, e.spawn.Kind)

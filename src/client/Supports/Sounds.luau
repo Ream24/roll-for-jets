@@ -1,38 +1,71 @@
 --!strict
--- Support sounds (task 75). Each kind has one audio file holding every weapon's slices
--- (Config/SupportFx Sounds, Shared.Art.SupportSounds); a few voices per kind play slices of it in 3D.
--- Voices are made the first time a kind is heard, so a plane only loads what it carries.
+-- Plays the sounds of supports and plane explosions (Config/SupportSounds) in 3D. Every recording has
+-- its own few voices, made when a weapon that uses it is first seen, so a plane only loads what it carries.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local SupportFx = require(Shared:WaitForChild("Config"):WaitForChild("SupportFx"))
-local Slices =
-	require(Shared:WaitForChild("Art"):WaitForChild("SupportSounds")) :: { [string]: { [string]: { number } } }
+local Config = require(Shared:WaitForChild("Config"):WaitForChild("SupportSounds"))
 
 export type Follow = () -> Vector3?
-type Voice = { part: BasePart, player: AudioPlayer, follow: Follow?, busyUntil: number }
-export type Loop = { voice: Voice, goal: number, level: number, id: string }
+type Hearing = { Full: number, Gone: number }
+type Layer = { clip: string, speed: number, volume: number, delay: number }
+type Voice = {
+	part: BasePart,
+	player: AudioPlayer,
+	fader: AudioFader,
+	emitter: AudioEmitter,
+	hearing: Hearing?,
+	follow: Follow?,
+	from: number, -- when it starts and stops, by os.clock
+	till: number,
+	volume: number, -- with the lift the fader has no room for
+	fadeIn: number,
+	fadeOut: number,
+	loop: Loop?,
+}
+type Waiting = { at: number, start: () -> () }
+export type Loop = { id: string, layers: { Layer }, next: { number }, follow: Follow, level: number, goal: number }
 
 local Sounds = {}
 
 local folder: Instance
-local pools: { [string]: { Voice } } = {}
+local pools: { [number]: { Voice } } = {}
+local waiting: { Waiting } = {}
 local loops: { [Loop]: boolean } = {}
-local spare: { Voice } = {} -- laser loops not in use
 local lastHit: { [string]: number } = {}
-local tuneStep: { [string]: number } = {}
+local lastTake: { [string]: number } = {}
 
-local function kindOf(id: string): string
-	return string.match(id, "^(%a+)_") or id
+-- "a:0.5 b*1.2 | c" -> takes of layers. Read once per text.
+local parsed: { [string]: { { Layer } } } = {}
+local function takesOf(text: string): { { Layer } }
+	local known = parsed[text]
+	if known then
+		return known
+	end
+	local takes = {}
+	for _, take in string.split(text, "|") do
+		local layers = {}
+		for word in string.gmatch(take, "%S+") do
+			local name = string.match(word, "^%w+") or ""
+			if Config.Clips[name] then
+				table.insert(layers, {
+					clip = name,
+					speed = tonumber(string.match(word, "%*([%d%.]+)")) or 1,
+					volume = tonumber(string.match(word, ":([%d%.]+)")) or 1,
+					delay = tonumber(string.match(word, "@([%d%.]+)")) or 0,
+				})
+			end
+		end
+		table.insert(takes, layers)
+	end
+	parsed[text] = takes
+	return takes
 end
 
-local function newVoice(kind: string): Voice?
-	local asset = SupportFx.Sounds[kind]
-	if not asset then
-		return nil
-	end
+local function newVoice(asset: number): Voice
 	local part = Instance.new("Part")
-	part.Name = "Voice" .. kind
+	part.Name = "Voice"
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanQuery = false
@@ -42,102 +75,193 @@ local function newVoice(kind: string): Voice?
 	local player = Instance.new("AudioPlayer")
 	player.Asset = "rbxassetid://" .. asset
 	player.Parent = part
+	local fader = Instance.new("AudioFader") -- lifts quiet recordings further than a player can
+	fader.Parent = part
 	local emitter = Instance.new("AudioEmitter")
-	emitter:SetDistanceAttenuation({
-		[0] = 1,
-		[SupportFx.Hearing.Full] = 1,
-		[SupportFx.Hearing.Full * 2.5] = 0.45,
-		[SupportFx.Hearing.Gone] = 0,
-	})
 	emitter.Parent = part
-	local wire = Instance.new("Wire")
-	wire.SourceInstance = player
-	wire.TargetInstance = emitter
-	wire.Parent = part
-	part.Parent = folder
-	return { part = part, player = player, follow = nil, busyUntil = 0 }
-end
-
-local function pool(kind: string): { Voice }
-	local p = pools[kind]
-	if not p then
-		p = {}
-		for _ = 1, SupportFx.Voices[kind] or 4 do
-			local v = newVoice(kind)
-			if v then
-				table.insert(p, v)
-			end
-		end
-		pools[kind] = p
+	local function wire(a: Instance, b: Instance)
+		local w = Instance.new("Wire")
+		w.SourceInstance = a
+		w.TargetInstance = b
+		w.Parent = part
 	end
-	return p
+	wire(player, fader)
+	wire(fader, emitter)
+	part.Parent = folder
+	return {
+		part = part,
+		player = player,
+		fader = fader,
+		emitter = emitter,
+		hearing = nil,
+		follow = nil,
+		from = 0,
+		till = 0,
+		volume = 0,
+		fadeIn = 0,
+		fadeOut = 0,
+		loop = nil,
+	}
 end
 
--- Gets a kind's audio loading before its first shot.
-function Sounds.prepare(id: string)
-	pool(kindOf(id))
+local function voiceFor(asset: number, now: number): Voice?
+	local pool = pools[asset]
+	if not pool then
+		pool = {}
+		pools[asset] = pool
+	end
+	local best: Voice? = nil
+	for _, v in pool do
+		if v.till <= now then
+			best = v
+			break
+		elseif not v.loop and (not best or v.from < best.from) then
+			best = v
+		end
+	end
+	if (not best or best.till > now) and #pool < Config.MaxVoices then
+		best = newVoice(asset)
+		table.insert(pool, best :: Voice)
+	end
+	return best
 end
 
--- Plays one slice at `at`; `follow` keeps it on something that moves. Volume 1 = as configured.
-function Sounds.play(id: string, part: string, at: Vector3, volume: number?, follow: Follow?)
-	local slice = Slices[id] and Slices[id][part]
-	if not slice then
+local function hear(v: Voice, hearing: Hearing)
+	if v.hearing == hearing then
 		return
 	end
+	v.hearing = hearing
+	v.emitter:SetDistanceAttenuation({
+		[0] = 1,
+		[hearing.Full] = 1,
+		[hearing.Full + (hearing.Gone - hearing.Full) * 0.25] = 0.5,
+		[hearing.Gone] = 0,
+	})
+end
+
+-- How loud a voice is right now, with its fades.
+local function levelOf(v: Voice, now: number): number
+	local level = v.volume * math.clamp((v.till - now) / v.fadeOut, 0, 1)
+	if v.fadeIn > 0 then
+		level *= math.clamp((now - v.from) / v.fadeIn, 0, 1)
+	end
+	return if v.loop then level * v.loop.level else level
+end
+
+local function playLayer(
+	layer: Layer,
+	at: Vector3,
+	volume: number,
+	pitch: number,
+	hearing: Hearing,
+	follow: Follow?,
+	loop: Loop?
+)
+	local clip = Config.Clips[layer.clip]
 	local now = os.clock()
+	local v = voiceFor(clip[1], now)
+	if not v then
+		return
+	end
+	local p = v.player
+	if not p.IsReady then
+		return
+	end
+	local speed = layer.speed * pitch
+	hear(v, hearing)
+	v.follow = follow
+	v.loop = loop
+	v.part.Position = at
+	v.from = now
+	v.till = now + (clip[3] - clip[2]) / speed
+	v.volume = volume * layer.volume * math.max(1, Config.Level / clip[4] / 3)
+	v.fadeIn = if loop then Config.LoopFade else 0
+	v.fadeOut = if loop then Config.LoopFade else Config.Fade
+	v.fader.Volume = math.min(3, Config.Level / clip[4])
+	p:Stop()
+	p.PlaybackRegion = NumberRange.new(clip[2], clip[3])
+	p.PlaybackSpeed = speed
+	p.Volume = math.min(3, levelOf(v, now))
+	p.TimePosition = clip[2]
+	p:Play()
+end
+
+local function playText(text: string, at: Vector3, volume: number, hearing: Hearing, follow: Follow?)
+	local takes = takesOf(text)
+	local i = math.random(#takes)
+	if #takes > 1 and i == lastTake[text] then
+		i = i % #takes + 1
+	end
+	lastTake[text] = i
+	local pitch = 1 + (math.random() * 2 - 1) * Config.PitchSpread
+	for _, layer in takes[i] do
+		if layer.delay > 0 then
+			table.insert(waiting, {
+				at = os.clock() + layer.delay,
+				start = function()
+					playLayer(layer, follow and follow() or at, volume, pitch, hearing, follow)
+				end,
+			})
+		else
+			playLayer(layer, at, volume, pitch, hearing, follow)
+		end
+	end
+end
+
+local function load(text: string)
+	for _, layers in takesOf(text) do
+		for _, layer in layers do
+			local asset = Config.Clips[layer.clip][1]
+			if not pools[asset] then
+				pools[asset] = { newVoice(asset) }
+			end
+		end
+	end
+end
+
+-- Gets a weapon's recordings loading before its first shot.
+function Sounds.prepare(id: string)
+	local set = Config.ById[id]
+	for _, text in (set or {}) :: any do
+		load(text)
+	end
+end
+
+-- Plays part of a weapon's set at `at`; `follow` keeps it on something that moves.
+function Sounds.play(id: string, part: string, at: Vector3, volume: number?, follow: Follow?)
+	local set = Config.ById[id] :: any
+	local text = set and set[part]
+	if not text then
+		return
+	end
 	if part == "Hit" then
-		if now - (lastHit[id] or 0) < SupportFx.HitGap then
+		local now = os.clock()
+		if now - (lastHit[id] or 0) < Config.HitGap then
 			return
 		end
 		lastHit[id] = now
 	end
-	-- The voice that has been free the longest (or will be first).
-	local best: Voice? = nil
-	for _, v in pool(kindOf(id)) do
-		if not best or v.busyUntil < best.busyUntil then
-			best = v
-		end
-	end
-	local v = best
-	if not v or not v.player.IsReady then
-		return
-	end
-	local pitch = 1 + (math.random() - 0.5) * 2 * SupportFx.PitchSpread
-	local fx = SupportFx.ById[id]
-	if fx and fx.Tune and part == "Fire" then
-		local i = (tuneStep[id] or 0) % #fx.Tune + 1
-		tuneStep[id] = i
-		pitch = fx.Tune[i]
-	end
-	v.follow = follow
-	v.part.Position = at
-	v.busyUntil = now + (slice[2] - slice[1]) / pitch
-	local p = v.player
-	p:Stop()
-	p.PlaybackRegion = NumberRange.new(slice[1], slice[2])
-	p.PlaybackSpeed = pitch
-	p.Volume = SupportFx.Volume * (SupportFx.PartVolume[part] or 1) * (volume or 1)
-	p.TimePosition = slice[1]
-	p:Play()
+	playText(text, at, Config.Volume * (Config.PartVolume[part] or 1) * (volume or 1), Config.Hearing, follow)
 end
 
--- A laser's hum: starts silent, fades in; Sounds.quiet fades it out and frees it.
+-- An enemy or your own plane blowing up.
+function Sounds.explode(who: string, at: Vector3, follow: Follow?)
+	local text = Config.Explosions[who]
+	if text then
+		playText(text, at, Config.ExplosionVolume[who] or 1, Config.ExplosionHearing, follow)
+	end
+end
+
+-- A laser's hum: fades in, and Sounds.quiet fades it out. Each round of it crosses into the next, so
+-- the recording has no seam.
 function Sounds.loop(id: string, follow: Follow): Loop?
-	local slice = Slices[id] and Slices[id].Loop
-	local v = slice and (table.remove(spare) or newVoice("Laser"))
-	if not slice or not v then
+	local set = Config.ById[id]
+	local text = set and set.Loop
+	if not text then
 		return nil
 	end
-	local p = v.player
-	v.follow = follow
-	p.PlaybackRegion = NumberRange.new(slice[1], slice[2])
-	p.LoopRegion = NumberRange.new(slice[1], slice[2])
-	p.Looping = true
-	p.PlaybackSpeed = 1
-	p.Volume = 0
-	p.TimePosition = slice[1]
-	p:Play()
-	local l: Loop = { voice = v, goal = 1, level = 0, id = id }
+	local layers = takesOf(text)[1]
+	local l: Loop = { id = id, layers = layers, next = table.create(#layers, 0), follow = follow, level = 0, goal = 1 }
 	loops[l] = true
 	return l
 end
@@ -147,32 +271,63 @@ function Sounds.quiet(l: Loop)
 end
 
 function Sounds.step(dt: number)
-	for _, p in pools do
-		for _, v in p do
+	local now = os.clock()
+	for i = #waiting, 1, -1 do
+		local w = waiting[i]
+		if now >= w.at then
+			table.remove(waiting, i)
+			w.start()
+		end
+	end
+	for l in loops do
+		l.level = math.clamp(l.level + math.clamp(l.goal - l.level, -dt / 0.18, dt / 0.12), 0, 1)
+		if l.goal == 0 and l.level <= 0 then
+			loops[l] = nil
+			continue
+		end
+		for i, layer in l.layers do
+			if now >= l.next[i] then
+				local clip = Config.Clips[layer.clip]
+				l.next[i] = now + (clip[3] - clip[2]) / layer.speed - Config.LoopFade
+				local at = l.follow() or Vector3.zero
+				playLayer(layer, at, Config.Volume * Config.PartVolume.Loop, 1, Config.Hearing, l.follow, l)
+			end
+		end
+	end
+	for _, pool in pools do
+		for _, v in pool do
+			if v.till == 0 then
+				continue
+			end
+			if now >= v.till or v.loop and v.loop.level <= 0 and v.loop.goal == 0 then
+				v.player:Stop()
+				v.till = 0
+				v.follow = nil
+				v.loop = nil
+				continue
+			end
 			local at = v.follow and v.follow()
 			if at then
 				v.part.Position = at
 			end
-		end
-	end
-	for l in loops do
-		local at = l.voice.follow and l.voice.follow()
-		if at then
-			l.voice.part.Position = at
-		end
-		l.level += math.clamp(l.goal - l.level, -dt / 0.15, dt / 0.12)
-		l.voice.player.Volume = l.level * SupportFx.Volume * SupportFx.PartVolume.Loop
-		if l.goal == 0 and l.level <= 0 then
-			l.voice.player:Stop()
-			l.voice.follow = nil
-			loops[l] = nil
-			table.insert(spare, l.voice)
+			if v.loop or v.till - now < v.fadeOut then
+				v.player.Volume = math.min(3, levelOf(v, now))
+			end
 		end
 	end
 end
 
 function Sounds.start(parent: Instance)
 	folder = parent
+	for _, text in Config.Explosions do
+		load(text)
+	end
+end
+
+-- The camera, for sounds that are yours wherever it goes.
+function Sounds.ears(): Vector3?
+	local cam = Workspace.CurrentCamera
+	return cam and cam.CFrame.Position
 end
 
 return Sounds

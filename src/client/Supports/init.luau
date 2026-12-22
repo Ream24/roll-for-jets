@@ -9,8 +9,8 @@
 --   Zap     { Mount, Target }                       a drone shot
 --   Intercept { Mount, Shot, At }                   point defense shot an enemy bullet or bomb
 -- Guns need no event: they are drawn here at their fire rate, at the enemy the server's own rule picks.
--- Each weapon's shot, blasts, beam and sounds are its own (task 75): Config/SupportFx says which, Shots
--- draws them and Sounds plays them.
+-- Each weapon's shot, blasts, beam and sounds are its own (tasks 75, 76): Config/SupportFx and
+-- Config/SupportSounds say which, Shots draws them and Sounds plays them. Sounds also has the plane explosions.
 -- Drones orbit every plane in the air; the docked copy on the mount hides meanwhile.
 
 local CollectionService = game:GetService("CollectionService")
@@ -23,6 +23,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local SupportsConfig = require(Config:WaitForChild("Supports"))
 local SupportFx = require(Config:WaitForChild("SupportFx"))
+local SupportSounds = require(Config:WaitForChild("SupportSounds"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
 local Supports = require(Shared:WaitForChild("Supports"))
 local SupportModels = require(Shared:WaitForChild("SupportModels"))
 local Shots = require(script:WaitForChild("Shots"))
@@ -333,7 +335,7 @@ local function stepGun(m: Mounted, hull: BasePart, t: number)
 			return enemyPos(target)
 		end, landing(m.supportId))
 	else
-		shoot(m, from, look, SupportFx.IdleGunVolume)
+		shoot(m, from, look, SupportSounds.IdleGunVolume)
 		Shots.fire(m.supportId, from, from + look * m.stats.Range)
 	end
 end
@@ -428,7 +430,19 @@ function ClientSupports.start(
 	folder.Parent = workspace
 	Shots.start(folder)
 	Sounds.start(folder)
+	Remotes.RunEnded.OnClientEvent:Connect(function(info: any)
+		local reason = type(info) == "table" and info.Reason
+		local ears = Sounds.ears()
+		if ears and (reason == "Crashed" or reason == "Shot down") then
+			Sounds.explode("Player", ears, Sounds.ears)
+		end
+	end)
 	RunService.RenderStepped:Connect(step)
+end
+
+-- An enemy plane blew up.
+function ClientSupports.boom(at: Vector3)
+	Sounds.explode("Enemy", at)
 end
 
 -- The run ended: shots, missiles and beams go.
