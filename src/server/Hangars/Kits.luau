@@ -2,7 +2,8 @@
 -- Astra's hangar kits (tasks 24 and 25) as ready-to-place models. Each kit is loaded once (from
 -- ServerStorage.ModelCache via Assets.load), painted from Config/HangarArt's palette, and turned
 -- into pure decoration: anchored, no collision, no queries, no touch. The hangar's own invisible
--- parts keep doing the colliding, the prompts and the moving, and the kits are laid over them.
+-- parts keep doing the colliding, the prompts and the moving, and the kits are laid over them;
+-- kits in HangarArt.Solid collide themselves.
 -- A kit that is missing or fails to load returns nil, and the caller keeps its stand-in geometry.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -98,7 +99,15 @@ end
 -- Places a Config/HangarArt entry relative to a hangar's floor center.
 function Kits.put(entry: Art.Place, center: Vector3, parent: Instance): Model?
 	local cf = CFrame.new(center + entry.At) * CFrame.Angles(0, entry.Yaw or 0, 0)
-	return Kits.place(entry.Kit, cf, parent, entry.Scale)
+	local kit = Kits.place(entry.Kit, cf, parent, entry.Scale)
+	if kit and Art.Solid[entry.Kit] then
+		for _, d in kit:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CanCollide = true
+			end
+		end
+	end
+	return kit
 end
 
 -- Hides stand-in geometry under the art: invisible, no shadow, still colliding where it did.

@@ -52,6 +52,19 @@ local FACE_NEG_X = math.pi / 2 -- turned to face -X (the right wall's stations)
 -- floor marked where the stations used to stand (task 69).
 HangarArt.HiddenPieces = { Floor_Trim = true }
 
+-- Kits you bump into with their own shape, so you can still walk under the crane (task 85). The others
+-- keep the invisible stand-in blocks under them, or are flat, overhead or out of reach.
+HangarArt.Solid = {
+	Gantry = true,
+	BuildConsole = true,
+	LeaderboardFrame = true,
+	UpgradeBench = true,
+	ShopCounter = true,
+	ToolWall = true,
+	ToolCart = true,
+	CableReel = true,
+} :: { [string]: boolean }
+
 HangarArt.Building = {
 	{ Kit = "Shell", At = Vector3.new(0, 0, 0) },
 	{ Kit = "Frame", At = Vector3.new(0, 0, -58) },

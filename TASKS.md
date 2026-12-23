@@ -113,6 +113,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 82 | Better takeoff on the Kestrel launch: brakes and spool-up, burner kick, dust, vapor trails, one roll on the climb; 4.5 s | Claude | `src/client/Launch/`, `src/shared/Config/Launch.luau` | 71 | in review | `claude/takeoff` |
 | 83 | Settings gets tabs and an Audio tab: master, 6 groups and 27 single sounds with slider, mute and test, presets, two switches, saved per player | Claude | `src/client/Mix/`, `src/client/UI/Settings/`, `src/shared/Config/AudioSettings.luau`, `src/server/Data/`, `src/client/Supports/Sounds.luau` | 81 | in review | `claude/audio-settings` |
 | 84 | Takeoff keeps gaining speed through the climb and flows into flight: exits at the plane's own speed (120 to 250), then eases to top speed; no pause at the handoff | Claude | `src/shared/Taxi.luau`, `src/client/Launch/`, `src/client/Flight/`, `src/server/Run/` | 82 | in review | `claude/takeoff` |
+| 85 | Hitboxes in and around the hangars: crane, plane on the stand, leaderboard, build console, bench, shop, tool wall, and Kestrel's parked jets, trucks, fences and buildings | Claude | `src/server/Hangars/`, `src/client/WorldScenery/`, `src/shared/Config/HangarArt.luau`, `src/shared/Config/WorldScenery.luau` | 83 | in review | `claude/hangar-hitboxes` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
