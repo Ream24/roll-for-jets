@@ -21,6 +21,7 @@ local Slots = require(Config:WaitForChild("Slots"))
 local SupportsConfig = require(Config:WaitForChild("Supports"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local RollShow = require(script.Parent:WaitForChild("RollShow"))
+local Sounds = require(script.Parent.Parent:WaitForChild("Supports"):WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
 local Levers = {}
@@ -135,6 +136,9 @@ local function swing(arm: BasePart, at: number, predicted: boolean)
 		predicted = predicted,
 		current = if s then s.current else 0,
 	}
+	if os.clock() - at < 0.8 then
+		Sounds.cue(if arm:GetAttribute("Fast") == true then "LeverFast" else "Lever", hinge)
+	end
 end
 
 local function watchArm(arm: BasePart)

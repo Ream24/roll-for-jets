@@ -1,11 +1,13 @@
 --!strict
--- Plays the sounds of supports and plane explosions (Config/SupportSounds) in 3D. Every recording has
+-- Plays the sounds of supports and plane explosions (Config/SupportSounds) and the cues of the rest of
+-- the game (Config/GameSounds: Sounds.cue) in 3D. Every recording has
 -- its own few voices, made when a weapon that uses it is first seen, so a plane only loads what it carries.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("SupportSounds"))
+local GameSounds = require(Shared:WaitForChild("Config"):WaitForChild("GameSounds"))
 
 export type Follow = () -> Vector3?
 type Hearing = { Full: number, Gone: number }
@@ -35,6 +37,11 @@ local waiting: { Waiting } = {}
 local loops: { [Loop]: boolean } = {}
 local lastHit: { [string]: number } = {}
 local lastTake: { [string]: number } = {}
+local lastCue: { [string]: number } = {}
+
+local function clipOf(name: string): { number }
+	return GameSounds.Clips[name] or Config.Clips[name]
+end
 
 -- "a:0.5 b*1.2 | c" -> takes of layers. Read once per text.
 local parsed: { [string]: { { Layer } } } = {}
@@ -48,7 +55,7 @@ local function takesOf(text: string): { { Layer } }
 		local layers = {}
 		for word in string.gmatch(take, "%S+") do
 			local name = string.match(word, "^%w+") or ""
-			if Config.Clips[name] then
+			if clipOf(name) then
 				table.insert(layers, {
 					clip = name,
 					speed = tonumber(string.match(word, "%*([%d%.]+)")) or 1,
@@ -160,7 +167,7 @@ local function playLayer(
 	follow: Follow?,
 	loop: Loop?
 ): boolean
-	local clip = Config.Clips[layer.clip]
+	local clip = clipOf(layer.clip)
 	local now = os.clock()
 	local v = voiceFor(clip[1], now)
 	if not v then
@@ -176,7 +183,7 @@ local function playLayer(
 	v.till = now + (clip[3] - clip[2]) / speed
 	v.volume = volume * layer.volume * math.max(1, Config.Level / clip[4] / 3)
 	v.fadeIn = if loop then Config.LoopFade else 0
-	v.fadeOut = if loop then Config.LoopFade else Config.Fade
+	v.fadeOut = if loop then Config.LoopFade else clip[5] or Config.Fade
 	v.fader.Volume = math.min(3, Config.Level / clip[4])
 	p:Stop()
 	p.PlaybackRegion = NumberRange.new(clip[2], clip[3])
@@ -187,7 +194,7 @@ local function playLayer(
 	return true
 end
 
-local function playText(text: string, at: Vector3, volume: number, hearing: Hearing, follow: Follow?)
+local function playText(text: string, at: Vector3, volume: number, hearing: Hearing, follow: Follow?, speed: number?)
 	local takes = takesOf(text)
 	local i = math.random(#takes)
 	if #takes > 1 and i == lastTake[text] then
@@ -195,6 +202,7 @@ local function playText(text: string, at: Vector3, volume: number, hearing: Hear
 	end
 	lastTake[text] = i
 	local pitch = 1 + (math.random() * 2 - 1) * Config.PitchSpread
+	pitch *= speed or 1
 	for _, layer in takes[i] do
 		if layer.delay > 0 then
 			table.insert(waiting, {
@@ -212,7 +220,7 @@ end
 local function load(text: string, copies: number)
 	for _, layers in takesOf(text) do
 		for _, layer in layers do
-			local asset = Config.Clips[layer.clip][1]
+			local asset = clipOf(layer.clip)[1]
 			local pool = pools[asset] or {}
 			pools[asset] = pool
 			while #pool < copies do
@@ -255,6 +263,28 @@ function Sounds.explode(who: string, at: Vector3, follow: Follow?)
 	end
 end
 
+-- A sound from Config/GameSounds. `volume` and `pitch` scale it.
+function Sounds.cue(name: string, at: Vector3, volume: number?, follow: Follow?, pitch: number?)
+	local cue = GameSounds.Cues[name]
+	if not cue or not folder then
+		return
+	end
+	local now = os.clock()
+	if cue.Gap and now - (lastCue[name] or 0) < cue.Gap then
+		return
+	end
+	lastCue[name] = now
+	playText(cue.Text, at, cue.Volume * (volume or 1), cue.Hearing, follow, pitch)
+end
+
+-- A rolled item landing on its pad.
+function Sounds.reveal(rarityId: string, at: Vector3)
+	local text = GameSounds.Reveal[rarityId]
+	if text and folder then
+		playText(text, at, GameSounds.RevealVolume, GameSounds.Cues.Lever.Hearing)
+	end
+end
+
 -- A laser's hum: fades in, and Sounds.quiet fades it out. Each round of it crosses into the next, so
 -- the recording has no seam.
 function Sounds.loop(id: string, follow: Follow): Loop?
@@ -290,7 +320,7 @@ function Sounds.step(dt: number)
 		end
 		for i, layer in l.layers do
 			if now >= l.next[i] then
-				local clip = Config.Clips[layer.clip]
+				local clip = clipOf(layer.clip)
 				local at = l.follow() or Vector3.zero
 				if playLayer(layer, at, Config.Volume * Config.PartVolume.Loop, 1, Config.Hearing, l.follow, l) then
 					l.next[i] = now + (clip[3] - clip[2]) / layer.speed - Config.LoopFade
@@ -324,6 +354,12 @@ end
 function Sounds.start(parent: Instance)
 	folder = parent
 	for _, text in Config.Explosions do
+		load(text, 1)
+	end
+	for _, cue in GameSounds.Cues do
+		load(cue.Text, cue.Voices or 1)
+	end
+	for _, text in GameSounds.Reveal do
 		load(text, 1)
 	end
 end

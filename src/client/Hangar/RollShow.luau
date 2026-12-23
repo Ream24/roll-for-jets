@@ -19,8 +19,11 @@ local Rarities = require(Config:WaitForChild("Rarities"))
 local Items = require(Shared:WaitForChild("Items"))
 local Game = require(Config:WaitForChild("Game"))
 local Show = require(Config:WaitForChild("RollShow"))
+local GameSounds = require(Config:WaitForChild("GameSounds"))
 local H = require(Config:WaitForChild("Hangars"))
 local Fx3d = require(script.Parent.Parent:WaitForChild("VFX"):WaitForChild("Fx3d"))
+
+local Sounds = require(script.Parent.Parent:WaitForChild("Supports"):WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
 local RollShow = {}
@@ -223,8 +226,9 @@ end
 -- flash over the pad, slowing down; rarer shapes are bigger and turn up more than real rolls do.
 -- The last one is the real part's own shape. Then the shadow goes, the real part rises out of the
 -- pad and a label names it for everyone nearby.
-type Reel = { shadow: Model?, rim: Highlight?, nextAt: number, last: boolean, label: Instance? }
+type Reel = { shadow: Model?, rim: Highlight?, nextAt: number, last: boolean, label: Instance?, built: boolean? }
 local reels: { [Model]: Reel } = {}
+local BUILD_SECONDS = GameSounds.Clips.Build[3] - GameSounds.Clips.Build[2]
 local rng = Random.new()
 
 -- One pool of shadows per lever (task 69): the parts pad flashes parts, the supports pad supports.
@@ -398,6 +402,8 @@ local function stepReel(model: Model, r: Reel, base: CFrame, now: number, from: 
 		h.OutlineColor = if special then special.Color else Show.Shadow.Outline
 		h.Adornee = shadow
 		r.nextAt = now + gap
+		-- A click for every shape, a little lower as the reel slows, and a solid one for the last.
+		Sounds.cue(if r.last then "LastTick" else "Tick", base.Position, 0.8 + 0.4 * u, nil, 1.15 - 0.2 * u)
 	end
 	if r.shadow then
 		-- Tipped toward the viewer as it turns, so flat items (wings, boosters) show their shape
@@ -456,6 +462,17 @@ function RollShow.start()
 				local from = (if type(shownAt) == "number" then shownAt else at) + Show.Lever.Seconds
 				if now >= from then
 					stepReel(model, r, base, now, from, at, t)
+					local tier = model:GetAttribute("RarityId")
+					if
+						not r.built
+						and at - now <= BUILD_SECONDS
+						and model:GetAttribute("Fast") ~= true
+						and type(tier) == "string"
+						and Show.is(tier, GameSounds.BuildFrom)
+					then
+						r.built = true
+						Sounds.cue("Build", base.Position)
+					end
 				end
 				continue
 			end
@@ -469,6 +486,10 @@ function RollShow.start()
 			end
 			if not r.label then
 				r.label = makeLabel(model, base)
+				local tier = model:GetAttribute("RarityId")
+				if now - at < 1 then
+					Sounds.reveal(if type(tier) == "string" then tier else "Wooden", base.Position)
+				end
 			end
 			local rarityId = model:GetAttribute("RarityId")
 			local cinematic = type(rarityId) == "string" and Show.is(rarityId, Show.CinematicFrom)

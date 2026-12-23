@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Targeting"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Sounds = require(script.Parent:WaitForChild("Supports"):WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
 local Targeting = {}
@@ -129,6 +130,10 @@ local function step()
 		local dim = if math.floor(now * 14) % 2 == 0 then 0 else 0.6 -- blinks until it is locked
 		if p >= 1 then
 			l.done = true
+			local ears = Sounds.ears()
+			if ears then
+				Sounds.cue("Lock", ears, 1, Sounds.ears)
+			end
 			dim = 0
 			l.label.Text = "LOCKED"
 		end
