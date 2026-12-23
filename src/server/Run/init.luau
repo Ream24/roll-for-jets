@@ -258,6 +258,16 @@ function Run.launch(player: Player): boolean
 	local groundY = GROUND_Y + Launch.Clearance - (box.Position.Y - size.Y / 2)
 	hull.Anchored = true
 	model:SetAttribute("TaxiGroundY", groundY)
+	model:SetAttribute("RunwayY", GROUND_Y)
+	-- How many parts to expect: the plane reaches players piece by piece, and client/Launch fits the
+	-- landing gear to the whole of it.
+	local pieces = 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			pieces += 1
+		end
+	end
+	model:SetAttribute("Pieces", pieces)
 	model:SetAttribute("TaxiStart", workspace:GetServerTimeNow())
 	model:AddTag("Taxiing")
 	model:PivotTo(Taxi.cframe(groundY, 0, speed))
