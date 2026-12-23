@@ -3,7 +3,7 @@
 -- ServerStorage.ModelCache via Assets.load), painted from Config/HangarArt's palette, and turned
 -- into pure decoration: anchored, no collision, no queries, no touch. The hangar's own invisible
 -- parts keep doing the colliding, the prompts and the moving, and the kits are laid over them;
--- kits in HangarArt.Solid collide themselves.
+-- kits in HangarArt.Solid collide themselves and those in HangarArt.Blocks get plain blocks.
 -- A kit that is missing or fails to load returns nil, and the caller keeps its stand-in geometry.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -106,6 +106,18 @@ function Kits.put(entry: Art.Place, center: Vector3, parent: Instance): Model?
 				d.CanCollide = true
 			end
 		end
+	end
+	for _, corners in if kit then Art.Blocks[entry.Kit] or {} else {} do
+		local block = Instance.new("Part")
+		block.Name = "Block"
+		block.Anchored = true
+		block.Transparency = 1
+		block.CanQuery = false
+		block.CanTouch = false
+		block.CastShadow = false
+		block.Size = corners[2] - corners[1]
+		block.Position = center + (corners[1] + corners[2]) / 2
+		block.Parent = kit
 	end
 	return kit
 end
