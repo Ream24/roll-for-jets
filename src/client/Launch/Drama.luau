@@ -183,7 +183,7 @@ function Drama.step(show: Show, k: number, path: CFrame, pivot: CFrame, ground: 
 	local burn = if k < Cfg.Release then 0.25 * smooth(k / Cfg.Release) else 1
 	show.dust.Rate = Cfg.DustRate * burn * near
 	show.heat.Rate = if k < Cfg.Release then 0 else Cfg.DustRate * near
-	show.glow.Brightness = 5 * burn * near
+	show.glow.Brightness = Cfg.Glow * burn * near
 	if not show.released and k >= Cfg.Release then
 		show.released = true
 		if k < Cfg.Release + 0.1 then

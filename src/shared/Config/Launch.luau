@@ -32,6 +32,7 @@ return {
 		FovRush = 12, -- degrees wider while it speeds down the runway
 		BurnerFlare = 1.7, -- flame size right after the release
 		DustRate = 55, -- puffs per second behind the plane
+		Glow = 1.2, -- the burners' light on the runway
 		KickDust = 24, -- and at once at the release
 		VaporSeconds = 0.9, -- how long the wingtip trails hang in the air
 	},
