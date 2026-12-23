@@ -143,6 +143,29 @@ local function isSolid(r: Row): boolean
 	return false
 end
 
+-- The plain block for this row, if its kit has one (Config/WorldScenery SolidBlocks).
+local function addBlock(r: Row, parent: Instance)
+	if r.grouped or r.root.Z < Cfg.SolidFromZ then
+		return
+	end
+	for word, share in Cfg.SolidBlocks do
+		if string.find(r.kit.Name, word, 1, true) then
+			local box, size = r.kit:GetBoundingBox()
+			local block = Instance.new("Part")
+			block.Name = "Block"
+			block.Anchored = true
+			block.Transparency = 1
+			block.CanQuery = false
+			block.CanTouch = false
+			block.CastShadow = false
+			block.Size = Vector3.new(size.X * share[1], size.Y + Cfg.BlockDepth, size.Z * share[2]) * r.scale
+			block.CFrame = r.root * CFrame.new((box.Position - Vector3.new(0, Cfg.BlockDepth / 2, 0)) * r.scale)
+			block.Parent = parent
+			return
+		end
+	end
+end
+
 -- Builds one section, yielding every `budget` parts. Returns false if it was cleared meanwhile.
 local function build(s: number, section: Section, budget: number): boolean
 	local model = Instance.new("Model")
@@ -164,6 +187,7 @@ local function build(s: number, section: Section, budget: number): boolean
 		local palette, height = Architecture.details(r.kit.Name, r.serial, r.root, r.scale, holder)
 		local stretch = Vector3.new(r.scale, r.scale * height, r.scale)
 		local solid = isSolid(r)
+		addBlock(r, holder)
 		for _, template in r.kit:GetChildren() do
 			if template:IsA("BasePart") then
 				local p = template:Clone()
