@@ -166,11 +166,22 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 		end
 		return out
 	end
-	local half = size.Z / 2
-	local nose = fit({ center.X }, spots(center.Z - half * G.NoseAt, center.Z - half * G.NoseBack, 6), { 1 }, 0.3, 0.8)
+	-- The hull's own middle and half length: engines and tails can reach far past it.
+	local front, back = math.huge, -math.huge
+	for _, d in hull:GetDescendants() do
+		if d:IsA("BasePart") then
+			local z = pivot:PointToObjectSpace(d.Position).Z
+			front, back = math.min(front, z - d.Size.Z / 2), math.max(back, z + d.Size.Z / 2)
+		end
+	end
+	if front > back then
+		return nil
+	end
+	local middle, half = (front + back) / 2, (back - front) / 2
+	local nose = fit({ center.X }, spots(middle - half * G.NoseAt, middle - half * G.NoseBack, 6), { 1 }, 0.3, 0.8)
 	local mains = fit(
 		spots(G.MainsWide, G.MainsNarrow, 7),
-		spots(center.Z + half * G.MainsAt, center.Z - half * 0.1, 4),
+		spots(middle + half * G.MainsAt, middle - half * 0.1, 4),
 		{ 1, -1 },
 		0.3,
 		1

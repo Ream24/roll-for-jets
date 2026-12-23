@@ -17,11 +17,11 @@ return {
 	LiftOffZ = 420, -- the nose comes up about here
 	-- Studs between the plane's lowest point and the runway: the landing gear (client/Launch) fills it.
 	Clearance = 1.6,
-	-- The wheels (task 86, client/Launch/Gear). Places are shares of half the plane's length from its middle;
+	-- The wheels (task 86, client/Launch/Gear). Places are shares of half the hull's length from its middle;
 	-- each leg goes to the first one where the hull has room for it folded up.
 	Gear = {
-		NoseAt = 0.72, -- the nose leg, toward the nose, as far back as NoseBack
-		NoseBack = 0.3,
+		NoseAt = 0.9, -- the nose leg, toward the nose, as far back as NoseBack
+		NoseBack = 0.4,
 		MainsAt = 0.18, -- the main legs, toward the tail
 		MainsWide = 1.6, -- studs from the middle, narrowing to MainsNarrow where the hull is slim
 		MainsNarrow = 0.6,
