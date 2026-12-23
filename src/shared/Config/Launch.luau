@@ -24,14 +24,14 @@ return {
 		NoseAt = 0.9, -- the nose leg, toward the nose, as far back as NoseBack
 		NoseBack = 0.4,
 		MainsAt = 0.18, -- the main legs, toward the tail
-		MainsWide = 1.6, -- studs from the middle, narrowing to MainsNarrow where the hull is slim
+		MainsWide = 2, -- studs from the middle, narrowing to MainsNarrow where the hull is slim
 		MainsNarrow = 0.6,
-		LeanDegrees = 14, -- how far the main legs lean outward
+		BraceAhead = 0.9, -- studs from the hinge to where the leg's brace meets the hull
 		UpFrom = 0.53, -- shares of the takeoff: the wheels start folding here (the GearUp sound too)
 		UpTo = 0.76, -- and the doors are shut here
 		LegShare = 0.72, -- how much of that a leg takes to swing up
 		MainsLater = 0.08, -- the mains follow the nose leg
-		DoorDegrees = 105, -- how far the doors hang open
+		DoorDegrees = 92, -- how far the doors hang open
 		Press = 0.3, -- studs the struts give on the runway
 		Droop = 0.3, -- and stretch when the weight comes off
 	},
