@@ -26,6 +26,8 @@ return {
 		MainsAt = 0.18, -- the main legs, toward the tail
 		MainsWide = 2, -- studs from the middle, narrowing to MainsNarrow where the hull is slim
 		MainsNarrow = 0.6,
+		StandShare = 0.12, -- down, the main wheels stand this share of the plane's width from its middle
+		StandMost = 2.6, -- but at most this many studs
 		BraceAhead = 0.9, -- studs from the hinge to where the leg's brace meets the hull
 		UpFrom = 0.53, -- shares of the takeoff: the wheels start folding here (the GearUp sound too)
 		UpTo = 0.76, -- and the doors are shut here
