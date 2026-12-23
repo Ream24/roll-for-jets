@@ -101,6 +101,19 @@ local function index(worldId: string, library: Instance, startMeters: number)
 	end
 end
 
+-- Whether players bump into this row (Config/WorldScenery Solid).
+local function isSolid(r: Row): boolean
+	if r.grouped or r.root.Z < Cfg.SolidFromZ then
+		return false
+	end
+	for _, word in Cfg.Solid do
+		if string.find(r.kit.Name, word, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Builds one section, yielding every `budget` parts. Returns false if it was cleared meanwhile.
 local function build(s: number, section: Section, budget: number): boolean
 	local model = Instance.new("Model")
@@ -121,6 +134,7 @@ local function build(s: number, section: Section, budget: number): boolean
 		-- Astra's building variety (#97): repaint, stretch and detail by the row's serial per kit.
 		local palette, height = Architecture.details(r.kit.Name, r.serial, r.root, r.scale, holder)
 		local stretch = Vector3.new(r.scale, r.scale * height, r.scale)
+		local solid = isSolid(r)
 		for _, template in r.kit:GetChildren() do
 			if template:IsA("BasePart") then
 				local p = template:Clone()
@@ -134,6 +148,7 @@ local function build(s: number, section: Section, budget: number): boolean
 					p.Color = p.Color:Lerp(Color3.fromRGB(90, 66, 50), 0.34)
 				end
 				p.CFrame = r.root * (offset.Rotation + offset.Position * stretch)
+				p.CanCollide = solid
 				p.Parent = holder
 				made += 1
 			end

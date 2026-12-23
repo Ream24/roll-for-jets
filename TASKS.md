@@ -110,6 +110,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 80 | Three relaxing music tracks (Summer Air, Busy Afternoon, Gentle Breeze) replace War Drums, Sunset Flight and Calm Skies | Claude | `src/shared/Config/Music.luau` | 78 | in review | `claude/relax-music` |
 | 81 | Sounds for takeoff, engines and wind, enemies (fly-bys, guns, bombs), the lock-on, the lever, the reel and reveals by rarity | Claude | `src/shared/Config/GameSounds.luau`, `src/client/PlaneSounds/`, `src/client/Supports/Sounds.luau` | 76, 80 | in review | `claude/game-sounds` |
 | 83 | Settings gets tabs and an Audio tab: master, 6 groups and 27 single sounds with slider, mute and test, presets, two switches, saved per player | Claude | `src/client/Mix/`, `src/client/UI/Settings/`, `src/shared/Config/AudioSettings.luau`, `src/server/Data/`, `src/client/Supports/Sounds.luau` | 81 | in review | `claude/audio-settings` |
+| 85 | Hitboxes in and around the hangars: crane, plane on the stand, leaderboard, build console, bench, shop, tool wall, and Kestrel's parked jets, trucks, fences and buildings | Claude | `src/server/Hangars/`, `src/client/WorldScenery/`, `src/shared/Config/HangarArt.luau`, `src/shared/Config/WorldScenery.luau` | 83 | in review | `claude/hangar-hitboxes` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 

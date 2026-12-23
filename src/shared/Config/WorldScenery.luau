@@ -13,4 +13,28 @@ return {
 	LowBehind = 1750,
 	PiecesPerFrame = 400, -- parts created per frame while building; keeps frames smooth
 	LowPiecesPerFrame = 250,
+
+	-- Props around the hangars you can't walk through (task 85), by a word in the kit's name. Only where
+	-- players walk: at or behind the launch point (z above SolidFromZ), and never rows that move.
+	SolidFromZ = 0,
+	Solid = {
+		"Ready",
+		"Staged",
+		"Patrol",
+		"Gear",
+		"Groundpower",
+		"Stores",
+		"Securityfence",
+		"Apronlighting",
+		"Windmast",
+		"FLIGHTOPS",
+		"RESCUE",
+		"LOGISTICS",
+		"DEPOT",
+		"Jetfuel",
+		"Vault",
+		"Lookout",
+		"Controlglazed",
+		"AirrescueH07",
+	},
 }

@@ -137,6 +137,15 @@ local function hideAll(root: Instance, keep: { [string]: boolean }?)
 	end
 end
 
+-- For a stand-in whose kit is solid itself.
+local function passable(root: Instance)
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+end
+
 local function station(ctx: Context, key: string, parent: Instance): Model?
 	return Kits.put(Art.Stations[key], ctx.center, parent)
 end
@@ -616,6 +625,10 @@ local function buildBay(ctx: Context, parent: Instance)
 			for _, p in { "Stand", "StandTrim", "ConsoleBase", "ConsoleScreen" } do
 				Kits.hide(holder:FindFirstChild(p) :: BasePart)
 			end
+			-- The kit's console stands elsewhere: these two would block empty air.
+			for _, p in { "ConsoleBase", "ConsoleScreen" } do
+				(holder:FindFirstChild(p) :: BasePart).CanCollide = false
+			end
 			oldGantry:Destroy()
 			-- The console's label moves onto the kit's screen.
 			local kitScreen = kitConsole:FindFirstChild("ConsoleScreen")
@@ -662,7 +675,7 @@ local function buildBay(ctx: Context, parent: Instance)
 			for _, d in model:GetDescendants() do
 				if d:IsA("BasePart") then
 					d.Anchored = true
-					d.CanCollide = false
+					d.CanCollide = d.Transparency < 1 -- you walk around the plane, not through it
 					d.CanQuery = false
 				elseif d:IsA("Constraint") or d:IsA("WeldConstraint") or d:IsA("JointInstance") then
 					d:Destroy()
@@ -704,9 +717,11 @@ local function utilities(ctx: Context, parent: Instance)
 	if useArt then
 		if station(ctx, "ShopCounter", parent) then
 			hideAll(shop)
+			passable(shop)
 		end
 		if station(ctx, "UpgradeBench", parent) then
 			hideAll(bench)
+			passable(bench)
 		end
 	end
 	local facing = Vector3.new(-1, 0, 0) -- the board hangs on the right wall, facing the middle
