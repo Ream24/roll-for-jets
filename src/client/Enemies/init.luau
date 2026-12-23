@@ -12,13 +12,21 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local EnemiesConfig = require(Config:WaitForChild("Enemies"))
+local GameSounds = require(Config:WaitForChild("GameSounds"))
 local EnemyPath = require(Shared:WaitForChild("EnemyPath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local VFX = require(script.Parent:WaitForChild("VFX"))
 local Supports = require(script.Parent:WaitForChild("Supports"))
+local Sounds = require(script.Parent.Supports:WaitForChild("Sounds"))
 local Targeting = require(script.Parent:WaitForChild("Targeting"))
 
-type Drawn = { spawn: EnemyPath.Spawn, model: Model, highlight: Highlight }
+type Drawn = {
+	spawn: EnemyPath.Spawn,
+	model: Model,
+	highlight: Highlight,
+	offset: Vector3?, -- from your camera, last frame
+	passed: boolean?, -- its fly-by was heard
+}
 type Shot = { id: number?, part: BasePart, kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number }
 
 local ClientEnemies = {}
@@ -124,6 +132,34 @@ local function onSpawn(spawn: EnemyPath.Spawn)
 	enemies[spawn.Id] = { spawn = spawn, model = model, highlight = highlight }
 end
 
+-- The sound of an enemy tearing past you: started a moment before it is closest, so the recording's
+-- loudest part falls on the pass.
+local function flyBy(e: Drawn, at: Vector3, dt: number)
+	local ears = Sounds.ears()
+	if e.passed or not ears then
+		return
+	end
+	local offset = at - ears
+	local last = e.offset
+	e.offset = offset
+	if not last or dt <= 0 then
+		return
+	end
+	local v = (offset - last) / dt
+	local speed2 = v:Dot(v)
+	local eta = if speed2 > 1 then -offset:Dot(v) / speed2 else -1
+	if eta <= 0 or eta > GameSounds.FlyByLead then
+		return
+	end
+	e.passed = true
+	if (offset + v * eta).Magnitude < GameSounds.FlyByWithin then
+		local heavy = e.spawn.Kind == "Bomber" or e.spawn.Kind == "Gunship"
+		Sounds.cue(if heavy then "HeavyFlyBy" else "FlyBy", at, 1, function()
+			return if e.model.Parent then e.model:GetPivot().Position else nil
+		end)
+	end
+end
+
 local function onHit(id: number)
 	local e = enemies[id]
 	if not e then
@@ -143,6 +179,7 @@ local function addShot(kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0:
 	if kind == "Bomb" then
 		part.Material = Enum.Material.SmoothPlastic
 	end
+	Sounds.cue(if kind == "Bullet" then "EnemyGun" else "BombDrop", from)
 	table.insert(shots, { id = id, part = part, kind = kind, from = from, vec = vec, t0 = t0 })
 end
 
@@ -226,10 +263,12 @@ function ClientEnemies.start()
 		end
 	end)
 
-	RunService.RenderStepped:Connect(function()
+	RunService.RenderStepped:Connect(function(dt)
 		local t = now()
 		for _, e in enemies do
-			e.model:PivotTo(EnemyPath.cframe(e.spawn, t))
+			local at = EnemyPath.cframe(e.spawn, t)
+			e.model:PivotTo(at)
+			flyBy(e, at.Position, dt)
 		end
 		for i = #shots, 1, -1 do
 			local s = shots[i]
@@ -239,6 +278,7 @@ function ClientEnemies.start()
 				else EnemyPath.bomb(s.from, s.vec, s.t0, t)
 			if age > EnemiesConfig.ShotLifetime or p.Y < 0.5 then
 				if s.kind == "Bomb" then
+					Sounds.cue("BombBlast", p)
 					explode(Vector3.new(p.X, 1, p.Z), 22, "BombBlast")
 				end
 				s.part:Destroy()

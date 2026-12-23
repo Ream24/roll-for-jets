@@ -108,6 +108,7 @@ Design: `PHASE2.md`. Astra's onboarding: `ASTRA.md`. **Concept gate:** rows mark
 | 78 | Background music: five tracks, picked in the admin panel's Music tab for the whole server | Claude | `src/client/Music/`, `src/shared/Config/Music.luau`, `src/server/Admin/`, `src/client/AdminPanel/` | 77 | in review | `claude/music` |
 | 79 | Default walking speed 40 | Claude | `src/shared/Config/Admins.luau`, `src/server/Admin/`, `src/client/AdminPanel/` | 78 | in review | `claude/walk-speed` |
 | 80 | Three relaxing music tracks (Summer Air, Busy Afternoon, Gentle Breeze) replace War Drums, Sunset Flight and Calm Skies | Claude | `src/shared/Config/Music.luau` | 78 | in review | `claude/relax-music` |
+| 81 | Sounds for takeoff, engines and wind, enemies (fly-bys, guns, bombs), the lock-on, the lever, the reel and reveals by rarity | Claude | `src/shared/Config/GameSounds.luau`, `src/client/PlaneSounds/`, `src/client/Supports/Sounds.luau` | 76, 80 | in review | `claude/game-sounds` |
 
 Order: 18 now; Astra does 26 meanwhile (it doesn't depend on the look). Once Ream confirms the concept, Claude does 19 → 20, 21, 22 while Astra does 24 and 25, then 27 and 28. 23 comes last, with the final models in.
 
