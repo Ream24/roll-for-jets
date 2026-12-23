@@ -569,7 +569,12 @@ local function buildBay(ctx: Context, parent: Instance)
 		Material = Enum.Material.Metal,
 	}, holder)
 	local oldGantry = prop("Gantry", at, Vector3.new(0, 0, -1), 1.7, Vector3.new(36, 30, 6), holder)
-	sign(holder, "BUILD BAY", at + Vector3.new(0, 1.6, -20.6), Vector3.new(0, 0, -1), 12)
+	-- This sign stands on the floor, so it blocks; the others hang overhead.
+	local floorSign = sign(holder, "BUILD BAY", at + Vector3.new(0, 1.6, -20.6), Vector3.new(0, 0, -1), 12)
+	local signPart = floorSign:FindFirstAncestorWhichIsA("BasePart")
+	if signPart then
+		signPart.CanCollide = true
+	end
 
 	local planeHolder = Instance.new("Model")
 	planeHolder.Name = "Display"

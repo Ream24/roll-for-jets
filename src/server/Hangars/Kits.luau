@@ -102,7 +102,7 @@ function Kits.put(entry: Art.Place, center: Vector3, parent: Instance): Model?
 	local kit = Kits.place(entry.Kit, cf, parent, entry.Scale)
 	if kit and Art.Solid[entry.Kit] then
 		for _, d in kit:GetDescendants() do
-			if d:IsA("BasePart") then
+			if d:IsA("BasePart") and string.sub(d.Name, 1, 5) ~= "Floor" then
 				d.CanCollide = true
 			end
 		end

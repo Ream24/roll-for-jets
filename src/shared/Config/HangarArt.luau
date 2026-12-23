@@ -55,6 +55,8 @@ HangarArt.HiddenPieces = { Floor_Trim = true }
 -- Kits you bump into with their own shape, so you can still walk under the crane (task 85). The others
 -- keep the invisible stand-in blocks under them, or are flat, overhead or out of reach.
 HangarArt.Solid = {
+	Shell = true, -- wall panels and pillars; its floor stays decoration over the slab
+	Frame = true,
 	Gantry = true,
 	BuildConsole = true,
 	LeaderboardFrame = true,
