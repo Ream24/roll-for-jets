@@ -53,7 +53,7 @@ local GameSounds = {
 		GearUp = { Text = "GearUp", Volume = 0.14, Hearing = { Full = 80, Gone = 500 } },
 		Boost = { Text = "Burner*1.15", Volume = 0.35, Hearing = Sky, Gap = 0.5 },
 
-		FlyBy = { Text = "JetPass1 | JetPass2 | JetPass3", Volume = 0.5, Hearing = Sky, Gap = 0.4, Voices = 2 },
+		FlyBy = { Text = "JetPass1 | JetPass2 | JetPass3", Volume = 0.4, Hearing = Sky, Gap = 0.4, Voices = 2 },
 		HeavyFlyBy = { Text = "PropPass1 | PropPass2", Volume = 0.6, Hearing = Sky, Gap = 0.4, Voices = 2 },
 		EnemyGun = { Text = "Auto1 | Auto2 | Auto1*0.94", Volume = 0.26, Hearing = Sky, Gap = 0.09, Voices = 3 },
 		BombDrop = { Text = "Whistle*0.85", Volume = 0.16, Hearing = Sky, Gap = 0.6 },
@@ -62,7 +62,7 @@ local GameSounds = {
 
 		Lever = { Text = "LeverPull:0.6 LeverCrank:0.6@0.05 LeverStop@0.25", Volume = 0.4, Hearing = Pad },
 		LeverFast = { Text = "LeverPull*1.2:0.6 LeverStop@0.15", Volume = 0.4, Hearing = Pad },
-		Tick = { Text = "Tick", Volume = 0.15, Hearing = Pad, Gap = 0.045, Voices = 4 },
+		Tick = { Text = "Tick", Volume = 0.22, Hearing = Pad, Gap = 0.045, Voices = 4 },
 		LastTick = { Text = "Tick*0.85 LeverStop*1.3:0.6", Volume = 0.25, Hearing = Pad },
 		Build = { Text = "Build", Volume = 0.35, Hearing = Pad },
 	} :: { [string]: Cue },
