@@ -11,9 +11,10 @@ local Music = {
 	Tracks = {
 		{ Id = "Battle", Name = "Epic Battle", Mood = "orchestra and choir", Asset = 93280557270748, Level = 1.2 },
 		{ Id = "Metal", Name = "Metal Assault", Mood = "orchestral metal", Asset = 72887189458782, Level = 0.88 },
-		{ Id = "March", Name = "War Drums", Mood = "military drums", Asset = 9040111018, Level = 1.1 },
-		{ Id = "Synth", Name = "Sunset Flight", Mood = "80s synth", Asset = 99998027671539, Level = 0.68 },
-		{ Id = "Piano", Name = "Calm Skies", Mood = "soft piano", Asset = 102696255971003, Level = 6 },
+		-- For grinding and relaxing: even, unhurried tracks that stay in the background.
+		{ Id = "Summer", Name = "Summer Air", Mood = "chill house", Asset = 73182362541595, Level = 0.78 },
+		{ Id = "Afternoon", Name = "Busy Afternoon", Mood = "laid-back", Asset = 128720323434628, Level = 0.95 },
+		{ Id = "Breeze", Name = "Gentle Breeze", Mood = "soft and calm", Asset = 116661985890903, Level = 1.4 },
 	} :: { Track },
 	ById = {} :: { [string]: Track },
 }
