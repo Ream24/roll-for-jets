@@ -3,7 +3,7 @@
 -- lifts off into the flight start (Config/Flight LaunchPosition). The path itself is
 -- Astra's takeoff.json, sampled in src/shared/Taxi.luau; its runway numbers are listed here.
 return {
-	TakeoffSeconds = 5, -- down the runway and up to the flight start (takeoff.json is exactly 5 s)
+	TakeoffSeconds = 4.5, -- down the runway and up to the flight start (takeoff.json, a little faster)
 	RunwayStartZ = 502, -- where the plane waits on the runway (its near end is z = 513.25, past the speed rails)
 	RunwayFarZ = 230, -- the runway's far end
 	LiftOffZ = 420, -- the nose comes up about here
@@ -15,6 +15,25 @@ return {
 		NoseAt = 0.72, -- nose strut, fraction of the way from the middle to the nose
 		MainsAt = 0.18, -- main struts, fraction from the middle toward the tail
 		MainsApart = 0.32, -- main struts, fraction of the plane's width from the middle
+	},
+	-- The show on top (task 82, client/Launch/Drama). Release, LiftOff and RollFrom/To are shares of the takeoff.
+	Drama = {
+		Release = 0.16, -- the brakes let go and the burners light
+		LiftOff = 0.5, -- the wheels leave the runway
+		BrakeDip = 1.4, -- degrees the nose is pressed down on the brakes
+		Squat = 2.6, -- degrees it jumps up when they let go
+		ExtraLift = 7, -- degrees more nose-up as it leaves the ground
+		Roll = true, -- one roll around on the climb
+		RollFrom = 0.66,
+		RollTo = 0.92,
+		PlaneShake = 0.16, -- studs
+		CameraShake = 0.02, -- radians
+		KickShare = 0.12, -- how long the jolt at the release lasts
+		FovRush = 12, -- degrees wider while it speeds down the runway
+		BurnerFlare = 1.7, -- flame size right after the release
+		DustRate = 55, -- puffs per second behind the plane
+		KickDust = 24, -- and at once at the release
+		VaporSeconds = 0.9, -- how long the wingtip trails hang in the air
 	},
 	Camera = {
 		-- takeoff.json frames the Rare demo plane; bigger planes pull the camera back in proportion.

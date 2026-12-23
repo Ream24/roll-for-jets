@@ -22,10 +22,12 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Taxi = require(Shared:WaitForChild("Taxi"))
 local Cfg = require(Shared:WaitForChild("Config"):WaitForChild("Launch"))
 
+local Drama = require(script:WaitForChild("Drama"))
+
 local Launch = {}
 
 type Gear = { model: Model, parts: { { part: BasePart, rest: CFrame, hinge: CFrame, fold: number } } }
-type Plane = { gear: Gear?, span: number }
+type Plane = { gear: Gear?, span: number, show: Drama.Show? }
 
 local planes: { [Model]: Plane } = {}
 local gearFolder: Folder? = nil
@@ -133,6 +135,9 @@ local function drop(model: Model)
 	if plane and plane.gear then
 		plane.gear.model:Destroy()
 	end
+	if plane and plane.show then
+		Drama.stop(plane.show)
+	end
 	planes[model] = nil
 	if model.Parent then
 		model:SetAttribute("LaunchPower", nil)
@@ -218,11 +223,29 @@ local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number)
 		local flight = focus - shot.LookVector * zoom
 		shot = shot.Rotation + shot.Position:Lerp(flight, blend)
 	end
+	local rush = 0
+	if not GuiService.ReducedMotionEnabled then
+		local shake, wider = Drama.camera(t / Taxi.seconds())
+		shot *= shake
+		rush = wider
+	end
 	camera.CFrame = shot
-	camera.FieldOfView = fov + (savedFov - fov) * blend
+	camera.FieldOfView = fov + rush + (savedFov - fov) * blend
 end
 
 ---------------------------------------------------------------------------------------------
+
+-- The runway's height: the plane rests Clearance above it at its lowest point.
+local function runwayY(model: Model, groundY: number): number
+	local known = model:GetAttribute("RunwayY")
+	if type(known) == "number" then
+		return known
+	end
+	local box, size = model:GetBoundingBox()
+	local y = groundY + (box.Position.Y - size.Y / 2 - model:GetPivot().Position.Y) - Cfg.Clearance
+	model:SetAttribute("RunwayY", y)
+	return y
+end
 
 function Launch.start()
 	local folder = Instance.new("Folder")
@@ -254,13 +277,18 @@ function Launch.start()
 						-- Built at the plane's rest pose, so the gear fits its bounds.
 						model:PivotTo(s.pivot)
 						local gear, span = buildGear(model)
-						plane = { gear = gear, span = span }
+						plane = { gear = gear, span = span, show = Drama.new(model, folder) }
 						planes[model] = plane
 					end
-					model:PivotTo(s.pivot)
-					model:SetAttribute("LaunchPower", s.power)
+					local k = math.clamp(t / Taxi.seconds(), 0, 1)
+					local pivot = s.pivot * Drama.body(k, GuiService.ReducedMotionEnabled)
+					model:PivotTo(pivot)
+					model:SetAttribute("LaunchPower", Drama.power(k, s.power))
+					if plane.show then
+						Drama.step(plane.show, k, s.pivot, pivot, runwayY(model, groundY))
+					end
 					if plane.gear then
-						placeGear(plane.gear, s.pivot, s.gear)
+						placeGear(plane.gear, pivot, s.gear)
 					end
 					if model:GetAttribute("Pilot") == me.UserId then
 						local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
