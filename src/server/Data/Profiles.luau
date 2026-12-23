@@ -1,6 +1,7 @@
 --!strict
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local AudioSettings = require(Config:WaitForChild("AudioSettings"))
 local Build = require(Config:WaitForChild("Build"))
 local Game = require(Config:WaitForChild("Game"))
 local Parts = require(Config:WaitForChild("Parts"))
@@ -23,6 +24,7 @@ export type Profile = {
 	Upgrades: { [string]: number },
 	Planes: { [string]: boolean }, -- plane rewards claimed in the Index, by tier id (task 51)
 	ManualFire: boolean, -- Settings: weapons fire only while the trigger is held (task 77)
+	Audio: AudioSettings.Saved, -- Settings > Audio: volumes that differ from 100, mutes, switches (task 83)
 }
 
 local Profiles = {}
@@ -80,6 +82,7 @@ function Profiles.read(raw: any): Profile?
 		Upgrades = {},
 		Planes = {},
 		ManualFire = false,
+		Audio = AudioSettings.clean(nil),
 	}
 	if raw ~= nil then
 		if
@@ -107,6 +110,7 @@ function Profiles.read(raw: any): Profile?
 		profile.Sapphires = raw.Sapphires or 0
 		profile.BestDistance = raw.BestDistance
 		profile.ManualFire = raw.ManualFire == true
+		profile.Audio = AudioSettings.clean(raw.Audio) -- bad values fall back to 100, never reject the save
 		for id, level in raw.Upgrades or {} do
 			if not Profiles.validUpgrade(id, level) then
 				return nil

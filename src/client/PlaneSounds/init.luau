@@ -12,6 +12,7 @@ local Taxi = require(Shared:WaitForChild("Taxi"))
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("GameSounds"))
 local Levels = require(Shared:WaitForChild("Config"):WaitForChild("SupportSounds"))
 local Sounds = require(script.Parent:WaitForChild("Supports"):WaitForChild("Sounds"))
+local Mix = require(script.Parent:WaitForChild("Mix"))
 local Beds = Config.Beds
 
 type Bed = { player: AudioPlayer, spec: any, volume: number, pitch: number }
@@ -30,6 +31,8 @@ type Plane = {
 local PlaneSounds = {}
 local planes: { [Model]: Plane } = {}
 local home: Folder
+local preview: Folder? = nil
+local PREVIEW_SECONDS = 2.5
 local GEAR_UP_AT = 0.53 -- share of the takeoff when the wheels fold
 
 local function wire(from: Instance, to: Instance)
@@ -37,6 +40,10 @@ local function wire(from: Instance, to: Instance)
 	w.SourceInstance = from
 	w.TargetInstance = to
 	w.Parent = to
+end
+
+local function channelOf(plane: Plane, spec: any): string
+	return if not plane.mine then "OtherPlanes" elseif spec == Beds.Wind then "Wind" else "Engine"
 end
 
 local function addBed(plane: Plane, spec: any, out: Instance)
@@ -100,16 +107,17 @@ local function stepTakeoff(model: Model, plane: Plane, now: number, follow: () -
 		return
 	end
 	local t = now - start
+	local channel = if plane.mine then nil else "OtherPlanes"
 	if plane.tookOff ~= start then
 		plane.tookOff = start
 		plane.gearUp = false
 		if t < 1 then
-			Sounds.cue("Takeoff", at, 1, follow)
+			Sounds.cue("Takeoff", at, 1, follow, nil, channel)
 		end
 	end
 	if not plane.gearUp and t >= Taxi.seconds() * GEAR_UP_AT then
 		plane.gearUp = true
-		Sounds.cue("GearUp", at, 1, follow)
+		Sounds.cue("GearUp", at, 1, follow, nil, channel)
 	end
 end
 
@@ -147,7 +155,7 @@ local function step(dt: number)
 		local boosting = type(boostUntil) == "number" and boostUntil > now
 		if boosting and boostUntil ~= plane.boostUntil then
 			plane.boostUntil = boostUntil :: number
-			Sounds.cue("Boost", from, 1, follow)
+			Sounds.cue("Boost", from, 1, follow, nil, if plane.mine then nil else "OtherPlanes")
 		end
 
 		-- On the runway the engines follow the launch's power, in the air the plane's speed.
@@ -173,7 +181,7 @@ local function step(dt: number)
 			local ease = math.min(1, dt * Beds.Ease)
 			bed.volume += (volume - bed.volume) * ease
 			bed.pitch += (p[1] + (p[2] - p[1]) * u - bed.pitch) * ease
-			bed.player.Volume = bed.volume
+			bed.player.Volume = bed.volume * Mix.gain(channelOf(plane, bed.spec))
 			bed.player.PlaybackSpeed = bed.pitch
 			if near and not bed.player.IsPlaying and bed.player.IsReady then
 				bed.player:Play()
@@ -182,6 +190,42 @@ local function step(dt: number)
 			end
 		end
 	end
+end
+
+-- The TEST button in Settings > Audio: a few seconds of a running sound at flying speed. `name` is a bed,
+-- or "Other" for another pilot's engine.
+function PlaneSounds.preview(name: string, channel: string)
+	local spec = if name == "Other" then Beds.Roar else (Beds :: any)[name]
+	if preview then
+		preview:Destroy()
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Preview"
+	folder.Parent = home
+	preview = folder
+	local out = Instance.new("AudioDeviceOutput")
+	out.Parent = folder
+	local fader = Instance.new("AudioFader")
+	fader.Volume = math.min(3, Levels.Level / spec.Loudness)
+	fader.Parent = folder
+	local player = Instance.new("AudioPlayer")
+	player.Asset = "rbxassetid://" .. spec.Asset
+	player.Looping = true
+	player.PlaybackSpeed = spec.Pitch[2]
+	player.Volume = 0
+	player.Parent = folder
+	wire(player, fader)
+	wire(fader, out)
+	player:Play()
+	local volume = spec.Volume[2] * (if name == "Other" then Beds.OtherVolume else 1)
+	local start = os.clock()
+	while folder.Parent and os.clock() - start < PREVIEW_SECONDS do
+		local t = os.clock() - start
+		local fade = math.clamp(math.min(t, PREVIEW_SECONDS - t) / 0.3, 0, 1)
+		player.Volume = volume * fade * Mix.gain(channel)
+		RunService.RenderStepped:Wait()
+	end
+	folder:Destroy()
 end
 
 function PlaneSounds.start()

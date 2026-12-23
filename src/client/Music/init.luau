@@ -2,15 +2,18 @@
 -- Plays the server's background music (task 78): the "Music" attribute on workspace, set by an
 -- admin (server Admin), names a track in Config/Music. Changing it fades from one to the next.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Music"))
 
+local Mix = require(script.Parent:WaitForChild("Mix"))
+
 local Music = {}
 
 local playing: AudioPlayer? = nil
-local output: AudioDeviceOutput
+local mixer: AudioFader -- the player's own volume, after the track's
 
 local function fadeOut(old: AudioPlayer)
 	local tween = TweenService:Create(old, TweenInfo.new(Config.Fade), { Volume = 0 })
@@ -40,7 +43,7 @@ local function refresh()
 	p.Volume = 0
 	local wire = Instance.new("Wire")
 	wire.SourceInstance = p
-	wire.TargetInstance = output
+	wire.TargetInstance = mixer
 	wire.Parent = p
 	p.Parent = SoundService
 	p:Play()
@@ -49,9 +52,22 @@ local function refresh()
 end
 
 function Music.start()
-	output = Instance.new("AudioDeviceOutput")
+	local output = Instance.new("AudioDeviceOutput")
 	output.Name = "MusicOutput"
 	output.Parent = SoundService
+	mixer = Instance.new("AudioFader")
+	mixer.Name = "MusicMix"
+	mixer.Volume = Mix.gain("Music")
+	mixer.Parent = SoundService
+	local wire = Instance.new("Wire")
+	wire.SourceInstance = mixer
+	wire.TargetInstance = output
+	wire.Parent = mixer
+	local duck = 1
+	RunService.Heartbeat:Connect(function(dt)
+		duck += (Mix.duck() - duck) * math.min(1, dt * 3)
+		mixer.Volume = Mix.gain("Music") * duck
+	end)
 	workspace:GetAttributeChangedSignal("Music"):Connect(refresh)
 	refresh()
 end

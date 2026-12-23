@@ -30,6 +30,7 @@ table.insert(NAMES, "SetRollCategory")
 table.insert(NAMES, "RequestMount")
 table.insert(NAMES, "SetManualFire")
 table.insert(NAMES, "SetTrigger")
+table.insert(NAMES, "SetAudio")
 
 local folder: Folder
 if RunService:IsServer() then
@@ -70,5 +71,6 @@ return {
 	SetRollCategory = get("SetRollCategory"), -- client -> server: slot id or "All", what the parts lever rolls (task 69)
 	RequestMount = get("RequestMount"), -- client -> server: (mount id, owned support id or "" to empty it) at your build bay (task 69)
 	SetManualFire = get("SetManualFire"), -- client -> server: boolean, manual fire on or off (Settings, task 77)
+	SetAudio = get("SetAudio"), -- client -> server: the audio mix to save (Config/AudioSettings Saved, task 83)
 	SetTrigger = get("SetTrigger"), -- client -> server: boolean, the manual trigger is held (task 77)
 }
