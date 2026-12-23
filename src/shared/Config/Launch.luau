@@ -4,6 +4,14 @@
 -- Astra's takeoff.json, sampled in src/shared/Taxi.luau; its runway numbers are listed here.
 return {
 	TakeoffSeconds = 4.5, -- down the runway and up to the flight start (takeoff.json, a little faster)
+	-- Speed (task 84): the plane keeps gaining speed through the climb and leaves the takeoff at its own
+	-- top speed, kept between ExitMin and ExitMax. In flight it then eases the rest of the way.
+	ExitMin = 120, -- studs per second
+	ExitMax = 250,
+	SteadyUntil = 0.16, -- shares of the takeoff: the path runs as authored until here,
+	SlowestAt = 0.4, -- is slowest against the authored one here, then speeds up to the end
+	GainPerSecond = 45, -- average studs per second gained each second in flight, until top speed
+	GainMinSeconds = 0.8,
 	RunwayStartZ = 502, -- where the plane waits on the runway (its near end is z = 513.25, past the speed rails)
 	RunwayFarZ = 230, -- the runway's far end
 	LiftOffZ = 420, -- the nose comes up about here

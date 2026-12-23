@@ -264,7 +264,7 @@ function Run.launch(player: Player): boolean
 	model:SetAttribute("TaxiGroundY", groundY)
 	model:SetAttribute("TaxiStart", workspace:GetServerTimeNow())
 	model:AddTag("Taxiing")
-	model:PivotTo(Taxi.cframe(groundY, 0))
+	model:PivotTo(Taxi.cframe(groundY, 0, speed))
 	model.Parent = workspace
 	-- Bring the pilot to the plane before sitting: the seat weld otherwise drags the plane to the
 	-- character, which in a hangar is on the ground far from the launch point (an instant "Crashed").
@@ -285,7 +285,14 @@ function Run.launch(player: Player): boolean
 	end
 	model:RemoveTag("Taxiing")
 	model:PivotTo(CFrame.new(Flight.LaunchPosition))
+	-- Already moving at the takeoff's last speed, so it doesn't hang still until the pilot takes over.
+	local onward = Vector3.new(0, 0, -Taxi.exitSpeed(speed))
+	local drive = hull:FindFirstChild("FlightVelocity")
+	if drive and drive:IsA("LinearVelocity") then
+		drive.VectorVelocity = onward
+	end
 	hull.Anchored = false
+	hull.AssemblyLinearVelocity = onward
 	hull:SetNetworkOwner(player)
 	player.ReplicationFocus = hull
 

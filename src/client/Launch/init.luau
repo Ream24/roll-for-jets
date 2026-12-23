@@ -21,6 +21,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Taxi = require(Shared:WaitForChild("Taxi"))
 local Cfg = require(Shared:WaitForChild("Config"):WaitForChild("Launch"))
+local Flight = require(Shared:WaitForChild("Config"):WaitForChild("Flight"))
 
 local Drama = require(script:WaitForChild("Drama"))
 
@@ -141,6 +142,7 @@ local function drop(model: Model)
 	planes[model] = nil
 	if model.Parent then
 		model:SetAttribute("LaunchPower", nil)
+		model:SetAttribute("LaunchProgress", nil)
 	end
 end
 
@@ -191,7 +193,7 @@ local function holdCamera(model: Model)
 	camera.CameraType = Enum.CameraType.Scriptable
 end
 
-local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number)
+local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number, k: number)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return
@@ -225,7 +227,7 @@ local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number)
 	end
 	local rush = 0
 	if not GuiService.ReducedMotionEnabled then
-		local shake, wider = Drama.camera(t / Taxi.seconds())
+		local shake, wider = Drama.camera(k)
 		shot *= shake
 		rush = wider
 	end
@@ -271,7 +273,8 @@ function Launch.start()
 				local start = model:GetAttribute("TaxiStart")
 				if type(groundY) == "number" and type(start) == "number" then
 					local t = now - start
-					local s = Taxi.sample(groundY, t)
+					local top = (model:GetAttribute("Speed") :: number?) or Flight.BaseSpeed
+					local s = Taxi.sample(groundY, t, top)
 					local plane = planes[model]
 					if not plane then
 						-- Built at the plane's rest pose, so the gear fits its bounds.
@@ -280,7 +283,8 @@ function Launch.start()
 						plane = { gear = gear, span = span, show = Drama.new(model, folder) }
 						planes[model] = plane
 					end
-					local k = math.clamp(t / Taxi.seconds(), 0, 1)
+					local k = Taxi.progress(t, top) -- along the path, so the show stays in step with it
+					model:SetAttribute("LaunchProgress", k)
 					local pivot = s.pivot * Drama.body(k, GuiService.ReducedMotionEnabled)
 					model:PivotTo(pivot)
 					model:SetAttribute("LaunchPower", Drama.power(k, s.power))
@@ -296,7 +300,7 @@ function Launch.start()
 						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 						local seated = seat and humanoid and seat.Occupant == humanoid and humanoid.Health > 0
 						if seated and t < Taxi.seconds() then
-							stepCamera(model, plane, s, t)
+							stepCamera(model, plane, s, t, k)
 						elseif camModel == model then
 							releaseCamera()
 						end

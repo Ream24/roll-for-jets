@@ -21,6 +21,7 @@ local player = Players.LocalPlayer
 
 local Track = require(Shared:WaitForChild("Config"):WaitForChild("Track"))
 local Units = require(Shared:WaitForChild("Units"))
+local Taxi = require(Shared:WaitForChild("Taxi"))
 local Speedometer = require(script:WaitForChild("Speedometer"))
 local FlightController = {}
 local routeFill: Frame? = nil
@@ -324,6 +325,15 @@ local function fly(seat: VehicleSeat)
 	local maxPitch = math.rad(Flight.MaxPitchDegrees)
 	local maxYaw = math.rad(Flight.MaxYawDegrees)
 	local yaw, pitch, roll = 0, 0, 0
+	-- Take over where the takeoff animation is on this screen, at its speed (task 84).
+	local flying = 0 -- seconds since then
+	local groundY, taxiStart = model:GetAttribute("TaxiGroundY"), model:GetAttribute("TaxiStart")
+	if type(groundY) == "number" and type(taxiStart) == "number" then
+		model:PivotTo(Taxi.sample(groundY, workspace:GetServerTimeNow() - taxiStart, speed).pivot)
+	end
+	local onward = Vector3.new(0, 0, -Taxi.exitSpeed(speed))
+	velocity.VectorVelocity = onward
+	hull.AssemblyLinearVelocity = onward
 	local lastHealth = (model:GetAttribute("Health") :: number?) or 0
 	flightId += 1
 
@@ -376,7 +386,9 @@ local function fly(seat: VehicleSeat)
 		local boostUntil = (model:GetAttribute("BoostUntil") :: number?) or 0
 		local target = if now < boostUntil then 1 + ((model:GetAttribute("BoostBonus") :: number?) or 0) else 1
 		boostMult += (target - boostMult) * math.min(1, dt * (if target > boostMult then 6 else 2))
-		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, speed * boostMult) else speed
+		flying += dt
+		local cruise = if fuelLeft > 0 then Taxi.flightSpeed(speed, flying) else speed
+		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, cruise * boostMult) else cruise
 		velocity.VectorVelocity = look.LookVector * flySpeed
 		if speedDial then
 			speedDial.set(flySpeed, dt)
