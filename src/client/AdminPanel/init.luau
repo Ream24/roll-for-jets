@@ -263,10 +263,19 @@ end
 -- Pages ------------------------------------------------------------------------------------
 
 local function playerPage(page: Frame)
-	local walk = section(page, "Walk speed", "How fast you walk around the hangars. 16 is normal.")
+	local walk = section(
+		page,
+		"Walk speed",
+		("How fast you walk around the hangars. %d is normal."):format(Admins.NormalWalkSpeed)
+	)
 	local row = flow(walk, Vector2.new(88, 34))
 	for i, speed in Admins.WalkSpeeds do
-		local b = button(row, if speed == 16 then "16 normal" else tostring(speed), UDim2.new(), BG)
+		local b = button(
+			row,
+			if speed == Admins.NormalWalkSpeed then speed .. " normal" else tostring(speed),
+			UDim2.new(),
+			BG
+		)
 		b.LayoutOrder = i
 		b.Activated:Connect(function()
 			Remotes.AdminAction:FireServer("WalkSpeed", speed)

@@ -84,7 +84,7 @@ end
 
 local function sendState(player: Player)
 	local state: { [string]: any } = table.clone(flags[player] or {})
-	state.WalkSpeed = player:GetAttribute("AdminWalkSpeed") or 16
+	state.WalkSpeed = player:GetAttribute("AdminWalkSpeed") or Admins.NormalWalkSpeed
 	state.ForceRarity = player:GetAttribute("AdminForceRarity") or "None"
 	Remotes.AdminState:FireClient(player, state)
 end
@@ -204,6 +204,14 @@ local VALUE_ACTIONS: { [string]: (Player, any) -> () } = {
 
 function Admin.start()
 	workspace:SetAttribute("Music", Music.Default)
+	-- Every character spawns with this speed; anyone who spawned before this line gets it now.
+	game:GetService("StarterPlayer").CharacterWalkSpeed = Admins.NormalWalkSpeed
+	for _, p in Players:GetPlayers() do
+		local humanoid = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.WalkSpeed = Admins.NormalWalkSpeed
+		end
+	end
 	-- Studio only: lets tests give and equip parts through the game's own Data module.
 	if game:GetService("RunService"):IsStudio() then
 		local hook = Instance.new("BindableEvent")
