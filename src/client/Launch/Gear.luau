@@ -1,6 +1,6 @@
 --!strict
--- The landing gear of a plane that is taking off: a nose leg with twin wheels and two main legs, from the
--- pieces in assets/models/landing-gear. Each leg turns on a hinge inside the hull. While the plane rolls,
+-- The landing gear of a plane that is taking off: a nose leg and two main legs, straight down like a
+-- fighter's, from the pieces in assets/models/landing-gear. Each leg turns on a hinge inside the hull. While the plane rolls,
 -- the wheels turn and the struts press against the runway; after lift-off the legs swing up into the hull
 -- and the doors close behind them. Looks only, on every viewer's own screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,13 +10,17 @@ local G = Cfg.Gear
 
 local Gear = {}
 
--- Sizes in the model (its build.py): the tire, the leg, and how far the fork reaches above the axle.
-local WHEEL, LEG, FORK = 0.62, 1.6, 0.95
+-- Sizes in the model (its build.py): the leg, each kind's tire, how far above the axle the leg may end,
+-- and how far beside its leg a main wheel sits.
+local LEG = 1.6
+local TIRE = { Main = 0.62, Nose = 0.5 }
+local ABOVE = { Main = 0.5, Nose = 0.92 }
+local BESIDE = 0.44
 
 type Piece = { part: BasePart, at: CFrame }
 type Leg = {
 	hinge: Vector3,
-	lean: number, -- radians outward while down
+	beside: number, -- the leg stands this far to the side of its wheel
 	turn: number, -- 1 folds toward the tail, -1 toward the nose
 	length: number, -- hinge to axle, wheels on the runway
 	tucked: number, -- and folded up
@@ -24,21 +28,26 @@ type Leg = {
 	delay: number,
 	leg: { Piece },
 	foot: { Piece },
-	wheels: { { at: Vector3, pieces: { Piece } } },
+	axle: { Piece },
+	wheel: { Piece },
+	brace: { Piece }, -- one stud long; stretched between the hull and the leg
+	braceSizes: { Vector3 },
+	braceTop: Vector3, -- from the hinge
+	braceLow: number, -- down the leg
 	doors: { { at: CFrame, pieces: { Piece } } },
 }
-export type Gear = { model: Model, legs: { Leg }, spin: number, lastZ: number? }
+export type Gear = { model: Model, legs: { Leg }, rolled: number, lastZ: number? }
 
 local COLORS: { [string]: Color3 } = {
-	steel = Color3.fromRGB(90, 98, 112),
-	dark = Color3.fromRGB(47, 53, 64),
-	chrome = Color3.fromRGB(215, 221, 230),
-	accent = Color3.fromRGB(240, 138, 36),
-	tire = Color3.fromRGB(29, 31, 36),
-	hub = Color3.fromRGB(201, 209, 220),
-	glow = Color3.fromRGB(255, 243, 196),
+	white = Color3.fromRGB(221, 225, 230),
+	steel = Color3.fromRGB(124, 133, 145),
+	dark = Color3.fromRGB(48, 53, 61),
+	chrome = Color3.fromRGB(228, 233, 239),
+	tire = Color3.fromRGB(23, 24, 27),
+	hub = Color3.fromRGB(196, 202, 210),
+	glow = Color3.fromRGB(255, 246, 220),
 }
-local METAL = { steel = true, chrome = true, hub = true }
+local METAL = { steel = true, chrome = true }
 
 local function smooth(x: number): number
 	x = math.clamp(x, 0, 1)
@@ -118,14 +127,14 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 	end
 
 	-- Tries one place for a leg: how much hull is missing around the folded leg (0 or less fits), and the fit.
-	local function try(x: number, z: number, turn: number, scale: number, wide: number): (number, Fit)
-		local r = WHEEL * scale
+	local function try(x: number, z: number, turn: number, scale: number, kind: string): (number, Fit)
+		local r = TIRE[kind] * scale
 		local y, tucked, length, missing = center.Y, 2.6, 2.6, math.huge
 		for _ = 1, 2 do
 			local floor, roof = -math.huge, math.huge
 			for step = 0, 5 do
 				local along = z + turn * (-0.3 + (tucked + r + 0.3) * step / 5)
-				for _, side in { -wide, wide } do
+				for _, side in { -0.3, 0.3 } do
 					local low, high = room(x + side * scale, along)
 					floor, roof = math.max(floor, low), math.min(roof, high)
 				end
@@ -134,20 +143,20 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 				return math.huge, { x = x, z = z, y = y, turn = turn, scale = scale, length = 1, tucked = 1 }
 			end
 			y = floor + r + 0.06
-			length = math.max(y - ground - r, FORK * scale + 0.6)
+			length = math.max(y - ground - r, ABOVE[kind] * scale + 0.6)
 			tucked = length - 0.15
 			missing = y + r + 0.06 - roof
 		end
 		return missing, { x = x, z = z, y = y, turn = turn, scale = scale, length = length, tucked = tucked }
 	end
 	-- The biggest wheels that fit, at the first place they do; else the place that comes closest.
-	local function fit(xs: { number }, zs: { number }, turns: { number }, wide: number, biggest: number): Fit?
+	local function fit(xs: { number }, zs: { number }, turns: { number }, kind: string): Fit?
 		local best: Fit?, least = nil, math.huge
 		for _, share in { 1, 0.88, 0.76, 0.64 } do
 			for _, z in zs do
 				for _, x in xs do
 					for _, turn in turns do
-						local missing, found = try(x, z, turn, share * biggest, wide)
+						local missing, found = try(x, z, turn, share, kind)
 						if missing <= 0 then
 							return found
 						elseif missing < least then
@@ -178,13 +187,12 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 		return nil
 	end
 	local middle, half = (front + back) / 2, (back - front) / 2
-	local nose = fit({ center.X }, spots(middle - half * G.NoseAt, middle - half * G.NoseBack, 6), { 1 }, 0.3, 0.8)
+	local nose = fit({ center.X }, spots(middle - half * G.NoseAt, middle - half * G.NoseBack, 6), { 1 }, "Nose")
 	local mains = fit(
-		spots(G.MainsWide, G.MainsNarrow, 7),
+		spots(G.MainsWide, G.MainsNarrow, 9),
 		spots(middle + half * G.MainsAt, middle - half * 0.1, 4),
 		{ 1, -1 },
-		0.3,
-		1
+		"Main"
 	)
 	for _, d in queried do
 		d.CanQuery = false
@@ -195,40 +203,44 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 
 	local model = Instance.new("Model")
 	model.Name = "LaunchGear"
-	local gear: Gear = { model = model, legs = {}, spin = 0, lastZ = nil }
+	local gear: Gear = { model = model, legs = {}, rolled = 0, lastZ = nil }
 	local function add(f: Fit, side: number)
 		local s = f.scale
-		local isNose = side == 0
-		local lean = if isNose then 0 else math.rad(G.LeanDegrees) * side
-		local length = f.length / math.cos(lean)
-		local legLength = length - (FORK + 0.18) * s
-		local x = if isNose then f.x else center.X + side * f.x
+		local kind = if side == 0 then "Nose" else "Main"
+		local tire = TIRE[kind] * s
 		local uniform = Vector3.one * s
+		local legLength = f.length - ABOVE[kind] * s
+		local x = center.X + (if side == 0 then 0 else side * f.x)
+		local brace = take(kit, "Brace", uniform, model, paint)
+		local braceSizes = {}
+		for i, p in brace do
+			-- These stretch along their length every frame, so keep the one-stud size and offset.
+			braceSizes[i] = Vector3.new(p.part.Size.X, p.part.Size.Y / s, p.part.Size.Z)
+			p.at = CFrame.new(0, p.at.Y / s, 0)
+		end
 		local leg: Leg = {
 			hinge = Vector3.new(x, f.y, f.z),
-			lean = lean,
+			beside = -side * BESIDE * s,
 			turn = f.turn,
-			length = length,
+			length = f.length,
 			tucked = f.tucked,
-			radius = WHEEL * s,
-			delay = if isNose then 0 else G.MainsLater,
-			leg = take(kit, "Leg", Vector3.new(s, legLength / LEG, s), model, paint),
-			foot = take(kit, if isNose then "FootNose" else "FootMain", uniform, model, paint),
-			wheels = {},
+			radius = tire,
+			delay = if side == 0 then 0 else G.MainsLater,
+			leg = take(kit, "Leg" .. kind, Vector3.new(s, legLength / LEG, s), model, paint),
+			foot = take(kit, "Foot" .. kind, uniform, model, paint),
+			axle = if side == 0 then {} else take(kit, "Axle", uniform, model, paint),
+			wheel = take(kit, "Wheel" .. kind, uniform, model, paint),
+			brace = brace,
+			braceSizes = braceSizes,
+			braceTop = Vector3.new(0, 0.1, -f.turn * G.BraceAhead),
+			braceLow = legLength * 0.6,
 			doors = {},
 		}
-		for _, w in if isNose then { -0.35, 0.35 } else { 0 } do
-			local narrow = if isNose then Vector3.new(s * 0.85, s, s) else uniform
-			table.insert(leg.wheels, {
-				at = Vector3.new(w * s, 0, 0),
-				pieces = take(kit, "Wheel", narrow, model, paint),
-			})
-		end
 		-- Doors along the whole bay, hinged at its outer edge (the nose has one on each side).
-		local bay = f.tucked + WHEEL * s + 0.3
-		local wide = if isNose then 0.55 * s else 0.95 * s
-		for _, edge in if isNose then { -1, 1 } else { side } do
-			local at = CFrame.new(x + edge * 0.56 * s, f.y - WHEEL * s - 0.04, f.z + f.turn * (bay / 2 - 0.3))
+		local bay = f.tucked + tire + 0.3
+		local wide = if side == 0 then 0.5 * s else 0.8 * s
+		for _, edge in if side == 0 then { -1, 1 } else { side } do
+			local at = CFrame.new(x + edge * 0.5 * s, f.y - tire - 0.04, f.z + f.turn * (bay / 2 - 0.3))
 			table.insert(leg.doors, {
 				at = if edge < 0 then at * CFrame.Angles(0, math.pi, 0) else at,
 				pieces = take(kit, "Door", Vector3.new(wide, 1, bay), model, paint),
@@ -254,29 +266,38 @@ function Gear.step(gear: Gear, k: number, pivot: CFrame, runway: number)
 		end
 	end
 	local up = (k - G.UpFrom) / (G.UpTo - G.UpFrom)
-	local first = gear.legs[1]
 	-- The wheels turn with the ground they cover, and run down once they start folding.
-	gear.spin += (pivot.Z - (gear.lastZ or pivot.Z)) / first.radius * (1 - math.clamp(up * 2, 0, 1))
+	gear.rolled += (pivot.Z - (gear.lastZ or pivot.Z)) * (1 - math.clamp(up * 2, 0, 1))
 	gear.lastZ = pivot.Z
 	for _, leg in gear.legs do
 		local mine = up - leg.delay
 		local fold = smooth(mine / G.LegShare)
 		local shut = smooth((mine - G.LegShare * 0.8) / (1 - G.LegShare * 0.8 - leg.delay))
-		local hinge = pivot
-			* CFrame.new(leg.hinge)
-			* CFrame.Angles(-leg.turn * fold * math.pi / 2, 0, 0)
-			* CFrame.Angles(0, 0, leg.lean * (1 - fold))
+		local hinge = pivot * CFrame.new(leg.hinge) * CFrame.Angles(-leg.turn * fold * math.pi / 2, 0, 0)
 		-- Down, the strut reaches for the runway as far as its spring goes; folding, it slides together.
 		local down = -hinge.UpVector.Y
 		local reach = if down < -0.3 then (runway + leg.radius - hinge.Y) / down else leg.length
 		reach = math.clamp(reach, leg.length - G.Press, leg.length + G.Droop)
 		reach += (leg.tucked - reach) * fold
 		local gone = fold >= 1
-		put(leg.leg, hinge, gone)
-		local axle = hinge * CFrame.new(0, -reach, 0)
-		put(leg.foot, axle, gone)
-		for _, w in leg.wheels do
-			put(w.pieces, axle * CFrame.new(w.at) * CFrame.Angles(gear.spin * first.radius / leg.radius, 0, 0), gone)
+		local beside = CFrame.new(leg.beside, 0, 0)
+		put(leg.leg, hinge * beside, gone)
+		local wheel = hinge * CFrame.new(0, -reach, 0)
+		put(leg.foot, wheel * beside, gone)
+		-- The axle's model reaches toward -X.
+		put(leg.axle, wheel * beside * CFrame.Angles(0, if leg.beside < 0 then math.pi else 0, 0), gone)
+		put(leg.wheel, wheel * CFrame.Angles(gear.rolled / leg.radius, 0, 0), gone)
+		-- The brace runs from the hull ahead of the hinge to the middle of the leg.
+		local top = pivot * (leg.hinge + Vector3.new(leg.beside, 0, 0) + leg.braceTop)
+		local low = (hinge * beside * CFrame.new(0, -leg.braceLow, 0)).Position
+		local long = (top - low).Magnitude
+		local along = CFrame.lookAt(low, top, pivot.RightVector) * CFrame.Angles(-math.pi / 2, 0, 0)
+		for i, p in leg.brace do
+			local size = leg.braceSizes[i]
+			p.part.Size = Vector3.new(size.X, size.Y * long, size.Z)
+			table.insert(parts, p.part)
+			table.insert(frames, along * CFrame.new(0, p.at.Y * long, 0))
+			p.part.Transparency = if gone then 1 else 0
 		end
 		for _, door in leg.doors do
 			put(door.pieces, pivot * door.at * CFrame.Angles(0, 0, math.rad(G.DoorDegrees) * (1 - shut)), shut >= 1)

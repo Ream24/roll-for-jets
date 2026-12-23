@@ -86,7 +86,7 @@ return {
 	},
 
 	-- Landing gear for the takeoff (task 86): assets/models/landing-gear/build.py.
-	LandingGear = 119284617173405,
+	LandingGear = 100345836563864,
 
 	-- Fill with new group IDs by tier as the flush kits become available.
 	-- The existing Boosts table remains the fallback for tiers awaiting upload.
