@@ -115,7 +115,10 @@ local function stepTakeoff(model: Model, plane: Plane, now: number, follow: () -
 			Sounds.cue("Takeoff", at, 1, follow, nil, channel)
 		end
 	end
-	if not plane.gearUp and t >= Taxi.seconds() * GEAR_UP_AT then
+	-- client/Launch says how far along the path the plane is; it isn't even in time (task 84).
+	local along = model:GetAttribute("LaunchProgress")
+	local share = if type(along) == "number" then along else t / Taxi.seconds()
+	if not plane.gearUp and share >= GEAR_UP_AT then
 		plane.gearUp = true
 		Sounds.cue("GearUp", at, 1, follow, nil, channel)
 	end
