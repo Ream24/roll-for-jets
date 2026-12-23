@@ -3,6 +3,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AudioSettings = require(Shared:WaitForChild("Config"):WaitForChild("AudioSettings"))
 local Parts = require(Shared:WaitForChild("Config"):WaitForChild("Parts"))
 local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
 local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
@@ -34,6 +35,7 @@ local function publish(player: Player, profile: Profile)
 	player:SetAttribute("Rolls", profile.Rolls)
 	player:SetAttribute("SupportRolls", profile.SupportRolls)
 	player:SetAttribute("ManualFire", profile.ManualFire)
+	player:SetAttribute("Audio", HttpService:JSONEncode(profile.Audio))
 	updated:FireClient(player, snapshot)
 	changed:Fire(player, snapshot)
 end
@@ -269,6 +271,15 @@ function Data.setManualFire(player: Player, on: boolean)
 	if p and p.ManualFire ~= on then
 		p.ManualFire = on
 		publish(player, p)
+	end
+end
+
+-- Settings > Audio (task 83). The client already plays it this way, so nobody needs telling.
+function Data.setAudio(player: Player, raw: unknown)
+	local p = Data.get(player)
+	if p then
+		p.Audio = AudioSettings.clean(raw)
+		player:SetAttribute("Audio", HttpService:JSONEncode(p.Audio))
 	end
 end
 

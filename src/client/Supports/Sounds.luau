@@ -7,6 +7,9 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("SupportSounds"))
+local AudioSettings = require(Shared:WaitForChild("Config"):WaitForChild("AudioSettings"))
+local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
+local Mix = require(script.Parent.Parent:WaitForChild("Mix"))
 local GameSounds = require(Shared:WaitForChild("Config"):WaitForChild("GameSounds"))
 
 export type Follow = () -> Vector3?
@@ -21,6 +24,7 @@ type Voice = {
 	follow: Follow?,
 	from: number, -- when it starts and stops, by os.clock
 	till: number,
+	channel: string, -- its slider in Settings > Audio
 	volume: number, -- with the lift the fader has no room for
 	fadeIn: number,
 	fadeOut: number,
@@ -38,6 +42,7 @@ local loops: { [Loop]: boolean } = {}
 local lastHit: { [string]: number } = {}
 local lastTake: { [string]: number } = {}
 local lastCue: { [string]: number } = {}
+local mixVersion = 0
 
 local function clipOf(name: string): { number }
 	return GameSounds.Clips[name] or Config.Clips[name]
@@ -104,6 +109,7 @@ local function newVoice(asset: number): Voice
 		follow = nil,
 		from = 0,
 		till = 0,
+		channel = "",
 		volume = 0,
 		fadeIn = 0,
 		fadeOut = 0,
@@ -151,7 +157,7 @@ end
 
 -- How loud a voice is right now, with its fades.
 local function levelOf(v: Voice, now: number): number
-	local level = v.volume * math.clamp((v.till - now) / v.fadeOut, 0, 1)
+	local level = v.volume * Mix.gain(v.channel) * math.clamp((v.till - now) / v.fadeOut, 0, 1)
 	if v.fadeIn > 0 then
 		level *= math.clamp((now - v.from) / v.fadeIn, 0, 1)
 	end
@@ -159,6 +165,7 @@ local function levelOf(v: Voice, now: number): number
 end
 
 local function playLayer(
+	channel: string,
 	layer: Layer,
 	at: Vector3,
 	volume: number,
@@ -176,6 +183,7 @@ local function playLayer(
 	local p = v.player
 	local speed = layer.speed * pitch
 	hear(v, hearing)
+	v.channel = channel
 	v.follow = follow
 	v.loop = loop
 	v.part.Position = at
@@ -194,7 +202,18 @@ local function playLayer(
 	return true
 end
 
-local function playText(text: string, at: Vector3, volume: number, hearing: Hearing, follow: Follow?, speed: number?)
+local function playText(
+	channel: string,
+	text: string,
+	at: Vector3,
+	volume: number,
+	hearing: Hearing,
+	follow: Follow?,
+	speed: number?
+)
+	if Mix.gain(channel) <= 0 then
+		return
+	end
 	local takes = takesOf(text)
 	local i = math.random(#takes)
 	if #takes > 1 and i == lastTake[text] then
@@ -208,11 +227,11 @@ local function playText(text: string, at: Vector3, volume: number, hearing: Hear
 			table.insert(waiting, {
 				at = os.clock() + layer.delay,
 				start = function()
-					playLayer(layer, follow and follow() or at, volume, pitch, hearing, follow)
+					playLayer(channel, layer, follow and follow() or at, volume, pitch, hearing, follow)
 				end,
 			})
 		else
-			playLayer(layer, at, volume, pitch, hearing, follow)
+			playLayer(channel, layer, at, volume, pitch, hearing, follow)
 		end
 	end
 end
@@ -252,19 +271,25 @@ function Sounds.play(id: string, part: string, at: Vector3, volume: number?, fol
 		end
 		lastHit[id] = now
 	end
-	playText(text, at, Config.Volume * (Config.PartVolume[part] or 1) * (volume or 1), Config.Hearing, follow)
+	if part ~= "Hit" then
+		Mix.action()
+	end
+	local channel = if part == "Hit" then "Impacts" else string.match(id, "^%a+") or "Weapons"
+	playText(channel, text, at, Config.Volume * (Config.PartVolume[part] or 1) * (volume or 1), Config.Hearing, follow)
 end
 
 -- An enemy or your own plane blowing up.
 function Sounds.explode(who: string, at: Vector3, follow: Follow?)
 	local text = Config.Explosions[who]
 	if text then
-		playText(text, at, Config.ExplosionVolume[who] or 1, Config.ExplosionHearing, follow)
+		Mix.action()
+		playText(who .. "Boom", text, at, Config.ExplosionVolume[who] or 1, Config.ExplosionHearing, follow)
 	end
 end
 
--- A sound from Config/GameSounds. `volume` and `pitch` scale it.
-function Sounds.cue(name: string, at: Vector3, volume: number?, follow: Follow?, pitch: number?)
+-- A sound from Config/GameSounds. `volume` and `pitch` scale it; `channel` is its slider when it isn't
+-- the cue's own.
+function Sounds.cue(name: string, at: Vector3, volume: number?, follow: Follow?, pitch: number?, channel: string?)
 	local cue = GameSounds.Cues[name]
 	if not cue or not folder then
 		return
@@ -274,14 +299,24 @@ function Sounds.cue(name: string, at: Vector3, volume: number?, follow: Follow?,
 		return
 	end
 	lastCue[name] = now
-	playText(cue.Text, at, cue.Volume * (volume or 1), cue.Hearing, follow, pitch)
+	playText(
+		channel or AudioSettings.Cues[name] or AudioSettings.Master,
+		cue.Text,
+		at,
+		cue.Volume * (volume or 1),
+		cue.Hearing,
+		follow,
+		pitch
+	)
 end
 
 -- A rolled item landing on its pad.
 function Sounds.reveal(rarityId: string, at: Vector3)
 	local text = GameSounds.Reveal[rarityId]
 	if text and folder then
-		playText(text, at, GameSounds.RevealVolume, GameSounds.Cues.Lever.Hearing)
+		local tier, big = Rarities.ById[rarityId], Rarities.ById[AudioSettings.BigRevealFrom]
+		local channel = if tier and tier.Order >= big.Order then "BigReveal" else "Reveal"
+		playText(channel, text, at, GameSounds.RevealVolume, GameSounds.Cues.Lever.Hearing)
 	end
 end
 
@@ -305,6 +340,13 @@ end
 
 function Sounds.step(dt: number)
 	local now = os.clock()
+	local remixed = mixVersion ~= Mix.version -- a slider moved: sounds already playing follow it
+	mixVersion = Mix.version
+	for l in loops do
+		if l.goal > 0 then
+			Mix.action()
+		end
+	end
 	for i = #waiting, 1, -1 do
 		local w = waiting[i]
 		if now >= w.at then
@@ -322,7 +364,18 @@ function Sounds.step(dt: number)
 			if now >= l.next[i] then
 				local clip = clipOf(layer.clip)
 				local at = l.follow() or Vector3.zero
-				if playLayer(layer, at, Config.Volume * Config.PartVolume.Loop, 1, Config.Hearing, l.follow, l) then
+				if
+					playLayer(
+						"LaserHum",
+						layer,
+						at,
+						Config.Volume * Config.PartVolume.Loop,
+						1,
+						Config.Hearing,
+						l.follow,
+						l
+					)
+				then
 					l.next[i] = now + (clip[3] - clip[2]) / layer.speed - Config.LoopFade
 				end
 			end
@@ -344,7 +397,7 @@ function Sounds.step(dt: number)
 			if at then
 				v.part.Position = at
 			end
-			if v.loop or v.till - now < v.fadeOut then
+			if remixed or v.loop or v.till - now < v.fadeOut then
 				v.player.Volume = math.min(3, levelOf(v, now))
 			end
 		end

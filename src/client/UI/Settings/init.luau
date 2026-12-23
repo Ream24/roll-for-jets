@@ -1,19 +1,18 @@
 --!strict
--- The Settings window (task 77): a button at the top left, under Admin. One setting so far: whether
--- your weapons fire by themselves or only while you hold the trigger. The server saves it.
+-- The Settings window: a button at the top left, under Admin. Gameplay (task 77) is whether your weapons
+-- fire by themselves or only while you hold the trigger; Audio (task 83) is the volume of everything.
+-- The server saves both.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
+local Client = script:FindFirstAncestor("Client") :: Instance
+local Mix = require(Client:WaitForChild("Mix"))
+local Audio = require(script:WaitForChild("Audio"))
+local Style = require(script:WaitForChild("Style"))
 
 local player = Players.LocalPlayer
 local Settings = {}
-
-local navy = Color3.fromHex("#09162B")
-local slate = Color3.fromHex("#1B3150")
-local muted = Color3.fromHex("#B2C4DE")
-local white = Color3.fromHex("#F5FAFF")
-local cyan = Color3.fromHex("#46E1FA")
 
 local MODES = {
 	{ Manual = false, Name = "AUTO", Text = "Weapons shoot by themselves as soon as an enemy is locked." },
@@ -24,96 +23,28 @@ local MODES = {
 	},
 }
 
-local function round(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
-
-local function border(parent: Instance): UIStroke
-	local s = Instance.new("UIStroke")
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Color = cyan
-	s.Thickness = 1.5
-	s.Parent = parent
-	return s
-end
-
-local function button(parent: Instance, name: string, text: string, size: UDim2, position: UDim2): TextButton
-	local b = Instance.new("TextButton")
-	b.Name = name
-	b.Text = text
-	b.Size = size
-	b.Position = position
-	b.BackgroundColor3 = slate
-	b.TextColor3 = white
-	b.Font = Enum.Font.FredokaOne
-	b.TextSize = 15
-	round(b, 8)
-	b.Parent = parent
-	return b
-end
-
-local function label(parent: Instance, text: string, size: number, color: Color3, y: number, height: number): TextLabel
-	local t = Instance.new("TextLabel")
-	t.BackgroundTransparency = 1
-	t.Position = UDim2.fromOffset(16, y)
-	t.Size = UDim2.new(1, -32, 0, height)
-	t.Font = Enum.Font.GothamBold
-	t.TextSize = size
-	t.TextColor3 = color
-	t.TextWrapped = true
-	t.TextXAlignment = Enum.TextXAlignment.Left
-	t.TextYAlignment = Enum.TextYAlignment.Top
-	t.Text = text
-	t.Parent = parent
-	return t
-end
-
-function Settings.start()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "SettingsUI"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 9 -- under the admin panel
-	local open = button(gui, "Open", "SETTINGS", UDim2.fromOffset(84, 32), UDim2.fromOffset(12, 52))
-	open.BackgroundColor3 = navy
-	border(open)
-
-	local window = Instance.new("Frame")
-	window.Name = "Window"
-	window.Position = UDim2.fromOffset(12, 92)
-	window.Size = UDim2.fromOffset(300, 172)
-	window.BackgroundColor3 = navy
-	window.Active = true
-	window.Visible = false
-	round(window, 12)
-	border(window)
-	window.Parent = gui
-	label(window, "SETTINGS", 18, cyan, 14, 20)
-	label(window, "Weapon fire", 14, white, 44, 18)
-	local detail = label(window, "", 12, muted, 112, 50)
-	local close = button(window, "Close", "X", UDim2.fromOffset(28, 28), UDim2.new(1, -38, 0, 10))
-	close.BackgroundColor3 = Color3.fromRGB(170, 50, 60)
-
+local function gameplay(page: Frame)
+	Style.label(page, "Weapon fire", 15, Style.white, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(2, 4))
+	local detail = Style.label(page, "", 13, Style.muted, UDim2.new(1, -4, 0, 60), UDim2.fromOffset(2, 78))
 	local choices: { TextButton } = {}
 	local function refresh()
 		local manual = player:GetAttribute("ManualFire") == true
 		for i, mode in MODES do
 			local on = mode.Manual == manual
-			choices[i].BackgroundColor3 = if on then cyan else slate
-			choices[i].TextColor3 = if on then navy else white
+			choices[i].BackgroundColor3 = if on then Style.cyan else Style.slate
+			choices[i].TextColor3 = if on then Style.navy else Style.white
 			if on then
 				detail.Text = mode.Text
 			end
 		end
 	end
 	for i, mode in MODES do
-		local b = button(
-			window,
+		local b = Style.button(
+			page,
 			mode.Name,
 			mode.Name,
-			UDim2.new(0.5, -20, 0, 36),
-			UDim2.new((i - 1) * 0.5, if i == 1 then 16 else 4, 0, 68)
+			UDim2.new(0.5, -4, 0, 38),
+			UDim2.new((i - 1) * 0.5, (i - 1) * 4, 0, 32)
 		)
 		choices[i] = b
 		b.Activated:Connect(function()
@@ -122,13 +53,78 @@ function Settings.start()
 	end
 	player:GetAttributeChangedSignal("ManualFire"):Connect(refresh)
 	refresh()
+end
+
+function Settings.start()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SettingsUI"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 9 -- under the admin panel
+	local open = Style.button(gui, "Open", "SETTINGS", UDim2.fromOffset(84, 32), UDim2.fromOffset(12, 52))
+	open.BackgroundColor3 = Style.navy
+	Style.border(open)
+
+	-- The window has its own layer, over every other menu and button while it is open.
+	local top = Instance.new("ScreenGui")
+	top.Name = "SettingsWindow"
+	top.ResetOnSpawn = false
+	top.DisplayOrder = 30
+	top.Enabled = false
+	local window = Style.frame(top, "Window", UDim2.new(1, -24, 1, -16), UDim2.fromScale(0.5, 0.5), Style.navy)
+	window.AnchorPoint = Vector2.new(0.5, 0.5)
+	window.Active = true
+	Style.round(window, 12)
+	Style.border(window)
+	local most = Instance.new("UISizeConstraint")
+	most.MaxSize = Vector2.new(660, 560)
+	most.Parent = window
+	local close = Style.button(window, "Close", "X", UDim2.fromOffset(32, 32), UDim2.new(1, -44, 0, 10))
+	close.BackgroundColor3 = Style.red
+
+	local pages: { [string]: Frame } = {}
+	local tabs: { [string]: TextButton } = {}
+	local function show(id: string)
+		for key, page in pages do
+			page.Visible = key == id
+			tabs[key].BackgroundColor3 = if key == id then Style.cyan else Style.slate
+			tabs[key].TextColor3 = if key == id then Style.navy else Style.white
+		end
+		if id == "Audio" then
+			Audio.opened()
+		end
+	end
+	for i, id in { "Gameplay", "Audio" } do
+		tabs[id] = Style.button(
+			window,
+			id,
+			string.upper(id),
+			UDim2.fromOffset(112, 32),
+			UDim2.fromOffset(12 + (i - 1) * 120, 10)
+		)
+		pages[id] = Style.frame(window, id .. "Page", UDim2.new(1, -24, 1, -64), UDim2.fromOffset(12, 52))
+		tabs[id].Activated:Connect(function()
+			show(id)
+		end)
+	end
+	gameplay(pages.Gameplay)
+	Audio.build(pages.Audio)
+	show("Gameplay")
+
+	local function toggle(on: boolean)
+		top.Enabled = on
+		if not on then
+			Mix.flush()
+		end
+	end
 	open.Activated:Connect(function()
-		window.Visible = not window.Visible
+		toggle(not top.Enabled)
 	end)
 	close.Activated:Connect(function()
-		window.Visible = false
+		toggle(false)
 	end)
-	gui.Parent = player:WaitForChild("PlayerGui")
+	local playerGui = player:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
+	top.Parent = playerGui
 end
 
 return Settings
