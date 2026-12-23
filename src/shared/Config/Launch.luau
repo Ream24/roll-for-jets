@@ -12,6 +12,7 @@ return {
 	SlowestAt = 0.4, -- is slowest against the authored one here, then speeds up to the end
 	GainPerSecond = 45, -- average studs per second gained each second in flight, until top speed
 	GainMinSeconds = 0.8,
+	ArriveSeconds = 1, -- the wheels wait at most this long for the whole plane to load on a player's screen
 	RunwayStartZ = 502, -- where the plane waits on the runway (its near end is z = 513.25, past the speed rails)
 	RunwayFarZ = 230, -- the runway's far end
 	LiftOffZ = 420, -- the nose comes up about here

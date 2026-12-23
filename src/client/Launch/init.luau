@@ -93,7 +93,7 @@ local function holdCamera(model: Model)
 	camera.CameraType = Enum.CameraType.Scriptable
 end
 
-local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number, k: number)
+local function stepCamera(model: Model, span: number, s: Taxi.Sample, t: number, k: number)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return
@@ -107,7 +107,7 @@ local function stepCamera(model: Model, plane: Plane, s: Taxi.Sample, t: number,
 		shot = CFrame.lookAt(eye, s.pivot.Position)
 	else
 		-- Pull the authored camera back from the plane for bigger planes.
-		local pull = math.clamp(plane.span / Cfg.Camera.ReferenceSpan, 1, Cfg.Camera.MaxPullBack)
+		local pull = math.clamp(span / Cfg.Camera.ReferenceSpan, 1, Cfg.Camera.MaxPullBack)
 		local offset = s.camera.Position - s.pivot.Position
 		shot = s.camera.Rotation + (s.pivot.Position + offset * pull)
 	end
@@ -149,6 +149,21 @@ local function runwayY(model: Model, groundY: number): number
 	return y
 end
 
+-- Whether all of the plane has reached this player (or it has had long enough to).
+local function arrived(model: Model, t: number): boolean
+	local expected = model:GetAttribute("Pieces")
+	if type(expected) ~= "number" or t > Cfg.ArriveSeconds then
+		return true
+	end
+	local here = 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			here += 1
+		end
+	end
+	return here >= expected
+end
+
 function Launch.start()
 	local folder = Instance.new("Folder")
 	folder.Name = "LaunchGear"
@@ -175,7 +190,7 @@ function Launch.start()
 					local top = (model:GetAttribute("Speed") :: number?) or Flight.BaseSpeed
 					local s = Taxi.sample(groundY, t, top)
 					local plane = planes[model]
-					if not plane then
+					if not plane and arrived(model, t) then
 						-- Built at the plane's rest pose, so the gear fits its hull.
 						model:PivotTo(s.pivot)
 						local _, size = model:GetBoundingBox()
@@ -188,10 +203,10 @@ function Launch.start()
 					local pivot = s.pivot * Drama.body(k, GuiService.ReducedMotionEnabled)
 					model:PivotTo(pivot)
 					model:SetAttribute("LaunchPower", Drama.power(k, s.power))
-					if plane.show then
+					if plane and plane.show then
 						Drama.step(plane.show, k, s.pivot, pivot, runwayY(model, groundY))
 					end
-					if plane.gear then
+					if plane and plane.gear then
 						Gear.step(plane.gear, k, pivot, runwayY(model, groundY))
 					end
 					if model:GetAttribute("Pilot") == me.UserId then
@@ -200,7 +215,7 @@ function Launch.start()
 						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 						local seated = seat and humanoid and seat.Occupant == humanoid and humanoid.Health > 0
 						if seated and t < Taxi.seconds() then
-							stepCamera(model, plane, s, t, k)
+							stepCamera(model, if plane then plane.span else Cfg.Camera.ReferenceSpan, s, t, k)
 						elseif camModel == model then
 							releaseCamera()
 						end
