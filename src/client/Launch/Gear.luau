@@ -19,7 +19,9 @@ local BESIDE = 0.44
 
 type Piece = { part: BasePart, at: CFrame }
 type Leg = {
-	hinge: Vector3,
+	hinge: Vector3, -- folded up, inside the hull
+	stand: Vector3, -- from there to where it hangs while down
+	extra: number, -- how much longer the leg is than its bay allows for; that much slides past the hinge
 	beside: number, -- the leg stands this far to the side of its wheel
 	turn: number, -- 1 folds toward the tail, -1 toward the nose
 	length: number, -- hinge to axle, wheels on the runway
@@ -194,6 +196,35 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 		{ 1, -1 },
 		"Main"
 	)
+	-- The main legs stand wide, under the wing roots, and swing inward as they fold.
+	local stand, standY = 0, 0
+	if mains then
+		stand, standY = mains.x, mains.y
+		local skin = RaycastParams.new()
+		skin.FilterType = Enum.RaycastFilterType.Include
+		local solid: { Instance } = { hull }
+		local wings = plane:FindFirstChild("Wings")
+		if wings then
+			table.insert(solid, wings)
+		end
+		skin.FilterDescendantsInstances = solid
+		local wide = math.clamp(size.X * G.StandShare, mains.x, G.StandMost)
+		-- Both spots count: a leg needs something solid above it on each side.
+		local roof, found = math.huge, true
+		for _, side in { -1, 1 } do
+			local x = center.X + side * (wide - BESIDE * mains.scale)
+			local from = pivot:PointToWorldSpace(Vector3.new(x, center.Y - size.Y / 2 - 1, mains.z))
+			local hit = workspace:Raycast(from, up, skin)
+			if hit then
+				roof = math.min(roof, pivot:PointToObjectSpace(hit.Position).Y)
+			else
+				found = false
+			end
+		end
+		if found then
+			stand, standY = wide, math.max(roof + 0.12, mains.y - 0.4)
+		end
+	end
 	for _, d in queried do
 		d.CanQuery = false
 	end
@@ -209,7 +240,11 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 		local kind = if side == 0 then "Nose" else "Main"
 		local tire = TIRE[kind] * s
 		local uniform = Vector3.one * s
-		local legLength = f.length - ABOVE[kind] * s
+		-- How far it stands out, and how much higher or lower than its folded place.
+		local out = if side == 0 then 0 else stand - f.x
+		local rise = if side == 0 then 0 else standY - f.y
+		local length = math.max(f.length + rise, ABOVE[kind] * s + 0.6)
+		local legLength = length - ABOVE[kind] * s
 		local x = center.X + (if side == 0 then 0 else side * f.x)
 		local brace = take(kit, "Brace", uniform, model, paint)
 		local braceSizes = {}
@@ -220,9 +255,11 @@ function Gear.new(plane: Model, parent: Instance): Gear?
 		end
 		local leg: Leg = {
 			hinge = Vector3.new(x, f.y, f.z),
+			stand = Vector3.new(side * out, rise, 0),
+			extra = length - f.length,
 			beside = -side * BESIDE * s,
 			turn = f.turn,
-			length = f.length,
+			length = length,
 			tucked = f.tucked,
 			radius = tire,
 			delay = if side == 0 then 0 else G.MainsLater,
@@ -273,7 +310,9 @@ function Gear.step(gear: Gear, k: number, pivot: CFrame, runway: number)
 		local mine = up - leg.delay
 		local fold = smooth(mine / G.LegShare)
 		local shut = smooth((mine - G.LegShare * 0.8) / (1 - G.LegShare * 0.8 - leg.delay))
-		local hinge = pivot * CFrame.new(leg.hinge) * CFrame.Angles(-leg.turn * fold * math.pi / 2, 0, 0)
+		local hinge = pivot
+			* CFrame.new(leg.hinge + leg.stand * (1 - fold))
+			* CFrame.Angles(-leg.turn * fold * math.pi / 2, 0, 0)
 		-- Down, the strut reaches for the runway as far as its spring goes; folding, it slides together.
 		local down = -hinge.UpVector.Y
 		local reach = if down < -0.3 then (runway + leg.radius - hinge.Y) / down else leg.length
@@ -281,14 +320,14 @@ function Gear.step(gear: Gear, k: number, pivot: CFrame, runway: number)
 		reach += (leg.tucked - reach) * fold
 		local gone = fold >= 1
 		local beside = CFrame.new(leg.beside, 0, 0)
-		put(leg.leg, hinge * beside, gone)
+		put(leg.leg, hinge * beside * CFrame.new(0, leg.extra * fold, 0), gone)
 		local wheel = hinge * CFrame.new(0, -reach, 0)
 		put(leg.foot, wheel * beside, gone)
 		-- The axle's model reaches toward -X.
 		put(leg.axle, wheel * beside * CFrame.Angles(0, if leg.beside < 0 then math.pi else 0, 0), gone)
 		put(leg.wheel, wheel * CFrame.Angles(gear.rolled / leg.radius, 0, 0), gone)
 		-- The brace runs from the hull ahead of the hinge to the middle of the leg.
-		local top = pivot * (leg.hinge + Vector3.new(leg.beside, 0, 0) + leg.braceTop)
+		local top = pivot * (leg.hinge + leg.stand * (1 - fold) + Vector3.new(leg.beside, 0, 0) + leg.braceTop)
 		local low = (hinge * beside * CFrame.new(0, -leg.braceLow, 0)).Position
 		local long = (top - low).Magnitude
 		local along = CFrame.lookAt(low, top, pivot.RightVector) * CFrame.Angles(-math.pi / 2, 0, 0)
