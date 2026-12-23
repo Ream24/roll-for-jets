@@ -1,0 +1,536 @@
+{
+  "Autocannon": {
+    "muzzle": [
+      0,
+      -0.55,
+      -2.3
+    ],
+    "kindGlow": "ffe15a",
+    "pieces": {
+      "Autocannon_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 608
+      },
+      "Autocannon_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 800
+      },
+      "Autocannon_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 568
+      },
+      "Autocannon_Paint": {
+        "color": [
+          255,
+          220,
+          57
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 540
+      },
+      "Autocannon_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 312
+      },
+      "Autocannon_Glow": {
+        "color": [
+          255,
+          225,
+          90
+        ],
+        "material": "Neon",
+        "triangles": 912
+      }
+    }
+  },
+  "Missiles": {
+    "muzzle": [
+      0,
+      -0.6,
+      -1.9
+    ],
+    "kindGlow": "ff783c",
+    "pieces": {
+      "Missiles_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 492
+      },
+      "Missiles_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 1252
+      },
+      "Missiles_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 640
+      },
+      "Missiles_Paint": {
+        "color": [
+          255,
+          99,
+          38
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 588
+      },
+      "Missiles_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 372
+      },
+      "Missiles_Glow": {
+        "color": [
+          255,
+          120,
+          60
+        ],
+        "material": "Neon",
+        "triangles": 548
+      }
+    }
+  },
+  "Laser": {
+    "muzzle": [
+      0,
+      -0.5,
+      -2.6
+    ],
+    "kindGlow": "5ae6ff",
+    "pieces": {
+      "Laser_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 216
+      },
+      "Laser_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 380
+      },
+      "Laser_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 240
+      },
+      "Laser_Paint": {
+        "color": [
+          -14,
+          175,
+          206
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 672
+      },
+      "Laser_Glow": {
+        "color": [
+          90,
+          230,
+          255
+        ],
+        "material": "Neon",
+        "triangles": 348
+      },
+      "Laser_Light": {
+        "color": [
+          236,
+          255,
+          255
+        ],
+        "material": "Neon",
+        "triangles": 144
+      },
+      "Laser_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 368
+      }
+    }
+  },
+  "Flak": {
+    "muzzle": [
+      0,
+      -0.7,
+      -2.1
+    ],
+    "kindGlow": "ffaa46",
+    "pieces": {
+      "Flak_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 444
+      },
+      "Flak_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 224
+      },
+      "Flak_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 452
+      },
+      "Flak_Paint": {
+        "color": [
+          242,
+          146,
+          34
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 324
+      },
+      "Flak_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 312
+      },
+      "Flak_Glow": {
+        "color": [
+          255,
+          170,
+          70
+        ],
+        "material": "Neon",
+        "triangles": 568
+      }
+    }
+  },
+  "Drone": {
+    "muzzle": [
+      0,
+      -0.9,
+      0
+    ],
+    "kindGlow": "8cff8c",
+    "pieces": {
+      "Drone_Rack_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 120
+      },
+      "Drone_Rack_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 60
+      },
+      "Drone_Rack_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 240
+      },
+      "Drone_Rack_Paint": {
+        "color": [
+          14,
+          202,
+          131
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 84
+      },
+      "Drone_Rack_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 120
+      },
+      "Drone_Rack_Glow": {
+        "color": [
+          140,
+          255,
+          140
+        ],
+        "material": "Neon",
+        "triangles": 84
+      },
+      "Drone_Flyer_Paint": {
+        "color": [
+          14,
+          202,
+          131
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 820
+      },
+      "Drone_Flyer_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 300
+      },
+      "Drone_Flyer_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 280
+      },
+      "Drone_Flyer_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 1040
+      },
+      "Drone_Flyer_Glow": {
+        "color": [
+          140,
+          255,
+          140
+        ],
+        "material": "Neon",
+        "triangles": 1184
+      },
+      "Drone_Flyer_Light": {
+        "color": [
+          236,
+          255,
+          255
+        ],
+        "material": "Neon",
+        "triangles": 36
+      },
+      "Drone_Flyer_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 144
+      }
+    }
+  },
+  "PointDefense": {
+    "muzzle": [
+      0,
+      -0.9,
+      -0.4
+    ],
+    "kindGlow": "78b4ff",
+    "pieces": {
+      "PointDefense_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 504
+      },
+      "PointDefense_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 312
+      },
+      "PointDefense_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 500
+      },
+      "PointDefense_Paint": {
+        "color": [
+          41,
+          119,
+          255
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 348
+      },
+      "PointDefense_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 268
+      },
+      "PointDefense_Glow": {
+        "color": [
+          120,
+          180,
+          255
+        ],
+        "material": "Neon",
+        "triangles": 536
+      },
+      "PointDefense_Light": {
+        "color": [
+          236,
+          255,
+          255
+        ],
+        "material": "Neon",
+        "triangles": 52
+      }
+    }
+  },
+  "FreeDrone": {
+    "muzzle": null,
+    "kindGlow": "8cff8c",
+    "pieces": {
+      "FreeDrone_Paint": {
+        "color": [
+          14,
+          202,
+          131
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 820
+      },
+      "FreeDrone_Graphite": {
+        "color": [
+          52,
+          68,
+          91
+        ],
+        "material": "Metal",
+        "triangles": 300
+      },
+      "FreeDrone_Ivory": {
+        "color": [
+          237,
+          244,
+          248
+        ],
+        "material": "SmoothPlastic",
+        "triangles": 280
+      },
+      "FreeDrone_Carbon": {
+        "color": [
+          16,
+          26,
+          42
+        ],
+        "material": "Metal",
+        "triangles": 1040
+      },
+      "FreeDrone_Glow": {
+        "color": [
+          140,
+          255,
+          140
+        ],
+        "material": "Neon",
+        "triangles": 1184
+      },
+      "FreeDrone_Light": {
+        "color": [
+          236,
+          255,
+          255
+        ],
+        "material": "Neon",
+        "triangles": 36
+      },
+      "FreeDrone_Titanium": {
+        "color": [
+          145,
+          166,
+          185
+        ],
+        "material": "Metal",
+        "triangles": 144
+      }
+    }
+  }
+}

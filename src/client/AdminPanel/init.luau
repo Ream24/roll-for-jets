@@ -6,6 +6,7 @@
 --   Economy: infinite resources, give coins / gems / sapphires, max or reset the skill tree
 --   Planes:  equip a whole plane of one tier, any single part, or get one of every part
 --   Rolls:   force every roll to one rarity
+--   Music:   the background music for everyone in the server
 -- The server checks every action (src/server/Admin), so this panel grants nothing by itself.
 
 local Players = game:GetService("Players")
@@ -15,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Admins = require(Config:WaitForChild("Admins"))
+local Music = require(Config:WaitForChild("Music"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
@@ -261,10 +263,19 @@ end
 -- Pages ------------------------------------------------------------------------------------
 
 local function playerPage(page: Frame)
-	local walk = section(page, "Walk speed", "How fast you walk around the hangars. 16 is normal.")
+	local walk = section(
+		page,
+		"Walk speed",
+		("How fast you walk around the hangars. %d is normal."):format(Admins.NormalWalkSpeed)
+	)
 	local row = flow(walk, Vector2.new(88, 34))
 	for i, speed in Admins.WalkSpeeds do
-		local b = button(row, if speed == 16 then "16 normal" else tostring(speed), UDim2.new(), BG)
+		local b = button(
+			row,
+			if speed == Admins.NormalWalkSpeed then speed .. " normal" else tostring(speed),
+			UDim2.new(),
+			BG
+		)
 		b.LayoutOrder = i
 		b.Activated:Connect(function()
 			Remotes.AdminAction:FireServer("WalkSpeed", speed)
@@ -405,12 +416,40 @@ local function rollsPage(page: Frame)
 	end
 end
 
+local function musicPage(page: Frame)
+	local card = section(page, "Background music", "Everyone in this server hears your pick.")
+	local buttons: { [string]: TextButton } = {}
+	local function show()
+		local current = workspace:GetAttribute("Music")
+		for id, b in buttons do
+			b.BackgroundColor3 = if id == current then ACCENT else BG
+			b.TextColor3 = if id == current then BG else TEXT
+		end
+	end
+	local function add(id: string, label: string, done: string)
+		local b = button(card, label, UDim2.new(1, 0, 0, 38), BG)
+		b.Name = id
+		buttons[id] = b
+		b.Activated:Connect(function()
+			Remotes.AdminAction:FireServer("Music", id)
+			say(done)
+		end)
+	end
+	for _, track in Music.Tracks do
+		add(track.Id, ("%s  ·  %s"):format(track.Name, track.Mood), "Now playing " .. track.Name)
+	end
+	add("Off", "Off", "Music off")
+	workspace:GetAttributeChangedSignal("Music"):Connect(show)
+	show()
+end
+
 local TABS = {
 	{ "Player", playerPage },
 	{ "Flight", flightPage },
 	{ "Economy", economyPage },
 	{ "Planes", planesPage },
 	{ "Rolls", rollsPage },
+	{ "Music", musicPage },
 }
 
 local function build()
@@ -489,7 +528,7 @@ local function build()
 	end
 	for i, tab in TABS do
 		local name, fill = tab[1], tab[2]
-		local b = button(tabs, name, UDim2.fromOffset(98, 32))
+		local b = button(tabs, name, UDim2.new(1 / #TABS, -6, 0, 32))
 		b.LayoutOrder = i
 		b.Font = Enum.Font.FredokaOne
 		b.TextSize = 15

@@ -20,13 +20,15 @@ local IndexConfig = require(Config:WaitForChild("Index"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
+local SupportsConfig = require(Config:WaitForChild("Supports"))
+local Supports = require(Shared:WaitForChild("Supports"))
 local Odds = require(Shared:WaitForChild("Odds"))
 local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local View = require(script.View)
 
-type Snapshot = { Inventory: { [string]: number }, Planes: { [string]: boolean }? }
+type Snapshot = { Inventory: { [string]: number }, Planes: { [string]: boolean }?, Supports: { [string]: number }? }
 
 -- One card. Chance nil = not rolled; Tag (top right) then says what it is instead.
 export type Item = {
@@ -45,6 +47,7 @@ export type Item = {
 	Progress: { got: number, total: number }?, -- Planes: parts owned of the set
 	Claim: string?, -- Planes: "ready" or "claimed"
 	RarityId: string?,
+	Section: string?, -- title of the block it sits in within its tab (nil = the tab has no blocks)
 }
 
 local WOOD = Color3.fromHex("#BE8955")
@@ -112,6 +115,64 @@ Sources.Part = function(category, profile)
 		local part = Parts.BySlotAndRarity[slot.Id][tier.Id]
 		if part then
 			add(part, tier)
+		end
+	end
+	return items
+end
+
+-- Supports (task 69): every kind, each from the starter (if it has one) up the tiers.
+Sources.Support = function(_category, profile)
+	local items: { Item } = {}
+	local owned = profile.Supports or {}
+	for _, kindId in SupportsConfig.Order do
+		local kind = SupportsConfig.Kinds[kindId]
+		local list = {}
+		if IndexConfig.ShowStarters and Supports.ById[kindId .. "_Wooden"] then
+			table.insert(list, Supports.ById[kindId .. "_Wooden"])
+		end
+		for _, tier in Rarities.List do
+			table.insert(list, Supports.ByKindAndRarity[kindId][tier.Id])
+		end
+		for _, s in list do
+			local tier = s.RarityId and Rarities.ById[s.RarityId]
+			local st = Supports.stats(s.Id)
+			local count = owned[s.Id] or 0
+			local chance = if tier then Odds.support(tier.Id, kindId) else nil
+			local details = { ("Kind: %s"):format(kind.Name) }
+			if st and st.Fire == "Defense" then
+				table.insert(details, ('Shoots down <font color="#FFFFFF">%.1f</font> shots/s'):format(st.Rate))
+				table.insert(details, ("Range %d"):format(math.round(st.Range)))
+			elseif st then
+				table.insert(details, ('Damage <font color="#FFFFFF">%.1f</font>  ×%.1f/s'):format(st.Damage, st.Rate))
+				table.insert(
+					details,
+					("DPS %d  •  Range %d"):format(math.round(Supports.dps(s.Id)), math.round(st.Range))
+				)
+			end
+			if chance then
+				table.insert(details, ("Odds: %s"):format(Odds.label(chance)))
+			end
+			table.insert(
+				details,
+				if count > 0
+					then ('<font color="%s">Owned ×%d</font>'):format(GOOD, count)
+					else ('<font color="%s">Not found yet</font>'):format(BAD)
+			)
+			table.insert(items, {
+				Id = s.Id,
+				Name = s.Name,
+				RarityName = if tier then tier.Name else "Starter",
+				Color = if tier then tier.Color else WOOD,
+				Rainbow = tier ~= nil and tier.Rainbow == true,
+				Chance = chance,
+				Tag = if tier then nil else "Starter",
+				Found = count > 0 or tier == nil,
+				Count = count,
+				Preview = s.Id,
+				Section = IndexConfig.KindHeadings[kindId] or kind.Name,
+				Details = details,
+				RarityId = if tier then tier.Id else nil,
+			})
 		end
 	end
 	return items
@@ -197,6 +258,7 @@ function Index.start()
 	local tabs: { [string]: View.Tab } = {}
 	local tabIcons: { [string]: boolean } = {}
 	local cards: { [string]: View.Card } = {}
+	local sections: { [string]: View.Section } = {} -- by tab id and block title
 	local itemOf: { [string]: Item } = {} -- card id -> what it shows now (for the tooltip)
 	local shown: { [string]: boolean } = {}
 	local spinning: { Model } = {}
@@ -359,10 +421,30 @@ function Index.start()
 			total
 		)
 		local keep: { [string]: boolean } = {}
+		local used: { [string]: { got: number, total: number } } = {}
 		for order, item in selectedItems do
+			local title = item.Section or ""
+			local key = selected.Id .. "/" .. title
+			local section = sections[key]
+			if not section then
+				section = ui.section(key)
+				section.title.Text = title
+				section.header.Visible = title ~= ""
+				sections[key] = section
+			end
+			local tally = used[key]
+			if not tally then
+				tally = { got = 0, total = 0 }
+				used[key] = tally
+				section.frame.LayoutOrder = order
+			end
+			tally.total += 1
+			if item.Found then
+				tally.got += 1
+			end
 			local card = cards[item.Id]
 			if not card then
-				card = View.card(ui.grid, item.Id)
+				card = View.card(section.cards, item.Id)
 				cards[item.Id] = card
 				hookCard(card, item.Id)
 			end
@@ -372,6 +454,16 @@ function Index.start()
 		for id, card in cards do
 			if not keep[id] then
 				card.frame.Visible = false
+			end
+		end
+		for key, section in sections do
+			local tally = used[key]
+			section.frame.Visible = tally ~= nil
+			if tally then
+				section.count.Text = ("%d/%d"):format(tally.got, tally.total)
+				section.count.TextColor3 = if tally.got == tally.total
+					then Color3.fromHex(GOOD)
+					else Color3.new(1, 1, 1)
 			end
 		end
 	end

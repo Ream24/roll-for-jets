@@ -97,10 +97,7 @@ Enemies.HealthPer = 1000
 Enemies.DamagePer = 1500
 Enemies.BountyPer = 2000
 
--- Your weapon: fires forward on its own; aim by steering. Damage per shot = Firepower.
-Enemies.FireRate = 5 -- shots per second
-Enemies.FireRange = 450
-Enemies.FireConeDegrees = 9
+-- Your guns are the supports on your plane's mounts now (task 69): Config/Supports.
 
 -- Enemy shots.
 Enemies.BulletSpeed = 320

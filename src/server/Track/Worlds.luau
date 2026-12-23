@@ -24,6 +24,7 @@ local TrackConfig = require(Config:WaitForChild("Track"))
 local Assets = require(script.Parent.Parent:WaitForChild("Assets"))
 
 local Architecture = require(Shared:WaitForChild("Architecture"))
+local WorldMask = require(Shared:WaitForChild("WorldMask"))
 local Worlds = {}
 
 type Piece = { part: MeshPart, offset: CFrame, paint: string }
@@ -105,7 +106,9 @@ local function loadKits(assetId: number): { [string]: Kit }
 end
 
 -- Publishes one world's kits and builds its crash boxes. Returns how many layout rows have a kit.
-function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
+-- `overlay`: an overlay world (Config/Track Overlays, #106) is looks only and gets no crash boxes.
+-- Rows hidden by an overlay's mask (Shared/WorldMask) get no box either, since nothing is drawn there.
+function Worlds.build(biome: { World: string?, StartMeters: number }, scenery: Instance, overlay: boolean?): number
 	local worldId = biome.World
 	local assetId = worldId and (Models.Worlds or {})[worldId]
 	local layoutModule = worldId and layouts:FindFirstChild(worldId)
@@ -124,6 +127,13 @@ function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
 	end
 	local library = Instance.new("Folder")
 	library.Name = worldId
+	-- How many pieces the library holds, so clients can wait until all of them have replicated
+	-- (client/WorldScenery): building from a half-arrived library leaves kits half drawn.
+	local pieceCount = 0
+	for _, kit in kits do
+		pieceCount += #kit.pieces
+	end
+	library:SetAttribute("Pieces", pieceCount)
 	for kitName, kit in kits do
 		local m = Instance.new("Model")
 		m.Name = kitName
@@ -140,10 +150,14 @@ function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
 	local shrink = TrackConfig.WorldProxy.Shrink
 	local placed = 0
 	local serial: { [string]: number } = {}
+	local hidden = WorldMask.skipped(worldId, false)
 	for i, row in layout.instances do
 		local kitName, x, y, z, s, yaw = row[1], row[3], row[4], row[5], row[6], row[7]
 		local kit = kits[kitName]
-		if kit then
+		-- Serials count every row, hidden or not, so building variety stays the same as before.
+		if kit and hidden[i] then
+			serial[kitName] = (serial[kitName] or 0) + 1
+		elseif kit then
 			local root = CFrame.new(x, y, z0 + z) * CFrame.Angles(0, yaw, 0)
 			-- Astra's building variety (#97): the client paints and details the same rows; the
 			-- server only needs the height stretch so the crash box matches.
@@ -156,7 +170,7 @@ function Worlds.build(biome: TrackConfig.Biome, scenery: Instance): number
 			local cx = root:PointToWorldSpace((kit.hi + kit.lo) / 2 * s).X
 			local inLane = math.abs(cx) - reach < TrackConfig.CorridorHalfWidth
 			local still = not moving[i]
-			if size.Y >= proxyHeight and row[2] ~= "Sky" and still and not inLane then
+			if not overlay and size.Y >= proxyHeight and row[2] ~= "Sky" and still and not inLane then
 				local center = (kit.hi + kit.lo) / 2 * stretch
 				local proxy = Instance.new("Part")
 				proxy.Name = kitName

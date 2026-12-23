@@ -24,7 +24,7 @@ type Slot = {
 	center: Vector3,
 	built: Building.Built,
 	owner: Player?,
-	refreshBay: (equipped: { [string]: string }?) -> (),
+	refreshBay: (equipped: { [string]: string }?, mounts: { [string]: string }?) -> (),
 }
 
 local slots: { Slot } = {}
@@ -320,8 +320,8 @@ local function assign(player: Player)
 			end)
 			profile = if ok then profile else nil
 			if profile and byPlayer[player] == slot then
-				drawn[player] = equippedKey(profile.Equipped)
-				slot.refreshBay(profile.Equipped)
+				drawn[player] = equippedKey(profile.Equipped) .. "|" .. equippedKey(profile.Mounts)
+				slot.refreshBay(profile.Equipped, profile.Mounts)
 			end
 			return
 		end
@@ -418,17 +418,43 @@ function Hangars.start()
 			end
 		end
 	end)
+	-- Supports on the plane's mounts (task 69), from the build bay's Supports tab. Same rules as
+	-- fitting a part: rate limited, only from inside your own hangar. Data.mount checks the rest.
+	Remotes.RequestMount.OnServerEvent:Connect(function(player: Player, mountId: unknown, supportId: unknown)
+		local now = os.clock()
+		local recent = fitTimes[player] or {}
+		if #recent >= FITS_PER_SECOND and now - recent[1] < 1 then
+			return
+		end
+		table.insert(recent, now)
+		if #recent > FITS_PER_SECOND then
+			table.remove(recent, 1)
+		end
+		fitTimes[player] = recent
+		local slot = byPlayer[player]
+		local Data = data()
+		if not slot or not Data or type(mountId) ~= "string" or type(supportId) ~= "string" then
+			return
+		end
+		local character = player.Character
+		local pos = character and character:GetPivot().Position
+		local offset = if pos then pos - slot.center else nil
+		if not offset or math.abs(offset.X) > H.Width / 2 or math.abs(offset.Z) > H.Depth / 2 + 8 then
+			return
+		end
+		Data.mount(player, mountId, supportId)
+	end)
 
 	local Data = data()
 	if Data then
 		Data.Changed:Connect(function(player: Player, snapshot: any)
 			local slot = byPlayer[player]
 			if slot then
-				-- A roll publishes several times; only redraw when the fitted parts changed.
-				local key = equippedKey(snapshot.Equipped)
+				-- A roll publishes several times; only redraw when the fitted parts or supports changed.
+				local key = equippedKey(snapshot.Equipped) .. "|" .. equippedKey(snapshot.Mounts or {})
 				if drawn[player] ~= key then
 					drawn[player] = key
-					slot.refreshBay(snapshot.Equipped)
+					slot.refreshBay(snapshot.Equipped, snapshot.Mounts)
 				end
 			end
 		end)

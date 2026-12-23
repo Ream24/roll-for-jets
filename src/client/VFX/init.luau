@@ -236,6 +236,9 @@ local function aura3d(model: Model, hull: BasePart, tierId: string): boolean
 	return true
 end
 
+local pilotWings: string? = nil
+local pilotHull: string? = nil
+
 local function decorate(model: Model)
 	if not settled(model) then
 		return
@@ -299,6 +302,10 @@ local function decorate(model: Model)
 	local tierId = if engineTier then engineTier.Id else "Wooden"
 	local hullPartId = hullHolder and hullHolder:GetAttribute("PartId")
 	local hullTier = if type(hullPartId) == "string" then tierOf(hullPartId) else nil
+	if model.Name == Players.LocalPlayer.Name .. "_Plane" then
+		pilotWings = if wingsTier then wingsTier.Id else nil
+		pilotHull = if hullTier then hullTier.Id else nil
+	end
 	local boostTier = model:GetAttribute("BoostTier")
 	local mount: BoostMount.Mount? = if type(boostTier) == "string"
 		then {
@@ -417,6 +424,12 @@ end
 -- Banks for 3D programs that live in a per-tier bank (enemies fire with the Common weapon's flash).
 local BURST_BANK: { [string]: string } = { MuzzleFlash = "Weapon_Common" }
 
+-- Capture the bank angle before the aircraft model disappears.
+function VFX.jetExplosion(cf: CFrame, radius: number?, wings: string?, hull: string?)
+	local size = if radius then math.clamp(radius / 7, 1, 1.55) else 1
+	Fx3d.play("Explosion", cf, { scale = Vfx.BlastScale * size, wings = wings, hull = hull })
+end
+
 -- Plays a burst at `at`: Astra's 3D version (effects3d.json, task 47/49) when its bank is loaded,
 -- else the flipbook from Config/Vfx.Bursts. `scale` multiplies its size.
 function VFX.burst(name: string, at: Vector3, scale: number?)
@@ -516,26 +529,24 @@ local function speedLines()
 	end)
 end
 
--- Your plane's last position, for the crash smoke when a run ends.
-local lastPlanePos: Vector3? = nil
+-- Snapshot the last flight frame before the server removes the model.
+local lastPlanePose: CFrame? = nil
 local function trackPlane()
 	RunService.Heartbeat:Connect(function()
 		local plane = workspace:FindFirstChild(Players.LocalPlayer.Name .. "_Plane")
 		local hull = plane and (plane :: Model).PrimaryPart
 		if hull then
-			lastPlanePos = hull.Position
+			lastPlanePose = hull.CFrame
 		end
 	end)
 	Remotes.RunEnded.OnClientEvent:Connect(function(info: any)
 		local reason = type(info) == "table" and info.Reason
-		local at = lastPlanePos
+		local at = lastPlanePose
+		lastPlanePose = nil
 		if not at or (reason ~= "Crashed" and reason ~= "Shot down") then
 			return
 		end
-		VFX.burst("Explosion", at)
-		local ground = Vector3.new(at.X, math.max(at.Y - 4, 1), at.Z)
-		task.delay(0.25, VFX.burst, "CrashSmoke", ground)
-		lastPlanePos = nil
+		VFX.jetExplosion(at, nil, pilotWings, pilotHull)
 	end)
 end
 

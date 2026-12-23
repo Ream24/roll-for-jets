@@ -1,0 +1,11 @@
+# Claude implementation brief
+
+Please review the Kestrel Air Station branch `astra/kestrel-air-station` and [the jet explosion rework in PR #105](https://github.com/Ream24/roll-for-jets/pull/105). Check which changes have reached main before integrating. Follow AGENTS.md. Keep the two systems separately reviewable.
+
+1. Watch [the full preview](previews/Kestrel.mp4) and [the launch](previews/Takeoff.mp4). Follow [the scene and animation guide](README.md) for assets/scenery/kestrel. Import the prepared scenery pieces through the group pipeline, record their IDs, and apply the Meadow replacement mask before adding the Kestrel layout. Preserve functional hangars, the existing runway, gameplay distances and downstream Windmill Vale. Verify the river join at 500 m.
+2. Drive the 35 tracks by elapsed time and interpolate every render frame. Check both train tunnels over at least two complete loops, including when streaming in late. Keep the carriage spacing, synchronized helicopter and rotors, radar, patrols, wind socks and windmills. Disable any duplicate old motion in the replacement area.
+3. Implement the five-second launch on the player's equipped jet. Match the acceleration, nose lift, wheel retraction, exhaust ramp and chase transition in takeoff.json. Apply the cinematic camera only to the launching player. Check small and large jets, all six hangars, other players' views, cancellation, respawn, Reduced Motion and mobile. Preserve server authority and the current flight start.
+4. Bring in PR #105 from `astra/jet-explosion` if still outstanding. Include its Rojo mapping for Shared.Art.EnemyBlast, enemyBlast.json, effects3d.json, JetBlast and the enemy and VFX call sites. Reuse the Flight assets. Check the large colorful fuel blast with heated wing panels, turbine and trails for destroyed jets, rams and player crashes. Keep ground impacts free of aircraft fragments. Verify a single burst per event, Reduced Motion, cleanup and unchanged damage. Check Interceptor and Bomber asset access in the group place.
+5. Report Studio footage of the loop, launch and explosions, mobile frame timing and any import or permission issues. Keep publishing and merging subject to Ream's approval.
+
+Next: Claude implements and tests the two changes, then sends Ream the review clips.

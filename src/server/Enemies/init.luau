@@ -1,7 +1,7 @@
 --!strict
 -- Enemy planes (task 14), server side. Each run gets its own enemies, simulated here:
 -- spawning ahead of the plane, moving on fixed paths (src/shared/EnemyPath), firing bullets and
--- dropping bombs, taking hits from the player's forward-firing weapon, ramming the plane.
+-- dropping bombs, taking hits from the plane's supports (server Supports/Combat, task 69), ramming the plane.
 -- The server decides every hit; clients only draw (src/client/Enemies), told through EnemyEvent.
 --
 -- Run (src/server/Run) owns each run: it calls Enemies.begin when a run starts, :step every frame
@@ -19,6 +19,8 @@ local Models = require(Config:WaitForChild("Models"))
 local Track = require(Config:WaitForChild("Track"))
 local EnemyPath = require(Shared:WaitForChild("EnemyPath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local FireControl = require(script.Parent:WaitForChild("FireControl"))
+local Combat = require(script.Parent:WaitForChild("Supports"):WaitForChild("Combat"))
 
 type Enemy = {
 	spawn: EnemyPath.Spawn,
@@ -31,16 +33,10 @@ type Enemy = {
 	shotsLeft: number,
 }
 
-type Shot = { kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number, damage: number }
+type Shot = { id: number, kind: "Bullet" | "Bomb", from: Vector3, vec: Vector3, t0: number, damage: number }
 
 export type Handle = {
-	step: (
-		self: Handle,
-		hull: CFrame,
-		velocity: Vector3,
-		meters: number,
-		firepower: number
-	) -> (number, number, number),
+	step: (self: Handle, hull: CFrame, velocity: Vector3, meters: number) -> (number, number, number),
 	stop: (self: Handle) -> (),
 }
 
@@ -70,13 +66,19 @@ local function pickKind(rng: Random, meters: number): EnemiesConfig.Kind
 	return EnemiesConfig.Kinds.Scout
 end
 
-function Enemies.begin(player: Player): Handle
+-- `loadout`: the run's fitted supports (server Supports.loadout).
+function Enemies.begin(player: Player, loadout: Combat.Loadout): Handle
 	local rng = Random.new()
 	local alive: { [number]: Enemy } = {}
 	local shots: { Shot } = {}
 	local t0 = workspace:GetServerTimeNow()
 	local nextSpawn = t0 + EnemiesConfig.FirstSpawnSeconds
-	local nextFire = t0
+	local combat = Combat.new(loadout, function(msg)
+		send(player, msg)
+	end, function()
+		return FireControl.mayFire(player)
+	end)
+	local nextShotId = 0
 	local stopped = false
 
 	local function spawnOne(hull: CFrame, planeVelocity: Vector3, meters: number, now: number)
@@ -121,13 +123,7 @@ function Enemies.begin(player: Player): Handle
 
 	local handle = {} :: Handle
 
-	function handle.step(
-		_self: Handle,
-		hull: CFrame,
-		planeVelocity: Vector3,
-		meters: number,
-		firepower: number
-	): (number, number, number)
+	function handle.step(_self: Handle, hull: CFrame, planeVelocity: Vector3, meters: number): (number, number, number)
 		if stopped then
 			return 0, 0, 0
 		end
@@ -179,28 +175,32 @@ function Enemies.begin(player: Player): Handle
 						+ planeVelocity * travel
 						+ Vector3.new(rng:NextNumber(-spread, spread), rng:NextNumber(-spread, spread), 0)
 					local dir = (aim - pos).Unit
+					nextShotId += 1
 					table.insert(shots, {
+						id = nextShotId,
 						kind = "Bullet",
 						from = pos,
 						vec = dir,
 						t0 = now,
 						damage = kind.BulletDamage * e.damageScale,
 					})
-					send(player, { Type = "Bullet", From = pos, Dir = dir, T0 = now })
+					send(player, { Type = "Bullet", Id = nextShotId, From = pos, Dir = dir, T0 = now })
 					e.shotsLeft -= 1
 					e.nextShot = if e.shotsLeft > 0 then now + 0.15 else now + kind.BurstEvery
 				end
 			end
 			if kind.BombEvery and kind.BombDamage and ahead > 0 and ahead < 500 and now >= e.nextShot then
 				local drift = e.spawn.Velocity
+				nextShotId += 1
 				table.insert(shots, {
+					id = nextShotId,
 					kind = "Bomb",
 					from = pos,
 					vec = drift,
 					t0 = now,
 					damage = kind.BombDamage * e.damageScale,
 				})
-				send(player, { Type = "Bomb", From = pos, Drift = drift, T0 = now })
+				send(player, { Type = "Bomb", Id = nextShotId, From = pos, Drift = drift, T0 = now })
 				e.nextShot = now + kind.BombEvery
 			end
 		end
@@ -222,42 +222,50 @@ function Enemies.begin(player: Player): Handle
 			end
 		end
 
-		-- The player's weapon: fires forward on its own; hits the nearest enemy in its cone.
-		if now >= nextFire then
-			nextFire = now + 1 / EnemiesConfig.FireRate
-			local look = hull.LookVector
-			local cosCone = math.cos(math.rad(EnemiesConfig.FireConeDegrees))
-			local bestId, bestDist = nil, math.huge
-			for id, e in alive do
-				local offset = EnemyPath.position(e.spawn, now) - planePos
-				local dist = offset.Magnitude
-				if dist < EnemiesConfig.FireRange and dist < bestDist and dist > 0 then
-					-- Bigger enemies are easier to hit: widen the cone by their size.
-					local cone = math.min(cosCone, math.cos(math.atan(e.kind.Radius / dist)))
-					if offset.Unit:Dot(look) >= cone then
-						bestId, bestDist = id, dist
-					end
-				end
+		-- The plane's supports (task 69): Combat picks what each one hits; damage lands here.
+		local targets: { [number]: Combat.Target } = {}
+		for id, e in alive do
+			targets[id] = { pos = EnemyPath.position(e.spawn, now), radius = e.kind.Radius }
+		end
+		local inAir: { Combat.EnemyShot } = {}
+		for _, s in shots do
+			local p = if s.kind == "Bullet"
+				then EnemyPath.bullet(s.from, s.vec, s.t0, now)
+				else EnemyPath.bomb(s.from, s.vec, s.t0, now)
+			table.insert(inAir, { id = s.id, pos = p })
+		end
+		local function hurt(id: number, amount: number)
+			local e = alive[id]
+			if not e or amount <= 0 then
+				return
 			end
-			if bestId then
-				local e = alive[bestId]
-				e.health -= firepower
-				if e.health <= 0 then
-					alive[bestId] = nil
-					bounty += e.bounty
-					kills += 1
-					send(player, { Type = "Kill", Id = bestId, Bounty = e.bounty })
-				else
-					send(player, { Type = "Hit", Id = bestId, Health = e.health, MaxHealth = e.maxHealth })
+			e.health -= amount
+			if e.health <= 0 then
+				alive[id] = nil
+				targets[id] = nil
+				bounty += e.bounty
+				kills += 1
+				send(player, { Type = "Kill", Id = id, Bounty = e.bounty })
+			else
+				send(player, { Type = "Hit", Id = id, Health = e.health, MaxHealth = e.maxHealth })
+			end
+		end
+		local function removeShot(id: number)
+			for i, s in shots do
+				if s.id == id then
+					table.remove(shots, i)
+					return
 				end
 			end
 		end
+		combat:step(now, hull, targets, inAir, hurt, removeShot)
 
 		return damage, bounty, kills
 	end
 
 	function handle.stop(_self: Handle)
 		stopped = true
+		combat:stop()
 		table.clear(alive)
 		table.clear(shots)
 		send(player, { Type = "Clear" })

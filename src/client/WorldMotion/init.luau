@@ -42,10 +42,15 @@ type Row = {
 	b: number, -- rest -Z relative to the world start, Blender-space y (phase input)
 	opacity: number,
 	lastTime: number?,
+	pose: Pose?, -- Astra's sampled world-space track (Kestrel, #106)
 }
 
 local rows: { [Model]: Row } = {}
-local tracksByWorld: { [string]: { breach: { [number]: any }, flex: { [string]: string } } } = {}
+-- A sampled rigid track (#106 motion.json): `hz` poses of 12 numbers (XYZ, then the row-major
+-- rotation) over `seconds`, for the kit pivot in world space. The last pose is an inclusive endpoint.
+type Pose = { frames: { CFrame }, hz: number, seconds: number }
+local tracksByWorld: { [string]: { breach: { [number]: any }, flex: { [string]: string }, pose: { [number]: Pose } } } =
+	{}
 
 -- Flex profiles that sway, with Astra's gain turned into a lean angle at the top.
 local SWAY: { [string]: number } = {
@@ -102,13 +107,21 @@ local function motionOf(worldId: string)
 	if cached then
 		return cached
 	end
-	local entry: { breach: { [number]: any }, flex: { [string]: string } } = { breach = {}, flex = {} }
+	local entry: { breach: { [number]: any }, flex: { [string]: string }, pose: { [number]: Pose } } =
+		{ breach = {}, flex = {}, pose = {} }
 	local folder = Shared:WaitForChild("Art"):FindFirstChild("WorldMotion")
 	local m = folder and folder:FindFirstChild(worldId)
 	if m then
 		local data = require(m :: ModuleScript) :: any
 		for _, t in data.tracks or {} do
-			if t.kind == "breach" and t.row then
+			if t.kind == nil and t.row and t.poses and data.hz then
+				-- Kestrel-style tracks: no kind, one shared hz and length for the file.
+				local frames = table.create(#t.poses)
+				for i, p in t.poses do
+					frames[i] = CFrame.new(p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12])
+				end
+				entry.pose[t.row] = { frames = frames, hz = data.hz, seconds = data.seconds }
+			elseif t.kind == "breach" and t.row then
 				entry.breach[t.row] = t
 			elseif t.kind == "flex" and t.kit then
 				entry.flex[t.kit] = t.profile
@@ -149,13 +162,16 @@ local function add(model: Model)
 		end
 	end
 	local profile = motion.flex[kit]
+	local pose = if type(rowIndex) == "number" then motion.pose[rowIndex] else nil
 	local z0 = worldStartZ(worldId)
 	rows[model] = {
 		model = model,
 		root = root,
 		kit = kit,
 		pieces = pieces,
-		family = familyOf(kit),
+		-- A sampled track replaces the family curves, so turning sails or cloud banks never move twice.
+		family = if pose then "" else familyOf(kit),
+		pose = pose,
 		sway = profile and SWAY[profile] or nil,
 		breach = jump,
 		z0 = z0,
@@ -212,6 +228,16 @@ local function poseOf(r: Row, t: number): (CFrame, number)
 		return CFrame.new(off) * root * CFrame.Angles(0, 0, -0.34 * math.cos(t * 1.45 + a)), 1
 	end
 	return root, 1
+end
+
+-- One shared clock wrapped to the track length, linear between neighbouring samples (CFrame:Lerp
+-- takes the shortest arc). Wrapping lands exactly on the first pose and never blends the last
+-- pose into the first, so the train's reset stays hidden inside the tunnels.
+local function samplePose(p: Pose, t: number): CFrame
+	local n = #p.frames
+	local k = (t % p.seconds) * p.hz
+	local i = math.min(math.floor(k), n - 2)
+	return p.frames[i + 1]:Lerp(p.frames[i + 2], math.clamp(k - i, 0, 1))
 end
 
 -- Dolphins (README "breach"): one jump per seven-second clip, drawn a little before and after
@@ -467,6 +493,10 @@ function WorldMotion.start()
 						end
 						r.lastTime = t
 					end
+				elseif r.pose then
+					-- Always played: these rows only exist near the hangars, and the train must keep
+					-- its schedule through the tunnels even when the camera is far off.
+					pose = samplePose(r.pose, t)
 				elseif r.family ~= "" then
 					if dist < moveR then
 						pose, alpha = poseOf(r, t)

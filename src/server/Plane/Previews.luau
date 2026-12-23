@@ -9,6 +9,7 @@ local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Parts = require(Config:WaitForChild("Parts")) :: any
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
+local Supports = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Supports")) :: any
 
 local Previews = {}
 
@@ -28,6 +29,21 @@ function Previews.start(Plane: any)
 		end
 		if i % 6 == 0 then
 			task.wait() -- spread the work over frames
+		end
+	end
+	-- Supports (task 69), named by their ids like parts.
+	for i, s in Supports.List do
+		local model = Plane.partModel(s.Id)
+		if model then
+			for _, d in model:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CastShadow = false
+				end
+			end
+			model.Parent = folder
+		end
+		if i % 6 == 0 then
+			task.wait()
 		end
 	end
 	-- Whole planes for the Planes tab: "Plane_<Tier>", every slot fitted with that tier's part.

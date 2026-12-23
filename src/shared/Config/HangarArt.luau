@@ -48,6 +48,36 @@ local FACE_X = -math.pi / 2 -- a kit built facing -Z turned to face +X (the left
 local FACE_NEG_X = math.pi / 2 -- turned to face -X (the right wall's stations)
 
 -- The building and its dressing. Stations are placed by Stations.luau next to their logic.
+-- Kit pieces left out of every hangar (by piece name). The orange station outlines in the shell's
+-- floor marked where the stations used to stand (task 69).
+HangarArt.HiddenPieces = { Floor_Trim = true }
+
+-- Kits you bump into with their own shape, so you can still walk under the crane (task 85). The others
+-- keep the invisible stand-in blocks under them, or are flat, overhead or out of reach.
+HangarArt.Solid = {
+	Shell = true, -- wall panels and pillars; its floor stays decoration over the slab
+	Frame = true,
+	Gantry = true,
+	ToolWall = true,
+} :: { [string]: boolean }
+
+-- Kits whose small ledges a character would climb: smooth invisible blocks instead, from corner to
+-- corner, measured from the middle of the hangar's floor.
+HangarArt.Blocks = {
+	BuildConsole = { { Vector3.new(4.4, 0, -3.4), Vector3.new(8.9, 5.8, -0.7) } },
+	UpgradeBench = {
+		{ Vector3.new(30.9, 0, -14.1), Vector3.new(35.1, 4, -5.9) },
+		{ Vector3.new(33.9, 4, -14.1), Vector3.new(35.1, 8.8, -5.9) }, -- the tool board at the back
+	},
+	ShopCounter = {
+		{ Vector3.new(28, 0, -37.2), Vector3.new(34.2, 5, -26.8) },
+		{ Vector3.new(32, 5, -37.2), Vector3.new(34.2, 9.8, -26.8) },
+	},
+	LeaderboardFrame = { { Vector3.new(34.3, 0, 25.5), Vector3.new(37.7, 17, 42.5) } },
+	ToolCart = { { Vector3.new(17, 0, 48.6), Vector3.new(22.5, 4.9, 51.3) } },
+	CableReel = { { Vector3.new(34.9, 0, 35.2), Vector3.new(37.1, 4.4, 40) } },
+} :: { [string]: { { Vector3 } } }
+
 HangarArt.Building = {
 	{ Kit = "Shell", At = Vector3.new(0, 0, 0) },
 	{ Kit = "Frame", At = Vector3.new(0, 0, -58) },
@@ -78,8 +108,8 @@ HangarArt.BannerX = 37
 HangarArt.BannerZ = { -44, -22, 0 }
 
 HangarArt.Stations = {
-	RollLever = { Kit = "RollLever", At = Vector3.new(-37, 0.45, -35), Yaw = FACE_X },
-	RollPad = { Kit = "RollPad", At = Vector3.new(-25, 0, -26) },
+	RollLever = { Kit = "RollLever", At = Vector3.new(-37, 0.45, -47), Yaw = FACE_X }, -- placed per lever (Stations)
+	RollPad = { Kit = "RollPad", At = Vector3.new(-25, 0, -42) }, -- placed per pad (Stations)
 	BuildStand = { Kit = "BuildStand", At = Vector3.new(0, 0, 14) },
 	Gantry = { Kit = "Gantry", At = Vector3.new(0, 0.45, 14) },
 	BuildConsole = { Kit = "BuildConsole", At = Vector3.new(0, 0.45, -2) },

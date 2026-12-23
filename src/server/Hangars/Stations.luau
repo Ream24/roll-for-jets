@@ -6,13 +6,14 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
-local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Build = require(Config:WaitForChild("Build"))
 local H = require(Config:WaitForChild("Hangars"))
 local Rarities = require(Config:WaitForChild("Rarities"))
+local Slots = require(Config:WaitForChild("Slots"))
+local SupportsConfig = require(Config:WaitForChild("Supports"))
 local RollShow = require(Config:WaitForChild("RollShow"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Art = require(Config:WaitForChild("HangarArt"))
@@ -99,7 +100,7 @@ local function prop(name: string, at: Vector3, facing: Vector3, scale: number, s
 	return m
 end
 
-local function sign(parent: Instance, text: string, at: Vector3, facing: Vector3, width: number)
+local function sign(parent: Instance, text: string, at: Vector3, facing: Vector3, width: number): TextLabel
 	local Building = require(script.Parent:WaitForChild("Building")) :: any
 	local p = part({
 		Name = "StationSign",
@@ -109,7 +110,7 @@ local function sign(parent: Instance, text: string, at: Vector3, facing: Vector3
 		CanQuery = false,
 		CanCollide = false,
 	}, parent)
-	Building.text(p, Enum.NormalId.Front, text, C.Trim, 40)
+	return Building.text(p, Enum.NormalId.Front, text, C.Trim, 40)
 end
 
 ---------------------------------------------------------------------------------------------
@@ -136,17 +137,61 @@ local function hideAll(root: Instance, keep: { [string]: boolean }?)
 	end
 end
 
+-- For a stand-in whose kit is solid itself.
+local function passable(root: Instance)
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+end
+
 local function station(ctx: Context, key: string, parent: Instance): Model?
 	return Kits.put(Art.Stations[key], ctx.center, parent)
 end
 ---------------------------------------------------------------------------------------------
--- Roll: two levers and a round pad. The rolled part floats over the pad (the client spins it).
+-- Roll: two levers, each with its own round pad and special-roll panel (task 69). The parts lever
+-- rolls plane parts (all slots, or the one category the player picked); the supports lever rolls
+-- only supports. The rolled item floats over that lever's pad (the client spins it).
 
-local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instance): (BasePart, ProximityPrompt)
+export type LeverSpec = {
+	Id: string, -- "Parts" or "Supports": the lever kind Roll.request takes
+	Station: string, -- the station model's name (the client finds pads and panels by it)
+	Lever: Vector3,
+	Pad: Vector3,
+	Panel: Vector3,
+	Sign: string,
+	Color: Color3?, -- knob and arm tint; nil keeps the classic red knob
+}
+
+local LEVERS: { LeverSpec } = {
+	{
+		Id = "Parts",
+		Station = "RollStation",
+		Lever = H.Stations.RollLever,
+		Pad = H.Stations.RollPad,
+		Panel = H.Stations.RollPanel,
+		Sign = "ROLL",
+	},
+	{
+		Id = "Supports",
+		Station = "SupportStation",
+		Lever = H.Stations.SupportLever,
+		Pad = H.Stations.SupportPad,
+		Panel = H.Stations.SupportPanel,
+		Sign = "SUPPORTS",
+		Color = SupportsConfig.LeverColor,
+	},
+}
+
+local function lever(ctx: Context, spec: LeverSpec, parent: Instance): (BasePart, ProximityPrompt, TextLabel)
+	local at = ctx.center + spec.Lever
 	local holder = Instance.new("Model")
-	holder.Name = if golden then "LuckyLever" else "RollLever"
+	holder.Name = "RollLever"
+	holder:SetAttribute("Lever", spec.Id)
 	holder.Parent = parent
 	local inward = Vector3.new(1, 0, 0) -- levers stand on the left wall, facing the middle
+	local tint = spec.Color
 	part({
 		Name = "Base",
 		Size = Vector3.new(3, 1.2, 4),
@@ -158,7 +203,7 @@ local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instanc
 		Name = "Housing",
 		Size = Vector3.new(2.2, 4.4, 2.2),
 		Position = at + Vector3.new(0, 3.4, 0),
-		Color = if golden then Color3.fromRGB(120, 86, 20) else C.Paint,
+		Color = if tint then tint:Lerp(C.SteelDark, 0.55) else C.Paint,
 		Material = Enum.Material.Metal,
 	}, holder)
 	part({
@@ -169,14 +214,15 @@ local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instanc
 		Color = C.SteelDark,
 		Material = Enum.Material.Metal,
 	}, holder)
-	-- The arm turns about the hub (X axis). Up and back is ready; forward and down is pulled.
+	-- The arm turns about the hub (X axis). Up and back is ready; forward and down is pulled. The
+	-- server never moves it: it stamps PulledAt and every client swings it smoothly (Hangar/Levers).
 	local hinge = at + Vector3.new(0, 5, 0)
 	local arm = part({
 		Name = "Arm",
 		Size = Vector3.new(0.5, 6, 0.5),
-		CFrame = CFrame.new(hinge) * CFrame.Angles(0, 0, 0) * CFrame.new(0, 3, 0),
-		Color = if golden then Color3.fromRGB(255, 200, 40) else Color3.fromRGB(210, 216, 226),
-		Material = if golden then Enum.Material.Foil else Enum.Material.Metal,
+		CFrame = CFrame.new(hinge) * CFrame.new(0, 3, 0),
+		Color = Color3.fromRGB(210, 216, 226),
+		Material = Enum.Material.Metal,
 		CanCollide = false,
 	}, holder)
 	local knob = part({
@@ -184,29 +230,38 @@ local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instanc
 		Shape = Enum.PartType.Ball,
 		Size = Vector3.new(1.8, 1.8, 1.8),
 		CFrame = arm.CFrame * CFrame.new(0, 3.2, 0),
-		Color = if golden then Color3.fromRGB(255, 205, 50) else Color3.fromRGB(220, 40, 40),
-		Material = if golden then Enum.Material.Neon else Enum.Material.SmoothPlastic,
+		Color = tint or Color3.fromRGB(220, 40, 40),
+		Material = if tint then Enum.Material.Neon else Enum.Material.SmoothPlastic,
 		CanCollide = false,
 	}, holder)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0, weld.Part1 = arm, knob
 	weld.Parent = knob
 	knob.Anchored = false
-	if golden then
+	knob.Massless = true
+	if tint then
 		local light = Instance.new("PointLight")
-		light.Color = Color3.fromRGB(255, 200, 60)
+		light.Color = tint
 		light.Range = 10
 		light.Brightness = 1.2
 		light.Parent = knob
 	end
 	arm:SetAttribute("Hinge", hinge)
-	local pp = prompt(holder:FindFirstChild("Housing") :: Instance, "Pull", "Roll", "Roll")
-	sign(holder, if golden then "LUCKY" else "ROLL", at + Vector3.new(-1.4, 14.5, 0), inward, 6) -- above the arm's reach
+	local pp = prompt(
+		holder:FindFirstChild("Housing") :: Instance,
+		"Pull",
+		if spec.Id == "Supports" then "Roll supports" else "Roll parts",
+		"Roll"
+	)
+	pp:SetAttribute("Lever", spec.Id)
+	local label = sign(holder, spec.Sign, at + Vector3.new(-1.4, 14.5, 0), inward, 7) -- above the arm's reach
 	if useArt then
 		hideAll(holder, { StationSign = true }) -- before the kit goes in, or it would hide that too
-		local kit = station(ctx, if golden then "LuckyLever" else "RollLever", holder)
+		local base = Art.Stations.RollLever
+		local kit =
+			Kits.put({ Kit = base.Kit, At = spec.Lever + Vector3.new(0, 0.45, 0), Yaw = base.Yaw }, ctx.center, holder)
 		if kit then
-			-- The kit's arm and knob ride on the stand-in arm, which pull() swings.
+			-- The kit's arm and knob ride on the stand-in arm, which the clients swing.
 			for _, piece in kit:GetChildren() do
 				if piece:IsA("BasePart") and (piece.Name:find("^Arm_") or piece.Name:find("^Knob_")) then
 					local ride = Instance.new("WeldConstraint")
@@ -214,33 +269,64 @@ local function lever(ctx: Context, at: Vector3, golden: boolean, parent: Instanc
 					ride.Parent = piece
 					piece.Anchored = false
 					piece.Massless = true
+					if tint and piece.Name:find("^Knob_") then
+						piece.Color = tint
+					end
 				end
 			end
 		end
 	end
-	return arm, pp
+	return arm, pp, label
 end
 
-local function pull(arm: BasePart)
-	local hinge = arm:GetAttribute("Hinge") :: Vector3
-	local up = CFrame.new(hinge) * CFrame.new(0, 3, 0)
-	local down = CFrame.new(hinge) * CFrame.Angles(0, 0, math.rad(-100)) * CFrame.new(0, 3, 0)
-	local t1 =
-		TweenService:Create(arm, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = down })
-	t1:Play()
-	t1.Completed:Once(function()
-		TweenService:Create(arm, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = up })
-			:Play()
-	end)
-end
-
-local function rollStation(ctx: Context, parent: Instance)
-	local center = ctx.center
-	local padAt = center + H.Stations.RollPad
+-- The special-roll panel beside a lever (task 69): a screen on a post. The client draws that
+-- lever's own counters on it (Gold, Rainbow and Ultra rolls; Hangar/Levers).
+local function specialPanel(ctx: Context, spec: LeverSpec, parent: Instance)
+	local at = ctx.center + spec.Panel
+	local inward = Vector3.new(1, 0, 0)
 	local holder = Instance.new("Model")
-	holder.Name = "RollStation"
+	holder.Name = "SpecialPanel"
+	holder:SetAttribute("Lever", spec.Id)
+	holder.Parent = parent
+	part({
+		Name = "Post",
+		Size = Vector3.new(0.6, 3.4, 0.6),
+		Position = at + Vector3.new(0, 1.7, 0),
+		Color = C.SteelDark,
+		Material = Enum.Material.Metal,
+	}, holder)
+	local frame = part({
+		Name = "Frame",
+		Size = Vector3.new(6.4, 4.6, 0.5),
+		CFrame = CFrame.lookAt(at + Vector3.new(0, 5.6, 0), at + Vector3.new(0, 5.6, 0) + inward),
+		Color = spec.Color or C.Trim,
+		Material = Enum.Material.Metal,
+	}, holder)
+	local screen = part({
+		Name = "Screen",
+		Size = Vector3.new(6, 4.2, 0.2),
+		CFrame = frame.CFrame * CFrame.new(0, 0, -0.2),
+		Color = Color3.fromRGB(8, 12, 28),
+		Material = Enum.Material.SmoothPlastic, -- not Glass: glass hides SurfaceGui text
+		CanQuery = false,
+	}, holder)
+	screen.CastShadow = false
+end
+
+local CATEGORY_NAMES: { [string]: string } = {}
+for _, slot in Slots.List do
+	CATEGORY_NAMES[slot.Id] = string.upper(slot.Name)
+end
+
+local function rollStation(ctx: Context, spec: LeverSpec, parent: Instance)
+	local center = ctx.center
+	local padAt = center + spec.Pad
+	local holder = Instance.new("Model")
+	holder.Name = spec.Station
+	holder:SetAttribute("Lever", spec.Id)
 	holder.Parent = parent
 	local r = H.RollPad.Radius
+	local idle = spec.Color or Color3.fromRGB(81, 237, 255)
 	part({
 		Name = "PadBase",
 		Shape = Enum.PartType.Cylinder,
@@ -254,7 +340,7 @@ local function rollStation(ctx: Context, parent: Instance)
 		Shape = Enum.PartType.Cylinder,
 		Size = Vector3.new(0.9, r * 2, r * 2),
 		CFrame = CFrame.new(padAt + Vector3.new(0, 0.55, 0)) * CFrame.Angles(0, 0, math.pi / 2),
-		Color = Color3.fromRGB(81, 237, 255),
+		Color = idle,
 		Material = Enum.Material.Neon,
 	}, holder)
 	local disc = part({
@@ -284,7 +370,9 @@ local function rollStation(ctx: Context, parent: Instance)
 	}, holder)
 	beam.CastShadow = false
 	if useArt then
-		local kit = station(ctx, "RollPad", holder)
+		local base = Art.Stations.RollPad
+		-- The kit is centered on its pad: only its height comes from the art table.
+		local kit = Kits.put({ Kit = base.Kit, At = spec.Pad + Vector3.new(0, base.At.Y, 0) }, center, holder)
 		local kitRing = kit and kit:FindFirstChild("Pad_Ring") :: BasePart?
 		if kit then
 			for _, p in { "PadBase", "PadRing", "Pad" } do
@@ -299,16 +387,45 @@ local function rollStation(ctx: Context, parent: Instance)
 		end
 	end
 
-	local arm, pp = lever(ctx, center + H.Stations.RollLever, false, holder)
+	local arm, pp, label = lever(ctx, spec, holder)
+	specialPanel(ctx, spec, holder)
 
-	local idle = Color3.fromRGB(81, 237, 255)
+	-- The parts lever's sign names its category (task 69): "ROLL · ENGINE".
+	if spec.Id == "Parts" then
+		local watched: Player? = nil
+		local conn: RBXScriptConnection? = nil
+		task.spawn(function()
+			while holder.Parent do
+				local owner = ctx.owner()
+				if owner ~= watched then
+					if conn then
+						conn:Disconnect()
+						conn = nil
+					end
+					watched = owner
+					local function refresh()
+						local c = owner and owner:GetAttribute("RollCategory")
+						label.Text = if type(c) == "string" and CATEGORY_NAMES[c]
+							then ("ROLL · %s"):format(CATEGORY_NAMES[c])
+							else "ROLL · ALL"
+					end
+					if owner then
+						conn = owner:GetAttributeChangedSignal("RollCategory"):Connect(refresh)
+					end
+					refresh()
+				end
+				task.wait(1)
+			end
+		end)
+	end
+
 	local showing: Model? = nil
-	-- The rolled part waits under the pad until the roller's show lands (RollShow.landSeconds), then
+	-- The rolled item waits under the pad until the roller's show lands (RollShow.landSeconds), then
 	-- every client raises it (client Hangar/RollShow, tag "Levitate"). The ring changes colour then
 	-- too, so nothing on the pad spoils the reveal.
 	local function show(player: Player, result: { [string]: any })
 		local Plane = server("Plane")
-		local model = Plane and Plane.partModel(result.PartId)
+		local model = Plane and Plane.partModel(result.ItemId)
 		if not model then
 			return
 		end
@@ -324,7 +441,8 @@ local function rollStation(ctx: Context, parent: Instance)
 		model:PivotTo(CFrame.new(base - Vector3.new(0, 40, 0))) -- hidden until it lands
 		model:SetAttribute("BaseCFrame", CFrame.new(base))
 		model:SetAttribute("RarityId", result.RarityId)
-		model:SetAttribute("PartId", result.PartId)
+		model:SetAttribute("ItemId", result.ItemId)
+		model:SetAttribute("Lever", spec.Id)
 		model:SetAttribute("Kind", result.Kind)
 		model:SetAttribute("Fast", fast or nil) -- every client speeds up the rise (task 57)
 		model:SetAttribute("Roller", player.UserId)
@@ -350,16 +468,20 @@ local function rollStation(ctx: Context, parent: Instance)
 		end)
 	end
 
-	-- One roll at a time: the lever stays off until the part has landed, its cinematic has played
+	-- One roll at a time: the lever stays off until the item has landed, its cinematic has played
 	-- and you've had RollShow.MinView seconds to see it (Ream: a quick second pull skipped it).
 	local busyUntil = 0
-	local function use(player: Player)
+	local function use(player: Player, manual: boolean)
 		if ctx.owner() ~= player or os.clock() < busyUntil then
 			return
 		end
 		local Roll = server("Roll")
-		local result = Roll and Roll.request(player)
+		local result = Roll and Roll.request(player, spec.Id)
 		if result then
+			if manual then
+				-- Auto roll keeps pulling the lever you used last (task 69).
+				player:SetAttribute("AutoLever", spec.Id)
+			end
 			local rarity = result.RarityId or "Common"
 			local fast = player:GetAttribute("FastSpin") == true
 			local hold = RollShow.landSeconds(rarity, fast)
@@ -370,23 +492,29 @@ local function rollStation(ctx: Context, parent: Instance)
 			task.delay(hold, function()
 				pp.Enabled = true
 			end)
-			pull(arm)
+			-- Every client swings the arm from this stamp (smooth on their own frames; Hangar/Levers).
+			arm:SetAttribute("PulledAt", workspace:GetServerTimeNow())
+			arm:SetAttribute("Fast", fast or nil)
 			show(player, result)
 		end
 	end
-	pp.Triggered:Connect(use)
-	-- Auto roll (the AUTO button; player attribute "AutoRoll", set by server Roll): pulls for the
-	-- owner whenever the lever is free and they aren't flying.
+	pp.Triggered:Connect(function(player)
+		use(player, true)
+	end)
+	-- Auto roll (the AUTO button; player attribute "AutoRoll", set by server Roll): pulls the lever
+	-- the owner used last ("AutoLever", parts by default) whenever it is free and they aren't flying.
 	task.spawn(function()
 		while holder.Parent do
 			local owner = ctx.owner()
+			local which = owner and owner:GetAttribute("AutoLever")
 			if
 				owner
 				and owner:GetAttribute("AutoRoll") == true
 				and owner:GetAttribute("Flying") ~= true
+				and (which or "Parts") == spec.Id
 				and os.clock() >= busyUntil
 			then
-				use(owner)
+				use(owner, false)
 			end
 			task.wait(0.25)
 		end
@@ -397,12 +525,12 @@ end
 -- Build bay: your plane on the stand, made from the parts you've fitted. One prompt per slot.
 
 local DISPLAY_SCALE = 1.6
+local DISPLAY_CLEARANCE = 0.4 -- studs between the plane's lowest point and the stand
 local SLOT_GHOST: { [string]: Vector3 } = {
 	Hull = Vector3.new(3, 3, 11),
 	Wings = Vector3.new(16, 0.6, 3.4),
 	Engine = Vector3.new(2.6, 2.6, 2.4),
 	FuelTank = Vector3.new(1.8, 1.8, 3.6),
-	Weapon = Vector3.new(1, 1, 3),
 }
 
 local function buildBay(ctx: Context, parent: Instance)
@@ -433,7 +561,7 @@ local function buildBay(ctx: Context, parent: Instance)
 		Color = C.SteelDark,
 		Material = Enum.Material.DiamondPlate,
 	}, holder)
-	part({
+	local trim = part({
 		Name = "StandTrim",
 		Size = Vector3.new(26.4, 0.3, 26.4),
 		Position = at + Vector3.new(0, 1.65, 0),
@@ -441,7 +569,12 @@ local function buildBay(ctx: Context, parent: Instance)
 		Material = Enum.Material.Metal,
 	}, holder)
 	local oldGantry = prop("Gantry", at, Vector3.new(0, 0, -1), 1.7, Vector3.new(36, 30, 6), holder)
-	sign(holder, "BUILD BAY", at + Vector3.new(0, 1.6, -20.6), Vector3.new(0, 0, -1), 12)
+	-- This sign stands on the floor, so it blocks; the others hang overhead.
+	local floorSign = sign(holder, "BUILD BAY", at + Vector3.new(0, 1.6, -20.6), Vector3.new(0, 0, -1), 12)
+	local signPart = floorSign:FindFirstAncestorWhichIsA("BasePart")
+	if signPart then
+		signPart.CanCollide = true
+	end
 
 	local planeHolder = Instance.new("Model")
 	planeHolder.Name = "Display"
@@ -450,6 +583,7 @@ local function buildBay(ctx: Context, parent: Instance)
 	slotsFolder.Name = "Slots"
 	slotsFolder.Parent = holder
 	local rootCF = CFrame.new(at + Vector3.new(0, 6.5, 0))
+	local standTop = trim.Position.Y + trim.Size.Y / 2
 
 	-- Ghost outlines show where a slot is still empty. One console in front of the stand opens
 	-- the build panel (client), with a tab per slot: stacked prompts on the plane would hide each other.
@@ -496,6 +630,10 @@ local function buildBay(ctx: Context, parent: Instance)
 			for _, p in { "Stand", "StandTrim", "ConsoleBase", "ConsoleScreen" } do
 				Kits.hide(holder:FindFirstChild(p) :: BasePart)
 			end
+			-- The kit's console stands elsewhere: these two would block empty air.
+			for _, p in { "ConsoleBase", "ConsoleScreen" } do
+				(holder:FindFirstChild(p) :: BasePart).CanCollide = false
+			end
 			oldGantry:Destroy()
 			-- The console's label moves onto the kit's screen.
 			local kitScreen = kitConsole:FindFirstChild("ConsoleScreen")
@@ -519,7 +657,7 @@ local function buildBay(ctx: Context, parent: Instance)
 		Remotes.HangarEvent:FireClient(player, { Type = "OpenFit", SlotId = missing[1] or frame.Slots[1] })
 	end)
 
-	local function refresh(equipped: { [string]: string }?)
+	local function refresh(equipped: { [string]: string }?, mounts: { [string]: string }?)
 		planeHolder:ClearAllChildren()
 		local Plane = server("Plane")
 		local PlaneStats = require(Shared:WaitForChild("PlaneStats")) :: any
@@ -530,13 +668,19 @@ local function buildBay(ctx: Context, parent: Instance)
 			elseif missing > 0 then ("%d TO FIT"):format(missing)
 			else "READY"
 		if Plane then
-			local model: Model = Plane.build(eq)
+			local model: Model = Plane.build(eq, mounts)
 			model:ScaleTo(DISPLAY_SCALE)
 			model:PivotTo(rootCF)
+			-- Belly supports (task 70) hang low: lift the plane if one would reach into the stand.
+			local box, size = model:GetBoundingBox()
+			local lift = standTop + DISPLAY_CLEARANCE - (box.Position.Y - size.Y / 2)
+			if lift > 0 then
+				model:PivotTo(rootCF + Vector3.new(0, lift, 0))
+			end
 			for _, d in model:GetDescendants() do
 				if d:IsA("BasePart") then
 					d.Anchored = true
-					d.CanCollide = false
+					d.CanCollide = d.Transparency < 1 -- you walk around the plane, not through it
 					d.CanQuery = false
 				elseif d:IsA("Constraint") or d:IsA("WeldConstraint") or d:IsA("JointInstance") then
 					d:Destroy()
@@ -578,9 +722,11 @@ local function utilities(ctx: Context, parent: Instance)
 	if useArt then
 		if station(ctx, "ShopCounter", parent) then
 			hideAll(shop)
+			passable(shop)
 		end
 		if station(ctx, "UpgradeBench", parent) then
 			hideAll(bench)
+			passable(bench)
 		end
 	end
 	local facing = Vector3.new(-1, 0, 0) -- the board hangs on the right wall, facing the middle
@@ -620,12 +766,14 @@ local function utilities(ctx: Context, parent: Instance)
 end
 
 -- Builds every station in a hangar. Returns refreshBay(equipped) to redraw the build bay.
-function Stations.build(ctx: Context): (equipped: { [string]: string }?) -> ()
+function Stations.build(ctx: Context): (equipped: { [string]: string }?, mounts: { [string]: string }?) -> ()
 	local folder = Instance.new("Model")
 	folder.Name = "Stations"
 	folder.Parent = ctx.model
 	useArt = Kits.ready(STATION_KITS)
-	rollStation(ctx, folder)
+	for _, spec in LEVERS do
+		rollStation(ctx, spec, folder)
+	end
 	utilities(ctx, folder)
 	return buildBay(ctx, folder)
 end

@@ -39,6 +39,17 @@ Use [flames.json](../flames.json) with [these FBXs](../flames). Use the same Ble
 
 [flightBudget.json](../flightBudget.json) contains the worst-case moving count per donor and slot, including seven live trail segments, all Boost burns and every ignition copy. Sum the equipped slots plus the active aura, applying the indicated overflow rule only above the limit. To regenerate after a mesh change, append `-- --write-costs` to the check command.
 
+## Jet breakup
+
+[Studio comparison](review/JetBlast/Jet-Blast.mp4) · [Blender checks](review/JetBlast/checks.txt)
+
+The video starts with a slowed comparison at equal distance. Normal speed follows in Windmill Vale, Redstone Narrows and Glacier. The local Studio test uses the real Flight kit with Common, Rare and Infinite models on scripted paths.
+
+- Sync `default.project.json` so Rojo includes [enemyBlast.json](../enemyBlast.json) in Shared.Art. Keep the existing Flight asset ID. No model uploads are needed.
+- For enemy kills and rams, pass the final model pivot and enemy kind before destroying the model. For pilot crashes and shoot-downs, preserve the hull frame and the wings and hull donor tiers. The fuel, nozzle and wing locations come from the FBX data. The starter fallback uses Common sockets.
+- [JetBlast](../../../src/client/VFX/JetBlast.luau) plays 50 closed volumes from the shared kit plus nine wreckage pieces. Two wedge-shaped wing panels and a cylindrical turbine each have a heated edge and tapered trail. These are stylized fragments, independent of the original aircraft. The 55-piece ground blast has no aircraft parts. Damage and physics stay server-owned.
+- `effects.py` generates both programs and samples four enemy FBXs. `check.py` verifies the sockets and counts the extra nine pieces. Use the Studio footage here to judge the full animation. The older generic FBX viewer does not simulate the runtime fragmentation.
+
 ## Combat, world and reveal prototypes • task 47
 
 [One-shot data](../effects3d.json) · [Weapon and wing sockets](../muzzles.json) · [Editable scenes and exports](effects) · [Review clips](review/Effects)
@@ -48,7 +59,7 @@ Run `effects.py`, then `review.py -- Effects` using the Blender options above. T
 | FBX | Placement and playback |
 | --- | --- |
 | Weapon_<Tier> | MuzzleFlash uses the Weapon donor. Subtract Ref_MuzzleLeft from the rest mesh and instantiate on Ref_MuzzleLeft and Ref_MuzzleRight, pointing −Z. WingtipStream uses the Wings donor. Subtract its left tip and replay on both tips toward +Z. This replaces the old Tip strips. |
-| Flight | HitSpark at contact, Explosion and BombBlast at the destroyed craft or impact, CrashSmoke on the tank. Aim CoinBurst toward the player. SpeedStreaks runs along +Z from 15 studs ahead on an 11-stud radius. |
+| Flight | HitSpark at contact, Explosion in the last aircraft frame and BombBlast at ground impact. Both include their own smoke. Aim CoinBurst toward the player. SpeedStreaks runs along +Z from 15 studs ahead on an 11-stud radius. |
 | Steam | Seven DoorSteam sources spaced eight studs apart across the shutter sill. Stagger ages within the 49-piece pool. |
 | LeverSparks, GoldLeverSparks | Origin is the actual knob center. Gold includes the coin layer specified in #70. For the sparks-only behavior in #72, omit Fx_Gold54 in playback. |
 | Pad | Origin is the top center of RollPad, 1.175 studs above its base. Trigger PadCharge, RollBeam and LandBurst plus the donor tier name. Plain LandBurst is the Common default. |

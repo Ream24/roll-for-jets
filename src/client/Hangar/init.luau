@@ -16,7 +16,10 @@ local Parts = require(Config:WaitForChild("Parts")) :: any
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local SupportsConfig = require(Config:WaitForChild("Supports"))
+local Supports = require(Shared:WaitForChild("Supports"))
 local RollShow = require(script:WaitForChild("RollShow"))
+local ItemPreview = require(script.Parent:WaitForChild("UI"):WaitForChild("ItemPreview"))
 
 local player = Players.LocalPlayer
 local Hangar = {}
@@ -74,11 +77,13 @@ local function openPicker(slotId: string)
 	for id, tab in tabs do
 		local has = profile ~= nil and profile.Equipped[id] ~= nil and profile.Equipped[id] ~= Build.Empty
 		tab.BackgroundColor3 = if id == slotId then ORANGE else Color3.fromRGB(40, 52, 86)
-		tab.Text = (if has then "✓ " else "+ ") .. (Slots.ById[id] and Slots.ById[id].Name or id)
+		tab.Text = if id == "Supports"
+			then "Supports"
+			else (if has then "✓ " else "+ ") .. (Slots.ById[id] and Slots.ById[id].Name or id)
 	end
 	local list = picker:FindFirstChild("List") :: ScrollingFrame
 	for _, c in list:GetChildren() do
-		if c:IsA("GuiButton") then
+		if c:IsA("GuiObject") then
 			c:Destroy()
 		end
 	end
@@ -127,6 +132,150 @@ local function openPicker(slotId: string)
 	local remove = picker:FindFirstChild("Remove") :: TextButton
 	remove.Visible = fitted ~= nil and fitted ~= Build.Empty
 	remove:SetAttribute("SlotId", slotId)
+	picker.Visible = true
+end
+
+-- The Supports tab (task 69): pick a mount, then tap an owned support to hang it there.
+local SUPPORTS_TAB = "Supports"
+local selectedMount: string = SupportsConfig.Mounts[1].Id
+
+local function supportLine(id: string): string
+	local st = Supports.stats(id)
+	if not st then
+		return ""
+	end
+	if st.Fire == "Defense" then
+		return ("%.1f blocks/s"):format(st.Rate)
+	end
+	return ("%d DPS"):format(math.round(Supports.dps(id)))
+end
+
+local function openSupports()
+	currentSlot = SUPPORTS_TAB
+	for id, tab in tabs do
+		tab.BackgroundColor3 = if id == SUPPORTS_TAB then ORANGE else Color3.fromRGB(40, 52, 86)
+	end
+	local list = picker:FindFirstChild("List") :: ScrollingFrame
+	for _, c in list:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local title = picker:FindFirstChild("Title") :: TextLabel
+	title.Text = "Fit supports"
+	local mounts = (profile and profile.Mounts or {}) :: { [string]: string }
+	local upgrades = (profile and profile.Upgrades or {}) :: { [string]: number }
+
+	-- Mount row: one button per mount, with what it holds.
+	local row = Instance.new("Frame")
+	row.Name = "Mounts"
+	row.Size = UDim2.new(1, -8, 0, 58)
+	row.LayoutOrder = 0
+	row.BackgroundTransparency = 1
+	row.Parent = list
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.FillDirection = Enum.FillDirection.Horizontal
+	rowLayout.Padding = UDim.new(0, 6)
+	rowLayout.Parent = row
+	for i, mount in SupportsConfig.Mounts do
+		local open = Supports.mountOpen(mount, upgrades)
+		if not open and selectedMount == mount.Id then
+			selectedMount = SupportsConfig.Mounts[1].Id
+		end
+		local held = Supports.ById[mounts[mount.Id] or ""]
+		local b = Instance.new("TextButton")
+		b.Name = mount.Id
+		b.LayoutOrder = i
+		b.Size = UDim2.new(1 / #SupportsConfig.Mounts, -6, 1, 0)
+		b.Text = ""
+		b.AutoButtonColor = open
+		b.BackgroundColor3 = if mount.Id == selectedMount
+			then ORANGE
+			elseif open then Color3.fromRGB(40, 52, 86)
+			else Color3.fromRGB(28, 32, 44)
+		b.Parent = row
+		corner(b, 8)
+		local top = label(b, mount.Name, UDim2.new(1, -8, 0.45, 0), if mount.Id == selectedMount then NAVY else nil)
+		top.Position = UDim2.fromScale(0, 0.06)
+		top.Size = UDim2.new(1, 0, 0.42, 0)
+		local bottom = label(
+			b,
+			if not open then "locked" elseif held then held.Name else "empty",
+			UDim2.new(1, -8, 0.36, 0),
+			if mount.Id == selectedMount then NAVY else Color3.fromRGB(160, 175, 210)
+		)
+		bottom.Position = UDim2.new(0, 4, 0.56, 0)
+		if open then
+			b.Activated:Connect(function()
+				selectedMount = mount.Id
+				openSupports()
+			end)
+		end
+	end
+
+	-- Owned supports, rarest first; how many are free (not on another mount).
+	local owned = {}
+	for id, count in (profile and profile.Supports or {}) :: { [string]: number } do
+		if Supports.ById[id] and count > 0 then
+			table.insert(owned, Supports.ById[id])
+		end
+	end
+	table.sort(owned, function(a, b)
+		local oa, ob = Supports.order(a.Id), Supports.order(b.Id)
+		if oa ~= ob then
+			return oa > ob
+		end
+		return a.Id < b.Id
+	end)
+	local fitted = mounts[selectedMount]
+	for i, s in owned do
+		local b = Instance.new("TextButton")
+		b.Name = s.Id
+		b.Size = UDim2.new(1, -8, 0, 52)
+		b.LayoutOrder = i
+		b.AutoButtonColor = true
+		b.BackgroundColor3 = if s.RarityId then Rarities.ById[s.RarityId].Color else Color3.fromRGB(150, 104, 62)
+		b.Text = ""
+		corner(b, 10)
+		-- The support itself, on a dark tile so its colors read against the rarity-colored row.
+		local tile = Instance.new("Frame")
+		tile.Size = UDim2.new(0, 60, 1, -6)
+		tile.Position = UDim2.fromOffset(4, 3)
+		tile.BackgroundColor3 = NAVY
+		tile.BorderSizePixel = 0
+		tile.Parent = b
+		corner(tile, 8)
+		local picture = ItemPreview.viewport(tile, "Preview")
+		picture.Size = UDim2.fromScale(1, 1)
+		ItemPreview.item(picture, s.Id)
+		local kind = SupportsConfig.Kinds[s.KindId]
+		local count = (profile.Supports[s.Id] or 0) :: number
+		local name = label(
+			b,
+			s.Name .. (if count > 1 then (" ×%d"):format(count) else "") .. (if s.Id == fitted then "  ✓" else ""),
+			UDim2.new(0.68, -72, 0.5, 0)
+		)
+		name.Position = UDim2.new(0, 72, 0.06, 0)
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 2
+		stroke.Color = NAVY
+		stroke.Parent = name
+		local sub = label(b, kind.Name, UDim2.new(0.68, -72, 0.34, 0), NAVY)
+		sub.Position = UDim2.new(0, 72, 0.6, 0)
+		sub.TextXAlignment = Enum.TextXAlignment.Left
+		local value = label(b, supportLine(s.Id), UDim2.new(0.28, 0, 0.6, 0), NAVY)
+		value.Position = UDim2.fromScale(0.69, 0.2)
+		b.Parent = list
+		b.Activated:Connect(function()
+			Remotes.RequestMount:FireServer(selectedMount, s.Id)
+		end)
+	end
+	local emptyNote = picker:FindFirstChild("Empty") :: TextLabel
+	emptyNote.Visible = false
+	local remove = picker:FindFirstChild("Remove") :: TextButton
+	remove.Visible = fitted ~= nil and fitted ~= Build.Empty
+	remove:SetAttribute("SlotId", SUPPORTS_TAB)
 	picker.Visible = true
 end
 
@@ -197,7 +346,8 @@ local function buildGui()
 	tabLayout.Padding = UDim.new(0, 6)
 	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	tabLayout.Parent = tabRow
-	local frameSlots = Build.Airframes[Build.DefaultAirframe].Slots
+	local frameSlots = table.clone(Build.Airframes[Build.DefaultAirframe].Slots)
+	table.insert(frameSlots, SUPPORTS_TAB) -- supports go on mounts, not slots (task 69)
 	for i, slotId in frameSlots do
 		local tab = Instance.new("TextButton")
 		tab.Name = slotId
@@ -215,7 +365,11 @@ local function buildGui()
 		tp.PaddingBottom = UDim.new(0, 6)
 		tp.Parent = tab
 		tab.Activated:Connect(function()
-			openPicker(slotId)
+			if slotId == SUPPORTS_TAB then
+				openSupports()
+			else
+				openPicker(slotId)
+			end
 		end)
 		tabs[slotId] = tab
 	end
@@ -251,7 +405,11 @@ local function buildGui()
 	remove.Activated:Connect(function()
 		local slotId = remove:GetAttribute("SlotId")
 		if type(slotId) == "string" then
-			Remotes.RequestFit:FireServer(slotId, Build.Empty)
+			if slotId == SUPPORTS_TAB then
+				Remotes.RequestMount:FireServer(selectedMount, Build.Empty)
+			else
+				Remotes.RequestFit:FireServer(slotId, Build.Empty)
+			end
 		end
 	end)
 end
@@ -276,7 +434,11 @@ function Hangar.start()
 	profileRemote.OnClientEvent:Connect(function(snapshot: any)
 		profile = snapshot
 		if picker.Visible and currentSlot then
-			openPicker(currentSlot) -- keep the panel live while you build
+			if currentSlot == SUPPORTS_TAB then
+				openSupports()
+			else
+				openPicker(currentSlot) -- keep the panel live while you build
+			end
 		end
 	end)
 	profileRemote:FireServer()
@@ -331,6 +493,8 @@ function Hangar.start()
 		end
 	end)
 
+	-- The two levers: smooth swings, special-roll panels, the category bar (task 69)
+	require(script:WaitForChild("Levers")).start()
 	-- Rolled parts rising out of the roll pads (task 31)
 	RollShow.start()
 end

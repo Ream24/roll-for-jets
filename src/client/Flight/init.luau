@@ -21,6 +21,7 @@ local player = Players.LocalPlayer
 
 local Track = require(Shared:WaitForChild("Config"):WaitForChild("Track"))
 local Units = require(Shared:WaitForChild("Units"))
+local Taxi = require(Shared:WaitForChild("Taxi"))
 local Speedometer = require(script:WaitForChild("Speedometer"))
 local FlightController = {}
 local routeFill: Frame? = nil
@@ -276,7 +277,7 @@ local function makeHud()
 end
 
 -- The controls line under the bars, for the device in use (UserInputService.PreferredInput).
-local function hint(hasBoost: boolean): string
+local function flyHint(hasBoost: boolean): string
 	local input = UserInputService.PreferredInput
 	if input == Enum.PreferredInput.Touch then
 		return if hasBoost
@@ -288,8 +289,27 @@ local function hint(hasBoost: boolean): string
 	return if hasBoost then "W/S climb and dive · A/D turn · E boost" else "W/S climb and dive · A/D turn"
 end
 
+-- With manual fire on (Settings, task 77), how to shoot too.
+local function hint(hasBoost: boolean): string
+	if player:GetAttribute("ManualFire") ~= true then
+		return flyHint(hasBoost)
+	end
+	local input = UserInputService.PreferredInput
+	if input == Enum.PreferredInput.Touch then
+		return "Stick to fly · hold FIRE to shoot"
+	elseif input == Enum.PreferredInput.Gamepad then
+		return if hasBoost then "Stick to fly · X boost · hold R2 to fire" else "Stick to fly · hold R2 to fire"
+	end
+	return if hasBoost then "WASD fly · E boost · hold F or click to fire" else "WASD fly · hold F or click to fire"
+end
+
 local function fly(seat: VehicleSeat)
 	local model = seat.Parent :: Model
+	-- Occupant can arrive a moment after SeatPart.
+	local since = os.clock()
+	while not seat.Occupant and model.Parent and os.clock() - since < 3 do
+		task.wait()
+	end
 	-- The launch (task 22): no controls or HUD until the plane has taxied out and taken off.
 	while model:HasTag("Taxiing") and model.Parent and seat.Occupant do
 		task.wait()
@@ -305,6 +325,15 @@ local function fly(seat: VehicleSeat)
 	local maxPitch = math.rad(Flight.MaxPitchDegrees)
 	local maxYaw = math.rad(Flight.MaxYawDegrees)
 	local yaw, pitch, roll = 0, 0, 0
+	-- Take over where the takeoff animation is on this screen, at its speed (task 84).
+	local flying = 0 -- seconds since then
+	local groundY, taxiStart = model:GetAttribute("TaxiGroundY"), model:GetAttribute("TaxiStart")
+	if type(groundY) == "number" and type(taxiStart) == "number" then
+		model:PivotTo(Taxi.sample(groundY, workspace:GetServerTimeNow() - taxiStart, speed).pivot)
+	end
+	local onward = Vector3.new(0, 0, -Taxi.exitSpeed(speed))
+	velocity.VectorVelocity = onward
+	hull.AssemblyLinearVelocity = onward
 	local lastHealth = (model:GetAttribute("Health") :: number?) or 0
 	flightId += 1
 
@@ -357,7 +386,9 @@ local function fly(seat: VehicleSeat)
 		local boostUntil = (model:GetAttribute("BoostUntil") :: number?) or 0
 		local target = if now < boostUntil then 1 + ((model:GetAttribute("BoostBonus") :: number?) or 0) else 1
 		boostMult += (target - boostMult) * math.min(1, dt * (if target > boostMult then 6 else 2))
-		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, speed * boostMult) else speed
+		flying += dt
+		local cruise = if fuelLeft > 0 then Taxi.flightSpeed(speed, flying) else speed
+		local flySpeed = if boostMult > 1.001 then math.min(BoostConfig.SpeedMax, cruise * boostMult) else cruise
 		velocity.VectorVelocity = look.LookVector * flySpeed
 		if speedDial then
 			speedDial.set(flySpeed, dt)
@@ -408,11 +439,22 @@ end
 
 local function watch(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
-	humanoid.Seated:Connect(function(active, seatPart)
-		if active and seatPart and seatPart:IsA("VehicleSeat") and seatPart.Name == "PilotSeat" then
-			fly(seatPart)
+	-- The Seated event can come before the seat itself has reached this client (seatPart nil), so
+	-- follow SeatPart, which is set once it is here.
+	local current: BasePart? = nil
+	local function check()
+		local seat = humanoid.SeatPart
+		if seat == current then
+			return
 		end
-	end)
+		current = seat
+		if seat and seat:IsA("VehicleSeat") and seat.Name == "PilotSeat" then
+			fly(seat)
+		end
+	end
+	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(check)
+	humanoid.Seated:Connect(check)
+	check()
 end
 
 -- The Boost input (Input Action System): E, gamepad X, or the on-screen button. Only asks; the server
@@ -452,6 +494,11 @@ end
 function FlightController.start()
 	makeHud()
 	bindBoost()
+	player:GetAttributeChangedSignal("ManualFire"):Connect(function()
+		if flyingModel and note then
+			note.Text = hint(flyingModel:GetAttribute("BoostBonus") ~= nil)
+		end
+	end)
 	if player.Character then
 		watch(player.Character)
 	end

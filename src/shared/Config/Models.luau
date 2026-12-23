@@ -80,7 +80,13 @@ return {
 		Lagoon = 83136724044365,
 		Caldera = 114368391677939,
 		Celestia = 121732976379559,
+		-- Kestrel Air Station overlay (#106): assets/scenery/kestrel/Upload/kestrel/Kestrel_Kits.fbx, cached in
+		-- ServerStorage.ModelCache. Without an id Windmill Vale keeps its old start (Shared/WorldMask).
+		Kestrel = 85971441250408,
 	},
+
+	-- Landing gear for the takeoff (task 86): assets/models/landing-gear/build.py.
+	LandingGear = 100345836563864,
 
 	-- Fill with new group IDs by tier as the flush kits become available.
 	-- The existing Boosts table remains the fallback for tiers awaiting upload.
@@ -162,6 +168,23 @@ return {
 		Weapon_Ethereal = 124318902931291,
 		Weapon_Infinite = 121895473516425,
 	},
+
+	-- Supports (task 73): one pack per kind holding every weapon of that kind, all made in Blender
+	-- (assets/models/unique-supports, packed by its src/pack.py). server/Supports sorts the pieces back
+	-- into weapons by name, <Kind>_<Rarity>_<colour>; FreeDrone is the drone that flies around the plane.
+	-- Colors and materials: assets/models/uniqueSupports.json. A weapon missing here uses the base model
+	-- built by code (shared/SupportModels).
+	SupportPacks = {
+		Autocannon = 71177084884695,
+		Missiles = 91044619980758,
+		Laser = 131050617677099,
+		Flak = 124951120010364,
+		Drone = 78244338409344,
+		PointDefense = 75425309803250,
+		FreeDrone = 116692948293288,
+		-- What they fire: Shot<SupportId> and the effect shapes Fx_<Name> (Config/SupportFx).
+		Shots = 126025395841661,
+	} :: { [string]: number },
 
 	-- Enemy planes (task 14): one MeshPart per material, named <Enemy>_<Material>.
 	Enemies = {

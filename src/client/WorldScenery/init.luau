@@ -23,6 +23,7 @@ local MotionCfg = require(Config:WaitForChild("WorldMotion"))
 local Flight = require(Config:WaitForChild("Flight"))
 local TrackConfig = require(Config:WaitForChild("Track"))
 local Architecture = require(Shared:WaitForChild("Architecture"))
+local WorldMask = require(Shared:WaitForChild("WorldMask"))
 
 local WorldScenery = {}
 
@@ -68,7 +69,31 @@ local function groupedRows(worldId: string): ({ [number]: boolean }, { [string]:
 	return rows, kits
 end
 
+-- Waits (up to `timeout` s) until every piece the server published has replicated: the folder
+-- arrives before its 1000+ parts do, and building from it early draws kits half finished.
+local function arrived(library: Instance, timeout: number)
+	local want = library:GetAttribute("Pieces")
+	if type(want) ~= "number" then
+		return
+	end
+	local deadline = os.clock() + timeout
+	while os.clock() < deadline do
+		local have = 0
+		for _, d in library:GetDescendants() do
+			if d:IsA("BasePart") then
+				have += 1
+			end
+		end
+		if have >= want then
+			return
+		end
+		task.wait(0.25)
+	end
+	warn("[WorldScenery] library still incomplete after", timeout, "s:", library.Name)
+end
+
 local function index(worldId: string, library: Instance, startMeters: number)
+	arrived(library, 60)
 	local layoutModule = Shared:WaitForChild("Art"):WaitForChild("Worlds"):FindFirstChild(worldId)
 	if not layoutModule then
 		return
@@ -76,10 +101,14 @@ local function index(worldId: string, library: Instance, startMeters: number)
 	local layout = require(layoutModule :: ModuleScript) :: any
 	local z0 = Flight.LaunchPosition.Z - startMeters * Flight.StudsPerMeter
 	local movingRows, flexKits = groupedRows(worldId)
+	-- Rows hidden under an overlay (#106), and the overlay's optional rows on phones.
+	local hidden = WorldMask.skipped(worldId, lowQuality())
 	local serial: { [string]: number } = {}
 	for i, row in layout.instances do
 		local kit = library:FindFirstChild(row[1])
-		if kit and kit:IsA("Model") then
+		if kit and kit:IsA("Model") and hidden[i] then
+			serial[row[1]] = (serial[row[1]] or 0) + 1
+		elseif kit and kit:IsA("Model") then
 			local root = CFrame.new(row[3], row[4], z0 + row[5]) * CFrame.Angles(0, row[7], 0)
 			serial[row[1]] = (serial[row[1]] or 0) + 1
 			local s = sectionOf(root.Z)
@@ -97,6 +126,42 @@ local function index(worldId: string, library: Instance, startMeters: number)
 				grouped = movingRows[i] == true or flexKits[row[1]] == true,
 				serial = serial[row[1]],
 			})
+		end
+	end
+end
+
+-- Whether players bump into this row (Config/WorldScenery Solid).
+local function isSolid(r: Row): boolean
+	if r.grouped or r.root.Z < Cfg.SolidFromZ then
+		return false
+	end
+	for _, word in Cfg.Solid do
+		if string.find(r.kit.Name, word, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+-- The plain block for this row, if its kit has one (Config/WorldScenery SolidBlocks).
+local function addBlock(r: Row, parent: Instance)
+	if r.grouped or r.root.Z < Cfg.SolidFromZ then
+		return
+	end
+	for word, share in Cfg.SolidBlocks do
+		if string.find(r.kit.Name, word, 1, true) then
+			local box, size = r.kit:GetBoundingBox()
+			local block = Instance.new("Part")
+			block.Name = "Block"
+			block.Anchored = true
+			block.Transparency = 1
+			block.CanQuery = false
+			block.CanTouch = false
+			block.CastShadow = false
+			block.Size = Vector3.new(size.X * share[1], size.Y + Cfg.BlockDepth, size.Z * share[2]) * r.scale
+			block.CFrame = r.root * CFrame.new((box.Position - Vector3.new(0, Cfg.BlockDepth / 2, 0)) * r.scale)
+			block.Parent = parent
+			return
 		end
 	end
 end
@@ -121,6 +186,8 @@ local function build(s: number, section: Section, budget: number): boolean
 		-- Astra's building variety (#97): repaint, stretch and detail by the row's serial per kit.
 		local palette, height = Architecture.details(r.kit.Name, r.serial, r.root, r.scale, holder)
 		local stretch = Vector3.new(r.scale, r.scale * height, r.scale)
+		local solid = isSolid(r)
+		addBlock(r, holder)
 		for _, template in r.kit:GetChildren() do
 			if template:IsA("BasePart") then
 				local p = template:Clone()
@@ -134,6 +201,7 @@ local function build(s: number, section: Section, budget: number): boolean
 					p.Color = p.Color:Lerp(Color3.fromRGB(90, 66, 50), 0.34)
 				end
 				p.CFrame = r.root * (offset.Rotation + offset.Position * stretch)
+				p.CanCollide = solid
 				p.Parent = holder
 				made += 1
 			end
@@ -182,6 +250,15 @@ function WorldScenery.start()
 				local library = kitsRoot:WaitForChild(b.World, 60)
 				if library then
 					index(b.World, library, b.StartMeters)
+				end
+			end
+		end
+		-- Overlay worlds (#106): only once their kits are uploaded (Shared/WorldMask).
+		for _, o in TrackConfig.Overlays do
+			if WorldMask.ready(o.World) then
+				local library = kitsRoot:WaitForChild(o.World, 60)
+				if library then
+					index(o.World, library, o.StartMeters)
 				end
 			end
 		end

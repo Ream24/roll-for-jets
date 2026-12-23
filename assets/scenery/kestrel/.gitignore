@@ -1,0 +1,5 @@
+# Intermediate Blender checks and review frames
+/clearance.txt
+/previews/View*.jpg
+/previews/sheet.jpg
+/*.blend[0-9]

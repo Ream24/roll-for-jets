@@ -8,7 +8,7 @@
 --   NoDamage: enemies, bullets and bombs don't hurt your plane (crashing into scenery still ends the run).
 --   InfiniteResources: buying costs nothing (skill tree, coins); sets the player attribute Data reads.
 --
--- Value actions (WalkSpeed, ForceRarity, Give, Skills): see VALUE_ACTIONS below.
+-- Value actions (WalkSpeed, ForceRarity, Give, Skills, Music): see VALUE_ACTIONS below.
 --
 -- Part actions (EquipPart, EquipSet, GiveAll): see PART_ACTIONS below.
 
@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Admins = require(Config:WaitForChild("Admins"))
+local Music = require(Config:WaitForChild("Music"))
 local Parts = require(Config:WaitForChild("Parts"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Slots = require(Config:WaitForChild("Slots"))
@@ -83,7 +84,7 @@ end
 
 local function sendState(player: Player)
 	local state: { [string]: any } = table.clone(flags[player] or {})
-	state.WalkSpeed = player:GetAttribute("AdminWalkSpeed") or 16
+	state.WalkSpeed = player:GetAttribute("AdminWalkSpeed") or Admins.NormalWalkSpeed
 	state.ForceRarity = player:GetAttribute("AdminForceRarity") or "None"
 	Remotes.AdminState:FireClient(player, state)
 end
@@ -134,6 +135,13 @@ local PART_ACTIONS: { [string]: (Player, string) -> () } = {
 				Data.addPart(player, part.Id)
 			end
 		end
+		-- Every support too (task 69).
+		local Supports = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Supports")) :: any
+		for _, s in Supports.List do
+			if s.Rollable and (profile.Supports[s.Id] or 0) < 1 then
+				Data.addSupport(player, s.Id)
+			end
+		end
 	end,
 }
 
@@ -176,6 +184,12 @@ local VALUE_ACTIONS: { [string]: (Player, any) -> () } = {
 			Data.addCurrency(player, currency, amount)
 		end
 	end,
+	-- The background music for everyone in this server: a track id or "Off" (client/Music).
+	Music = function(_player, trackId)
+		if trackId == "Off" or (type(trackId) == "string" and Music.ById[trackId]) then
+			workspace:SetAttribute("Music", trackId)
+		end
+	end,
 	-- "Max" fills every skill tree node; "Reset" empties the tree (no refund).
 	Skills = function(player, mode)
 		local Data = data()
@@ -189,6 +203,15 @@ local VALUE_ACTIONS: { [string]: (Player, any) -> () } = {
 }
 
 function Admin.start()
+	workspace:SetAttribute("Music", Music.Default)
+	-- Every character spawns with this speed; anyone who spawned before this line gets it now.
+	game:GetService("StarterPlayer").CharacterWalkSpeed = Admins.NormalWalkSpeed
+	for _, p in Players:GetPlayers() do
+		local humanoid = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.WalkSpeed = Admins.NormalWalkSpeed
+		end
+	end
 	-- Studio only: lets tests give and equip parts through the game's own Data module.
 	if game:GetService("RunService"):IsStudio() then
 		local hook = Instance.new("BindableEvent")
@@ -208,10 +231,10 @@ function Admin.start()
 		-- Studio only: set a player's lifetime roll count, to test the special rolls (Gold every 35).
 		local setRolls = Instance.new("BindableEvent")
 		setRolls.Name = "DevSetRolls"
-		setRolls.Event:Connect(function(player: Player, count: number)
+		setRolls.Event:Connect(function(player: Player, count: number, lever: string?)
 			local dataModule = script.Parent:FindFirstChild("Data")
 			if dataModule then
-				(require(dataModule) :: any).setRolls(player, count)
+				(require(dataModule) :: any).setRolls(player, count, lever)
 			end
 		end)
 		setRolls.Parent = game:GetService("ServerStorage")

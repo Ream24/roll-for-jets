@@ -19,6 +19,10 @@ local Meshes = require(script:WaitForChild("Meshes"))
 local Materials = require(Config:WaitForChild("Materials"))
 local PlaneMotion = require(Shared:WaitForChild("PlaneMotion"))
 local BoostMount = require(Shared:WaitForChild("BoostMount"))
+local SupportsConfig = require(Config:WaitForChild("Supports"))
+local Supports = require(Shared:WaitForChild("Supports"))
+local SupportModels = require(Shared:WaitForChild("SupportModels"))
+local SupportMount = require(Shared:WaitForChild("SupportMount"))
 local CollectionService = game:GetService("CollectionService")
 
 local Plane = {}
@@ -30,7 +34,6 @@ local ATTACH: { [string]: CFrame } = {
 	Engine = CFrame.new(0, 0, -5.6),
 	Wings = CFrame.new(0, -0.3, -0.5),
 	FuelTank = CFrame.new(0, -1.4, 0.5),
-	Weapon = CFrame.new(0, -0.6, -3.5),
 }
 
 type Look = { color: Color3, material: Enum.Material, glow: boolean }
@@ -90,13 +93,6 @@ local BUILD: { [string]: (Look) -> { [Part]: CFrame } } = {
 	FuelTank = function(look)
 		return {
 			[block("Tank", Vector3.new(4, 1.3, 1.3), look, Enum.PartType.Cylinder)] = CFrame.Angles(0, math.rad(90), 0),
-		}
-	end,
-	Weapon = function(look)
-		local barrel = accent(look)
-		return {
-			[block("BarrelL", Vector3.new(0.35, 0.35, 3), barrel)] = CFrame.new(-1.4, 0, 0),
-			[block("BarrelR", Vector3.new(0.35, 0.35, 3), barrel)] = CFrame.new(1.4, 0, 0),
 		}
 	end,
 }
@@ -240,14 +236,46 @@ local function buildFromMeshes(equipped: { [string]: string }): Model?
 	return model
 end
 
--- Builds a plane for the given equipped parts (slot id -> part id). Missing or invalid slots
--- get their wooden starter. The model is unanchored; the caller parents and positions it.
-function Plane.build(equipped: { [string]: string }): Model
+-- Hangs the fitted supports (task 69) under the plane: one model per filled mount, named
+-- "Support_<MountId>" with the support's id, kind and fire type as attributes, welded to the
+-- root on the seat for this build (shared/SupportMount). Clients find muzzles and drones through
+-- these (client/Supports). A mount with nothing to hang from yet (no wings or hull) shows nothing.
+local function addSupports(model: Model, root: BasePart, equipped: { [string]: string }, mounts: { [string]: string }?)
+	if not mounts then
+		return
+	end
+	for _, mount in SupportsConfig.Mounts do
+		local id = mounts[mount.Id]
+		local s = id and Supports.ById[id]
+		local seat = SupportMount.offset(equipped, mount)
+		if not s or not seat then
+			continue
+		end
+		local m = SupportModels.build(s.KindId, s.RarityId)
+		m.Name = "Support_" .. mount.Id
+		m:SetAttribute("SupportId", s.Id)
+		m:SetAttribute("MountId", mount.Id)
+		m:SetAttribute("Fire", SupportsConfig.Kinds[s.KindId].Fire)
+		if s.KindId == "Drone" then
+			m:AddTag("DroneSupport") -- every client flies its drone (client/Supports)
+		end
+		m:PivotTo(root.CFrame * seat)
+		local r = m.PrimaryPart :: BasePart
+		weld(r, root)
+		m.Parent = model
+	end
+end
+
+-- Builds a plane for the given equipped parts (slot id -> part id) and, if given, the supports on
+-- its mounts (mount id -> support id). Missing or invalid slots get their wooden starter. The
+-- model is unanchored; the caller parents and positions it.
+function Plane.build(equipped: { [string]: string }, mounts: { [string]: string }?): Model
 	local fromMeshes = buildFromMeshes(equipped)
 	if fromMeshes then
 		for stat, value in PlaneStats.compute(equipped) :: any do
 			fromMeshes:SetAttribute(stat, value)
 		end
+		addSupports(fromMeshes, fromMeshes.PrimaryPart :: BasePart, equipped, mounts)
 		return fromMeshes
 	end
 
@@ -294,15 +322,31 @@ function Plane.build(equipped: { [string]: string }): Model
 		end
 	end
 
+	addSupports(model, hull, equipped, mounts)
 	for stat, value in PlaneStats.compute(equipped) :: any do
 		model:SetAttribute(stat, value)
 	end
 	return model
 end
 
--- One part on its own, painted like on a plane: for the roll pad, where a rolled part floats.
--- Returns nil until the meshes are loaded. Pivot at the part's center.
+-- One part (or support, task 69) on its own, painted like on a plane: for the roll pad, where a
+-- rolled item floats, and the previews. Parts return nil until the meshes are loaded. Pivot at
+-- the item's center.
 function Plane.partModel(partId: string): Model?
+	local support = Supports.ById[partId]
+	if support then
+		local model = SupportModels.build(support.KindId, support.RarityId)
+		SupportModels.anchor(model)
+		model.Name = support.Id
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CanQuery = false
+			end
+		end
+		local cf = model:GetBoundingBox()
+		model.WorldPivot = cf
+		return model
+	end
 	local Parts = require(Config:WaitForChild("Parts")) :: any
 	local part = Parts.ById[partId]
 	if not part or not Meshes.isReady() then

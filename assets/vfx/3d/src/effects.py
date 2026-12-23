@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from forge import (
     Kit,
+    imported,
     ROOT,
     VFX,
     MODELS,
@@ -125,6 +126,84 @@ def hardware(t):
     }
 
 
+def enemy_sockets():
+    """Find wing fracture points, the rear exhaust and the keel on actual FBX vertices."""
+    result = {}
+    for kind in ("Scout", "Interceptor", "Gunship", "Bomber"):
+        kit = imported(MODELS / kind)
+        verts = np.vstack([v[0] for v in kit.values()])
+        width = verts[:, 0].max()
+        rear = kit[kind + "_Ember"][0]
+        anchor = rear[rear[:, 2].argmax()]
+        refs = {"Ref_EngineNozzle": vec(anchor)}
+        for side, sign in [("Left", -1), ("Right", 1)]:
+            target = np.array([sign * width * 0.67, 0, width * 0.08])
+            point = verts[np.linalg.norm(verts - target, axis=1).argmin()]
+            assert sign * point[0] > width * 0.4
+            refs["Ref_Wing" + side] = vec(point)
+        centerline = verts[(abs(verts[:, 0]) < 1.0) & (abs(verts[:, 2]) < 2.5)]
+        refs["Ref_FuelTank"] = vec(centerline[centerline[:, 1].argmin()])
+        result[kind] = refs
+    return result
+
+
+def blasts():
+    """Flight.fbx solids. JetBlast supplies wing/engine positions and ballistic orientation."""
+    hot = [255, 242, 145]
+    blue = [49, 201, 255]
+    orange = [255, 87, 5]
+    red = [211, 13, 53]
+    parts = []
+
+    def layer(mesh, n, speed, shape, gravity, drag, sizes, fades, colors, spin=(-95, 95)):
+        p = piece(mesh + "52", n, (WHITE, FIRE), speed, shape, 0.24, 68,
+                  gravity, drag, spin)
+        p.update(scale=sizes, transparency=fades, color=colors)
+        parts.append(p)
+
+    # A short welding flash opens into a luminous fuel core. No persisting white sphere.
+    layer("FloatLight", 1, (0, 0), "point", -2, 0,
+          [[0, 0.5], [0.045, 4.7], [0.14, 3.3], [0.31, 1.8], [1, 0.1]],
+          [[0, 0.1], [0.1, 0], [0.34, 1], [1, 1]],
+          [[0, blue], [0.045, WHITE], [0.16, hot], [1, orange]])
+    layer("VeilLegendary", 1, (0, 0), "point", -3, 0,
+          [[0, 0.6], [0.09, 6.1], [0.26, 7.5], [1, 8]],
+          [[0, 0.35], [0.07, 0.56], [0.25, 1], [1, 1]],
+          [[0, blue], [0.09, GOLD], [1, red]])
+    # Stagger the outer flames and the hot inner lobes. Slate is a cluster of
+    # closed overlapping volumes, also used later for the cooling smoke.
+    layer("Slate", 8, (10, 15), "sphere", -4, 2.4,
+          [[0, 0.22], [0.10, 2.45], [0.22, 2.74], [0.4, 1.22], [1, 0.15]],
+          [[0, 0.16], [0.17, 0.19], [0.35, 0.44], [0.52, 1], [1, 1]],
+          [[0, GOLD], [0.085, orange], [0.21, [254, 51, 6]], [0.35, red], [1, DIM]])
+    layer("Ember", 9, (6, 12), "sphere", -5, 2.8,
+          [[0, 0.2], [0.08, 1.98], [0.19, 2.39], [0.32, 1.35], [1, 0.15]],
+          [[0, 0], [0.19, 0.03], [0.43, 1], [1, 1]],
+          [[0, WHITE], [0.075, hot], [0.18, [255, 161, 6]], [0.3, orange], [1, red]])
+    layer("Slate", 7, (6, 11), "cone", -5.2, 1.8,
+          [[0, 0.2], [0.24, 1.52], [0.49, 2.32], [1, 3.33]],
+          [[0, 1], [0.15, 1], [0.33, 0.36], [0.57, 0.5], [1, 1]],
+          [[0, orange], [0.27, [134, 54, 59]], [0.46, [52, 42, 66]], [1, [117, 114, 139]]])
+    # Tapered shards of light travel lengthwise. Gravity bends their paths.
+    for n, shade, end in [(8, hot, orange), (5, blue, [117, 76, 255])]:
+        layer("Ice", n, (26, 43), "sphere", 15, 1.55,
+              [[0, 0.28], [0.102, 1.28], [0.21, 0.8], [0.48, 0.18], [1, 0.1]],
+              [[0, 0], [0.21, 0.04], [0.52, 1], [1, 1]],
+              [[0, WHITE], [0.06, shade], [0.31, end], [1, red]], (0, 0))
+    layer("Ray", 11, (13, 30), "sphere", 19, 1.2,
+          [[0, 0.3], [0.08, 1.05], [0.43, 0.58], [1, 0.15]],
+          [[0, 0], [0.39, 0.05], [0.75, 1], [1, 1]],
+          [[0, WHITE], [0.25, GOLD], [0.57, orange], [1, red]], (-510, 520))
+    make("Explosion", 1.92, parts)
+    # Ground impacts have a low, short pressure front and no aircraft wreckage.
+    make("BombBlast", 1.92, parts + [
+        piece("Sun52", 1, (GOLD, FIRE), size=(0.45, 28),
+              alpha=[[0, 0.42], [0.14, 0.86], [0.22, 1], [1, 1]]),
+        piece("Steel52", 4, (FIRE, DIM), (7, 15), "cone", 0.3, 59, 22, 1,
+              (-510, 490), (0.49, 0.16), FAST),
+    ])
+
+
 def combat():
     refs = landmarks(reference(plane("Rare")))
     m = Kit("Fx", refs)
@@ -176,80 +255,7 @@ def combat():
             ),
         ],
     )
-    for name, k in [("Explosion", 1), ("BombBlast", 1.45)]:
-        parts = [
-            piece("FloatLight52", 1, (WHITE, GOLD), size=(2.6 * k, 0.3), alpha=FAST),
-            piece(
-                "VeilLegendary52",
-                1,
-                (GOLD, FIRE),
-                size=(1.68 * k, 5.1 * k),
-                alpha=[[0, 0.57], [0.36, 0.71], [0.62, 1], [1, 1]],
-            ),
-            piece(
-                "Ember52",
-                9,
-                (GOLD, [213, 31, 9]),
-                (3 * k, 7 * k),
-                "sphere",
-                0.56,
-                180,
-                -0.6,
-                1,
-                (0, 73),
-                (1.9 * k, 0.14),
-                [[0, 0], [0.23, 0.02], [0.64, 1], [1, 1]],
-            ),
-            piece(
-                "Steel52",
-                16,
-                (FIRE, DIM),
-                (6 * k, 16 * k),
-                "sphere",
-                0.94,
-                180,
-                13,
-                1.4,
-                (-520, 540),
-                (1.3, 0.24),
-                FADE,
-            ),
-            piece(
-                "Sun52",
-                1,
-                (WHITE, FIRE),
-                size=(0.81, k * 10),
-                alpha=[[0, 0], [0.44, 0.55], [0.7, 1], [1, 1]],
-            ),
-            piece(
-                "Slate52",
-                10,
-                ([141, 104, 101], DIM),
-                (2, 6),
-                "cone",
-                1.7,
-                37,
-                -1.4,
-                0.74,
-                (-77, 92),
-                (0.21, 1.7 * k),
-                [[0, 1], [0.25, 0.25], [0.64, 0.21], [1, 1]],
-            ),
-        ]
-        # Fast ignition, a broad second plume and small, fast incandescent fragments.
-        parts[0]["scale"] = [[0, 0.7], [0.055, 3.2*k], [0.27, 1.25*k], [1, 0.3]]
-        parts[1]["scale"] = [[0, 1.1*k], [0.17, 4.5*k], [1, 6.1*k]]
-        parts[2]["scale"] = [[0, 0.55], [0.115, 2.1*k], [0.31, 1.55*k], [0.62, 0.26], [1, 0.14]]
-        parts[2]["color"] = [[0, [255, 212, 87]], [0.16, [255, 112, 23]],
-                             [0.36, [237, 54, 10]], [1, [110, 27, 17]]]
-        # Keep the pressure front subtle when the chase camera sees it edge-on.
-        parts[4]["scale"] = [[0, 0.81], [0.21, 5.3*k], [1, 8*k]]
-        parts[4]["color"] = [[0, FIRE], [1, [237, 54, 10]]]
-        parts[4]["transparency"] = [[0, 0.84], [0.12, 0.92], [0.27, 1], [1, 1]]
-        parts[5]["scale"] = [[0, 0.21], [0.45, 1.95*k], [1, 2.35*k]]
-        parts.append(piece("Ray52", 12, (WHITE, FIRE), (10*k, 19*k),
-                           "sphere", 0.7, 180, 8, 1.6, (-400, 440), (1.15, 0.19), FAST))
-        make(name, 1.47 * k, parts)
+    blasts()
     make(
         "CrashSmoke",
         1.85,
@@ -646,6 +652,7 @@ def cinematic(t):
 
 
 if __name__ == "__main__":
+    save(VFX / "enemyBlast.json", enemy_sockets())
     sockets = {t: hardware(t) for t in TIERS}
     save(VFX / "muzzles.json", sockets)
     combat()

@@ -35,10 +35,15 @@ Hangars.Colors = {
 -- (doors at -Z). Each station faces the middle of the hangar.
 Hangars.Stations = {
 	BuildBay = Vector3.new(0, 0, 14),
-	RollPad = Vector3.new(-25, 0, -26),
-	RollLever = Vector3.new(-37, 0, -35),
-	-- Free spot for a future station (the Lucky lever stood here until the Gold roll replaced it).
-	Spare = Vector3.new(-37, 0, -17),
+	-- The two roll levers (task 69) stand in one line along the side wall, near the doors: parts
+	-- nearest the doors, supports behind it. Each has its pad, lever and special-roll panel, laid
+	-- out the same way (lever behind-left of its pad, panel past the lever).
+	RollPad = Vector3.new(-25, 0, -42),
+	RollLever = Vector3.new(-37, 0, -47),
+	RollPanel = Vector3.new(-41, 0, -53),
+	SupportPad = Vector3.new(-25, 0, -21),
+	SupportLever = Vector3.new(-37, 0, -26),
+	SupportPanel = Vector3.new(-41, 0, -32),
 	Shop = Vector3.new(31, 0, -32),
 	Upgrades = Vector3.new(33, 0, -10),
 	Leaderboard = Vector3.new(36, 0, 34), -- on the right wall, facing the middle

@@ -3,9 +3,11 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AudioSettings = require(Shared:WaitForChild("Config"):WaitForChild("AudioSettings"))
 local Parts = require(Shared:WaitForChild("Config"):WaitForChild("Parts"))
 local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
 local PlaneSets = require(Shared:WaitForChild("PlaneSets"))
+local Supports = require(Shared:WaitForChild("Supports"))
 require(Shared:WaitForChild("Remotes"))
 local updated = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ProfileUpdated") :: RemoteEvent
 local Profiles = require(script.Profiles)
@@ -29,8 +31,11 @@ local Data = { Changed = changed.Event }
 -- Outbound only. Roblox serializes the snapshot into a separate client table.
 local function publish(player: Player, profile: Profile)
 	local snapshot = Profiles.snapshot(profile)
-	-- The lifetime roll count, for the special-roll counter over the lever (client Hangar/RollShow).
+	-- The lifetime roll counts, for the special-roll panel beside each lever (client Hangar/Levers).
 	player:SetAttribute("Rolls", profile.Rolls)
+	player:SetAttribute("SupportRolls", profile.SupportRolls)
+	player:SetAttribute("ManualFire", profile.ManualFire)
+	player:SetAttribute("Audio", HttpService:JSONEncode(profile.Audio))
 	updated:FireClient(player, snapshot)
 	changed:Fire(player, snapshot)
 end
@@ -194,20 +199,87 @@ function Data.buySkill(player: Player, nodeId: string, currency: string, price: 
 	return true
 end
 
-function Data.incrementRolls(player: Player)
-	local p = Data.get(player)
-	if p and Profiles.count(p.Rolls + 1) then
-		p.Rolls += 1
+-- `lever` is "Parts" (default) or "Supports": each lever counts its own special rolls (task 69).
+local function rollField(lever: string?): string
+	return if lever == "Supports" then "SupportRolls" else "Rolls"
+end
+
+function Data.incrementRolls(player: Player, lever: string?)
+	local p = Data.get(player) :: any
+	local field = rollField(lever)
+	if p and Profiles.count(p[field] + 1) then
+		p[field] += 1
 		publish(player, p)
 	end
 end
 
--- Studio tests only (Admin's DevSetRolls hook): set the lifetime roll count.
-function Data.setRolls(player: Player, count: number)
-	local p = Data.get(player)
+-- Studio tests only (Admin's DevSetRolls hook): set a lifetime roll count.
+function Data.setRolls(player: Player, count: number, lever: string?)
+	local p = Data.get(player) :: any
 	if p and Profiles.count(count) then
-		p.Rolls = count
+		p[rollField(lever)] = count
 		publish(player, p)
+	end
+end
+
+-- Supports (task 69) -------------------------------------------------------------------------
+
+function Data.addSupport(player: Player, supportId: string)
+	local p = Data.get(player)
+	local s = type(supportId) == "string" and Supports.ById[supportId]
+	if p and s and s.Rollable then
+		local count = (p.Supports[supportId] or 0) + 1
+		if Profiles.count(count) then
+			p.Supports[supportId] = count
+			publish(player, p)
+		end
+	end
+end
+
+-- Puts an owned support on a mount ("" empties it). The mount must be open (skill tree), and a
+-- support sits on as many mounts as you own copies of it. Returns true on success.
+function Data.mount(player: Player, mountId: string, supportId: string): boolean
+	local p = Data.get(player)
+	local mount = type(mountId) == "string" and Supports.mount(mountId)
+	if not p or not mount or not Supports.mountOpen(mount, p.Upgrades) or type(supportId) ~= "string" then
+		return false
+	end
+	if supportId ~= "" then
+		if not Supports.ById[supportId] then
+			return false
+		end
+		local elsewhere = 0
+		for id, used in p.Mounts do
+			if id ~= mountId and used == supportId then
+				elsewhere += 1
+			end
+		end
+		if (p.Supports[supportId] or 0) <= elsewhere then
+			return false
+		end
+	end
+	if p.Mounts[mountId] ~= supportId then
+		p.Mounts[mountId] = supportId
+		publish(player, p)
+	end
+	return true
+end
+
+-- Settings (task 77): weapons fire only while the trigger is held.
+function Data.setManualFire(player: Player, on: boolean)
+	local p = Data.get(player)
+	if p and p.ManualFire ~= on then
+		p.ManualFire = on
+		publish(player, p)
+	end
+end
+
+-- Settings > Audio (task 83). The client already plays it this way, so nobody needs telling.
+function Data.setAudio(player: Player, raw: unknown)
+	local p = Data.get(player)
+	if p then
+		p.Audio = AudioSettings.clean(raw)
+		player:SetAttribute("Audio", HttpService:JSONEncode(p.Audio))
 	end
 end
 

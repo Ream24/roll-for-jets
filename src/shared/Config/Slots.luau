@@ -26,7 +26,6 @@ local List: { Slot } = {
 		WoodenName = "Wooden Barrel",
 	},
 	{ Id = "Hull", Name = "Hull", Stat = "Health", BaseValue = 100, WoodenValue = 60, WoodenName = "Wooden Frame" },
-	{ Id = "Weapon", Name = "Weapon", Stat = "Firepower", BaseValue = 10, WoodenValue = 6, WoodenName = "Slingshot" },
 	-- A burst of speed on a cooldown, separate from fuel and engine (task 48, #67; numbers in Config/Boost).
 	{
 		Id = "Boost",

@@ -12,9 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
-local Parts = require(Config:WaitForChild("Parts"))
+local Items = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Items"))
 local Rarities = require(Config:WaitForChild("Rarities"))
-local Slots = require(Config:WaitForChild("Slots"))
 local Show = require(Config:WaitForChild("RollShow"))
 local View = require(script.Parent.View)
 local Cinematic = require(script.Parent.Cinematic)
@@ -46,10 +45,9 @@ end
 
 local Reveal = {}
 
-function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: string?): Frame
-	local part = Parts.ById[partId]
+function Reveal.play(gui: ScreenGui, itemId: string, equipped: boolean, kind: string?, lever: string?): Frame
+	local part = Items.get(itemId) :: Items.Item
 	local tier = Rarities.ById[part.RarityId :: string]
-	local slot = Slots.ById[part.SlotId]
 	local cinematic = Show.is(tier.Id, Show.CinematicFrom)
 	-- Fast spin (task 57): the server times the pad the same way, from the same attribute.
 	local fast = Players.LocalPlayer:GetAttribute("FastSpin") == true
@@ -99,7 +97,7 @@ function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: st
 		if not still then
 			hold(Show.Lever.Seconds + reel - tease)
 			if tease > 0 and root.Parent then
-				RollShow.charge(tier.Id, tease)
+				RollShow.charge(tier.Id, tease, lever)
 				hold(tease)
 			end
 		end
@@ -107,18 +105,18 @@ function Reveal.play(gui: ScreenGui, partId: string, equipped: boolean, kind: st
 			return
 		end
 		-- Land: your part rises now, even if you skipped ahead of the server's timer.
-		RollShow.land(tier.Id)
+		RollShow.land(tier.Id, lever)
 		if equipped then
 			toast(root, ("Equipped!  %s"):format(part.Name), tier.Color:Lerp(white, 0.3), 2.5)
 		end
-		if not RollShow.hasPad() then
-			toast(root, ("%s  %s  •  %s"):format(string.upper(tier.Name), part.Name, slot.Name), tier.Color, 3)
+		if not RollShow.hasPad(lever) then
+			toast(root, ("%s  %s  •  %s"):format(string.upper(tier.Name), part.Name, part.TypeName), tier.Color, 3)
 		end
 		-- Cinematic (Mythic and up).
 		if cinematic and not still then
 			local seconds = Show.cinematicSeconds(tier.Id, fast)
-			cine = Cinematic.play(gui, tier.Id, part.Name, slot.Name, seconds)
-			RollShow.cinematic(tier.Id, seconds)
+			cine = Cinematic.play(gui, tier.Id, part.Name, part.TypeName, seconds)
+			RollShow.cinematic(tier.Id, seconds, lever)
 			hold(seconds)
 			if cine then
 				cine:Destroy()

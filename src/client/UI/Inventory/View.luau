@@ -2,7 +2,8 @@
 local Config = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config")
 local Slots = require(Config:WaitForChild("Slots"))
 local PHONE = require(Config:WaitForChild("PhoneLayout"))
-local View = { RowHeight = 82 }
+local ItemPreview = require(script.Parent.Parent:WaitForChild("ItemPreview"))
+local View = { RowHeight = 82, SUPPORTS = "Supports" }
 export type Card = {
 	button: TextButton,
 	update: (number, number, string, number, boolean) -> (),
@@ -134,10 +135,15 @@ function View.create(parent: Instance, dock: Frame)
 	local close = button(panel, "Close", UDim2.fromOffset(46, 44), UDim2.new(1, -54, 0, 7), slate)
 	label(close, "X", "X", 22, white, 0, 0.5, 1)
 
-	-- Each tab doubles as a live stat readout, keeping all five in view.
+	-- Each tab doubles as a live stat readout, keeping all of them in view. Supports come last.
 	local tabs = {}
-	for index, slot in Slots.List do
-		local fraction = 1 / #Slots.List
+	local entries: { { Id: string, Name: string, Stat: string } } = {}
+	for _, slot in Slots.List do
+		table.insert(entries, { Id = slot.Id, Name = slot.Name, Stat = slot.Stat })
+	end
+	table.insert(entries, { Id = View.SUPPORTS, Name = "Supports", Stat = "Fitted" })
+	for index, slot in entries do
+		local fraction = 1 / #entries
 		local tab =
 			button(panel, slot.Id, UDim2.new(fraction, -8, 0, 60), UDim2.new((index - 1) * fraction, 4, 0, 58), slate)
 		local name = label(tab, "Slot", slot.Name, 17, white, -12, 0.5, 1)
@@ -188,6 +194,50 @@ function View.card(list: ScrollingFrame, id: string, name: string, tier: string,
 		action.TextColor3 = if equipped then green else cyan
 		b.Interactable = not equipped
 		b.Selectable = not equipped
+		b.Visible = true
+	end
+	return { button = b, update = update }
+end
+
+export type SupportCard = {
+	button: TextButton,
+	update: (index: number, count: number, value: string, where: string?) -> (),
+}
+
+-- A support you own, with its model. Supports are fitted at the build bay, so it isn't a button.
+function View.supportCard(
+	list: ScrollingFrame,
+	id: string,
+	name: string,
+	tier: string,
+	kind: string,
+	color: Color3
+): SupportCard
+	local b = button(list, id, UDim2.new(1, -16, 0, 72), UDim2.new(), navy:Lerp(color, 0.15))
+	b.Interactable = false
+	b.Selectable = false
+	border(b, color, 2)
+	local picture = ItemPreview.viewport(b, "Preview")
+	picture.Size = UDim2.fromOffset(84, 64)
+	picture.Position = UDim2.fromOffset(6, 4)
+	ItemPreview.item(picture, id)
+	local rarity = label(b, "Rarity", tier, 14, color:Lerp(white, 0.5), -13, 0.5, 0.5)
+	local title = label(b, "Part", name, 19, white, 11, 0.5, 0.5)
+	for _, t in { rarity, title } do
+		t.AnchorPoint = Vector2.new(0, 0.5)
+		t.Position = UDim2.new(0, 98, 0.5, t.Position.Y.Offset)
+		t.Size = UDim2.new(0.5, -98, 0, t.Size.Y.Offset)
+		t.TextXAlignment = Enum.TextXAlignment.Left
+	end
+	local stat = label(b, "Stat", "", 16, white, -12, 0.62, 0.23)
+	label(b, "Kind", kind, 14, muted, 11, 0.62, 0.23)
+	local place = label(b, "Action", "", 16, muted, 0, 0.87, 0.24)
+	local function update(index: number, count: number, value: string, where: string?)
+		b.Position = UDim2.fromOffset(5, 4 + (index - 1) * View.RowHeight)
+		rarity.Text = if count > 1 then ("%s  ×%d"):format(tier, count) else tier
+		stat.Text = value
+		place.Text = where or "Stored"
+		place.TextColor3 = if where then green else muted
 		b.Visible = true
 	end
 	return { button = b, update = update }
