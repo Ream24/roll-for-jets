@@ -19,11 +19,8 @@ return {
 	SolidFromZ = 0,
 	Solid = {
 		"Ready",
-		"Staged",
 		"Patrol",
 		"Gear",
-		"Groundpower",
-		"Stores",
 		"Securityfence",
 		"Apronlighting",
 		"Windmast",
@@ -37,4 +34,13 @@ return {
 		"Controlglazed",
 		"AirrescueH07",
 	},
+	-- Smaller props get one plain block instead, down to the ground, because their own shapes have gaps a
+	-- small character slips through: { share of the kit's width, share of its length }.
+	SolidBlocks = {
+		Staged = { 1, 1 }, -- trucks
+		Stores = { 1, 1 },
+		Groundpower = { 1, 1 },
+		Ready = { 0.28, 0.95 }, -- a parked jet's body; its wings keep their own shape
+	},
+	BlockDepth = 3, -- studs a block reaches below the kit, for jets that stand on wheels
 }

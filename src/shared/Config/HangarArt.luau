@@ -58,11 +58,7 @@ HangarArt.Solid = {
 	Shell = true, -- wall panels and pillars; its floor stays decoration over the slab
 	Frame = true,
 	Gantry = true,
-	LeaderboardFrame = true,
-	ShopCounter = true,
 	ToolWall = true,
-	ToolCart = true,
-	CableReel = true,
 } :: { [string]: boolean }
 
 -- Kits whose small ledges a character would climb: smooth invisible blocks instead, from corner to
@@ -73,6 +69,13 @@ HangarArt.Blocks = {
 		{ Vector3.new(30.9, 0, -14.1), Vector3.new(35.1, 4, -5.9) },
 		{ Vector3.new(33.9, 4, -14.1), Vector3.new(35.1, 8.8, -5.9) }, -- the tool board at the back
 	},
+	ShopCounter = {
+		{ Vector3.new(28, 0, -37.2), Vector3.new(34.2, 5, -26.8) },
+		{ Vector3.new(32, 5, -37.2), Vector3.new(34.2, 9.8, -26.8) },
+	},
+	LeaderboardFrame = { { Vector3.new(34.3, 0, 25.5), Vector3.new(37.7, 17, 42.5) } },
+	ToolCart = { { Vector3.new(17, 0, 48.6), Vector3.new(22.5, 4.9, 51.3) } },
+	CableReel = { { Vector3.new(34.9, 0, 35.2), Vector3.new(37.1, 4.4, 40) } },
 } :: { [string]: { { Vector3 } } }
 
 HangarArt.Building = {
