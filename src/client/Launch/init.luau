@@ -4,8 +4,7 @@
 -- rolls, lifts off and climbs the same way for everyone. The server holds the plane anchored and
 -- places it at the flight start when the takeoff ends; nothing here decides anything.
 --
--- On top of the path, for every viewer: landing gear (a nose strut and two mains, sized from the
--- plane's bounds, since the jet meshes have none) that folds away on takeoff.json's gear channel,
+-- On top of the path, for every viewer: landing gear that rolls and then folds up into the hull (Gear),
 -- and the exhaust power ramp (the LaunchPower attribute, read by VFX/Fx3d).
 --
 -- For the launching player only: takeoff.json's cinematic camera, pulled back for big planes and
@@ -24,112 +23,13 @@ local Cfg = require(Shared:WaitForChild("Config"):WaitForChild("Launch"))
 local Flight = require(Shared:WaitForChild("Config"):WaitForChild("Flight"))
 
 local Drama = require(script:WaitForChild("Drama"))
+local Gear = require(script:WaitForChild("Gear"))
 
 local Launch = {}
 
-type Gear = { model: Model, parts: { { part: BasePart, rest: CFrame, hinge: CFrame, fold: number } } }
-type Plane = { gear: Gear?, span: number, show: Drama.Show? }
+type Plane = { gear: Gear.Gear?, span: number, show: Drama.Show? }
 
 local planes: { [Model]: Plane } = {}
-local gearFolder: Folder? = nil
-
-local GEAR_COLOR = Color3.fromRGB(58, 62, 72)
-local TIRE_COLOR = Color3.fromRGB(26, 27, 31)
-
--- One strut with its wheel, hanging from `hinge` (plane space). It folds by turning about the
--- hinge's X axis, forward for the nose and backward for the mains.
-local function strut(gear: Gear, hinge: CFrame, length: number, fold: number)
-	local g = Cfg.Gear
-	local leg = Instance.new("Part")
-	leg.Size = Vector3.new(g.StrutStuds, length, g.StrutStuds)
-	leg.Color = GEAR_COLOR
-	leg.Material = Enum.Material.Metal
-	local wheel = Instance.new("Part")
-	wheel.Shape = Enum.PartType.Cylinder
-	wheel.Size = Vector3.new(g.WheelStuds * 0.45, g.WheelStuds, g.WheelStuds)
-	wheel.Color = TIRE_COLOR
-	wheel.Material = Enum.Material.SmoothPlastic
-	for _, p in { leg, wheel } do
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = true
-		p.Parent = gear.model
-	end
-	table.insert(gear.parts, { part = leg, rest = CFrame.new(0, -length / 2, 0), hinge = hinge, fold = fold })
-	table.insert(gear.parts, { part = wheel, rest = CFrame.new(0, -length, 0), hinge = hinge, fold = fold })
-end
-
-local function buildGear(model: Model): (Gear?, number)
-	local pivot = model:GetPivot()
-	local box, size = model:GetBoundingBox()
-	local center = pivot:PointToObjectSpace(box.Position)
-	local span = math.max(size.X, size.Y, size.Z)
-	if not gearFolder then
-		return nil, span
-	end
-	local g = Cfg.Gear
-	local gear: Gear = { model = Instance.new("Model"), parts = {} }
-	gear.model.Name = "LaunchGear"
-	local bottom = center.Y - size.Y / 2
-	local ground = bottom - Cfg.Clearance -- the runway, in plane space
-	local nose = center.Z - size.Z / 2 * g.NoseAt
-	local mains = center.Z + size.Z / 2 * g.MainsAt
-	local apart = size.X * g.MainsApart
-	-- Each strut hangs from the solid hull right above it (flames and glass don't count), so it
-	-- meets the belly whatever the plane's shape; a little inside so no gap shows.
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { model }
-	-- Plane parts are built with CanQuery off; turn it on here for the fit only (this client's copy).
-	local queried: { BasePart } = {}
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and not d.CanQuery then
-			d.CanQuery = true
-			table.insert(queried, d)
-		end
-	end
-	local function hang(x: number, z: number, fold: number)
-		local from = pivot:PointToWorldSpace(Vector3.new(x, bottom - 1, z))
-		local up = pivot.UpVector * (size.Y + 2)
-		local belly = bottom
-		for _ = 1, 6 do
-			local hit = workspace:Raycast(from, up, params)
-			if not hit then
-				break
-			end
-			if hit.Instance.Transparency < 0.5 and hit.Instance.Material ~= Enum.Material.Neon then
-				belly = pivot:PointToObjectSpace(hit.Position).Y
-				break
-			end
-			from = hit.Position + pivot.UpVector * 0.01
-			up = pivot.UpVector * (size.Y + 2)
-		end
-		belly += 0.2
-		strut(gear, CFrame.new(x, belly, z), belly - (ground + g.WheelStuds / 2), fold)
-	end
-	hang(center.X, nose, 1)
-	hang(center.X - apart, mains, -1)
-	hang(center.X + apart, mains, -1)
-	for _, d in queried do
-		d.CanQuery = false
-	end
-	gear.model.Parent = gearFolder
-	return gear, span
-end
-
-local function placeGear(gear: Gear, pivot: CFrame, folded: number)
-	local parts, frames = {}, {}
-	local angle = folded * math.pi / 2
-	for _, p in gear.parts do
-		table.insert(parts, p.part)
-		table.insert(frames, pivot * p.hinge * CFrame.Angles(-p.fold * angle, 0, 0) * p.rest)
-		-- Gone once tucked in: the hull hides the rest of the fold.
-		p.part.Transparency = if folded > 0.92 then 1 else 0
-	end
-	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-end
 
 local function drop(model: Model)
 	local plane = planes[model]
@@ -253,7 +153,6 @@ function Launch.start()
 	local folder = Instance.new("Folder")
 	folder.Name = "LaunchGear"
 	folder.Parent = workspace
-	gearFolder = folder
 	local me = Players.LocalPlayer
 
 	CollectionService:GetInstanceRemovedSignal("Taxiing"):Connect(function(model)
@@ -277,10 +176,11 @@ function Launch.start()
 					local s = Taxi.sample(groundY, t, top)
 					local plane = planes[model]
 					if not plane then
-						-- Built at the plane's rest pose, so the gear fits its bounds.
+						-- Built at the plane's rest pose, so the gear fits its hull.
 						model:PivotTo(s.pivot)
-						local gear, span = buildGear(model)
-						plane = { gear = gear, span = span, show = Drama.new(model, folder) }
+						local _, size = model:GetBoundingBox()
+						local span = math.max(size.X, size.Y, size.Z)
+						plane = { gear = Gear.new(model, folder), span = span, show = Drama.new(model, folder) }
 						planes[model] = plane
 					end
 					local k = Taxi.progress(t, top) -- along the path, so the show stays in step with it
@@ -292,7 +192,7 @@ function Launch.start()
 						Drama.step(plane.show, k, s.pivot, pivot, runwayY(model, groundY))
 					end
 					if plane.gear then
-						placeGear(plane.gear, pivot, s.gear)
+						Gear.step(plane.gear, k, pivot, runwayY(model, groundY))
 					end
 					if model:GetAttribute("Pilot") == me.UserId then
 						local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)

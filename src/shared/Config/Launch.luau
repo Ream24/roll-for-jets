@@ -17,12 +17,22 @@ return {
 	LiftOffZ = 420, -- the nose comes up about here
 	-- Studs between the plane's lowest point and the runway: the landing gear (client/Launch) fills it.
 	Clearance = 1.6,
+	-- The wheels (task 86, client/Launch/Gear). Places are shares of half the plane's length from its middle;
+	-- each leg goes to the first one where the hull has room for it folded up.
 	Gear = {
-		WheelStuds = 1.1, -- wheel diameter
-		StrutStuds = 0.28, -- strut thickness
-		NoseAt = 0.72, -- nose strut, fraction of the way from the middle to the nose
-		MainsAt = 0.18, -- main struts, fraction from the middle toward the tail
-		MainsApart = 0.32, -- main struts, fraction of the plane's width from the middle
+		NoseAt = 0.72, -- the nose leg, toward the nose, as far back as NoseBack
+		NoseBack = 0.3,
+		MainsAt = 0.18, -- the main legs, toward the tail
+		MainsWide = 1.6, -- studs from the middle, narrowing to MainsNarrow where the hull is slim
+		MainsNarrow = 0.6,
+		LeanDegrees = 14, -- how far the main legs lean outward
+		UpFrom = 0.53, -- shares of the takeoff: the wheels start folding here (the GearUp sound too)
+		UpTo = 0.76, -- and the doors are shut here
+		LegShare = 0.72, -- how much of that a leg takes to swing up
+		MainsLater = 0.08, -- the mains follow the nose leg
+		DoorDegrees = 105, -- how far the doors hang open
+		Press = 0.3, -- studs the struts give on the runway
+		Droop = 0.3, -- and stretch when the weight comes off
 	},
 	-- The show on top (task 82, client/Launch/Drama). Release, LiftOff and RollFrom/To are shares of the takeoff.
 	Drama = {
