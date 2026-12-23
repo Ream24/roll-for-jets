@@ -1,0 +1,277 @@
+--!strict
+-- The landing gear of a plane that is taking off: a nose leg with twin wheels and two main legs, from the
+-- pieces in assets/models/landing-gear. Each leg turns on a hinge inside the hull. While the plane rolls,
+-- the wheels turn and the struts press against the runway; after lift-off the legs swing up into the hull
+-- and the doors close behind them. Looks only, on every viewer's own screen.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Cfg = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Launch"))
+local G = Cfg.Gear
+
+local Gear = {}
+
+-- Sizes in the model (its build.py): the tire, the leg, and how far the fork reaches above the axle.
+local WHEEL, LEG, FORK = 0.62, 1.6, 0.95
+
+type Piece = { part: BasePart, at: CFrame }
+type Leg = {
+	hinge: Vector3,
+	lean: number, -- radians outward while down
+	turn: number, -- 1 folds toward the tail, -1 toward the nose
+	length: number, -- hinge to axle, wheels on the runway
+	tucked: number, -- and folded up
+	radius: number,
+	delay: number,
+	leg: { Piece },
+	foot: { Piece },
+	wheels: { { at: Vector3, pieces: { Piece } } },
+	doors: { { at: CFrame, pieces: { Piece } } },
+}
+export type Gear = { model: Model, legs: { Leg }, spin: number, lastZ: number? }
+
+local COLORS: { [string]: Color3 } = {
+	steel = Color3.fromRGB(90, 98, 112),
+	dark = Color3.fromRGB(47, 53, 64),
+	chrome = Color3.fromRGB(215, 221, 230),
+	accent = Color3.fromRGB(240, 138, 36),
+	tire = Color3.fromRGB(29, 31, 36),
+	hub = Color3.fromRGB(201, 209, 220),
+	glow = Color3.fromRGB(255, 243, 196),
+}
+local METAL = { steel = true, chrome = true, hub = true }
+
+local function smooth(x: number): number
+	x = math.clamp(x, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+
+-- Copies of one group's pieces, stretched, with their offsets from the group's origin.
+local function take(kit: Instance, group: string, scale: Vector3, parent: Instance, paint: Color3): { Piece }
+	local out: { Piece } = {}
+	for _, source in kit:GetChildren() do
+		local of, color = string.match(source.Name, "^Gear_(%a+)_(%a+)$")
+		if of == group and color and source:IsA("BasePart") then
+			local part = source:Clone()
+			part.Size = source.Size * scale
+			part.Color = COLORS[color] or paint
+			part.Material = if color == "glow"
+				then Enum.Material.Neon
+				elseif METAL[color] then Enum.Material.Metal
+				else Enum.Material.SmoothPlastic
+			part.Parent = parent
+			table.insert(out, { part = part, at = CFrame.new(source.Position * scale) })
+		end
+	end
+	return out
+end
+
+type Fit = { x: number, z: number, y: number, turn: number, scale: number, length: number, tucked: number }
+
+function Gear.new(plane: Model, parent: Instance): Gear?
+	local kit = ReplicatedStorage:FindFirstChild("LaunchGearKit")
+	local hull = plane:FindFirstChild("Hull")
+	for _, child in plane:GetChildren() do
+		if child.Name == "Hull" and child:IsA("Model") then
+			hull = child -- the art; the part of the same name is only the frame
+		end
+	end
+	if not kit or not hull then
+		return nil
+	end
+	local pivot = plane:GetPivot()
+	local box, size = plane:GetBoundingBox()
+	local center = pivot:PointToObjectSpace(box.Position)
+	local ground = center.Y - size.Y / 2 - Cfg.Clearance -- the runway, in plane space
+
+	-- Plane parts are built with CanQuery off; it is on only while the hull is measured.
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { hull }
+	local queried: { BasePart } = {}
+	for _, d in plane:GetDescendants() do
+		if d:IsA("BasePart") and not d.CanQuery then
+			d.CanQuery = true
+			table.insert(queried, d)
+		end
+	end
+	local paint = Color3.fromRGB(120, 128, 140)
+	local up = pivot.UpVector * (size.Y + 4)
+	local seen: { [string]: { number } } = {}
+	-- The hull's lowest and highest point above a spot (plane space); nothing there reads as no room.
+	local function room(x: number, z: number): (number, number)
+		local key = string.format("%.1f %.1f", x, z)
+		local known = seen[key]
+		if not known then
+			known = { math.huge, -math.huge }
+			local from = pivot:PointToWorldSpace(Vector3.new(x, center.Y - size.Y / 2 - 1, z))
+			local low = workspace:Raycast(from, up, params)
+			local high = workspace:Raycast(from + up, -up, params)
+			if low and high then
+				known = { pivot:PointToObjectSpace(low.Position).Y, pivot:PointToObjectSpace(high.Position).Y }
+				if low.Instance.Material ~= Enum.Material.Neon and low.Instance.Transparency < 0.5 then
+					paint = low.Instance.Color
+				end
+			end
+			seen[key] = known
+		end
+		return known[1], known[2]
+	end
+
+	-- Tries one place for a leg: how much hull is missing around the folded leg (0 or less fits), and the fit.
+	local function try(x: number, z: number, turn: number, scale: number, wide: number): (number, Fit)
+		local r = WHEEL * scale
+		local y, tucked, length, missing = center.Y, 2.6, 2.6, math.huge
+		for _ = 1, 2 do
+			local floor, roof = -math.huge, math.huge
+			for step = 0, 5 do
+				local along = z + turn * (-0.3 + (tucked + r + 0.3) * step / 5)
+				for _, side in { -wide, wide } do
+					local low, high = room(x + side * scale, along)
+					floor, roof = math.max(floor, low), math.min(roof, high)
+				end
+			end
+			if floor == math.huge then
+				return math.huge, { x = x, z = z, y = y, turn = turn, scale = scale, length = 1, tucked = 1 }
+			end
+			y = floor + r + 0.06
+			length = math.max(y - ground - r, FORK * scale + 0.6)
+			tucked = length - 0.15
+			missing = y + r + 0.06 - roof
+		end
+		return missing, { x = x, z = z, y = y, turn = turn, scale = scale, length = length, tucked = tucked }
+	end
+	-- The biggest wheels that fit, at the first place they do; else the place that comes closest.
+	local function fit(xs: { number }, zs: { number }, turns: { number }, wide: number, biggest: number): Fit?
+		local best: Fit?, least = nil, math.huge
+		for _, share in { 1, 0.88, 0.76, 0.64 } do
+			for _, z in zs do
+				for _, x in xs do
+					for _, turn in turns do
+						local missing, found = try(x, z, turn, share * biggest, wide)
+						if missing <= 0 then
+							return found
+						elseif missing < least then
+							best, least = found, missing
+						end
+					end
+				end
+			end
+		end
+		return best
+	end
+	local function spots(from: number, to: number, count: number): { number }
+		local out = {}
+		for i = 0, count - 1 do
+			table.insert(out, from + (to - from) * i / (count - 1))
+		end
+		return out
+	end
+	local half = size.Z / 2
+	local nose = fit({ center.X }, spots(center.Z - half * G.NoseAt, center.Z - half * G.NoseBack, 6), { 1 }, 0.3, 0.8)
+	local mains = fit(
+		spots(G.MainsWide, G.MainsNarrow, 7),
+		spots(center.Z + half * G.MainsAt, center.Z - half * 0.1, 4),
+		{ 1, -1 },
+		0.3,
+		1
+	)
+	for _, d in queried do
+		d.CanQuery = false
+	end
+	if not nose or not mains then
+		return nil
+	end
+
+	local model = Instance.new("Model")
+	model.Name = "LaunchGear"
+	local gear: Gear = { model = model, legs = {}, spin = 0, lastZ = nil }
+	local function add(f: Fit, side: number)
+		local s = f.scale
+		local isNose = side == 0
+		local lean = if isNose then 0 else math.rad(G.LeanDegrees) * side
+		local length = f.length / math.cos(lean)
+		local legLength = length - (FORK + 0.18) * s
+		local x = if isNose then f.x else center.X + side * f.x
+		local uniform = Vector3.one * s
+		local leg: Leg = {
+			hinge = Vector3.new(x, f.y, f.z),
+			lean = lean,
+			turn = f.turn,
+			length = length,
+			tucked = f.tucked,
+			radius = WHEEL * s,
+			delay = if isNose then 0 else G.MainsLater,
+			leg = take(kit, "Leg", Vector3.new(s, legLength / LEG, s), model, paint),
+			foot = take(kit, if isNose then "FootNose" else "FootMain", uniform, model, paint),
+			wheels = {},
+			doors = {},
+		}
+		for _, w in if isNose then { -0.35, 0.35 } else { 0 } do
+			local narrow = if isNose then Vector3.new(s * 0.85, s, s) else uniform
+			table.insert(leg.wheels, {
+				at = Vector3.new(w * s, 0, 0),
+				pieces = take(kit, "Wheel", narrow, model, paint),
+			})
+		end
+		-- Doors along the whole bay, hinged at its outer edge (the nose has one on each side).
+		local bay = f.tucked + WHEEL * s + 0.3
+		local wide = if isNose then 0.55 * s else 0.95 * s
+		for _, edge in if isNose then { -1, 1 } else { side } do
+			local at = CFrame.new(x + edge * 0.56 * s, f.y - WHEEL * s - 0.04, f.z + f.turn * (bay / 2 - 0.3))
+			table.insert(leg.doors, {
+				at = if edge < 0 then at * CFrame.Angles(0, math.pi, 0) else at,
+				pieces = take(kit, "Door", Vector3.new(wide, 1, bay), model, paint),
+			})
+		end
+		table.insert(gear.legs, leg)
+	end
+	add(nose, 0)
+	add(mains, -1)
+	add(mains, 1)
+	model.Parent = parent
+	return gear
+end
+
+-- `k`: share of the takeoff's path; `runway`: the runway's height in the world.
+function Gear.step(gear: Gear, k: number, pivot: CFrame, runway: number)
+	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	local function put(pieces: { Piece }, frame: CFrame, hidden: boolean)
+		for _, p in pieces do
+			table.insert(parts, p.part)
+			table.insert(frames, frame * p.at)
+			p.part.Transparency = if hidden then 1 else 0
+		end
+	end
+	local up = (k - G.UpFrom) / (G.UpTo - G.UpFrom)
+	local first = gear.legs[1]
+	-- The wheels turn with the ground they cover, and run down once they start folding.
+	gear.spin += (pivot.Z - (gear.lastZ or pivot.Z)) / first.radius * (1 - math.clamp(up * 2, 0, 1))
+	gear.lastZ = pivot.Z
+	for _, leg in gear.legs do
+		local mine = up - leg.delay
+		local fold = smooth(mine / G.LegShare)
+		local shut = smooth((mine - G.LegShare * 0.8) / (1 - G.LegShare * 0.8 - leg.delay))
+		local hinge = pivot
+			* CFrame.new(leg.hinge)
+			* CFrame.Angles(-leg.turn * fold * math.pi / 2, 0, 0)
+			* CFrame.Angles(0, 0, leg.lean * (1 - fold))
+		-- Down, the strut reaches for the runway as far as its spring goes; folding, it slides together.
+		local down = -hinge.UpVector.Y
+		local reach = if down < -0.3 then (runway + leg.radius - hinge.Y) / down else leg.length
+		reach = math.clamp(reach, leg.length - G.Press, leg.length + G.Droop)
+		reach += (leg.tucked - reach) * fold
+		local gone = fold >= 1
+		put(leg.leg, hinge, gone)
+		local axle = hinge * CFrame.new(0, -reach, 0)
+		put(leg.foot, axle, gone)
+		for _, w in leg.wheels do
+			put(w.pieces, axle * CFrame.new(w.at) * CFrame.Angles(gear.spin * first.radius / leg.radius, 0, 0), gone)
+		end
+		for _, door in leg.doors do
+			put(door.pieces, pivot * door.at * CFrame.Angles(0, 0, math.rad(G.DoorDegrees) * (1 - shut)), shut >= 1)
+		end
+	end
+	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+return Gear
